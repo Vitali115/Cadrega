@@ -1,0 +1,217 @@
+{
+ "codex": [
+  {
+   "type": "item.start",
+   "id": "item-1",
+   "item": {
+    "kind": "user",
+    "status": "completed",
+    "provider": "codex",
+    "title": "You",
+    "text": "work",
+    "attachments": []
+   }
+  },
+  {
+   "type": "item.start",
+   "id": "item-2",
+   "scope": "root",
+   "item": {
+    "native": {
+     "itemId": "native-plan"
+    },
+    "activity": {
+     "kind": "plan",
+     "scope": "turn",
+     "planActionable": false
+    },
+    "kind": "tool",
+    "title": "Plan",
+    "text": "",
+    "provider": "codex",
+    "status": "running"
+   }
+  },
+  {
+   "type": "item.part",
+   "part": {
+    "id": "plan",
+    "kind": "plan",
+    "format": "json"
+   },
+   "operation": "replace",
+   "baseRevision": 0,
+   "revision": 1,
+   "text": "{\"explanation\":\"Twelve done, the thirteenth at work.\",\"steps\":[{\"step\":\"native step 1\",\"status\":\"completed\"},{\"step\":\"native step 2\",\"status\":\"completed\"},{\"step\":\"native step 3\",\"status\":\"completed\"},{\"step\":\"native step 4 of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description\",\"status\":\"completed\"},{\"step\":\"native step 5\",\"status\":\"completed\"},{\"step\":\"native step 6\",\"status\":\"completed\"},{\"step\":\"native step 7\",\"status\":\"completed\"},{\"step\":\"native step 8\",\"status\":\"completed\"},{\"step\":\"native step 9\",\"status\":\"completed\"},{\"step\":\"native step 10\",\"status\":\"completed\"},{\"step\":\"native step 11\",\"status\":\"completed\"},{\"step\":\"native step 12\",\"status\":\"completed\"}]}",
+   "itemId": "item-2",
+   "scope": "root"
+  },
+  {
+   "type": "item.part",
+   "part": {
+    "id": "plan",
+    "kind": "plan",
+    "format": "json"
+   },
+   "operation": "replace",
+   "baseRevision": 1,
+   "revision": 2,
+   "text": "{\"explanation\":\"Twelve done, the thirteenth at work.\",\"steps\":[{\"step\":\"native step 1\",\"status\":\"completed\"},{\"step\":\"native step 2\",\"status\":\"completed\"},{\"step\":\"native step 3\",\"status\":\"completed\"},{\"step\":\"native step 4 of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description of a long description\",\"status\":\"completed\"},{\"step\":\"native step 5\",\"status\":\"completed\"},{\"step\":\"native step 6\",\"status\":\"completed\"},{\"step\":\"native step 7\",\"status\":\"completed\"},{\"step\":\"native step 8\",\"status\":\"completed\"},{\"step\":\"native step 9\",\"status\":\"completed\"},{\"step\":\"native step 10\",\"status\":\"completed\"},{\"step\":\"native step 11\",\"status\":\"completed\"},{\"step\":\"native step 12\",\"status\":\"completed\"},{\"step\":\"native step 13\",\"status\":\"inProgress\"}]}",
+   "itemId": "item-2",
+   "scope": "root"
+  },
+  {
+   "type": "item.start",
+   "id": "item-3",
+   "scope": "root",
+   "item": {
+    "native": {
+     "itemId": "cmd"
+    },
+    "activity": {
+     "kind": "command",
+     "command": "ls"
+    },
+    "kind": "tool",
+    "title": "Bash",
+    "text": "",
+    "provider": "codex",
+    "status": "running"
+   }
+  },
+  {
+   "type": "item.complete",
+   "status": "completed",
+   "itemId": "item-3",
+   "scope": "root"
+  },
+  {
+   "type": "item.complete",
+   "status": "completed",
+   "itemId": "item-2",
+   "scope": "root"
+  }
+ ],
+ "grok": [
+  {
+   "type": "item.start",
+   "id": "item-1",
+   "item": {
+    "kind": "user",
+    "status": "completed",
+    "provider": "grok",
+    "title": "You",
+    "text": "work",
+    "attachments": []
+   }
+  },
+  {
+   "type": "item.start",
+   "id": "item-2",
+   "scope": "root",
+   "item": {
+    "native": {
+     "sessionId": "root",
+     "threadId": "root",
+     "itemId": "plan-mode"
+    },
+    "activity": {
+     "kind": "plan",
+     "tool": "enter_plan_mode",
+     "nativeType": "other",
+     "planActionable": false
+    },
+    "kind": "tool",
+    "title": "enter_plan_mode",
+    "text": "",
+    "provider": "grok",
+    "status": "running"
+   }
+  },
+  {
+   "type": "item.complete",
+   "status": "failed",
+   "itemId": "item-2",
+   "scope": "root"
+  },
+  {
+   "type": "item.start",
+   "id": "item-3",
+   "scope": "root",
+   "item": {
+    "native": {
+     "sessionId": "root",
+     "threadId": "root"
+    },
+    "activity": {
+     "kind": "plan",
+     "scope": "turn",
+     "planActionable": false
+    },
+    "kind": "tool",
+    "title": "Plan",
+    "text": "",
+    "provider": "grok",
+    "status": "running"
+   }
+  },
+  {
+   "type": "item.part",
+   "part": {
+    "id": "plan",
+    "kind": "plan",
+    "format": "json"
+   },
+   "operation": "replace",
+   "baseRevision": 0,
+   "revision": 1,
+   "text": "[\n  {\n    \"step\": \"Read\",\n    \"status\": \"completed\"\n  },\n  {\n    \"step\": \"Write\",\n    \"status\": \"in_progress\"\n  }\n]",
+   "itemId": "item-3",
+   "scope": "root"
+  },
+  {
+   "type": "item.start",
+   "id": "item-4",
+   "scope": "root",
+   "item": {
+    "native": {
+     "sessionId": "root",
+     "threadId": "root",
+     "itemId": "unresolved"
+    },
+    "activity": {
+     "kind": "tool",
+     "tool": "use_tool",
+     "nativeType": "other"
+    },
+    "kind": "tool",
+    "title": "use_tool",
+    "text": "",
+    "provider": "grok",
+    "status": "running"
+   }
+  },
+  {
+   "type": "item.start",
+   "id": "item-5",
+   "scope": "root",
+   "item": {
+    "kind": "notice",
+    "title": "Turn failed",
+    "text": "transport lost",
+    "status": "failed",
+    "provider": "grok"
+   }
+  },
+  {
+   "type": "item.complete",
+   "status": "failed",
+   "itemId": "item-3"
+  },
+  {
+   "type": "item.complete",
+   "status": "failed",
+   "itemId": "item-4"
+  }
+ ]
+}

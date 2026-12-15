@@ -1,0 +1,45 @@
+da,a,km
+Torino,Milano,142
+Torino,Genova,170
+Milano,Genova,146
+Milano,Bergamo,52
+Milano,Brescia,95
+Milano,Piacenza,68
+Bergamo,Brescia,56
+Brescia,Verona,72
+Verona,Venezia,117
+Verona,Bologna,142
+Venezia,Trieste,164
+Venezia,Padova,40
+Padova,Bologna,125
+Piacenza,Parma,62
+Parma,Bologna,98
+Genova,La Spezia,104
+La Spezia,Pisa,80
+Pisa,Firenze,90
+Bologna,Firenze,106
+Firenze,Siena,72
+Firenze,Arezzo,80
+Siena,Roma,230
+Arezzo,Perugia,78
+Perugia,Roma,170
+Firenze,Roma,274
+Bologna,Ancona,213
+Ancona,Pescara,155
+Pescara,Roma,208
+Pescara,Foggia,180
+Roma,Napoli,226
+Napoli,Salerno,55
+Napoli,Foggia,165
+Foggia,Bari,132
+Bari,Taranto,94
+Bari,Lecce,154
+Taranto,Lecce,88
+Salerno,Potenza,110
+Potenza,Taranto,155
+Salerno,Cosenza,258
+Cosenza,Reggio Calabria,195
+Cagliari,Sassari,212
+Cagliari,Oristano,93
+Oristano,Sassari,121
+Palermo,

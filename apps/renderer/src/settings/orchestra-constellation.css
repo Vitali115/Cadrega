@@ -1,0 +1,101 @@
+/* The Costellazione (Constellation.tsx): the person's chat a pearl in the centre, a carved
+   ring per level, a pearl per chat, the ones at work lit. Raised pearls and the lit pearl are
+   the style's own materials (its button and primary fills); in Flat, which sets neither, they
+   fall back to Settings' tokens. The glow and the carving are the picture's own. */
+.cst-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.cst {
+  position: relative;
+  flex: none;
+  --cst-glow: rgba(110, 170, 255, 0.5);
+}
+body.synara-light .cst {
+  --cst-glow: rgba(30, 110, 230, 0.28);
+}
+.cst > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  font-style: normal;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.cst-ring {
+  border: 1.5px solid var(--st-line-strong);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+.cst.is-tile .cst-ring {
+  border-width: 1px;
+}
+body.synara-light .cst-ring {
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.07), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+/* A ring with more chats than it shows: dotted, as the tiles have it. */
+.cst-ring.is-more {
+  border-style: dotted;
+  border-width: 2px;
+  border-color: var(--st-faint);
+  box-shadow: none;
+  opacity: 0.85;
+}
+.cst.is-tile .cst-ring.is-more {
+  border-width: 1.5px;
+}
+/* A pearl hides its ring's line: an opaque ground under the material, since Flat's fallback
+   (--st-line-strong) and a style's own fill may both let the line show through. */
+.cst-pearl {
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--st-bg);
+  box-shadow: var(--s-button-shadow, none);
+}
+.cst-pearl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--s-button-bg, var(--st-line-strong));
+}
+.cst-pearl b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--s-primary-bg, var(--st-text));
+  box-shadow: var(--s-primary-shadow, none), 0 0 12px 1px var(--cst-glow);
+  opacity: 0;
+}
+.cst.is-tile .cst-pearl b {
+  box-shadow: var(--s-primary-shadow, none), 0 0 6px 0 var(--cst-glow);
+}
+.cst-root {
+  z-index: 3;
+  border-radius: 50%;
+  background: var(--s-primary-bg, var(--st-text));
+  box-shadow: var(--s-primary-shadow, none), 0 0 0 5px color-mix(in srgb, var(--st-text) 6%, transparent);
+}
+.cst.is-tile .cst-root {
+  box-shadow: var(--s-primary-shadow, none), 0 0 0 2.5px color-mix(in srgb, var(--st-text) 6%, transparent);
+}
+/* A ring's «+N», in the gap its ring keeps for it (constellationLayout.ts `moreChipWidth`, for
+   these sizes); --cst-chip shrinks it with a hero narrower than its full width. */
+.cst-more {
+  z-index: 4;
+  translate: -50% -50%;
+  padding: 0 calc(5px * var(--cst-chip, 1));
+  border-radius: 999px;
+  background: var(--s-field-bg, var(--st-bg));
+  color: var(--st-muted);
+  font-size: calc(12px * var(--cst-chip, 1));
+  font-variant-numeric: tabular-nums;
+  line-height: calc(16px * var(--cst-chip, 1));
+  white-space: nowrap;
+}
+.cst-more:empty {
+  display: none;
+}

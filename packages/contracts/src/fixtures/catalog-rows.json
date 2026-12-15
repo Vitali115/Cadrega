@@ -1,0 +1,1245 @@
+{
+ "rule": "packages/contracts/src/catalog.ts: every `row` is what catalogRow makes of `from` with `facts`, and reads back the same through catalogRowSchema (a field it does not list is stripped); every `invalid` row is refused. The shell's rendering test draws the rows through cadrega_sidebar and decodes each as its Conversation.",
+ "cases": [
+  {
+   "name": "running, with its run and a running provider",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "running",
+    "runId": "run-7d1c",
+    "updatedAt": 1763550000000,
+    "createdAt": 1763540000000,
+    "id": "c-running",
+    "title": "Rifai il login con le passkey",
+    "cwd": "/Users/studio/backend",
+    "runningProvider": "claude",
+    "readAt": 1763549000000,
+    "permissions": {
+     "codex": "auto"
+    },
+    "effort": "high",
+    "canSteer": true
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false,
+    "turnStartedAt": 1763549748000
+   },
+   "row": {
+    "id": "c-running",
+    "title": "Rifai il login con le passkey",
+    "cwd": "/Users/studio/backend",
+    "provider": "codex",
+    "state": "running",
+    "updatedAt": 1763550000000,
+    "createdAt": 1763540000000,
+    "readAt": 1763549000000,
+    "turnStartedAt": 1763549748000,
+    "outcome": 0,
+    "seen": 0,
+    "runId": "run-7d1c",
+    "runningProvider": "claude",
+    "waiting": false
+   }
+  },
+  {
+   "name": "archived",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "completed",
+    "runId": null,
+    "updatedAt": 1763500000000,
+    "createdAt": 1763540000000,
+    "id": "c-archived",
+    "title": "Vecchia migrazione",
+    "cwd": "/Users/studio/backend",
+    "turnEndedAt": 1763500000000,
+    "readAt": 1763510000000
+   },
+   "facts": {
+    "waiting": false,
+    "archived": true,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-archived",
+    "title": "Vecchia migrazione",
+    "cwd": "/Users/studio/backend",
+    "provider": "codex",
+    "state": "completed",
+    "updatedAt": 1763500000000,
+    "createdAt": 1763540000000,
+    "readAt": 1763510000000,
+    "turnEndedAt": 1763500000000,
+    "outcome": 1,
+    "seen": 1,
+    "waiting": false,
+    "archived": true
+   }
+  },
+  {
+   "name": "pinned on its Computer",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763520000000,
+    "createdAt": 1763540000000,
+    "id": "c-pinned",
+    "title": "Sempre in cima",
+    "cwd": "/Users/studio/backend"
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": true,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-pinned",
+    "title": "Sempre in cima",
+    "cwd": "/Users/studio/backend",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763520000000,
+    "createdAt": 1763540000000,
+    "outcome": 0,
+    "seen": 0,
+    "waiting": false,
+    "pinned": true
+   }
+  },
+  {
+   "name": "a fork, under its family's first chat",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763550000500,
+    "createdAt": 1763540000000,
+    "id": "c-fork",
+    "title": "Prova un'altra strada",
+    "cwd": "/Users/studio/backend",
+    "forkOf": "c-running",
+    "forkRoot": "c-running",
+    "base": {
+     "conversationId": "c-running",
+     "cutoff": 12
+    },
+    "forkOperationId": "op-1"
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-fork",
+    "title": "Prova un'altra strada",
+    "cwd": "/Users/studio/backend",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763550000500,
+    "createdAt": 1763540000000,
+    "outcome": 0,
+    "seen": 0,
+    "forkRoot": "c-running",
+    "waiting": false
+   }
+  },
+  {
+   "name": "a Bot with an unread message",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763550001000,
+    "createdAt": 1763540000000,
+    "id": "b-ada",
+    "title": "Ada",
+    "cwd": "/Users/studio/.cadrega/bots/ada",
+    "projectless": true,
+    "bot": {
+     "name": "Ada",
+     "label": "Ricerca",
+     "description": "Cerca e riassume",
+     "shape": "circle",
+     "color": "#7a5",
+     "photo": "",
+     "display": "final",
+     "readsChats": true
+    },
+    "preview": {
+     "text": "Ho trovato tre articoli sul tema, li riassumo qui sotto.",
+     "at": 1763550001000
+    },
+    "readAt": 1763549000000,
+    "inbox": [
+     {
+      "id": "m1",
+      "from": "person",
+      "text": "segreto",
+      "hop": 0,
+      "at": 1
+     }
+    ],
+    "contacts": [
+     "c-running"
+    ]
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "b-ada",
+    "title": "Ada",
+    "cwd": "/Users/studio/.cadrega/bots/ada",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763550001000,
+    "createdAt": 1763540000000,
+    "readAt": 1763549000000,
+    "outcome": 1,
+    "seen": 0,
+    "projectless": true,
+    "bot": {
+     "name": "Ada",
+     "label": "Ricerca",
+     "shape": "hex",
+     "color": "blue",
+     "display": "final"
+    },
+    "preview": {
+     "text": "Ho trovato tre articoli sul tema, li riassumo qui sotto.",
+     "at": 1763550001000
+    },
+    "waiting": false
+   }
+  },
+  {
+   "name": "delivery 4: a Bot at rest, with its face",
+   "from": {
+    "id": "bot-quiet",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "model": "",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "description": "Tiene in ordine",
+     "shape": "orbital-pebble",
+     "color": "original",
+     "photo": "att-1",
+     "display": "messages"
+    },
+    "botRevision": 4,
+    "botCreate": {
+     "by": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+     "id": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a10",
+     "subject": "[]"
+    },
+    "permissions": {
+     "demo": "fullAccess"
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": true,
+    "hidden": false
+   },
+   "row": {
+    "id": "bot-quiet",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "state": "idle",
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "outcome": 0,
+    "seen": 0,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "shape": "orbital-pebble",
+     "color": "original",
+     "display": "messages"
+    },
+    "waiting": false,
+    "pinned": true
+   }
+  },
+  {
+   "name": "bot-remoto: a Bot whose record names no response view: its row names none (drawn by its page)",
+   "from": {
+    "id": "bot-quiet-noview",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "model": "",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "description": "Tiene in ordine",
+     "shape": "orbital-pebble",
+     "color": "original",
+     "photo": "att-1"
+    },
+    "botRevision": 4,
+    "botCreate": {
+     "by": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+     "id": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a10",
+     "subject": "[]"
+    },
+    "permissions": {
+     "demo": "fullAccess"
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": true,
+    "hidden": false
+   },
+   "row": {
+    "id": "bot-quiet-noview",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "state": "idle",
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "outcome": 0,
+    "seen": 0,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "shape": "orbital-pebble",
+     "color": "original"
+    },
+    "waiting": false,
+    "pinned": true
+   }
+  },
+  {
+   "name": "bot-remoto: a Bot with the whole activity: its row says full (drawn natively)",
+   "from": {
+    "id": "bot-quiet-full",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "model": "",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "description": "Tiene in ordine",
+     "shape": "orbital-pebble",
+     "color": "original",
+     "photo": "att-1",
+     "display": "full"
+    },
+    "botRevision": 4,
+    "botCreate": {
+     "by": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+     "id": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a10",
+     "subject": "[]"
+    },
+    "permissions": {
+     "demo": "fullAccess"
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": true,
+    "hidden": false
+   },
+   "row": {
+    "id": "bot-quiet-full",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "state": "idle",
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "outcome": 0,
+    "seen": 0,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "shape": "orbital-pebble",
+     "color": "original",
+     "display": "full"
+    },
+    "waiting": false,
+    "pinned": true
+   }
+  },
+  {
+   "name": "bot-remoto: a response view this builder does not know is not carried",
+   "from": {
+    "id": "bot-quiet-odd",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "model": "",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "description": "Tiene in ordine",
+     "shape": "orbital-pebble",
+     "color": "original",
+     "photo": "att-1",
+     "display": "everything"
+    },
+    "botRevision": 4,
+    "botCreate": {
+     "by": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+     "id": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a10",
+     "subject": "[]"
+    },
+    "permissions": {
+     "demo": "fullAccess"
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": true,
+    "hidden": false
+   },
+   "row": {
+    "id": "bot-quiet-odd",
+    "title": "Archivista",
+    "cwd": "/Users/studio/Library/Application Support/Cadrega 3/bots/bot-quiet",
+    "provider": "demo",
+    "state": "idle",
+    "updatedAt": 1763400000000,
+    "createdAt": 1763300000000,
+    "readAt": 1763400000000,
+    "outcome": 0,
+    "seen": 0,
+    "bot": {
+     "name": "Archivista",
+     "label": "",
+     "shape": "orbital-pebble",
+     "color": "original"
+    },
+    "waiting": false,
+    "pinned": true
+   }
+  },
+  {
+   "name": "delivery 4: a Bot of the older engine, its face named as the engine knows it",
+   "from": {
+    "id": "bot-old",
+    "title": "Bloub",
+    "cwd": "/w/bots/bot-old",
+    "provider": "codex",
+    "model": "",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763000000000,
+    "bot": {
+     "name": "Bloub",
+     "label": "vecchio",
+     "description": "",
+     "shape": "hexagone",
+     "color": "bleu",
+     "photo": "",
+     "display": "messages"
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "bot-old",
+    "title": "Bloub",
+    "cwd": "/w/bots/bot-old",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763000000000,
+    "outcome": 0,
+    "seen": 0,
+    "bot": {
+     "name": "Bloub",
+     "label": "vecchio",
+     "shape": "hex",
+     "color": "blue",
+     "display": "messages"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "name": "a group of Bots, its last words by a member",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763550002000,
+    "createdAt": 1763540000000,
+    "id": "g-team",
+    "title": "Squadra",
+    "cwd": "/Users/studio/.cadrega/bots/team",
+    "projectless": true,
+    "group": {
+     "members": [
+      "b-ada",
+      "b-bob"
+     ],
+     "createdBy": "person",
+     "budget": 4
+    },
+    "preview": {
+     "text": "Fatto.",
+     "at": 1763550002000,
+     "author": "b-ada"
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "g-team",
+    "title": "Squadra",
+    "cwd": "/Users/studio/.cadrega/bots/team",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763550002000,
+    "createdAt": 1763540000000,
+    "outcome": 1,
+    "seen": 0,
+    "projectless": true,
+    "group": {
+     "members": [
+      "b-ada",
+      "b-bob"
+     ],
+     "createdBy": "person",
+     "budget": 4
+    },
+    "preview": {
+     "text": "Fatto.",
+     "at": 1763550002000,
+     "author": "b-ada"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "name": "projectless, in Recents",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "completed",
+    "runId": null,
+    "updatedAt": 1763549600000,
+    "createdAt": 1763540000000,
+    "id": "c-recent",
+    "title": "Una domanda veloce",
+    "cwd": "/Users/studio/.cadrega/chats/una-domanda",
+    "projectless": true,
+    "turnEndedAt": 1763549500000,
+    "readAt": 1763549600000
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-recent",
+    "title": "Una domanda veloce",
+    "cwd": "/Users/studio/.cadrega/chats/una-domanda",
+    "provider": "codex",
+    "state": "completed",
+    "updatedAt": 1763549600000,
+    "createdAt": 1763540000000,
+    "readAt": 1763549600000,
+    "turnEndedAt": 1763549500000,
+    "outcome": 1,
+    "seen": 1,
+    "projectless": true,
+    "waiting": false
+   }
+  },
+  {
+   "name": "waiting on its own approval",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "approval",
+    "runId": "run-9",
+    "updatedAt": 1763550003000,
+    "createdAt": 1763540000000,
+    "id": "c-approval",
+    "title": "Deploy in staging",
+    "cwd": "/Users/studio/infra"
+   },
+   "facts": {
+    "waiting": true,
+    "archived": false,
+    "pinned": false,
+    "hidden": false,
+    "turnStartedAt": 1763549000000,
+    "asked": {
+     "since": 1763549820000,
+     "permission": true
+    }
+   },
+   "row": {
+    "id": "c-approval",
+    "title": "Deploy in staging",
+    "cwd": "/Users/studio/infra",
+    "provider": "codex",
+    "state": "approval",
+    "updatedAt": 1763550003000,
+    "createdAt": 1763540000000,
+    "turnStartedAt": 1763549000000,
+    "outcome": 0,
+    "seen": 0,
+    "runId": "run-9",
+    "waiting": true,
+    "asked": {
+     "since": 1763549820000,
+     "permission": true
+    }
+   }
+  },
+  {
+   "name": "unread: its turn ended after the person read it",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "completed",
+    "runId": null,
+    "updatedAt": 1763550004000,
+    "createdAt": 1763540000000,
+    "id": "c-unread",
+    "title": "Test di carico",
+    "cwd": "/Users/studio/infra",
+    "turnEndedAt": 1763550004000,
+    "readAt": 1763540000000
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-unread",
+    "title": "Test di carico",
+    "cwd": "/Users/studio/infra",
+    "provider": "codex",
+    "state": "completed",
+    "updatedAt": 1763550004000,
+    "createdAt": 1763540000000,
+    "readAt": 1763540000000,
+    "turnEndedAt": 1763550004000,
+    "outcome": 1,
+    "seen": 0,
+    "waiting": false
+   }
+  },
+  {
+   "name": "a tree's first chat: its chats ask, the tree is full and over budget",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "completed",
+    "runId": null,
+    "updatedAt": 1763550005500,
+    "createdAt": 1763540000000,
+    "id": "c-root",
+    "title": "Rilascio 0.2",
+    "cwd": "/Users/studio/app",
+    "turnEndedAt": 1763550005000,
+    "readAt": 1763550005500,
+    "orchestraAsks": [
+     {
+      "chat": "c-child",
+      "at": 1763550004500,
+      "kind": "question",
+      "question": "Quale branch?",
+      "approval": "a-1",
+      "offered": true
+     },
+     {
+      "chat": "c-x",
+      "at": 1,
+      "kind": "other"
+     }
+    ],
+    "orchestraFull": {
+     "at": 1763550004000
+    },
+    "orchestraOver": {
+     "at": 1763550004100
+    },
+    "orchestraBudget": 25,
+    "scores": [
+     {
+      "id": "s1",
+      "title": "Piano",
+      "tasks": []
+     }
+    ]
+   },
+   "facts": {
+    "waiting": true,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-root",
+    "title": "Rilascio 0.2",
+    "cwd": "/Users/studio/app",
+    "provider": "codex",
+    "state": "completed",
+    "updatedAt": 1763550005500,
+    "createdAt": 1763540000000,
+    "readAt": 1763550005500,
+    "turnEndedAt": 1763550005000,
+    "outcome": 1,
+    "seen": 1,
+    "orchestraAsks": [
+     {
+      "chat": "c-child",
+      "at": 1763550004500,
+      "kind": "question"
+     }
+    ],
+    "orchestraFull": true,
+    "orchestraOver": true,
+    "waiting": true
+   }
+  },
+  {
+   "name": "a started chat under its starter only, in a turn",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "running",
+    "runId": "run-c",
+    "updatedAt": 1763550004600,
+    "createdAt": 1763540000000,
+    "id": "c-child",
+    "title": "Builder",
+    "cwd": "/Users/studio/app",
+    "orchestra": {
+     "parent": "c-root",
+     "root": "c-root",
+     "depth": 1,
+     "key": "builder",
+     "context": "prompt",
+     "live": {
+      "runId": "run-c",
+      "turnId": "t1",
+      "startedAt": 1,
+      "by": "starter"
+     },
+     "notes": [
+      {
+       "at": 1,
+       "text": "nota",
+       "urgent": false
+      }
+     ]
+    }
+   },
+   "facts": {
+    "waiting": true,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-child",
+    "title": "Builder",
+    "cwd": "/Users/studio/app",
+    "provider": "codex",
+    "state": "running",
+    "updatedAt": 1763550004600,
+    "createdAt": 1763540000000,
+    "outcome": 0,
+    "seen": 0,
+    "runId": "run-c",
+    "orchestra": {
+     "parent": "c-root",
+     "root": "c-root",
+     "depth": 1,
+     "live": true
+    },
+    "waiting": true
+   }
+  },
+  {
+   "name": "a started chat made a row, waiting for a place",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763550004700,
+    "createdAt": 1763540000000,
+    "id": "c-queued",
+    "title": "Revisore",
+    "cwd": "/Users/studio/app",
+    "orchestra": {
+     "parent": "c-root",
+     "root": "c-root",
+     "depth": 1,
+     "key": "review",
+     "context": "history",
+     "shown": true,
+     "pending": {
+      "text": "Rileggi il diff e dimmi cosa non va",
+      "at": 1
+     }
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-queued",
+    "title": "Revisore",
+    "cwd": "/Users/studio/app",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763550004700,
+    "createdAt": 1763540000000,
+    "outcome": 0,
+    "seen": 0,
+    "orchestra": {
+     "parent": "c-root",
+     "root": "c-root",
+     "depth": 1,
+     "shown": true,
+     "pending": true
+    },
+    "waiting": false
+   }
+  },
+  {
+   "name": "a started chat whose account needs the person",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "failed",
+    "runId": null,
+    "updatedAt": 1763550004800,
+    "createdAt": 1763540000000,
+    "id": "c-auth",
+    "title": "Traduttore",
+    "cwd": "/Users/studio/app",
+    "turnEndedAt": 1763550004800,
+    "orchestra": {
+     "parent": "c-root",
+     "root": "c-root",
+     "depth": 1,
+     "key": "tr",
+     "context": "prompt",
+     "report": {
+      "turnId": "t",
+      "runId": "r",
+      "status": "failed",
+      "startedAt": 1,
+      "at": 1763550004800,
+      "failure": {
+       "class": "auth",
+       "message": "token scaduto per mario@example.com",
+       "evidence": "x"
+      }
+     }
+    }
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-auth",
+    "title": "Traduttore",
+    "cwd": "/Users/studio/app",
+    "provider": "codex",
+    "state": "failed",
+    "updatedAt": 1763550004800,
+    "createdAt": 1763540000000,
+    "turnEndedAt": 1763550004800,
+    "outcome": 1,
+    "seen": 0,
+    "orchestra": {
+     "parent": "c-root",
+     "root": "c-root",
+     "depth": 1,
+     "report": {
+      "status": "failed",
+      "at": 1763550004800,
+      "failure": {
+       "class": "auth"
+      }
+     }
+    },
+    "waiting": false
+   }
+  },
+  {
+   "name": "its project hidden on its Computer",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763540000000,
+    "createdAt": 1763540000000,
+    "id": "c-hidden",
+    "title": "Bozza",
+    "cwd": "/Users/studio/scratch"
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": true
+   },
+   "row": {
+    "id": "c-hidden",
+    "title": "Bozza",
+    "cwd": "/Users/studio/scratch",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763540000000,
+    "createdAt": 1763540000000,
+    "outcome": 0,
+    "seen": 0,
+    "waiting": false,
+    "hidden": true
+   }
+  },
+  {
+   "name": "a title and a folder past their bounds, cut whole characters",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763530000000,
+    "createdAt": 1763540000000,
+    "id": "c-long",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀 e poi altro",
+    "cwd": "/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": {
+    "id": "c-long",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "cwd": "/ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "projectCwd": "/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1763530000000,
+    "createdAt": 1763540000000,
+    "outcome": 0,
+    "seen": 0,
+    "waiting": false
+   }
+  },
+  {
+   "name": "a Bot deleted softly is no row",
+   "from": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "state": "idle",
+    "runId": null,
+    "updatedAt": 1763550000000,
+    "createdAt": 1763540000000,
+    "id": "b-gone",
+    "title": "Gone",
+    "cwd": "/x",
+    "bot": {
+     "name": "Gone",
+     "label": ""
+    },
+    "botDeletedAt": 1763540000000
+   },
+   "facts": {
+    "waiting": false,
+    "archived": false,
+    "pinned": false,
+    "hidden": false
+   },
+   "row": null
+  }
+ ],
+ "invalid": [
+  {
+   "why": "a title past 200",
+   "row": {
+    "id": "c-ok",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false
+   }
+  },
+  {
+   "why": "a folder past 1024",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false
+   }
+  },
+  {
+   "why": "an id of another form",
+   "row": {
+    "id": "a/b",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false
+   }
+  },
+  {
+   "why": "no waiting",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1
+   }
+  },
+  {
+   "why": "no updatedAt",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "waiting": false
+   }
+  },
+  {
+   "why": "a time that is no number",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": "ieri",
+    "waiting": false
+   }
+  },
+  {
+   "why": "a Bot's name past 64",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "bot": {
+     "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+     "label": ""
+    }
+   }
+  },
+  {
+   "why": "a preview past 200",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "preview": {
+     "text": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+     "at": 1
+    }
+   }
+  },
+  {
+   "why": "an ask of an unknown kind",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "orchestraAsks": [
+     {
+      "chat": "c",
+      "at": 1,
+      "kind": "other"
+     }
+    ]
+   }
+  },
+  {
+   "why": "a pending that carries its words",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "orchestra": {
+     "parent": "p",
+     "root": "p",
+     "depth": 1,
+     "pending": {
+      "text": "segreto"
+     }
+    }
+   }
+  },
+  {
+   "why": "archived false (only true is said)",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "archived": false
+   }
+  },
+  {
+   "why": "pinned false (only true is said)",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "pinned": false
+   }
+  },
+  {
+   "why": "a turn's start that is no time",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": false,
+    "turnStartedAt": -1
+   }
+  },
+  {
+   "why": "an approval's time that is no time",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": true,
+    "asked": {
+     "since": "3m"
+    }
+   }
+  },
+  {
+   "why": "a question said as permission: false (only true says so)",
+   "row": {
+    "id": "c-ok",
+    "title": "T",
+    "cwd": "/w",
+    "provider": "codex",
+    "state": "idle",
+    "updatedAt": 1,
+    "waiting": true,
+    "asked": {
+     "permission": false
+    }
+   }
+  }
+ ]
+}

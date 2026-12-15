@@ -1,0 +1,1367 @@
+/* Settings › Computer (ComputerSettings.tsx, ComputerSheet.tsx, ComputerDrawing.tsx): «Questo
+   Mac» as a hero sheet, the other computers as tiles with the chosen one's detail under them,
+   the pairing sheet. No look of its own: Settings' tokens (--st-*) and the style's materials
+   (--s-*), each falling back to Settings' as every page does, so it reads in Flat and Fumé,
+   dark and light. The one colour not in the tokens is the green of `.st-status.is-on`, named
+   here once. */
+.st {
+  --cp-ok: #3fb26b;
+}
+
+.cp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.cp-title-mark,
+.cp-road {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-road {
+  stroke-width: 1.6;
+}
+.cp-unavailable .icon {
+  color: var(--st-faint);
+}
+.cp-notice.is-ok {
+  color: var(--st-text);
+}
+.cp-notice.is-warn > span {
+  color: var(--st-warn);
+}
+
+/* ── A computer's drawing: its screen says its state ─────────────────────── */
+.cp-mach {
+  flex: none;
+  display: inline-block;
+  overflow: visible;
+  color: var(--st-text);
+}
+.cp-mach.is-dim {
+  opacity: 0.55;
+}
+.cp-mach-o {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-mach-scr {
+  fill: currentColor;
+  opacity: 0;
+}
+.cp-mach-scr.is-on {
+  opacity: 0.16;
+}
+.cp-mach-scr.is-wait {
+  opacity: 0.1;
+  animation: cp-breathe 1.2s ease-in-out infinite;
+}
+.cp-mach-scr.is-warn {
+  fill: var(--st-warn);
+  opacity: 0.38;
+}
+.cp-mach-up {
+  stroke-width: 1.4;
+}
+.cp-mach-slash {
+  stroke: var(--st-danger);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.cp-mach-z {
+  fill: currentColor;
+  font: 700 5.2px/1 var(--font, system-ui);
+  opacity: 0.7;
+}
+.cp-mach-z.is-small {
+  font-size: 3.8px;
+}
+@keyframes cp-breathe {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.04;
+  }
+}
+
+/* ── La pianta della rete (ComputerPlan.tsx) ────────────────────────────── */
+.cp-hero.cp-plan {
+  container: cp-plan / inline-size;
+}
+.cp-hero .cp-stage {
+  position: absolute;
+  inset: 0;
+  --cp-left: 20px;
+  --cp-mac-top: 60px;
+  --cp-laptop: 172px;
+  --cp-name: 17px;
+  --cp-card-w: 180px;
+  --cp-card-gap: 10px;
+  --cp-right: 12px;
+  --cp-row: 64px;
+  --cp-row-gap: 16px;
+  --cp-mid: 142px;
+  --cp-art: 28px;
+  --cp-pad-l: 11px;
+  --cp-pad-r: 10px;
+  --cp-art-gap: 10px;
+  --cp-gate: 40px;
+  color: var(--hero-ink);
+}
+@container cp-plan (max-width: 790px) {
+  .cp-hero .cp-stage {
+    --cp-laptop: 150px;
+    --cp-name: 16px;
+    --cp-card-w: 174px;
+    --cp-pad-l: 10px;
+    --cp-pad-r: 9px;
+    --cp-art-gap: 9px;
+  }
+  .cp-hero .cp-plate .cp-long {
+    display: none;
+  }
+}
+@container cp-plan (max-width: 720px) {
+  /* Just before the sidebar folds to its rail the panel can be narrower than
+     the 684px plan. Fit the entire drawing, including its hit targets, together. */
+  .cp-hero .cp-stage {
+    min-width: 684px;
+    transform-origin: 0 42%;
+    scale: min(1, tan(atan2(100cqw, 684px)));
+    --cp-left: 18px;
+    --cp-mac-top: 62px;
+    --cp-laptop: 136px;
+    --cp-name: 15px;
+    --cp-card-w: 160px;
+    --cp-card-gap: 8px;
+    --cp-right: 12px;
+    --cp-art: 22px;
+    --cp-pad-l: 9px;
+    --cp-pad-r: 8px;
+    --cp-art-gap: 8px;
+    --cp-gate: 34px;
+    --cp-dot-gap: 4px;
+  }
+  .cp-hero .cp-reach {
+    height: 30px;
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+}
+/* La griglia di punti: passo 16, appena visibile, sfuma verso i bordi. */
+.cp-hero .st-mhero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(var(--hero-ink-rgb), 0.11) 0.75px, transparent 1.15px);
+  background-size: 16px 16px;
+  background-position: 6px 6px;
+  -webkit-mask-image: radial-gradient(130% 115% at 46% 42%, #000 40%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+  mask-image: radial-gradient(130% 115% at 46% 42%, #000 40%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+}
+body.synara-light .cp-hero .st-mhero-stage::before {
+  background-image: radial-gradient(circle, rgba(var(--hero-ink-rgb), 0.14) 0.75px, transparent 1.15px);
+}
+
+/* Le linee (SVG a tutta scena, sotto le schede). */
+.cp-hero .cp-wires {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cp-hero .cp-lane {
+  transition: opacity 0.28s var(--st-ease-out);
+}
+.cp-hero .cp-wire {
+  fill: none;
+  stroke: rgba(var(--hero-ink-rgb), 0.42);
+  stroke-width: 1.5;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  transition:
+    stroke 0.25s,
+    opacity 0.3s;
+}
+.cp-hero .cp-wire.is-double {
+  stroke-width: 4.6;
+}
+.cp-hero .cp-wire.is-dots {
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-dasharray: 0 5.4;
+}
+.cp-hero .cp-wire.is-quiet {
+  stroke: rgba(var(--hero-ink-rgb), 0.2);
+}
+.cp-hero .cp-wire.is-solid.is-quiet {
+  stroke-dasharray: 2.5 4;
+}
+.cp-hero .cp-wires.is-focus .cp-lane:not(.is-hot) {
+  opacity: 0.26;
+}
+.cp-hero .cp-lane.is-hot .cp-wire:not(.is-quiet) {
+  stroke: var(--st-accent);
+}
+.cp-hero .cp-lane.is-hot .cp-wire.is-quiet {
+  stroke: color-mix(in srgb, var(--st-accent) 55%, transparent);
+}
+/* L'impulso: un tratto d'accento che viaggia dal Mac verso la prima scheda viva della corsia. */
+.cp-hero .cp-pulse {
+  fill: none;
+  stroke: var(--st-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: var(--d) var(--g);
+  animation: cp-run var(--dur, 2.8s) linear infinite;
+}
+.cp-hero .cp-pulse.is-halo {
+  stroke-width: 7;
+  opacity: 0.2;
+}
+.cp-hero .cp-pulse.is-sweep {
+  stroke-width: 2.4;
+  animation-duration: 1.15s;
+}
+.cp-hero .cp-pulse.is-sweep.is-halo {
+  stroke-width: 6;
+  opacity: 0.16;
+}
+@keyframes cp-run {
+  from {
+    stroke-dashoffset: var(--from);
+  }
+  to {
+    stroke-dashoffset: var(--to);
+  }
+}
+/* Questo Mac: il protagonista, allineato al titolo. */
+.cp-hero .cp-mac {
+  position: absolute;
+  z-index: 2;
+  left: var(--cp-left);
+  top: var(--cp-mac-top);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.cp-hero .cp-mac-hit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--hero-ink);
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.cp-hero .cp-mac-hit:hover {
+  background: rgba(var(--hero-ink-rgb), 0.045);
+  box-shadow: 0 0 0 7px rgba(var(--hero-ink-rgb), 0.045);
+}
+.cp-hero .cp-mac-hit:focus-visible {
+  outline-offset: 6px;
+}
+.cp-hero .cp-mac-art {
+  display: block;
+  width: var(--cp-laptop);
+  margin-left: calc(var(--cp-laptop) * -1.5 / 172);
+}
+.cp-hero .cp-laptop {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.cp-hero .cp-laptop .cp-o {
+  fill: none;
+  stroke: rgba(var(--hero-ink-rgb), 0.9);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.cp-hero .cp-laptop .cp-o.is-thin {
+  stroke-width: 1.15;
+  stroke: rgba(var(--hero-ink-rgb), 0.6);
+}
+.cp-hero .cp-laptop .cp-cam {
+  fill: rgba(var(--hero-ink-rgb), 0.55);
+}
+.cp-hero .cp-laptop .cp-scr {
+  fill: rgba(var(--hero-ink-rgb), 0.025);
+  transition: fill 0.4s;
+}
+
+.cp-hero .cp-laptop .cp-scr.is-wait {
+  fill: color-mix(in srgb, var(--st-accent) 16%, transparent);
+  animation: cp-plan-breathe 1.6s ease-in-out infinite;
+}
+.cp-hero .cp-laptop .cp-scr.is-warn {
+  fill: color-mix(in srgb, var(--st-warn) 22%, transparent);
+}
+.cp-hero .cp-laptop .g1 {
+  stop-color: var(--st-accent);
+  stop-opacity: 0.3;
+}
+.cp-hero .cp-laptop .g2 {
+  stop-color: var(--st-accent);
+  stop-opacity: 0.1;
+}
+.cp-hero .cp-laptop .u1 {
+  fill: rgba(var(--hero-ink-rgb), 0.1);
+}
+.cp-hero .cp-laptop .u2 {
+  fill: rgba(var(--hero-ink-rgb), 0.26);
+}
+.cp-hero .cp-laptop .u3 {
+  fill: color-mix(in srgb, var(--st-accent) 45%, transparent);
+}
+.cp-hero .cp-laptop .u4 {
+  fill: rgba(var(--hero-ink-rgb), 0.15);
+}
+.cp-hero .cp-laptop .u5 {
+  fill: none;
+  stroke: rgba(var(--hero-ink-rgb), 0.32);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cp-hero .cp-laptop .u6 {
+  fill: var(--st-accent);
+}
+.cp-hero .cp-laptop .cp-zz {
+  fill: rgba(var(--hero-ink-rgb), 0.6);
+  font-family: var(--font);
+  font-weight: 700;
+}
+@keyframes cp-plan-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.cp-hero .cp-mac-name {
+  margin-top: 11px;
+  color: var(--st-text);
+  font-size: var(--cp-name);
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.cp-hero .cp-mac-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.cp-hero .cp-mac-sub b {
+  color: var(--st-soft);
+  font-weight: 500;
+}
+.cp-hero .cp-reach {
+  margin-top: 12px;
+}
+.cp-hero .cp-reach > span {
+  color: var(--st-soft);
+}
+
+/* I segni di stato (puntino): acceso d'accento, in attesa caldo, spento vuoto. */
+.cp-hero .cp-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--st-faint);
+}
+.cp-hero .cp-dot.is-on {
+  background: var(--st-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-accent) 20%, transparent);
+}
+.cp-hero .cp-dot.is-wait {
+  background: var(--st-warn);
+  animation: cp-plan-breathe 1.1s ease-in-out infinite;
+}
+.cp-hero .cp-dot.is-warn {
+  background: var(--st-warn);
+}
+.cp-hero .cp-dot.is-off,
+.cp-hero .cp-dot.is-unknown {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.3px var(--st-faint);
+}
+.cp-hero .cp-dot.is-bad {
+  background: var(--st-danger);
+}
+
+/* Le targhette delle corsie e il varco del ponte: solidi, la linea entra ed esce dai loro bordi. */
+.cp-hero .cp-plate,
+.cp-hero .cp-gate,
+.cp-hero .cp-card {
+  background: var(--s-card-bg, var(--m-sheet-solid));
+  border: var(--s-card-border, 1px solid var(--st-line-strong));
+  box-shadow: var(--m-card-shadow);
+}
+.cp-hero .cp-plate {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  color: rgba(var(--hero-ink-rgb), 0.8);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    opacity 0.3s;
+}
+.cp-hero .cp-plate:hover {
+  color: var(--st-text);
+}
+.cp-hero .cp-plate.is-quiet {
+  color: var(--st-faint);
+}
+.cp-hero .cp-gate {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--cp-gate);
+  height: var(--cp-gate);
+  border-radius: 12px;
+  color: rgba(var(--hero-ink-rgb), 0.86);
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    opacity 0.3s;
+}
+.cp-hero .cp-gate.is-live {
+  color: var(--st-accent);
+}
+.cp-hero .cp-gate.is-warn {
+  color: var(--st-warn);
+}
+.cp-hero .cp-gate.is-quiet {
+  color: var(--st-faint);
+}
+.cp-hero .cp-gate-label {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  color: var(--st-faint);
+  font-size: 11.5px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.3s;
+}
+.cp-hero .cp-gate-label.is-warn {
+  color: var(--st-warn);
+}
+.cp-hero .cp-gate-label.is-hot:not(.is-warn) {
+  color: var(--st-muted);
+}
+.cp-hero .cp-stage.is-focus [data-lane]:is(.cp-plate, .cp-gate, .cp-gate-label):not(.is-hot) {
+  opacity: 0.4;
+}
+.cp-hero .cp-stage [data-lane].is-hot:is(.cp-plate, .cp-gate) {
+  border-color: color-mix(in srgb, var(--st-accent) 70%, transparent);
+  color: var(--st-accent);
+}
+
+/* Le schede dei dispositivi: tre righe di testo, il disegno del tipo, il segno dello schermo. */
+.cp-hero .cp-cards {
+  position: absolute;
+  z-index: 2;
+  right: var(--cp-right);
+  top: calc(var(--cp-mid) - 1.5 * var(--cp-row) - var(--cp-row-gap));
+  display: grid;
+  grid-template-columns: repeat(2, var(--cp-card-w));
+  grid-template-rows: repeat(3, var(--cp-row));
+  column-gap: var(--cp-card-gap);
+  row-gap: var(--cp-row-gap);
+}
+.cp-hero .cp-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--cp-art-gap);
+  min-width: 0;
+  padding: 0 var(--cp-pad-r) 0 var(--cp-pad-l);
+  border-radius: 13px;
+  text-align: left;
+  color: var(--st-text);
+  transition:
+    border-color 0.2s,
+    opacity 0.3s,
+    transform 0.2s var(--st-ease-out),
+    background-color 0.2s;
+}
+.cp-hero .cp-card:hover {
+  transform: translateY(-1px);
+}
+.cp-hero .cp-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--st-accent) 72%, transparent);
+}
+.cp-hero .cp-stage.is-focus .cp-card:not(.is-lane-hot) {
+  opacity: 0.55;
+}
+.cp-hero .cp-card:focus-visible {
+  outline-offset: 2px;
+}
+.cp-hero .cp-card-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--cp-art);
+  height: var(--cp-art);
+  color: rgba(var(--hero-ink-rgb), 0.88);
+}
+.cp-hero .cp-card-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cp-hero .cp-card-name {
+  color: var(--st-text);
+  font-size: 13.5px;
+  line-height: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cp-hero .cp-card-state {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-dot-gap, 5px);
+  margin-top: 2px;
+  color: var(--st-soft);
+  font-size: clamp(11.5px, 1.6cqw, 12px);
+  line-height: 15px;
+  white-space: nowrap;
+}
+.cp-hero .cp-card-when {
+  color: var(--st-faint);
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.cp-hero .cp-card-screen {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  color: var(--st-muted);
+}
+.cp-hero .cp-card-screen.is-live {
+  color: var(--st-accent);
+}
+.cp-hero .cp-card.is-dim .cp-card-art {
+  opacity: 0.6;
+}
+.cp-hero .cp-card.is-add,
+.cp-hero .cp-card.is-more {
+  background: transparent;
+  border: 1px dashed var(--st-line-strong);
+  box-shadow: none;
+  color: var(--st-muted);
+}
+.cp-hero .cp-card.is-add:hover,
+.cp-hero .cp-card.is-more:hover,
+.cp-hero .cp-card.is-add:focus-visible {
+  border-color: color-mix(in srgb, var(--st-accent) 65%, transparent);
+  color: var(--st-text);
+}
+.cp-hero .cp-card.is-add .cp-card-art {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  color: var(--st-muted);
+}
+.cp-hero .cp-card.is-add .cp-card-name {
+  color: var(--st-soft);
+}
+.cp-hero .cp-card.is-add:disabled {
+  opacity: 0.5;
+  transform: none;
+}
+/* «Raggiungibile» spento: la pianta si spegne, le parole restano vere. */
+.cp-hero .cp-stage.is-off .cp-card:not(.is-add) {
+  opacity: 0.62;
+}
+.cp-hero .cp-stage.is-off .cp-plate {
+  color: var(--st-faint);
+}
+/* Il dock: la sintesi viva e i due comandi. */
+.cp-hero .st-mhero-dock {
+  gap: 10px;
+  padding: 8px 9px 8px 14px;
+}
+.cp-hero .st-mhero-dock .cp-road {
+  color: var(--st-muted);
+}
+.cp-hero .cp-sum {
+  min-width: 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-wrap: balance;
+}
+.cp-hero .cp-sum b {
+  color: var(--st-text);
+}
+.cp-hero .cp-sum .cp-sep {
+  color: var(--st-faint);
+  padding: 0 2px;
+}
+.cp-hero .st-mhero-dock .st-button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+@container cp-plan (max-width: 720px) {
+  .cp-hero .cp-sum .cp-long {
+    display: none;
+  }
+}
+.cp-hero .cp-card-art .cp-mach {
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.cp-hero .cp-mach-o {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+}
+.cp-hero .cp-mach-scr:is(.is-on, .is-wait) {
+  fill: var(--st-accent);
+  opacity: 0.26;
+}
+.cp-hero .cp-gate .icon {
+  width: 18px;
+  height: 18px;
+}
+.cp-hero .cp-gate-label span {
+  display: inline-block;
+}
+.cp-hero .cp-mac {
+  max-width: min(190px, calc(100% - 2 * var(--cp-card-w) - 216px));
+}
+@container cp-plan (width > 790px) {
+  .cp-hero .cp-mac {
+    max-width: min(190px, calc(100% - 620px));
+  }
+}
+.cp-hero .cp-mac-hit,
+.cp-hero .cp-mac-name {
+  max-width: 100%;
+}
+.cp-hero .cp-mac-name,
+.cp-hero .cp-card-name,
+.cp-hero .cp-card-when {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-hero .cp-mac-sub {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.cp-hero .cp-mac-sub b {
+  white-space: normal;
+}
+.cp-hero .cp-card:has(.cp-card-screen) .cp-card-name {
+  padding-right: 17px;
+  font-size: clamp(12.5px, 1.8cqw, 13.5px);
+}
+.cp-hero .cp-card[data-card="disabled"] .cp-card-name {
+  font-size: 12.5px;
+}
+.cp-hero .cp-stage[data-paused] *,
+.cp-hero:has(.cp-stage[data-paused]) .st-button.is-busy .icon {
+  animation-play-state: paused;
+}
+.cp-hero .st-button.is-busy .icon {
+  animation: cp-spin 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-hero .cp-pulse {
+    display: none;
+    animation: none;
+  }
+  .cp-hero .cp-card:hover {
+    transform: none;
+  }
+  .cp-hero .cp-stage * {
+    transition: none;
+  }
+  .cp-hero .cp-laptop .cp-scr.is-wait,
+  .cp-hero .cp-dot.is-wait,
+  .cp-hero .st-button.is-busy .icon {
+    animation: none;
+  }
+}
+
+.st-group + [data-setting="computer-visitors"],
+[data-setting="computer-visitors"] + .st-group {
+  margin-top: 26px;
+}
+.cp-name-field {
+  width: 240px;
+  max-width: 100%;
+}
+.cp-bridge-field {
+  flex: 1 1 280px;
+  min-width: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+}
+
+/* Who may come in: one line each, under the line that pairs another. */
+.cp-visitors {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 10px 6px;
+}
+.cp-visitors.is-off {
+  opacity: 0.6;
+}
+.cp-visitor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding-left: 14px;
+  border-left: 1px solid var(--s-divider-color, var(--st-line));
+}
+.cp-visitor-block {
+  display: flex;
+  flex-direction: column;
+}
+.cp-visitor-screen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 0 6px 44px;
+  border-left: 1px solid var(--s-divider-color, var(--st-line));
+}
+.cp-visitor-screen-label {
+  color: var(--st-muted);
+  font-size: 13.5px;
+}
+.cp-screen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  /* Under the detail's head, aligned with its facts (.cp-facts). */
+  padding: 0 16px 10px 58px;
+}
+.cp-tile-screen {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--st-accent, currentColor);
+}
+.cp-visitor-name {
+  flex: none;
+  color: var(--st-text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.cp-visitor-meta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-visitors-empty {
+  margin: 0;
+  padding: 4px 0 6px 14px;
+  border-left: 1px solid var(--s-divider-color, var(--st-line));
+  color: var(--st-faint);
+  font-size: 14px;
+}
+
+/* ── «Altri computer»: tiles ─────────────────────────────────────────────── */
+.cp-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 12px;
+}
+.cp-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--st-text);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.cp-tile:hover {
+  background: var(--st-hover);
+}
+.cp-tile.is-selected {
+  border: var(--s-card-border, 1px solid var(--st-line-strong));
+  background: var(--s-card-bg, var(--st-select));
+  box-shadow: var(--s-card-shadow, none);
+}
+.cp-tile-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--s-frame-bg, var(--st-fill));
+  color: var(--st-muted);
+}
+.cp-tile-art .cp-road {
+  position: absolute;
+  right: 9px;
+  bottom: 7px;
+  color: var(--st-muted);
+}
+.cp-tile-open {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--st-accent);
+}
+.cp-tile-name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-tile-fact {
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+.cp-tile-fact.is-warn,
+.cp-fact dd.is-warn {
+  color: var(--st-warn);
+}
+.cp-tile-fact.is-bad,
+.cp-fact dd.is-bad {
+  color: var(--st-danger);
+}
+/* A tile the sidebar hides: its «Mostra» in the room its foot leaves, beside the tile's own button (a button holds no other). */
+.cp-tile-slot {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.cp-tile.is-hidden {
+  padding-bottom: 50px;
+}
+.cp-tile-show {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.cp-tile.is-add .cp-tile-art {
+  border: 1.5px dashed var(--st-line-strong);
+  background: none;
+  color: var(--st-faint);
+}
+.cp-tile.is-add .cp-tile-art .icon {
+  width: 22px;
+  height: 22px;
+}
+.cp-tile.is-add .cp-tile-name,
+.cp-tile.is-add .cp-tile-fact {
+  color: var(--st-faint);
+}
+
+/* The chosen tile: its facts, each on its line, and its actions. */
+.cp-detail {
+  margin-top: 12px;
+}
+.cp-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 10px 16px;
+}
+.cp-detail-name {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.cp-detail-name small {
+  color: var(--st-faint);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.cp-detail-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.cp-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin: 0;
+  padding: 10px 16px 14px 58px;
+  border-top: 1px solid var(--s-divider-color, var(--st-line));
+}
+.cp-fact {
+  min-width: 0;
+}
+.cp-fact dt {
+  color: var(--st-faint);
+  font-size: 12px;
+  line-height: 16px;
+}
+.cp-fact dd {
+  margin: 0;
+  color: var(--st-soft);
+  font-size: 14px;
+  line-height: 19px;
+}
+.cp-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 4px 0;
+  color: var(--st-faint);
+  font-size: 13px;
+  line-height: 18px;
+}
+.cp-foot .icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+@media (max-width: 720px) {
+  .cp-facts {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 16px;
+  }
+  .cp-screen {
+    padding-left: 16px;
+  }
+}
+
+/* ── The pairing sheet ───────────────────────────────────────────────────── */
+.cp-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(526px, 100%);
+  outline: none;
+  background: var(--s-panel-bg, var(--st-dialog));
+}
+.cp-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cp-sheet h2 {
+  margin: 0;
+}
+.cp-sheet .st-dialog-actions {
+  margin-top: 6px;
+}
+.cp-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--st-faint);
+  font-size: 12px;
+}
+.cp-steps i {
+  width: 18px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--st-line-strong);
+}
+.cp-steps i.is-on {
+  background: var(--st-accent);
+}
+.cp-steps span {
+  margin-left: 4px;
+}
+.cp-sheet-body {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.cp-sheet-body.is-bad {
+  color: var(--st-danger);
+}
+.cp-sheet-hint {
+  margin: 0;
+  color: var(--st-faint);
+  font-size: 13px;
+  line-height: 18px;
+}
+.cp-sheet-hint.is-bad {
+  color: var(--st-danger);
+}
+.cp-sheet-said {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.cp-sheet-said.is-yes {
+  color: var(--st-text);
+}
+.cp-sheet-said.is-no {
+  color: var(--st-danger);
+}
+.cp-exact {
+  color: var(--st-text);
+}
+.cp-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 0 2px;
+}
+.cp-code-char {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 42px;
+  border: var(--s-field-border, 1px solid var(--st-line));
+  border-radius: 8px;
+  background: var(--s-field-bg, var(--st-fill));
+  box-shadow: var(--s-field-shadow, none);
+  font: 600 21px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.cp-code-dash {
+  width: 10px;
+  color: var(--st-faint);
+  text-align: center;
+}
+.st-input.cp-code-input {
+  height: 46px;
+  border: var(--s-field-border, 1px solid var(--st-line-strong));
+  border-radius: 12px;
+  background: var(--s-field-bg, var(--st-field));
+  box-shadow: var(--s-field-shadow, none);
+  font: 600 19px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.st-input.cp-code-input::placeholder {
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.st-input.cp-code-input.is-bad {
+  box-shadow: inset 0 0 0 1.5px var(--st-danger);
+}
+.st-input.cp-name-input {
+  border: var(--s-field-border, 1px solid var(--st-line-strong));
+  border-radius: 12px;
+  background: var(--s-field-bg, var(--st-field));
+  box-shadow: var(--s-field-shadow, none);
+  font-size: 16px;
+  font-weight: 500;
+}
+.cp-sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.cp-timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.cp-timer-bar {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--st-off);
+}
+.cp-timer-bar b {
+  display: block;
+  height: 100%;
+  background: var(--st-text);
+  opacity: 0.55;
+  transition: width 1s linear;
+}
+.cp-words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.cp-word {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  border: var(--s-field-border, 1px solid var(--st-line));
+  border-radius: 12px;
+  background: var(--s-field-bg, var(--st-fill));
+  box-shadow: var(--s-field-shadow, none);
+  color: var(--st-text);
+  font-size: 16.5px;
+  font-weight: 600;
+}
+button.cp-word {
+  cursor: pointer;
+}
+button.cp-word[aria-disabled="true"] {
+  cursor: default;
+}
+.cp-word small {
+  color: var(--st-faint);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.cp-word.is-next {
+  box-shadow: inset 0 0 0 1.5px var(--st-line-strong);
+}
+.cp-word.is-ticked {
+  box-shadow: inset 0 0 0 1.5px var(--cp-ok);
+}
+.st .cp-word-tick.icon {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  color: var(--cp-ok);
+}
+.cp-wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.cp-spin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--st-line-strong);
+  border-top-color: var(--st-text);
+  border-radius: 50%;
+  animation: cp-spin 0.9s linear infinite;
+}
+@keyframes cp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cp-end {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 0;
+}
+.cp-end-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cp-end-copy .cp-sheet-body {
+  color: var(--st-text);
+}
+.cp-end-copy .cp-sheet-body.is-bad {
+  color: var(--st-danger);
+}
+.cp-end-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.cp-end-mark.is-ok {
+  background: color-mix(in srgb, var(--cp-ok) 14%, transparent);
+  color: var(--cp-ok);
+}
+.cp-end-mark.is-no {
+  background: color-mix(in srgb, var(--st-danger) 14%, transparent);
+  color: var(--st-danger);
+}
+.cp-end-mark.is-again {
+  background: color-mix(in srgb, var(--st-warn) 16%, transparent);
+  color: var(--st-warn);
+}
+.cp-dialog-alert {
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-spin,
+  .cp-mach-scr.is-wait {
+    animation: none;
+  }
+}
+
+/* «Progetti per gli altri computer»: the clone destination's path, the owners' field. */
+.cp-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary, #7c7c7c);
+  font-size: 13px;
+}
+.cp-owners-field {
+  min-width: 180px;
+  flex: 1;
+}
+
+/* Delivery 4 (A4): «Lavori da altri Computer» two-state control — wraps cleanly at narrowest Settings width */
+.cp-jobs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.cp-jobs-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cp-jobs-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--st-line, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--st-text, var(--text));
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.cp-jobs-option:hover:not(:disabled) {
+  background: var(--st-hover, rgba(255, 255, 255, 0.04));
+}
+.cp-jobs-option.is-selected {
+  border-color: var(--st-accent, #1884fc);
+  background: color-mix(in srgb, var(--st-accent, #1884fc) 8%, transparent);
+}
+.cp-jobs-option:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.cp-jobs-option-dot {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--st-muted, rgba(255, 255, 255, 0.4));
+  position: relative;
+}
+.cp-jobs-option.is-selected .cp-jobs-option-dot {
+  border-color: var(--st-accent, #1884fc);
+}
+.cp-jobs-option.is-selected .cp-jobs-option-dot::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--st-accent, #1884fc);
+}
+.cp-jobs-option-label {
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 18px;
+  min-width: 0;
+  flex: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cp-jobs-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--st-muted, rgba(255, 255, 255, 0.65));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

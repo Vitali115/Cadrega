@@ -1,0 +1,488 @@
+/* My apps: a row per app, with what it brings said in small facts. */
+.ap-row {
+  display: grid;
+  gap: 6px;
+}
+.ap-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.ap-chip {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--st-fill);
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.ap-agent,
+.ap-need,
+.ap-cost {
+  color: var(--st-faint);
+  font-size: 12.5px;
+}
+.ap-providers {
+  display: inline-flex;
+  gap: 2px;
+}
+.ap-provider {
+  width: 19px;
+  border-radius: 5px;
+  background: var(--st-fill);
+  color: var(--st-faint);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.ap-provider:not(.is-on) {
+  opacity: 0.35;
+}
+.ap-managed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-total {
+  color: var(--st-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ap-note {
+  margin: 0 0 14px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.ap-note.is-warn {
+  color: #e0904f;
+}
+.ap-git {
+  width: 230px;
+}
+.ap-skill-list {
+  max-height: 180px;
+  overflow: auto;
+}
+.ap-request {
+  height: auto;
+  padding-block: 7px;
+  resize: vertical;
+}
+.ap-search {
+  grid-column: 1 / -1;
+}
+.ap-found {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 8px;
+}
+.ap-found .ap-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.ap-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--st-fill);
+  color: var(--st-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ap-tile:hover:not(:disabled) {
+  background: var(--st-fill-hover);
+}
+.ap-tile:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.ap-tile-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #4f5d75;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ap-tile-copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.ap-tile-copy span,
+.ap-tile-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-tile-copy small {
+  color: var(--st-faint);
+  font-size: 12px;
+}
+.ap-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  /* The row's own inset, less what a ghost button adds around its words. */
+  padding: 0 18px 8px 7px;
+}
+.ap-kept {
+  align-items: center;
+}
+.ap-kept .ap-note {
+  margin: 0 4px 0 11px;
+}
+.ap-peers {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 18px 10px;
+}
+.ap-peers .ap-note {
+  flex: 1;
+  margin: 0;
+}
+.ap-problems {
+  margin: 0 0 8px;
+}
+.ap-preview {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 12px;
+  font-size: 13.5px;
+}
+.ap-preview h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ap-preview ul {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--st-muted);
+}
+.ap-preview strong {
+  color: var(--st-text);
+  font-weight: 600;
+}
+.ap-preview .ap-note {
+  margin: 0;
+}
+.ap-address {
+  margin: 0 0 4px;
+  color: var(--st-muted);
+  overflow-wrap: anywhere;
+}
+.ap-address code {
+  font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ap-address em {
+  color: #e0904f;
+  font-style: normal;
+}
+
+/* Connect e App. The pocket and all the fan's layers are a single way into the Wallet. */
+.cn-hero .st-mhero-controls {
+  gap: 7px;
+}
+.cn-hero .st-mhero-pill {
+  gap: 4px;
+  padding-inline: 9px;
+  font-size: 12.5px;
+}
+.cn-hero .st-mhero-pill:hover {
+  border-color: var(--st-accent);
+}
+.cn-stage {
+  position: absolute;
+  inset: 12px 24px 14px 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+}
+.cn-wallet {
+  position: relative;
+  min-width: 0;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.cn-fan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cn-preview,
+.cn-tile {
+  background: linear-gradient(158deg, color-mix(in srgb, var(--cn-tint) 78%, white), var(--cn-tint) 46%, color-mix(in srgb, var(--cn-tint) 78%, black));
+  color: var(--cn-ink);
+  box-shadow: inset 0 1px 0 #ffffff36, 0 0 0 0.5px #0005;
+}
+.cn-preview {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12px + 25px * var(--cn-layer));
+  width: min(188px, 85%);
+  height: 118px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 #ffffff36, 0 0 0 0.5px #0005, 0 -6px 18px -6px #0006;
+  text-align: left;
+  font-size: 13px;
+  transform-origin: 50% 100%;
+  transform: translateX(calc(-50% + (1 - var(--cn-layer)) * 5px)) rotate(calc((var(--cn-layer) - 1) * 1deg));
+  transition: transform 0.4s var(--st-ease-out);
+}
+.cn-wallet:is(:hover, :focus-visible) .cn-preview {
+  transform: translate(calc(-50% + (1 - var(--cn-layer)) * 13px), -5px) rotate(calc((var(--cn-layer) - 1) * 2.5deg));
+}
+.cn-preview.is-dim {
+  filter: saturate(0.65) brightness(0.9);
+}
+.cn-preview.is-add {
+  background: rgba(var(--hero-ink-rgb), 0.04);
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  color: var(--st-muted);
+}
+.cn-preview b,
+.cn-pocket b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.cn-preview b > span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cn-preview small {
+  padding: 0 6px;
+  border-radius: 20px;
+  color: #141414;
+  background: #fffffff0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.cn-preview > span {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.cn-pocket {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  padding-top: 10px;
+  height: 74px;
+  width: min(100%, 264px);
+  border-radius: 10px 10px 16px 16px;
+  background: linear-gradient(rgba(var(--hero-ink-rgb), 0.075), rgba(var(--hero-ink-rgb), 0.04)), var(--m-page);
+  box-shadow: inset 0 0 0 1px var(--st-line-strong), inset 0 1px rgba(var(--hero-ink-rgb), 0.12), 0 -10px 22px -12px #0008;
+  color: var(--st-soft);
+  font-size: 13px;
+}
+.cn-pocket small {
+  color: var(--st-muted);
+  font-size: 11px;
+}
+.cn-pocket::before,
+.cn-pocket::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(var(--hero-ink-rgb), 0.15);
+  border-radius: 7px 7px 12px 12px;
+}
+.cn-pocket::after {
+  inset: 0 auto auto 50%;
+  width: 58px;
+  height: 14px;
+  margin-left: -29px;
+  border: 0;
+  border-radius: 0 0 30px 30px;
+  background: rgba(var(--hero-ink-rgb), 0.06);
+}
+.cn-included {
+  align-self: center;
+  text-align: left;
+  font-size: 12px;
+  color: var(--st-muted);
+}
+.cn-included > div {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  gap: 6px;
+  margin-top: 9px;
+}
+.cn-included div button {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-ink-rgb), 0.12);
+  color: var(--st-soft);
+}
+.cn-included button.is-off {
+  opacity: 0.55;
+}
+.cn-included button:hover,
+.cn-wallet:hover .cn-pocket b {
+  color: var(--st-accent);
+}
+/* An app's own picture (ConnectAppsSettings.tsx `AppArt`): it brings its squircle and its rim, so
+   what holds it draws neither a ring nor a ground, only the picture at the squircle's radius. An
+   app switched off is grey, as in the Store. With no picture the glyph stays as it was. */
+.cn-included div button > img,
+.cn-tile.is-app > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 22.27%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+.cn-included div button:has(> img) {
+  box-shadow: none;
+  transition: transform 0.18s var(--st-ease-out);
+}
+.cn-included div button:has(> img) > img {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+.cn-included div button:has(> img):hover {
+  transform: scale(1.08);
+}
+.cn-included button.is-off:has(> img) {
+  filter: grayscale(1);
+}
+.cn-tile {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cn-tile.is-app {
+  background: color-mix(in srgb, var(--cn-tint) 15%, transparent);
+  color: color-mix(in srgb, var(--cn-tint) 74%, var(--st-text));
+  box-shadow: none;
+}
+.cn-tile.is-app:has(> img) {
+  border-radius: 22.27%;
+  background: none;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.14);
+}
+.cn-tile.is-app.is-off:has(> img) {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.st-mhero.cn-hero .st-mhero-stage {
+  min-height: 240px;
+}
+/* The Wallet, in the panel's place (ConnectAppsSettings.tsx): it has the whole pane (settings.css
+   `.st-panel.is-full`) and lays itself out in it (store.css `.wz`). It comes from the right, as a
+   view does (`.st-sub`); on the way out it is drawn over the page for a moment and goes back where
+   it came from, as the page comes in from the left (`.st-back`). Only ever moved sideways: the
+   deck measures itself on the screen, and a card must stay on its tile as the view moves. */
+.cn-wallet-view {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  outline: none;
+}
+.cn-wallet-view:focus-visible {
+  outline: none;
+}
+.cn-wallet-view > .st-sub-head {
+  flex: none;
+  margin: 0;
+}
+.cn-wallet-view > .wz {
+  flex: 1;
+  height: auto;
+}
+.cn-wallet-view.is-leaving {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  animation: cn-wallet-out 0.19s var(--st-ease) both;
+}
+@keyframes cn-wallet-out {
+  to {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+/* The page under it: it has the pane's side margins itself, so what spans the panel in it (its
+   tabs' bar) reaches the edges without leaving it; out of sight while the Wallet is the view. */
+.cn-page {
+  margin-inline: calc(-1 * var(--st-pad));
+  padding-inline: var(--st-pad);
+}
+.cn-page[hidden] {
+  display: none;
+}
+.cn-store {
+  height: min(604px, calc(100dvh - 180px));
+  min-height: 340px;
+  border-radius: 16px;
+  border: 1px solid var(--st-line);
+  overflow: hidden;
+}
+.cn-store .ax-rail {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+}
+.cn-store .ax-nav {
+  flex-wrap: wrap;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.cn-store .ax-nav-i {
+  padding-inline: 6px;
+  gap: 4px;
+}
+.cn-store .ax-search {
+  width: 132px;
+}
+.cn-store .ax-scroll {
+  overscroll-behavior-y: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cn-preview,
+  .cn-included div button:has(> img) {
+    transition: none;
+  }
+  .cn-wallet-view.is-leaving {
+    display: none;
+  }
+}

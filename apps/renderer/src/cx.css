@@ -1,0 +1,430 @@
+/* Codex's menus, tooltips and dialogs, from the 2026-09-27 04.28.52 recording
+   (docs/workspace.md; Cadrega px = the 2× frame
+   × 0.476, Codex at 120 %). They open in one frame, with no fade: Codex's do. The
+   menus wear Cadrega's colours, the sidebar's hover cards': #1d1d1d in a 1 px
+   #303030 ring, rows lit #292929, #303030 hairlines. */
+.cx-menu {
+  position: fixed;
+  z-index: 300;
+  box-sizing: border-box;
+  min-width: 180px;
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  padding: 4.5px;
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,12px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 0 0 1px #303030,
+    0 0 0 1px rgba(255, 255, 255, 0.008) inset,
+    0 10px 28px rgba(0, 0, 0, 0.34)));
+  color: #fafbfa;
+  font: 15px/20px var(--font);
+  scrollbar-width: none;
+  user-select: none;
+  outline: none;
+  border: var(--s-menu-border,var(--s-panel-border,0));
+}
+.cx-menu::-webkit-scrollbar {
+  display: none;
+}
+/* Icons on a 20 px box starting 13.5 px from the sheet's edge, so the glyphs (14 to
+   16.5 px) begin at 16 and the text at 42, as in Codex's chat menu. */
+.cx-item {
+  display: flex;
+  align-items: center;
+  gap: 8.5px;
+  width: 100%;
+  height: 33px;
+  padding: 0 10px 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.cx-item:hover:not(:disabled),
+.cx-item:focus-visible,
+.cx-item.is-open,
+.cx-item.is-active {
+  background: #292929;
+  outline: none;
+}
+.cx-item:disabled {
+  color: rgba(250, 251, 250, 0.4);
+}
+.cx-item .cx-item-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 1.75;
+}
+.cx-item .cx-item-icon * {
+  stroke-width: 1.75;
+}
+/* The empty icon box of a row without an icon, in a menu that has icons. */
+.cx-item-slot {
+  display: block;
+}
+.cx-item-image {
+  width: 18px;
+  height: 18px;
+  margin: 0 1px;
+  flex: none;
+  border-radius: 4px;
+  object-fit: contain;
+}
+/* The "+" box's menu draws smaller glyphs, the text at 40. */
+.cx-menu.is-compact .cx-item {
+  padding-left: 10.5px;
+  gap: 8.8px;
+}
+.cx-menu.is-compact .cx-item .cx-item-icon {
+  width: 16px;
+  height: 16px;
+}
+.cx-menu.is-compact .cx-item .cx-item-icon * {
+  stroke-width: 1.8;
+}
+.cx-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-item-shortcut {
+  flex: none;
+  margin-left: 9.5px;
+  color: #9b9b9b;
+}
+.cx-item-check {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #459cff;
+}
+.cx-item-check .icon {
+  width: 16px;
+  height: 16px;
+}
+.cx-item:disabled .cx-item-shortcut {
+  color: rgba(155, 155, 155, 0.5);
+}
+.cx-item .cx-item-chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-left: 8px;
+  color: #7c7c7c;
+}
+.cx-sep {
+  height: 1px;
+  margin: 4.5px 9px;
+  background: var(--s-divider-color,#303030);
+  box-shadow: var(--s-divider-light,none);
+}
+.cx-heading {
+  display: flex;
+  align-items: center;
+  height: 33px;
+  padding: 0 11px;
+  color: #9b9b9b;
+}
+/* A menu of words only (the browser's "⋯"): the text starts where the icons would. */
+.cx-menu.is-plain .cx-item {
+  padding-left: 11.5px;
+}
+
+/* The zoom row of the browser's menu: − 100 % + and the reset. */
+.cx-zoom {
+  display: flex;
+  align-items: center;
+  height: 35px;
+  padding: 0 8px 0 11.5px;
+}
+.cx-zoom-label {
+  flex: 1;
+}
+.cx-zoom-control {
+  display: flex;
+  align-items: center;
+  height: 29.5px;
+  border: var(--s-button-border,1px solid #303030);
+  border-radius: var(--s-button-radius,8px);
+  background: var(--s-button-bg,#1d1d1d);
+  overflow: hidden;
+}
+.cx-zoom-control button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: #d8d8d8;
+  cursor: default;
+}
+.cx-zoom-control button:hover:not(:disabled) {
+  background: #292929;
+  color: #fafbfa;
+}
+.cx-zoom-control button:disabled {
+  color: #6c6c6c;
+}
+.cx-zoom-control .icon {
+  width: 13px;
+  height: 13px;
+}
+.cx-zoom-value {
+  width: 48.5px;
+  height: 100%;
+  border-inline: 1px solid #303030;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  color: #e8e8e8;
+}
+.cx-zoom-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  margin-left: 4.5px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #7c7c7c;
+  cursor: default;
+}
+.cx-zoom-reset:hover:not(:disabled) {
+  background: #292929;
+  color: #d8d8d8;
+}
+.cx-zoom-reset:disabled {
+  color: #555;
+}
+.cx-zoom-reset .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Tooltips (Tooltip.tsx): 34 px tall, 15 px text, the shortcut in a lighter chip;
+   long ones wrap at 363 px, centred. */
+.tip {
+  position: fixed;
+  z-index: 400;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+  max-width: 363px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: var(--s-panel-border,1px solid #323232);
+  border-radius: var(--s-panel-radius,9px);
+  background: var(--s-panel-bg,#282928);
+  color: #fafbfa;
+  font: 15px/20px var(--font);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: var(--s-panel-shadow,0 4px 14px rgba(0, 0, 0, 0.22));
+}
+.tip > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.tip kbd {
+  flex: none;
+  height: 20px;
+  margin-right: -8px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #575757;
+  color: #fafbfa;
+  font: 15px/20px var(--font);
+}
+
+/* Dialogs opened from the menus: rename, clear the browsing data. */
+.cx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.cx-dialog {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: var(--s-dialog-radius,var(--s-panel-radius,16px));
+  background: var(--s-dialog-bg,var(--s-panel-bg,#282928));
+  box-shadow: var(--s-dialog-shadow,var(--s-panel-shadow,0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    0 18px 48px rgba(0, 0, 0, 0.45)));
+  color: #fafbfa;
+  font: 15px/20px var(--font);
+  border: var(--s-dialog-border,var(--s-panel-border,0));
+}
+.cx-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cx-dialog p {
+  margin: 0 0 14px;
+  color: #b4b4b4;
+}
+.cx-dialog input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border: var(--s-field-border,1px solid #444444);
+  border-radius: var(--s-field-radius,9px);
+  background: var(--s-field-bg,#1e1f1e);
+  color: #fafbfa;
+  font: inherit;
+  outline: none;
+}
+.cx-dialog input[type="text"]:focus {
+  border-color: #6b6b6b;
+}
+.cx-dialog label.cx-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+}
+/* «Ricordamelo › Scegli…» and «Nota…» (LaterDialog.tsx): the chat named on one line; the day and
+   the time side by side, each with its name over it; what is wrong with one, said under them. */
+.cx-dialog .cx-later-chat {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-later-when {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cx-dialog label.cx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #b4b4b4;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cx-later-when + .cx-field,
+.cx-field-error + .cx-field {
+  margin-top: 12px;
+}
+.cx-dialog input[type="text"][aria-invalid="true"] {
+  border-color: #ff5f57;
+}
+.cx-dialog .cx-field-error {
+  margin: 8px 0 0;
+  color: #ff5f57;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cx-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.cx-dialog-actions button {
+  height: 32px;
+  padding: 0 14px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,9px);
+  background: var(--s-button-bg,#3a3a3a);
+  color: #fafbfa;
+  font: inherit;
+  cursor: default;
+}
+.cx-dialog-actions button:hover:not(:disabled) {
+  background: #454545;
+}
+.cx-dialog-actions button.is-primary {
+  background: #fafbfa;
+  color: #151515;
+}
+.cx-dialog-actions button.is-primary:hover:not(:disabled) {
+  background: #e4e4e4;
+}
+.cx-dialog-actions button:disabled {
+  opacity: 0.45;
+}
+
+/* Rows that carry a value (the loadout's Provider, Model, Effort; a colour's name):
+   the value in the shortcut's grey before the chevron. Marks and colour dots take
+   the icon's 20 px box. A switch for a setting that toggles from its row. */
+.cx-item-value {
+  flex: none;
+  max-width: 150px;
+  margin-left: 12px;
+  overflow: hidden;
+  color: #9b9b9b;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-item > .provider-mark {
+  width: 17px;
+  height: 17px;
+  margin: 0 1.5px;
+}
+.cx-dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0 2px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.cx-item .cx-check {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-left: 10px;
+  color: #d8d8d8;
+}
+.cx-note {
+  flex: none;
+  margin-left: 8px;
+  color: #7c7c7c;
+  font-size: 13px;
+}
+.cx-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 30px;
+  height: 18px;
+  flex: none;
+  margin-left: 10px;
+  padding: 2px;
+  border-radius: 10px;
+  background: #363636;
+}
+.cx-switch::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #212121;
+  transition: transform 0.16s;
+}
+.cx-switch.is-on {
+  background: #dfdfdf;
+}
+.cx-switch.is-on::after {
+  transform: translateX(12px);
+}

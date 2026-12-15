@@ -1,0 +1,495 @@
+/* Generated from the supplied search-glass.html; classes are prefixed to stay clear of the design baseline. */
+/*
+ * GLASS SEARCH — ricostruzione dal video fornito.
+ * Nessuna immagine simulata nel pannello: la sfocatura è del contenuto sottostante.
+ * Tutti i selettori del componente sono separati dal workspace dimostrativo.
+ */
+
+.glass-search {
+  /* 3456 × 2234 px nella registrazione; misure logiche stimate a scala 2×. */
+  --gs-width: 794px;
+  --gs-height: 646px;
+  --gs-radius: 16px;
+  --gs-offset-x: 3.5px;
+  --gs-offset-y: 17px;
+  --gs-tint: rgb(22 22 22 / 84%);
+  --gs-blur: 24px;
+  --gs-saturation: 1.05;
+  --gs-scrim: rgb(0 0 0 / 36%);
+  --gs-border: rgb(255 255 255 / 10%);
+  --gs-highlight: rgb(255 255 255 / 6%);
+  --gs-text: #b8b8b8;
+  --gs-text-active: #eeeeee;
+  --gs-muted: #919191;
+  --gs-match: #75b8ff;
+  --gs-font: var(--font);
+
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: min(var(--gs-width), calc(100vw - 32px));
+  height: min(var(--gs-height), calc(100dvh - 64px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  translate: var(--gs-offset-x) var(--gs-offset-y);
+  overflow: hidden;
+  color: var(--gs-text);
+  color-scheme: dark;
+  font-family: var(--gs-font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  text-align: left;
+
+  /* Fondo neutro: niente gradienti bianchi, texture o luminosità artificiale. */
+  background: var(--s-search-bg,var(--s-panel-bg,var(--gs-tint)));
+  -webkit-backdrop-filter: blur(var(--gs-blur)) saturate(var(--gs-saturation));
+  backdrop-filter: blur(var(--gs-blur)) saturate(var(--gs-saturation));
+  border: var(--s-search-border,var(--s-panel-border,1px solid var(--gs-border)));
+  border-radius: var(--s-search-radius,var(--s-panel-radius,var(--gs-radius)));
+  box-shadow: var(--s-search-shadow,var(--s-panel-shadow,0 20px 60px rgb(0 0 0 / 40%),
+    0 4px 12px rgb(0 0 0 / 24%),
+    inset 0 1px 2px rgb(255 255 255 / 2%)));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.glass-search[open] {
+  display: flex;
+  flex-direction: column;
+  animation: gs-appear 120ms ease-out both;
+}
+
+.glass-search::backdrop {
+  background: var(--gs-scrim, rgb(0 0 0 / 36%));
+  /* Volutamente nessun blur qui: il resto dell'interfaccia rimane nitido. */
+}
+
+.glass-search *,
+.glass-search *::before,
+.glass-search *::after {
+  box-sizing: border-box;
+}
+.glass-search [hidden] {
+  display: none !important;
+}
+
+.gs-input-wrap {
+  height: 54px;
+  min-height: 54px;
+  border-bottom: 1px solid rgb(255 255 255 / 2.2%);
+  padding: 0 18px;
+}
+
+.gs-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--gs-text-active);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: inherit;
+  caret-color: #d6d6d6;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.gs-input::placeholder {
+  color: #535353;
+  opacity: 1;
+}
+.gs-input::selection {
+  background: #355579;
+  color: #e8eef9;
+}
+
+.gs-filters {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 10px;
+  border-bottom: 1px solid transparent;
+}
+.glass-search.is-scrolled .gs-filters {
+  border-bottom-color: rgb(255 255 255 / 2%);
+}
+
+.gs-filter {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  margin: 0;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gs-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gs-filter[aria-selected="true"] {
+  background: var(--gs-highlight);
+  color: var(--gs-text-active);
+}
+.gs-filter:hover:not([aria-selected="true"]) {
+  background: rgb(255 255 255 / 3%);
+}
+.gs-filter:focus-visible {
+  outline: 1px solid #737373;
+  outline-offset: 2px;
+}
+
+.gs-panel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+}
+.gs-panel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Il thumb è sovrapposto: non sottrae larghezza alle righe. */
+.gs-scrollbar {
+  position: absolute;
+  z-index: 2;
+  width: 8px;
+  right: 1px;
+  top: 113px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 7%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+.glass-search.is-scrolling .gs-scrollbar {
+  opacity: 1;
+}
+
+.gs-results {
+  padding: 0 10px 12px;
+}
+.gs-group {
+  margin: 0;
+  padding: 0;
+}
+.gs-group + .gs-group {
+  margin-top: 15px;
+}
+.gs-group-label {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin: 0;
+  padding: 0 8px;
+  color: var(--gs-muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.gs-result {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38.5px;
+  min-height: 38.5px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--gs-text);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gs-result::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.75px 0;
+  border-radius: inherit;
+  background: transparent;
+}
+.gs-result[aria-selected="true"] {
+  color: var(--gs-text-active);
+}
+.gs-result[aria-selected="true"]::before {
+  background: var(--gs-highlight);
+}
+
+.gs-result-icon {
+  display: flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: #a0a0a0;
+}
+.gs-result-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.gs-result-icon .agent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #343434;
+}
+.gs-result[aria-selected="true"] .agent-dot {
+  background: #414141;
+}
+.gs-result-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gs-result-label {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+  line-height: 22px;
+}
+.gs-result-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-result-suffix {
+  margin-left: 5px;
+  color: var(--gs-muted);
+  font-size: 15px;
+}
+.gs-result-detail {
+  display: block;
+  overflow: hidden;
+  color: var(--gs-muted);
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gs-result.has-detail {
+  height: 62px;
+  min-height: 62px;
+}
+.gs-result-meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 16px;
+  padding-left: 0;
+  color: var(--gs-muted);
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.gs-result-time {
+  min-width: 32px;
+  text-align: right;
+}
+.gs-result mark {
+  padding: 0;
+  background: transparent;
+  color: var(--gs-match);
+  font: inherit;
+}
+
+.gs-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.glass-search kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 5%);
+  color: #adadad;
+  font-family: var(--gs-font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.gs-footer {
+  display: flex;
+  flex: 0 0 38px;
+  align-items: center;
+  gap: 20px;
+  min-height: 38px;
+  padding: 0 18px;
+  overflow: hidden;
+  border-top: 1px solid rgb(255 255 255 / 2.5%);
+  background: rgb(255 255 255 / 0.5%);
+  color: #606060;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  user-select: none;
+}
+.gs-footer > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.gs-footer-symbol {
+  font-size: 17px;
+}
+.gs-return-symbol {
+  font-size: 19px;
+  line-height: 14px;
+}
+.gs-footer-shortcut {
+  letter-spacing: -0.3px;
+}
+.gs-empty {
+  padding: 54px 18px;
+  text-align: center;
+  color: var(--gs-text);
+}
+.gs-empty p {
+  margin: 8px 0 0;
+  color: var(--gs-muted);
+  font-size: 14px;
+}
+
+.glass-search .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes gs-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.99) translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-search[open] {
+    animation: none;
+  }
+  .gs-scrollbar {
+    transition: none;
+  }
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass-search {
+    background: var(--s-search-bg,var(--s-panel-bg,#161616));
+  }
+}
+@media (max-width: 840px) {
+  .glass-search {
+    --gs-offset-x: 0px;
+  }
+}
+@media (max-width: 540px) {
+  .glass-search {
+    --gs-offset-y: 0px;
+    --gs-radius: 14px;
+    width: calc(100vw - 20px);
+    height: min(var(--gs-height), calc(100dvh - 32px));
+  }
+  .gs-input {
+    font-size: 17px;
+  }
+  .gs-input-wrap {
+    padding-inline: 14px;
+  }
+  .gs-filters {
+    padding-inline: 8px;
+    gap: 0;
+  }
+  .gs-filter {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .gs-result {
+    padding-inline: 10px;
+    gap: 9px;
+  }
+  .gs-result-meta {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .gs-result-time {
+    min-width: 25px;
+  }
+  .gs-result {
+    font-size: 14px;
+  }
+  .gs-result-suffix,
+  .gs-result-detail {
+    font-size: 13px;
+  }
+  .gs-result-project {
+    display: none;
+  }
+  .gs-footer {
+    padding-inline: 14px;
+    gap: 16px;
+    font-size: 12px;
+  }
+  .gs-footer .gs-filter-hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gs-footer-shortcut {
+    display: none;
+  }
+}
+@media (max-height: 740px) {
+  .glass-search {
+    --gs-offset-y: 0px;
+    height: calc(100dvh - 32px);
+  }
+}

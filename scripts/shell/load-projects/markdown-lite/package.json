@@ -1,0 +1,9 @@
+{
+  "name": "markdown-lite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.ts docs/esempio.md"
+  }
+}

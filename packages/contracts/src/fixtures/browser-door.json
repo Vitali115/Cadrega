@@ -1,0 +1,41 @@
+{
+  "note": "Delivery 3 (browser-door.ts over browser-remote.ts): what crosses from a window to the Computer that owns the pages; old and new sides.",
+  "commands": {
+    "browser.access": { "method": "browser.access" },
+    "browser.state": { "method": "browser.state", "conversationId": "c1" },
+    "browser.take": { "method": "browser.take", "conversationId": "c1", "pageId": "page-1", "pageLife": 1, "controlGeneration": 3 },
+    "browser.release": { "method": "browser.release", "conversationId": "c1", "pageId": "page-1", "pageLife": 1, "controlGeneration": 4 },
+    "browser.navigate": { "method": "browser.navigate", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 }, "url": "http://localhost:5173/admin" },
+    "browser.back": { "method": "browser.back", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 } },
+    "browser.forward": { "method": "browser.forward", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 } },
+    "browser.reload": { "method": "browser.reload", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 } },
+    "browser.close": { "method": "browser.close", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 } },
+    "browser.paste": { "method": "browser.paste", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 }, "text": "incollato" },
+    "browser.openServer": { "method": "browser.openServer", "conversationId": "c1", "resourceId": "process:4242:1732440000", "port": 5173, "requestId": "6a1f3c2e-8b7d-4e5f-9a0b-1c2d3e4f5a6b" },
+    "browser.clipboard": { "method": "browser.clipboard", "conversationId": "c1", "pageId": "page-1" }
+  },
+  "refused": {
+    "stateExtraField": { "method": "browser.state", "conversationId": "c1", "id": "tab-1" },
+    "navigateWithoutUrl": { "method": "browser.navigate", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4 } },
+    "backTargetExtra": { "method": "browser.back", "conversationId": "c1", "target": { "pageId": "page-1", "pageLife": 1, "document": 5, "geometry": 2, "controlGeneration": 4, "exposure": "x" } },
+    "openServerPortZero": { "method": "browser.openServer", "conversationId": "c1", "resourceId": "r", "port": 0, "requestId": "6a1f3c2e-8b7d-4e5f-9a0b-1c2d3e4f5a6b" },
+    "openServerWithUrl": { "method": "browser.openServer", "conversationId": "c1", "resourceId": "r", "port": 5173, "requestId": "6a1f3c2e-8b7d-4e5f-9a0b-1c2d3e4f5a6b", "url": "http://evil" },
+    "takeWithoutLife": { "method": "browser.take", "conversationId": "c1", "pageId": "page-1", "controlGeneration": 3 }
+  },
+  "state": {
+    "pageId": "page-1", "pageLife": 1, "conversationId": "c1", "url": "http://localhost:5173/", "title": "Vite", "document": 5, "geometry": 2,
+    "viewport": { "width": 1280, "height": 800, "scale": 2 }, "controlGeneration": 4,
+    "holder": { "kind": "remote", "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "window": "w-7c1" },
+    "held": null, "takenOver": false, "agentWaiting": true, "back": true, "forward": false, "loading": false
+  },
+  "access": { "allowed": false, "setOn": "Su Mac mini: Impostazioni › Computer › Browser da altri Computer" },
+  "refusal": { "error": "Su Mac mini il browser non è aperto agli altri computer: Impostazioni › Computer › Browser da altri Computer.", "browser": { "code": "off" } },
+  "open": {
+    "picture": { "mode": "picture", "stream": "0b7e2f1a-3c4d-4e5f-8a9b-0c1d2e3f4a5b", "conversationId": "c1", "pageId": "page-1", "pageLife": 1, "width": 1920, "height": 1200 },
+    "download": { "mode": "download", "stream": "1c8f3a2b-4d5e-4f60-9bac-1d2e3f4a5b6c", "conversationId": "c1", "pageId": "page-1", "downloadId": "d1" }
+  },
+  "resource": {
+    "old": { "id": "process:4242:1732440000", "conversationId": "c1", "kind": "server", "source": "agent", "title": "vite", "pid": 4242, "status": "running", "startedAt": 1732440000000, "ports": [5173] },
+    "new": { "id": "process:4242:1732440000", "conversationId": "c1", "kind": "server", "source": "agent", "title": "vite", "pid": 4242, "status": "running", "startedAt": 1732440000000, "ports": [5173], "startedBy": "agent", "listening": [{ "port": 5173, "since": 1732440002000 }] }
+  }
+}

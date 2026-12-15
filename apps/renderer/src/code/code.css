@@ -1,0 +1,209 @@
+/* Code surfaces (diffs, files, the file tree). Pierre draws inside shadow roots,
+   so the colours reach it as custom properties; the shadow-root rules are in
+   pierre.ts. Declared on body, where the light theme redefines --bg and friends,
+   and written with light-dark() so both themes read from one place: the
+   generated light theme does not see this file. */
+body {
+  --code-bg: var(--bg);
+  --code-font: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, monospace;
+  --code-number: var(--muted);
+  --code-rule: var(--border);
+  /* Codex's frames (video-review.md §5.2, §6), raw; light counterparts of the same hue. */
+  --code-addition: light-dark(#1a7f37, #009837);
+  --code-deletion: light-dark(#cf222e, #dc2824);
+  --code-modified: light-dark(#c4561f, #fc7941);
+  --code-separator: light-dark(#ededed, #232323);
+  --code-skeleton: light-dark(#ececeb, #1c1c1b);
+  --code-tree-file: var(--muted);
+  --code-tree-strong: var(--text);
+  --code-tree-chevron: light-dark(#8a8a8a, #777777);
+  --code-tree-hover: var(--tool-hover);
+  --code-tree-selected: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.065));
+  --code-tree-guide: light-dark(#e3e3e3, #262626);
+  --code-tree-ignored: var(--faint);
+  --code-tree-focus: var(--tool-edge);
+  --code-tree-scrollbar: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2));
+  --code-filter-bg: var(--tool-fill);
+  --code-filter-edge: var(--tool-edge);
+  /* The editor (video-files.md §2.9): current line, its number, the caret. */
+  --code-active-line: light-dark(#f2f2f2, #181818);
+  --code-active-number: light-dark(#0b5cc4, #8cbbfb);
+  --code-caret: light-dark(#0a64d6, #015dc5);
+}
+
+/* ── A code surface: the viewer, and the skeleton over it until it is coloured ── */
+.code-surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--code-bg);
+}
+.code-surface > .code-surface {
+  flex: 1 1 auto;
+  height: auto;
+}
+.code-surface > .code-view {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.code-surface.is-pending > .code-view {
+  visibility: hidden;
+}
+.code-skeleton {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--code-bg);
+  pointer-events: none;
+}
+.code-skeleton-body {
+  padding: 5px 0 0 20px;
+}
+/* Grey bars 16 px tall every 25 px, as long as lines of code tend to be. */
+.code-skeleton-bar {
+  height: 16px;
+  margin-bottom: 9px;
+  border-radius: 4px;
+  background: var(--code-skeleton);
+}
+
+/* ── File header (Codex: icon, dimmed folder, bright name, +n -m) ── */
+.code-file-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 16px 0 19px;
+  font: 15px/38px var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  background: var(--code-bg);
+}
+.code-file-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.code-file-path {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Long paths lose their start, never the file name. */
+.code-file-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  color: var(--muted);
+}
+.code-file-dir > bdi {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.code-file-base {
+  flex: none;
+}
+.code-file-prev {
+  color: var(--muted);
+}
+.code-file-counts {
+  display: flex;
+  gap: 6px;
+  /* Codex: 8 px from the name to «+n», not the header's 12 (video-review.md §5.3). */
+  margin-left: -4px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.code-file-counts .is-added {
+  color: var(--code-addition);
+}
+.code-file-counts .is-deleted {
+  color: var(--code-deletion);
+}
+.code-file-header .code-file-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── When the renderer fails: the patch as text ── */
+.code-raw {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 16px;
+  overflow: auto;
+  font: 13px/1.6 var(--code-font);
+  color: var(--text);
+  white-space: pre;
+  background: var(--code-bg);
+}
+.code-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  font: 14px/1.4 var(--font);
+  color: var(--muted);
+}
+.code-notice button {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* ── File tree ── */
+.code-tree {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.code-tree-filter {
+  position: relative;
+  flex: none;
+  margin: 10px 4.5px 3px 5px;
+}
+.code-tree-filter input {
+  width: 100%;
+  height: 31px;
+  padding: 0 10px 0 33px;
+  border: var(--s-field-border,1px solid var(--code-filter-edge));
+  border-radius: var(--s-field-radius,9px);
+  background: var(--s-field-bg,var(--code-filter-bg));
+  color: var(--text);
+  font: 15px/1 var(--font);
+  outline: none;
+}
+.code-tree-filter input::placeholder {
+  color: var(--muted);
+}
+.code-tree-filter input:focus {
+  border-color: var(--tool-edge);
+}
+.code-tree-filter svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 12.4px;
+  height: 12.4px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.code-tree-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.code-tree-host.is-hidden {
+  display: none;
+}
+.code-tree-empty {
+  padding: 14px 16px;
+  font: 14px/1.4 var(--font);
+  color: var(--muted);
+}

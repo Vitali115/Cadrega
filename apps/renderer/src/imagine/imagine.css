@@ -1,0 +1,1349 @@
+/* The Immagini page (ImaginePage.tsx). Measures are grok.com/imagine's, read from
+   its DOM on 2026-10-28 (menus r 16 with 32 px rows r 10, preview square r 16),
+   except the composer, which is the chat's in place, height and controls; colours
+   are the chat composer's (#1d1d1d, #303030 ring, #292929 hover), never Grok's warm
+   greys or its blue. */
+
+.ig-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* The home measures itself on this to put its composer where the new chat's is. */
+  container-type: size;
+  color: var(--text);
+}
+.ig-empty {
+  margin: auto;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ——— Home ——— */
+.ig-home {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* The composer's top where the new chat's is, so switching moves nothing. */
+  padding: calc(50cqh - 46.5px) 0 56px;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+.ig-home-column {
+  width: calc(100% - 100px);
+  max-width: 754px;
+  margin: 0 auto;
+}
+/* The new chat's composer, at every size: its width and its place (design.css, runtime.css). */
+@media (max-width: 1000px) {
+  .ig-home-column {
+    width: calc(100% - 48px);
+  }
+}
+@media (max-height: 650px) {
+  .ig-home {
+    padding-top: calc(50cqh - 49.5px);
+  }
+}
+.ig-heading {
+  margin: 0 0 32px;
+  text-align: center;
+  font-size: 24px;
+  line-height: 32.4px;
+  font-weight: 550;
+  letter-spacing: -0.48px;
+  color: var(--text);
+}
+.ig-masonry {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(var(--ig-columns), minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.ig-masonry-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ig-gallery-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: var(--s-card-border,0);
+  border-radius: var(--s-card-radius,16px);
+  overflow: hidden;
+  background: var(--s-card-bg,#1d1d1d);
+  cursor: pointer;
+}
+.ig-gallery-tile img,
+.ig-gallery-tile video,
+.ig-grid-tile img,
+.ig-grid-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ig-tile-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 12px 12px;
+  text-align: start;
+  color: #fff;
+  font-size: 14px;
+  line-height: 19px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.45));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ig-tile-caption span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ig-gallery-tile:hover .ig-tile-caption,
+.ig-gallery-tile:focus-visible .ig-tile-caption {
+  opacity: 1;
+}
+
+/* ——— The composer in Immagini mode: the chat's row, every control 30 px ——— */
+.chat-composer.is-imagine .composer-controls {
+  gap: 8px;
+}
+/* Our model picker's button, closed on the provider's logo alone. */
+.chat-composer.is-imagine .model-button[data-model-control] {
+  flex: none;
+  max-width: none;
+  height: 30px;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  border-radius: 15px;
+  background: var(--s-run-bg,var(--s-field-bg,#292929));
+  box-shadow: var(--s-run-shadow,var(--s-field-shadow,none));
+}
+/* Laid out, the model's pill holds the + whole: the + is the pill's left end. */
+.chat-composer.is-imagine.is-expanded .attachment-button {
+  position: relative;
+  z-index: 1;
+}
+.chat-composer.is-imagine.is-expanded .model-button[data-model-control] {
+  margin-left: -38px;
+  padding-left: 38px;
+}
+/* The picker's rows (model-picker.css) without the effort slider, on the
+   composer's own surface: #1d1d1d, #303030 ring, #292929 hover. */
+.ig-model-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 300px;
+  max-width: 380px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,16px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 0 0 1px #303030,
+    inset 0 0 0 1px #ffffff02,
+    0 10px 28px rgb(0 0 0 / 0.34)));
+  color: var(--text);
+  animation: ig-menu-in 0.15s ease;
+  border: var(--s-menu-border,var(--s-panel-border,0));
+}
+.ig-model-menu .mp-row {
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ig-model-menu .mp-row:hover:not(:disabled) {
+  background: #292929;
+}
+.ig-model-menu .mp-row[aria-checked="true"] {
+  background: none;
+}
+.ig-model-menu .mp-row:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.ig-model-menu .mp-row .icon {
+  color: #8c8c8c;
+}
+.ig-model-menu .mp-menu-caption {
+  color: #8c8c8c;
+  font-size: 13px;
+}
+.ig-model-menu .mp-rule {
+  background: #303030;
+}
+.ig-model-note {
+  overflow: hidden;
+  max-width: 150px;
+  color: #8c8c8c;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ig-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: none;
+}
+.ig-controls .ig-glyph {
+  width: 16px;
+  height: 16px;
+}
+.chat-composer.is-compact .ig-controls {
+  display: none;
+}
+.ig-segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--s-run-bg,var(--s-field-bg,#292929));
+  box-shadow: var(--s-run-shadow,var(--s-field-shadow,none));
+}
+.ig-segmented-pill {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--s-button-bg,#1d1d1d);
+  box-shadow: var(--s-button-shadow,0 1px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px #ffffff05);
+  transition:
+    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1),
+    width 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+.ig-segment {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #8c8c8c;
+  font: inherit;
+  font-size: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.1s ease-in-out;
+}
+.ig-segment:hover {
+  color: #cfcfcf;
+}
+.ig-segment.is-on {
+  color: var(--text);
+}
+.ig-segment .ig-dim {
+  color: #8c8c8c;
+}
+.ig-segment-label {
+  animation: ig-label-in 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes ig-label-in {
+  from {
+    opacity: 0;
+  }
+}
+/* One visual size with the composer's own glyphs (+ 13.3 px, measured). */
+.ig-glyph {
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.ig-glyph.is-tool {
+  width: 18px;
+  height: 18px;
+}
+.ig-glyph.is-small {
+  width: 16px;
+  height: 16px;
+}
+.ig-glyph svg,
+.ig-menu-check svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.ig-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 30px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(182, 182, 182);
+  font: inherit;
+  font-size: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+.ig-chip .ig-glyph,
+.ig-chip .ig-aspect-glyph {
+  color: #8c8c8c;
+}
+/* Narrow: the chat's smaller type, then only what cannot be read otherwise. */
+@container (max-width: 720px) {
+  .ig-segment,
+  .ig-chip {
+    font-size: 14px;
+  }
+}
+@container (max-width: 690px) {
+  .ig-segment-label,
+  .ig-chip .ig-glyph,
+  .ig-chip .ig-aspect-glyph {
+    display: none;
+  }
+}
+@container (max-width: 560px) {
+  .ig-segment {
+    padding: 0 7px;
+  }
+  .ig-segment .ig-dim {
+    display: none;
+  }
+}
+.ig-chip:hover,
+.ig-chip[data-state="open"] {
+  background: #292929;
+}
+.ig-aspect-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ig-aspect-glyph span {
+  border-radius: 2px;
+  background: currentColor;
+}
+.ig-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #8c8c8c;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s;
+}
+.ig-icon-button:hover:not(:disabled) {
+  background: #292929;
+  color: var(--text);
+}
+.ig-icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ig-icon-button .icon {
+  width: 18px;
+  height: 18px;
+}
+.ig-icon-button svg path,
+.ig-icon-button svg g {
+  transform-box: view-box;
+}
+.ig-wave,
+.ig-mute {
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ig-mute {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.ig-icon-button.is-muted .ig-wave {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.ig-icon-button.is-muted .ig-mute {
+  opacity: 1;
+  transform: none;
+}
+
+/* ——— Menus ——— */
+.ig-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 208px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,16px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 0 0 1px #303030,
+    inset 0 0 0 1px #ffffff02,
+    0 10px 28px rgb(0 0 0 / 0.34)));
+  color: var(--text);
+  letter-spacing: -0.154px;
+  animation: ig-menu-in 0.15s ease;
+  border: var(--s-menu-border,var(--s-panel-border,0));
+}
+.ig-menu[data-side="bottom"] {
+  animation-name: ig-menu-in-below;
+}
+@keyframes ig-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+}
+@keyframes ig-menu-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+}
+.ig-menu-list {
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  scrollbar-width: none;
+}
+.ig-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 3px 28px 3px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.ig-menu-item[data-highlighted] {
+  background: #292929;
+}
+.ig-menu-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ig-menu-ratio {
+  min-width: 32px;
+  text-align: center;
+}
+.ig-menu-name {
+  color: #8c8c8c;
+}
+.ig-menu-item[aria-checked="true"] .ig-menu-name {
+  color: var(--text);
+}
+.ig-menu-check {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  display: flex;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+}
+/* The preview: a square as tall as the menu, on its left, 8 px away. */
+.ig-preview {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 8px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--s-card-radius,16px);
+  background: var(--s-card-bg,#1d1d1d);
+  box-shadow: var(--s-card-shadow,0 0 0 1px #303030,
+    0 10px 28px rgb(0 0 0 / 0.34));
+  pointer-events: none;
+}
+.ig-preview-shape {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--text);
+  border-radius: 2px;
+  transition:
+    width 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    height 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ig-preview-shape.is-auto {
+  border-style: dashed;
+  opacity: 0.55;
+}
+.ig-preview-lines {
+  position: absolute;
+  pointer-events: none;
+}
+.ig-preview-lines.is-x {
+  inset: -1.5px -999px;
+  border-top: 1px solid #ffffff1a;
+  border-bottom: 1px solid #ffffff1a;
+}
+.ig-preview-lines.is-y {
+  inset: -999px -1.5px;
+  border-left: 1px solid #ffffff1a;
+  border-right: 1px solid #ffffff1a;
+}
+.ig-preview-name {
+  position: absolute;
+  inset: auto 0 10px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+/* ——— Results ——— */
+.ig-results {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ig-results-head,
+.ig-viewer-bar {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+.ig-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ig-back:hover {
+  background: #292929;
+}
+.ig-back .icon {
+  width: 18px;
+  height: 18px;
+}
+.ig-results-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 16px 200px;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+.ig-results-prompt,
+.ig-prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ig-results-prompt {
+  margin: 2px 0 12px;
+}
+.ig-prompt-chip {
+  display: inline-block;
+  max-width: min(640px, 100%);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,8px);
+  background: var(--s-button-bg,#1d1d1d);
+  color: #a8a8a8;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+.ig-prompt-chip.is-action {
+  flex: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.ig-prompt-chip.is-action:hover {
+  background: #292929;
+}
+.ig-text-button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ig-text-button:hover {
+  background: #292929;
+  color: var(--text);
+}
+.ig-error {
+  margin: 0 0 12px;
+  color: #d99a8f;
+  font-size: 14px;
+}
+.ig-error.is-soft {
+  color: var(--muted);
+}
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ig-columns), minmax(0, 1fr));
+  gap: 4px;
+}
+@media (max-width: 900px) {
+  .ig-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ig-grid-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: var(--s-card-border,0);
+  border-radius: var(--s-card-radius,4px);
+  overflow: hidden;
+  background: var(--s-card-bg,#191919);
+  cursor: pointer;
+}
+.ig-grid-tile.is-waiting {
+  cursor: default;
+}
+.ig-play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(8px);
+}
+.ig-play::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent #fff;
+}
+/* A place still coming: the card under the same twinkling layer as an edit. */
+.ig-grid-tile.is-waiting {
+  background: #1d1d1d;
+}
+.ig-grid-tile.is-waiting .ig-making {
+  background: none;
+  backdrop-filter: none;
+}
+.ig-arriving {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+.ig-arriving img,
+.ig-arriving video {
+  filter: blur(22px) saturate(1.25);
+  transform: scale(1.08);
+  transition:
+    filter 0.9s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ig-arriving.is-in img,
+.ig-arriving.is-in video {
+  filter: none;
+  transform: none;
+}
+.ig-floating-composer {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 5;
+  width: min(754px, calc(100% - 40px));
+  transform: translateX(-50%);
+}
+.ig-floating-composer .chat-composer {
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.34);
+}
+
+/* ——— Viewer ——— */
+.ig-viewer {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ig-viewer.has-panel {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.ig-viewer-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ig-bar-spacer {
+  flex: 1;
+}
+.ig-bar-group {
+  display: inline-flex;
+  gap: 2px;
+}
+.ig-zoom {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 3px;
+  border-radius: var(--s-button-radius,999px);
+  background: var(--s-button-bg,#1d1d1d);
+  box-shadow: var(--s-button-shadow,0 0 0 1px #303030);
+}
+.ig-zoom button {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ig-zoom button:hover {
+  background: #292929;
+}
+.ig-zoom .ig-zoom-value {
+  min-width: 52px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ig-stage-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  padding: 0 16px;
+}
+.ig-strip {
+  flex: none;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.ig-strip-item {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border: var(--s-card-border,0);
+  border-radius: var(--s-card-radius,6px);
+  overflow: hidden;
+  background: var(--s-card-bg,#1d1d1d);
+  box-shadow: var(--s-card-shadow,0 0 0 1px #303030);
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.15s, box-shadow 0.15s;
+}
+.ig-strip-item:hover,
+.ig-strip-item.is-current {
+  opacity: 1;
+}
+.ig-strip-item.is-current {
+  box-shadow: 0 0 0 2px var(--text);
+}
+.ig-strip-item img,
+.ig-strip-item video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ig-strip-item.is-waiting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  cursor: default;
+}
+.ig-spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.6px solid #343434;
+  border-top-color: #aaa;
+  border-radius: 50%;
+  animation: run-spin 1s linear infinite;
+}
+.ig-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ig-stage.is-zoomed {
+  cursor: grab;
+}
+.ig-stage.is-zoomed:active {
+  cursor: grabbing;
+}
+.ig-stage-media {
+  position: relative;
+  flex: none;
+  will-change: transform;
+}
+.ig-stage-content {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+/* An edit being made: the image washed out under a twinkling grid. */
+.ig-making {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.07);
+  backdrop-filter: blur(26px) brightness(1.12) saturate(0.92);
+  animation: ig-fade-in 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes ig-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.ig-making-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ig-making-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgb(24 24 24 / 0.6);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ig-viewer-foot {
+  flex: none;
+  width: min(680px, calc(100% - 40px));
+  margin: 10px auto 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ——— Panel ——— */
+.ig-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-left: 1px solid var(--border);
+  overflow: auto;
+}
+.ig-panel-title {
+  margin: 4px 4px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ig-panel-prompt {
+  margin: 0 4px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ig-panel-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0 4px;
+  font-size: 13px;
+}
+.ig-panel-meta dt {
+  color: var(--muted);
+}
+.ig-panel-meta dd {
+  margin: 0;
+}
+.ig-panel-spacer {
+  flex: 1;
+}
+.ig-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ig-action {
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+  height: 36px;
+  padding: 0 8px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,10px);
+  background: var(--s-button-bg,#1d1d1d);
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px #262626);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+.ig-action:hover {
+  background: var(--s-button-bg-hover,#292929);
+}
+.ig-action.is-primary {
+  background: #e7e7e7;
+  box-shadow: none;
+  color: #262626;
+}
+.ig-action.is-primary:hover {
+  background: #f3f3f3;
+}
+.ig-action-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: #8c8c8c;
+}
+.ig-action.is-primary .ig-action-glyph {
+  color: #262626;
+}
+.ig-action-glyph .icon {
+  width: 16px;
+  height: 16px;
+}
+.ig-panel-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* The tile becomes the stage on the viewer's snappy spring (image-viewer.css). */
+html.ig-morph::view-transition-group(*) {
+  animation-duration: 150ms;
+  animation-timing-function: var(--iv-spring-snappy, cubic-bezier(0.2, 0.9, 0.3, 1));
+}
+html.ig-morph::view-transition-old(root),
+html.ig-morph::view-transition-new(root) {
+  animation-duration: 120ms;
+}
+html.ig-morph .ig-stage-media {
+  view-transition-name: ig-media;
+}
+html.ig-morph::view-transition-old(ig-media) {
+  display: none;
+}
+html.ig-morph::view-transition-new(ig-media) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+}
+
+/* ——— Library (ImagineLibrary.tsx): grok.com's creations page ——— */
+.ig-library {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ig-library-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px;
+}
+.ig-head-round {
+  background: var(--s-chip-bg,#1d1d1d);
+}
+.ig-views {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,999px);
+  background: var(--s-button-bg,#1d1d1d);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s;
+}
+.ig-pill:hover:not(:disabled),
+.ig-pill[aria-expanded="true"] {
+  background: #292929;
+}
+.ig-pill:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ig-pill.is-on {
+  background: #e7e7e7;
+  color: #262626;
+}
+.ig-pill.is-round {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.ig-pill .icon {
+  width: 16px;
+  height: 16px;
+}
+.ig-pill .ig-glyph svg,
+.ig-icon-button .ig-glyph svg,
+.ig-recent .ig-glyph svg,
+.ig-list-row .ig-glyph svg,
+.ig-new-tag .ig-glyph svg {
+  fill: currentColor;
+}
+.ig-pill .ig-glyph svg[fill="none"],
+.ig-icon-button .ig-glyph svg[fill="none"],
+.ig-recent .ig-glyph svg[fill="none"],
+.ig-list-row .ig-glyph svg[fill="none"],
+.ig-new-tag .ig-glyph svg[fill="none"] {
+  fill: none;
+}
+.ig-icon-button.is-liked {
+  color: var(--text);
+}
+.ig-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 300px;
+  height: 36px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--s-field-radius,999px);
+  background: var(--s-field-bg,#1d1d1d);
+  box-shadow: var(--s-field-shadow,inset 0 0 0 1px #303030);
+  color: #8c8c8c;
+}
+.ig-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.ig-search input::placeholder {
+  color: #666;
+}
+.ig-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #8c8c8c;
+  cursor: pointer;
+}
+.ig-search button:hover {
+  background: #292929;
+  color: var(--text);
+}
+.ig-search .icon {
+  width: 14px;
+  height: 14px;
+}
+.ig-library-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 4px 220px;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+.ig-library-masonry,
+.ig-library-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ig-columns), minmax(0, 1fr));
+  gap: 4px;
+  align-items: start;
+}
+.ig-library-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ig-library-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #191919;
+  cursor: pointer;
+  /* Off-screen tiles skip layout and paint; their size comes from aspect-ratio. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+}
+.ig-library-more {
+  height: 1px;
+}
+.ig-lazy-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #191919;
+}
+.ig-lazy-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ig-library-tile img,
+.ig-library-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.ig-select-dot {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.22);
+  color: #262626;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+.ig-select-dot svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.ig-library-tile:hover .ig-select-dot,
+.ig-library.is-selecting .ig-select-dot {
+  opacity: 1;
+}
+.ig-library-tile.is-selected .ig-select-dot {
+  border-color: #fff;
+  background: #fff;
+}
+.ig-session {
+  margin-bottom: 18px;
+}
+.ig-session-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 8px 8px;
+  min-width: 0;
+}
+.ig-session-prompt {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ig-session-meta {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ig-library .ig-floating-composer {
+  bottom: 16px;
+}
+.ig-list-menu {
+  min-width: 230px;
+}
+.ig-list-caption {
+  padding: 8px 12px 4px;
+  color: #8c8c8c;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ig-list-caption:first-child {
+  padding-top: 4px;
+}
+.ig-list-row {
+  gap: 10px;
+  padding-right: 32px;
+}
+.ig-list-row .ig-glyph {
+  width: 18px;
+  height: 18px;
+  color: var(--text);
+}
+.ig-tag-row {
+  display: flex;
+  align-items: center;
+}
+.ig-tag-row .ig-menu-item {
+  flex: 1;
+}
+.ig-tag-row .ig-icon-button {
+  width: 28px;
+  height: 28px;
+}
+.ig-tag-row .ig-icon-button .icon {
+  width: 13px;
+  height: 13px;
+}
+.ig-new-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 8px 12px 6px;
+  border-top: 1px solid #303030;
+  color: #8c8c8c;
+}
+.ig-new-tag .ig-glyph {
+  width: 18px;
+  height: 18px;
+}
+.ig-new-tag input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.ig-new-tag input::placeholder {
+  color: #8c8c8c;
+}
+/* The latest four at the foot of the sidebar, and the library behind them. */
+.sb-imagine {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  padding: 10px 12px;
+}
+.ig-recent {
+  display: flex;
+  gap: 6px;
+}
+.ig-recent-item {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: var(--s-card-border,0);
+  border-radius: var(--s-card-radius,9px);
+  overflow: hidden;
+  background: var(--s-card-bg,#1d1d1d);
+  cursor: pointer;
+}
+.ig-recent-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ig-recent-item.is-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #292929;
+  color: #8c8c8c;
+}
+.ig-recent-item.is-all:hover {
+  color: var(--text);
+}

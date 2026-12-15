@@ -1,0 +1,7106 @@
+{
+ "schema": "cadrega.timeline-style/1",
+ "from": ".test-data/timeline-reference/web",
+ "renders": 156,
+ "widths": [
+  520,
+  760,
+  1100
+ ],
+ "named": [
+  {
+   "name": "Response prose",
+   "where": "row / md.paragraph > md.paragraph",
+   "variants": 1
+  },
+  {
+   "name": "Bold in prose",
+   "where": "row / md.paragraph > md.strong",
+   "variants": 3
+  },
+  {
+   "name": "Italic in prose",
+   "where": "row / md.paragraph > md.em",
+   "variants": 1
+  },
+  {
+   "name": "Link",
+   "where": "row / md.paragraph > md.link",
+   "variants": 3
+  },
+  {
+   "name": "Inline code",
+   "where": "row / md.paragraph > md.code-inline",
+   "variants": 2
+  },
+  {
+   "name": "Heading 1",
+   "where": "row / md.heading1 > md.heading1",
+   "variants": 1
+  },
+  {
+   "name": "Heading 2",
+   "where": "row / md.heading2 > md.heading2",
+   "variants": 3
+  },
+  {
+   "name": "Heading 3",
+   "where": "row / md.heading3 > md.heading3",
+   "variants": 1
+  },
+  {
+   "name": "Heading 4",
+   "where": "row / md.heading4 > md.heading4",
+   "variants": 1
+  },
+  {
+   "name": "Heading 5",
+   "where": "row / md.heading5 > md.heading5",
+   "variants": 1
+  },
+  {
+   "name": "Heading 6",
+   "where": "row / md.heading6 > md.heading6",
+   "variants": 1
+  },
+  {
+   "name": "List item",
+   "where": "md.list / md.list-item > md.list-item",
+   "variants": 2
+  },
+  {
+   "name": "List marker",
+   "where": "md.list / md.list-item > ::marker",
+   "variants": 3
+  },
+  {
+   "name": "Quote",
+   "where": "md.quote / md.paragraph > md.paragraph",
+   "variants": 2
+  },
+  {
+   "name": "Code block",
+   "where": "row / md.code-block > md.code-block-text",
+   "variants": 1
+  },
+  {
+   "name": "Table header",
+   "where": "md.table-row / md.table-header-cell > md.table-header-cell",
+   "variants": 1
+  },
+  {
+   "name": "Table cell",
+   "where": "md.table-row / md.table-cell > md.table-cell",
+   "variants": 1
+  },
+  {
+   "name": "User message",
+   "where": "user-message / user-text > user-text",
+   "variants": 1
+  },
+  {
+   "name": "Work-log row, verb",
+   "where": "row / work-item-title > work-verb",
+   "variants": 2
+  },
+  {
+   "name": "Work-log row, detail",
+   "where": "row / work-item-title > work-detail",
+   "variants": 2
+  },
+  {
+   "name": "Tool summary (a group's line), verb",
+   "where": "row / work-verb > work-verb",
+   "variants": 1
+  },
+  {
+   "name": "Tool summary, detail",
+   "where": "row / work-detail-word > work-detail-word",
+   "variants": 1
+  },
+  {
+   "name": "Agents' line",
+   "where": "row / work-item-title > work-agents-names",
+   "variants": 1
+  },
+  {
+   "name": "Thought (open views)",
+   "where": "row / flow-thought > flow-thought",
+   "variants": 1
+  },
+  {
+   "name": "Tool card label",
+   "where": "flow-card / flow-card-label > flow-card-label",
+   "variants": 1
+  },
+  {
+   "name": "Tool card command",
+   "where": "flow-card / flow-card-command > flow-card-command",
+   "variants": 1
+  },
+  {
+   "name": "Tool card output",
+   "where": "flow-card / flow-card-output > flow-card-output",
+   "variants": 1
+  },
+  {
+   "name": "Run status, «Worked for»",
+   "where": "row / cadrega-run-work-section__title > cadrega-run-work-section__title",
+   "variants": 1
+  },
+  {
+   "name": "Run status, its clock",
+   "where": "row / cadrega-run-work-section__title > work-clock",
+   "variants": 1
+  },
+  {
+   "name": "Live row status (open views)",
+   "where": "row / flow-footer-status > flow-footer-status",
+   "variants": 1
+  },
+  {
+   "name": "Live row numbers",
+   "where": "row / flow-footer-number > flow-footer-number",
+   "variants": 1
+  },
+  {
+   "name": "Turn time",
+   "where": "row / turn-actions__time > turn-actions__time",
+   "variants": 1
+  },
+  {
+   "name": "Message time (under the pointer)",
+   "where": "row / span > span",
+   "variants": 1
+  },
+  {
+   "name": "Failure notice, title",
+   "where": "row / runtime-notice > strong",
+   "variants": 1
+  },
+  {
+   "name": "Plan card badge",
+   "where": "plan-card / plan-card-badge > plan-card-badge",
+   "variants": 1
+  },
+  {
+   "name": "Bot: your bubble",
+   "where": "bot-message / bot-user-text > bot-user-text",
+   "variants": 1
+  },
+  {
+   "name": "Bot: its answer",
+   "where": "bot-message / md.paragraph > md.paragraph",
+   "variants": 1
+  },
+  {
+   "name": "Bot: day",
+   "where": "row / bot-date > bot-date",
+   "variants": 1
+  }
+ ],
+ "text": [
+  {
+   "where": "activity-details / dd > dd",
+   "role": "dd",
+   "block": "dd",
+   "parent": "activity-details",
+   "font": {
+    "family": "monospace",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(96, 96, 96)",
+    "light": "rgb(162, 162, 162)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "toolu_0000000000fc",
+   "count": 12,
+   "spacing": {
+    "margin": "2 0 7 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "2 0 7 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "activity-details / dt > dt",
+   "role": "dt",
+   "block": "dt",
+   "parent": "activity-details",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "itemId",
+   "count": 12,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "activity-details / small > small",
+   "role": "small",
+   "block": "small",
+   "parent": "activity-details",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(96, 96, 96)",
+    "light": "rgb(162, 162, 162)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "83",
+   "count": 24,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "activity-details / span > span",
+   "role": "span",
+   "block": "span",
+   "parent": "activity-details",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "18.2px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "›",
+   "count": 24,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "activity-details / summary > ::marker",
+   "role": "::marker",
+   "block": "summary",
+   "parent": "activity-details",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(96, 96, 96)",
+    "light": "rgb(162, 162, 162)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "disclosure-closed",
+   "count": 12,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "activity-details / summary > summary",
+   "role": "summary",
+   "block": "summary",
+   "parent": "activity-details",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(96, 96, 96)",
+    "light": "rgb(162, 162, 162)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Event details",
+   "count": 12,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "attachment-file / small > small",
+   "role": "small",
+   "block": "small",
+   "parent": "attachment-file",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "11px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(130, 130, 130)",
+    "light": "rgb(123, 123, 123)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "PDF · 1 KB",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "attachment-file / span > span",
+   "role": "span",
+   "block": "span",
+   "parent": "attachment-file",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(43, 43, 43)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Specifica timeline nativo.pdf",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "bot-message / bot-user-text > bot-user-text",
+   "role": "bot-user-text",
+   "block": "bot-user-text",
+   "parent": "bot-message",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(245, 245, 245)",
+    "light": "rgb(255, 255, 255)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Ciao Nebbia, mi tieni le note della riunione di ",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "bot-message / md.paragraph > md.paragraph",
+   "role": "md.paragraph",
+   "block": "md.paragraph",
+   "parent": "bot-message",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(252, 252, 252)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Certo. Mandamele quando vuoi: le riordino per ar",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    },
+    {
+     "margin": "0 0 11 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "bot-message / md.paragraph > md.strong",
+   "role": "md.strong",
+   "block": "md.paragraph",
+   "parent": "bot-message",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Decisioni",
+   "count": 12,
+   "spacing": {
+    "margin": "0 0 11 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 11 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "cadrega-timeline-activity-group__items / work-item-title > work-detail",
+   "role": "work-detail",
+   "block": "work-item-title",
+   "parent": "cadrega-timeline-activity-group__items",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "flusso-2.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "WorkLog.tsx",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "cadrega-timeline-activity-group__items / work-item-title > work-verb",
+   "role": "work-verb",
+   "block": "work-item-title",
+   "parent": "cadrega-timeline-activity-group__items",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159)",
+    "light": "rgb(91, 91, 91)"
+   },
+   "fill": {
+    "dark": "rgba(0, 0, 0, 0)",
+    "light": "rgba(0, 0, 0, 0)"
+   },
+   "background": {
+    "dark": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+    "light": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)"
+   },
+   "seen": [
+    "flusso-2.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Read",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "div / dd > dd",
+   "role": "dd",
+   "block": "dd",
+   "parent": "div",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Sì",
+   "count": 36,
+   "spacing": {
+    "margin": "2 0 0 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "2 0 0 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "div / dt > dt",
+   "role": "dt",
+   "block": "dt",
+   "parent": "div",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(109, 109, 109)",
+    "light": "rgb(147, 147, 147)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il tema chiaro va confrontato?",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / flow-card-command > flow-card-command",
+   "role": "flow-card-command",
+   "block": "flow-card-command",
+   "parent": "flow-card",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(214, 214, 214)",
+    "light": "rgb(32, 32, 32)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+    "light": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)"
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "rg -n \"replacePart\" packages/providers/src",
+   "count": 48,
+   "spacing": {
+    "margin": "0 8 8 8",
+    "padding": "9 11"
+   },
+   "spacings": [
+    {
+     "margin": "0 8 8 8",
+     "padding": "9 11"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / flow-card-command > flow-card-prompt",
+   "role": "flow-card-prompt",
+   "block": "flow-card-command",
+   "parent": "flow-card",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(107, 107, 107)",
+    "light": "rgb(149, 149, 149)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "$",
+   "count": 48,
+   "spacing": {
+    "margin": "0 8 8 8",
+    "padding": "9 11"
+   },
+   "spacings": [
+    {
+     "margin": "0 8 8 8",
+     "padding": "9 11"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / flow-card-foot > span",
+   "role": "span",
+   "block": "flow-card-foot",
+   "parent": "flow-card",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgba(0, 0, 0, 0)",
+    "light": "rgba(0, 0, 0, 0)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+    "light": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)"
+   },
+   "seen": [
+    "flusso-2.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Running",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12 8 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "7 12 8 12"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / flow-card-label > flow-card-label",
+   "role": "flow-card-label",
+   "block": "flow-card-label",
+   "parent": "flow-card",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(134, 134, 134)",
+    "light": "rgb(119, 119, 119)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-1.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed",
+    "piano.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "To-do list",
+   "count": 204,
+   "spacing": {
+    "margin": "0",
+    "padding": "9 12 7 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "9 12 7 12"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / flow-card-output > flow-card-output",
+   "role": "flow-card-output",
+   "block": "flow-card-output",
+   "parent": "flow-card",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(188, 188, 188)",
+    "light": "rgb(60, 60, 60)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-1.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed",
+    "piano.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "packages/providers/src/types.ts:512: replacePart",
+   "count": 168,
+   "spacing": {
+    "margin": "0",
+    "padding": "2 12 10 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "2 12 10 12"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / flow-card-path > flow-card-path",
+   "role": "flow-card-path",
+   "block": "flow-card-path",
+   "parent": "flow-card",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(134, 134, 134)",
+    "light": "rgb(119, 119, 119)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-1.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed",
+    "piano.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "packages/providers/src/stream.ts",
+   "count": 102,
+   "spacing": {
+    "margin": "0",
+    "padding": "0 12 8 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0 12 8 12"
+    }
+   ]
+  },
+  {
+   "where": "flow-card / span > span",
+   "role": "span",
+   "block": "span",
+   "parent": "flow-card",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104) · rgb(199, 199, 199)",
+    "light": "rgb(152, 152, 152) · rgb(48, 48, 48)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-2.detailed",
+    "lavoro.detailed",
+    "piano.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Leggere gli eventi nativi",
+   "count": 78,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "flow-card-params / div > div",
+   "role": "div",
+   "block": "div",
+   "parent": "flow-card-params",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(214, 214, 214)",
+    "light": "rgb(32, 32, 32)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "5",
+   "count": 54,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "flow-card-params / div > flow-card-key",
+   "role": "flow-card-key",
+   "block": "div",
+   "parent": "flow-card-params",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(107, 107, 107)",
+    "light": "rgb(149, 149, 149)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "limit",
+   "count": 108,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "flow-checklist / span > span",
+   "role": "span",
+   "block": "span",
+   "parent": "flow-checklist",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104) · rgb(199, 199, 199)",
+    "light": "rgb(152, 152, 152) · rgb(48, 48, 48)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "flusso-2.detailed",
+    "flusso-2.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Bolle dei messaggi",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "flow-diff / flow-diff-n > flow-diff-n",
+   "role": "flow-diff-n",
+   "block": "flow-diff-n",
+   "parent": "flow-diff",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "12",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0 10 0 0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0 10 0 0"
+    }
+   ]
+  },
+  {
+   "where": "flow-diff / flow-diff-text > flow-diff-text",
+   "role": "flow-diff-text",
+   "block": "flow-diff-text",
+   "parent": "flow-diff",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104) · rgb(200, 200, 200)",
+    "light": "rgb(152, 152, 152) · rgb(46, 46, 46)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "@@ -10,3 +10,4 @@",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0 12 0 0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0 12 0 0"
+    }
+   ]
+  },
+  {
+   "where": "flow-diff-row / flow-diff-n > flow-diff-n",
+   "role": "flow-diff-n",
+   "block": "flow-diff-n",
+   "parent": "flow-diff-row",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(224, 133, 125) · rgb(111, 191, 125)",
+    "light": "rgb(130, 39, 31) · rgb(64, 144, 78)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "−",
+   "count": 168,
+   "spacing": {
+    "margin": "0",
+    "padding": "0 10 0 0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0 10 0 0"
+    }
+   ]
+  },
+  {
+   "where": "flow-diff-row / flow-diff-text > flow-diff-text",
+   "role": "flow-diff-text",
+   "block": "flow-diff-text",
+   "parent": "flow-diff-row",
+   "font": {
+    "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "20.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(242, 207, 204) · rgb(211, 236, 215)",
+    "light": "rgb(51, 16, 13) · rgb(19, 44, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "append(finalText)",
+   "count": 84,
+   "spacing": {
+    "margin": "0",
+    "padding": "0 12 0 0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0 12 0 0"
+    }
+   ]
+  },
+  {
+   "where": "md.footnotes / md.heading2 > md.heading2",
+   "role": "md.heading2",
+   "block": "md.heading2",
+   "parent": "md.footnotes",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "23px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Footnotes",
+   "count": 6,
+   "spacing": {
+    "margin": "24 0 14 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "24 0 14 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.list / md.list-item > ::marker",
+   "role": "::marker",
+   "block": "md.list-item",
+   "parent": "md.list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222) · rgb(168, 168, 168)",
+    "light": "rgb(23, 23, 23) · rgb(82, 82, 82)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "•",
+   "count": 210,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list / md.list-item > ::marker",
+   "role": "::marker",
+   "block": "md.list-item",
+   "parent": "md.list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(252, 252, 252)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "•",
+   "count": 12,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list / md.list-item > md.code-inline",
+   "role": "md.code-inline",
+   "block": "md.list-item",
+   "parent": "md.list",
+   "font": {
+    "family": "SFMono-Regular, Consolas, monospace",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.4px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "rgb(28, 28, 28)",
+    "light": "rgb(240, 240, 240)"
+   },
+   "seen": [
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "stream.ts",
+   "count": 42,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list / md.list-item > md.list-item",
+   "role": "md.list-item",
+   "block": "md.list-item",
+   "parent": "md.list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222) · rgb(168, 168, 168)",
+    "light": "rgb(23, 23, 23) · rgb(82, 82, 82)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "usa",
+   "count": 258,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list / md.list-item > md.list-item",
+   "role": "md.list-item",
+   "block": "md.list-item",
+   "parent": "md.list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(252, 252, 252)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Larghezze: 520, 760 e 1100 px.",
+   "count": 12,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list / md.list-item > md.strong",
+   "role": "md.strong",
+   "block": "md.list-item",
+   "parent": "md.list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "82 test",
+   "count": 24,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-item / md.paragraph > md.link",
+   "role": "md.link",
+   "block": "md.paragraph",
+   "parent": "md.list-item",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "underline"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "↩",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.list-item / md.paragraph > md.paragraph",
+   "role": "md.paragraph",
+   "block": "md.paragraph",
+   "parent": "md.list-item",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il testo della nota, in fondo alla risposta.",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > ::marker",
+   "role": "::marker",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.5px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(48, 48, 48)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "1.",
+   "count": 72,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > ::marker",
+   "role": "::marker",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "1.",
+   "count": 54,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > ::marker",
+   "role": "::marker",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(252, 252, 252)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "1.",
+   "count": 18,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > md.list-item",
+   "role": "md.list-item",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.5px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(48, 48, 48)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Chat che coprono ogni riga che il timeline diseg",
+   "count": 72,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > md.list-item",
+   "role": "md.list-item",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il primo passo numerato.",
+   "count": 48,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > md.list-item",
+   "role": "md.list-item",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.08px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(252, 252, 252)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Scrivere il corpus.",
+   "count": 18,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.list-ordered / md.list-item > md.strong",
+   "role": "md.strong",
+   "block": "md.list-item",
+   "parent": "md.list-ordered",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "24.5px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Corpus.",
+   "count": 72,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.quote / md.paragraph > md.code-inline",
+   "role": "md.code-inline",
+   "block": "md.paragraph",
+   "parent": "md.quote",
+   "font": {
+    "family": "SFMono-Regular, Consolas, monospace",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.4px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(168, 168, 168)",
+    "light": "rgb(82, 82, 82)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "rgb(28, 28, 28)",
+    "light": "rgb(240, 240, 240)"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "codice",
+   "count": 6,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.quote / md.paragraph > md.paragraph",
+   "role": "md.paragraph",
+   "block": "md.paragraph",
+   "parent": "md.quote",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(168, 168, 168)",
+    "light": "rgb(82, 82, 82)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Una citazione di una riga.",
+   "count": 36,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    },
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.quote / md.paragraph > md.paragraph",
+   "role": "md.paragraph",
+   "block": "md.paragraph",
+   "parent": "md.quote",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.5px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(168, 168, 168)",
+    "light": "rgb(82, 82, 82)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il primo passo non cambia niente nell'app.",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.quote / md.paragraph > md.strong",
+   "role": "md.strong",
+   "block": "md.paragraph",
+   "parent": "md.quote",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "grassetto",
+   "count": 6,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "md.table-row / md.table-cell > md.code-inline",
+   "role": "md.code-inline",
+   "block": "md.table-cell",
+   "parent": "md.table-row",
+   "font": {
+    "family": "SFMono-Regular, Consolas, monospace",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.4px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "rgb(28, 28, 28)",
+    "light": "rgb(240, 240, 240)"
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "packages/client/src/work-log.ts",
+   "count": 42,
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "7 12"
+    }
+   ]
+  },
+  {
+   "where": "md.table-row / md.table-cell > md.em",
+   "role": "md.em",
+   "block": "md.table-cell",
+   "parent": "md.table-row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "italic",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "corsivo",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "7 12"
+    }
+   ]
+  },
+  {
+   "where": "md.table-row / md.table-cell > md.strong",
+   "role": "md.strong",
+   "block": "md.table-cell",
+   "parent": "md.table-row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "grassetto",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "7 12"
+    }
+   ]
+  },
+  {
+   "where": "md.table-row / md.table-cell > md.table-cell",
+   "role": "md.table-cell",
+   "block": "md.table-cell",
+   "parent": "md.table-row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "chiude il segmento e gli dà un'ancora propria",
+   "count": 204,
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "7 12"
+    }
+   ]
+  },
+  {
+   "where": "md.table-row / md.table-header-cell > md.table-header-cell",
+   "role": "md.table-header-cell",
+   "block": "md.table-header-cell",
+   "parent": "md.table-row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "File",
+   "count": 102,
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "7 12"
+    }
+   ]
+  },
+  {
+   "where": "md.task-list / md.task-item > ::marker",
+   "role": "::marker",
+   "block": "md.task-item",
+   "parent": "md.task-list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "•",
+   "count": 24,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.task-list / md.task-item > md.code-inline",
+   "role": "md.code-inline",
+   "block": "md.task-item",
+   "parent": "md.task-list",
+   "font": {
+    "family": "SFMono-Regular, Consolas, monospace",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.4px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "rgb(28, 28, 28)",
+    "light": "rgb(240, 240, 240)"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Transcript.tsx",
+   "count": 6,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "md.task-list / md.task-item > md.task-item",
+   "role": "md.task-item",
+   "block": "md.task-item",
+   "parent": "md.task-list",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Leggere",
+   "count": 30,
+   "spacing": {
+    "margin": "5 0",
+    "padding": "0 0 0 2"
+   },
+   "spacings": [
+    {
+     "margin": "5 0",
+     "padding": "0 0 0 2"
+    }
+   ]
+  },
+  {
+   "where": "plan-card / md.heading2 > md.heading2",
+   "role": "md.heading2",
+   "block": "md.heading2",
+   "parent": "plan-card",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "23px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(48, 48, 48)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il timeline in GPUI",
+   "count": 18,
+   "spacing": {
+    "margin": "0 0 14 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 14 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "plan-card / plan-card-badge > plan-card-badge",
+   "role": "plan-card-badge",
+   "block": "plan-card-badge",
+   "parent": "plan-card",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "15px",
+    "weight": "500",
+    "style": "normal",
+    "lineHeight": "21px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159)",
+    "light": "rgb(91, 91, 91)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Plan",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "plan-card / plan-card-title > plan-card-title",
+   "role": "plan-card-title",
+   "block": "plan-card-title",
+   "parent": "plan-card",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "15px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "21px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il timeline in GPUI",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "question-summary / dd > dd",
+   "role": "dd",
+   "block": "dd",
+   "parent": "question-summary",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "520, 760 e 1100",
+   "count": 18,
+   "spacing": {
+    "margin": "2 0 0 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "2 0 0 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "question-summary / dd > em",
+   "role": "em",
+   "block": "dd",
+   "parent": "question-summary",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "italic",
+    "lineHeight": "24.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(112, 112, 112)",
+    "light": "rgb(144, 144, 144)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Skipped",
+   "count": 18,
+   "spacing": {
+    "margin": "2 0 0 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "2 0 0 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "question-summary / dt > dt",
+   "role": "dt",
+   "block": "dt",
+   "parent": "question-summary",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(109, 109, 109)",
+    "light": "rgb(147, 147, 147)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Quali larghezze devono essere confrontate?",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "question-summary / header > header",
+   "role": "header",
+   "block": "header",
+   "parent": "question-summary",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(144, 144, 144)",
+    "light": "rgb(108, 108, 108)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Answers",
+   "count": 36,
+   "spacing": {
+    "margin": "0 5 10 5",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 5 10 5",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / bot-date > bot-date",
+   "role": "bot-date",
+   "block": "bot-date",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "13px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Ieri 12:30",
+   "count": 18,
+   "spacing": {
+    "margin": "9 0 26 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "9 0 26 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / cadrega-run-progress-glyph__layer > cadrega-run-progress-glyph__layer",
+   "role": "cadrega-run-progress-glyph__layer",
+   "block": "cadrega-run-progress-glyph__layer",
+   "parent": "row",
+   "font": {
+    "family": "\"Noto Sans Symbols 2\", \"Segoe UI Symbol\", \"Apple Symbols\", \"DejaVu Sans\", sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(207, 207, 207)",
+    "light": "rgb(39, 39, 39)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.detailed",
+    "flusso-3.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "▝",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / cadrega-run-work-section__title > cadrega-run-work-section__title",
+   "role": "cadrega-run-work-section__title",
+   "block": "cadrega-run-work-section__title",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159)",
+    "light": "rgb(91, 91, 91)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.compact",
+    "flusso-2.compact",
+    "flusso-3.compact",
+    "lavoro.compact",
+    "piano.compact",
+    "subagenti.compact"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Worked for",
+   "count": 48,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / cadrega-run-work-section__title > work-clock",
+   "role": "work-clock",
+   "block": "cadrega-run-work-section__title",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159)",
+    "light": "rgb(91, 91, 91)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.compact",
+    "flusso-2.compact",
+    "flusso-3.compact",
+    "lavoro.compact",
+    "piano.compact",
+    "subagenti.compact"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "34s",
+   "count": 48,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / flow-footer-number > flow-footer-number",
+   "role": "flow-footer-number",
+   "block": "flow-footer-number",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159)",
+    "light": "rgb(91, 91, 91)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.detailed",
+    "flusso-3.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "tokens",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / flow-footer-sep > flow-footer-sep",
+   "role": "flow-footer-sep",
+   "block": "flow-footer-sep",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.detailed",
+    "flusso-3.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "·",
+   "count": 72,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / flow-footer-status > flow-footer-status",
+   "role": "flow-footer-status",
+   "block": "flow-footer-status",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgba(0, 0, 0, 0)",
+    "light": "rgba(0, 0, 0, 0)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+    "light": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)"
+   },
+   "seen": [
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.detailed",
+    "flusso-3.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Thinking",
+   "count": 36,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / flow-thought > flow-thought",
+   "role": "flow-thought",
+   "block": "flow-thought",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "17px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(136, 136, 136)",
+    "light": "rgb(116, 116, 116)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "**Leggere lo stream** Guardo come arrivano i pez",
+   "count": 102,
+   "spacing": {
+    "margin": "0",
+    "padding": "0 16"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0 16"
+    }
+   ]
+  },
+  {
+   "where": "row / md.code-block > md.code-block-text",
+   "role": "md.code-block-text",
+   "block": "md.code-block",
+   "parent": "row",
+   "font": {
+    "family": "SFMono-Regular, Consolas, monospace",
+    "size": "14px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": "rgb(240, 240, 240)"
+   },
+   "seen": [
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "fn row(cx: &mut App, item: &Item) -> impl IntoEl",
+   "count": 66,
+   "spacing": {
+    "margin": "12 0 20 0",
+    "padding": "15 17"
+   },
+   "spacings": [
+    {
+     "margin": "12 0 0 0",
+     "padding": "15 17"
+    },
+    {
+     "margin": "12 0 20 0",
+     "padding": "15 17"
+    }
+   ]
+  },
+  {
+   "where": "row / md.heading1 > md.heading1",
+   "role": "md.heading1",
+   "block": "md.heading1",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "36px",
+    "weight": "700",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Il timeline nativo: cosa deve saper disegnare",
+   "count": 6,
+   "spacing": {
+    "margin": "0 0 24.12 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 24.12 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.heading2 > md.heading2",
+   "role": "md.heading2",
+   "block": "md.heading2",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "23px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Cosa c'è",
+   "count": 60,
+   "spacing": {
+    "margin": "24 0 14 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "24 0 14 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.heading3 > md.heading3",
+   "role": "md.heading3",
+   "block": "md.heading3",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "19px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Terzo livello, il più comune nelle risposte",
+   "count": 6,
+   "spacing": {
+    "margin": "18 0 12 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "18 0 12 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.heading4 > md.heading4",
+   "role": "md.heading4",
+   "block": "md.heading4",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "700",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Quarto livello",
+   "count": 6,
+   "spacing": {
+    "margin": "23.94 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "23.94 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.heading5 > md.heading5",
+   "role": "md.heading5",
+   "block": "md.heading5",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14.94px",
+    "weight": "700",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Quinto livello",
+   "count": 6,
+   "spacing": {
+    "margin": "24.95 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "24.95 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.heading6 > md.heading6",
+   "role": "md.heading6",
+   "block": "md.heading6",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12.06px",
+    "weight": "700",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Sesto livello, quasi mai usato",
+   "count": 6,
+   "spacing": {
+    "margin": "28.1 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "28.1 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.code-inline",
+   "role": "md.code-inline",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "SFMono-Regular, Consolas, monospace",
+    "size": "16px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "22.4px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "rgb(28, 28, 28)",
+    "light": "rgb(240, 240, 240)"
+   },
+   "seen": [
+    "markdown.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "codice in linea",
+   "count": 24,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.del",
+   "role": "md.del",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "line-through"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "barrato",
+   "count": 6,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.em",
+   "role": "md.em",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "italic",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "ogni",
+   "count": 12,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.link",
+   "role": "md.link",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "underline"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "collegamento",
+   "count": 36,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.link",
+   "role": "md.link",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "15px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "underline"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "1",
+   "count": 6,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.paragraph",
+   "role": "md.paragraph",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(23, 23, 23)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Sì: la seconda e la terza riga hanno quattro pix",
+   "count": 588,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    },
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.strong",
+   "role": "md.strong",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "600",
+    "style": "normal",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "tutto",
+   "count": 66,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    },
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / md.paragraph > md.strong",
+   "role": "md.strong",
+   "block": "md.paragraph",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "600",
+    "style": "italic",
+    "lineHeight": "30px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(229, 229, 229)",
+    "light": "rgb(16, 16, 16)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "entrambi",
+   "count": 6,
+   "spacing": {
+    "margin": "0 0 20 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 20 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / runtime-notice > strong",
+   "role": "strong",
+   "block": "runtime-notice",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "700",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(212, 168, 150)",
+    "light": "rgb(105, 61, 43)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Provider busy",
+   "count": 18,
+   "spacing": {
+    "margin": "0",
+    "padding": "12 15"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "12 15"
+    }
+   ]
+  },
+  {
+   "where": "row / span > span",
+   "role": "span",
+   "block": "span",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "15px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "21px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "1 ora fa",
+   "count": 318,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / span > span",
+   "role": "span",
+   "block": "span",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(215, 153, 140)",
+    "light": "rgb(115, 53, 40)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "· failed",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / summary > ::marker",
+   "role": "::marker",
+   "block": "summary",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "19.6px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "disclosure-closed",
+   "count": 12,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / summary > summary",
+   "role": "summary",
+   "block": "summary",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "14px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "19.6px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Approved · Edit",
+   "count": 12,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / turn-actions__time > turn-actions__time",
+   "role": "turn-actions__time",
+   "block": "turn-actions__time",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "15px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "21px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "tabular-nums",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(147, 147, 147)",
+    "light": "rgb(105, 105, 105)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "12:35",
+   "count": 300,
+   "spacing": {
+    "margin": "0 0 0 7",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0 0 0 7",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-detail > work-detail",
+   "role": "work-detail",
+   "block": "work-detail",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "stream.ts",
+   "count": 30,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-detail-word > work-detail-word",
+   "role": "work-detail-word",
+   "block": "work-detail-word",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.reasoning",
+    "flusso-2.compact",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.reasoning",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "files,",
+   "count": 162,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-item-title > work-agents-event",
+   "role": "work-agents-event",
+   "block": "work-item-title",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(124, 124, 124)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "codex.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": ": avvio del lavoro",
+   "count": 78,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-item-title > work-agents-names",
+   "role": "work-agents-names",
+   "block": "work-item-title",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159)",
+    "light": "rgb(65, 65, 65)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "codex.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Ispettore e Misuratore",
+   "count": 78,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-item-title > work-detail",
+   "role": "work-detail",
+   "block": "work-item-title",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(104, 104, 104)",
+    "light": "rgb(152, 152, 152)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "plan",
+   "count": 282,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-item-title > work-verb",
+   "role": "work-verb",
+   "block": "work-item-title",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159) · rgb(215, 153, 140)",
+    "light": "rgb(91, 91, 91) · rgb(115, 53, 40)"
+   },
+   "fill": {
+    "dark": "rgba(0, 0, 0, 0)",
+    "light": "rgba(0, 0, 0, 0)"
+   },
+   "background": {
+    "dark": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+    "light": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)"
+   },
+   "seen": [
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Updated",
+   "count": 288,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "row / work-verb > work-verb",
+   "role": "work-verb",
+   "block": "work-verb",
+   "parent": "row",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "28px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(159, 159, 159) · rgb(215, 153, 140)",
+    "light": "rgb(91, 91, 91) · rgb(115, 53, 40)"
+   },
+   "fill": {
+    "dark": "rgba(0, 0, 0, 0)",
+    "light": "rgba(0, 0, 0, 0)"
+   },
+   "background": {
+    "dark": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+    "light": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)"
+   },
+   "seen": [
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-2.compact",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "piano.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Edited",
+   "count": 84,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "runtime-notice / pre > pre",
+   "role": "pre",
+   "block": "pre",
+   "parent": "runtime-notice",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(212, 168, 150)",
+    "light": "rgb(105, 61, 43)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "API Error: 529 Overloaded. The provider is tempo",
+   "count": 18,
+   "spacing": {
+    "margin": "12 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "12 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "runtime-notice / runtime-notice-reset > runtime-notice-reset",
+   "role": "runtime-notice-reset",
+   "block": "runtime-notice-reset",
+   "parent": "runtime-notice",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "12px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "16.8px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(168, 168, 168)",
+    "light": "rgb(82, 82, 82)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Resets at 14:55",
+   "count": 18,
+   "spacing": {
+    "margin": "6 0 0 0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "6 0 0 0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "user-message / user-text > user-text",
+   "role": "user-text",
+   "block": "user-text",
+   "parent": "user-message",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "26px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(222, 222, 222)",
+    "light": "rgb(43, 43, 43)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Guarda questa schermata: le righe del registro s",
+   "count": 312,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  },
+  {
+   "where": "user-text / chat-mention-title > chat-mention-title",
+   "role": "chat-mention-title",
+   "block": "chat-mention-title",
+   "parent": "user-text",
+   "font": {
+    "family": "\"Inter Variable\", -apple-system, \"system-ui\", \"Segoe UI\", Arial, sans-serif",
+    "size": "18px",
+    "weight": "400",
+    "style": "normal",
+    "lineHeight": "26px",
+    "letterSpacing": "-0.176px",
+    "opticalSizing": "auto",
+    "variation": "normal",
+    "features": "normal",
+    "numeric": "normal",
+    "transform": "none",
+    "decoration": "none"
+   },
+   "colour": {
+    "dark": "rgb(140, 178, 220)",
+    "light": "rgb(0, 59, 175)"
+   },
+   "fill": {
+    "dark": "",
+    "light": ""
+   },
+   "background": {
+    "dark": "",
+    "light": ""
+   },
+   "seen": [
+    "allegati.reasoning"
+   ],
+   "widths": [
+    520,
+    760,
+    1100
+   ],
+   "example": "Prosa semplice",
+   "count": 6,
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "spacings": [
+    {
+     "margin": "0",
+     "padding": "0"
+    }
+   ]
+  }
+ ],
+ "boxes": [
+  {
+   "where": " / jump-latest",
+   "role": "jump-latest",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(27, 27, 27) 0%, rgb(22, 22, 22) 55%, rgb(19, 19, 19) 100%), linear-gradient(rgb(55, 55, 55) 0%, rgb(38, 38, 38) 40%, rgb(30, 30, 30) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "50%",
+     "shadow": "rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.8) 0px 8px 18px -10px, rgba(0, 0, 0, 0.44) 0px 2px 4px -2px"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(251, 251, 251) 55%, rgb(245, 245, 245) 100%), linear-gradient(rgb(217, 217, 217) 0%, rgb(227, 227, 227) 40%, rgb(234, 234, 234) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "50%",
+     "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.24) 0px 8px 18px -10px, rgba(0, 0, 0, 0.133) 0px 2px 4px -2px"
+    }
+   },
+   "spacing": {
+    "margin": "0 0 0 -5",
+    "padding": "0"
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "size": [
+    "36"
+   ],
+   "shown": false
+  },
+  {
+   "where": " / timeline-fade",
+   "role": "timeline-fade",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgba(13, 13, 13, 0), rgba(13, 13, 13, 0.62) 55%, rgba(13, 13, 13, 0.86))",
+     "border": "none",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.86))",
+     "border": "none",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "size": [],
+   "shown": false
+  },
+  {
+   "where": "flow-card / flow-card-command",
+   "role": "flow-card-command",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+     "border": "1 solid rgb(33, 33, 33)",
+     "radius": "7"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)",
+     "border": "1 solid rgb(225, 225, 225)",
+     "radius": "7"
+    }
+   },
+   "spacing": {
+    "margin": "0 8 8 8",
+    "padding": "9 11"
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed"
+   ],
+   "size": [
+    "41",
+    "62"
+   ],
+   "shown": true
+  },
+  {
+   "where": "flow-card / flow-card-foot",
+   "role": "flow-card-foot",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "top 1 solid color(srgb 0.113725 0.113725 0.113725 / 0.72)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "top 1 solid color(srgb 0.937255 0.937255 0.937255 / 0.72)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12 8 12"
+   },
+   "seen": [
+    "flusso-2.detailed"
+   ],
+   "size": [
+    "34"
+   ],
+   "shown": true
+  },
+  {
+   "where": "flow-card / flow-card-params",
+   "role": "flow-card-params",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+     "border": "1 solid rgb(33, 33, 33)",
+     "radius": "7"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)",
+     "border": "1 solid rgb(225, 225, 225)",
+     "radius": "7"
+    }
+   },
+   "spacing": {
+    "margin": "0 8 8 8",
+    "padding": "9 11"
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "size": [
+    "41",
+    "62"
+   ],
+   "shown": true
+  },
+  {
+   "where": "flow-card / flow-diff",
+   "role": "flow-diff",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+     "border": "1 solid rgb(33, 33, 33)",
+     "radius": "7"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)",
+     "border": "1 solid rgb(225, 225, 225)",
+     "radius": "7"
+    }
+   },
+   "spacing": {
+    "margin": "0 8 8 8",
+    "padding": "4 0"
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "size": [
+    "31"
+   ],
+   "shown": true
+  },
+  {
+   "where": "flow-card / plan-step-mark",
+   "role": "plan-step-mark",
+   "paint": {
+    "dark": {
+     "background": "rgba(134, 134, 134, 0.76)",
+     "border": "none",
+     "radius": "999"
+    },
+    "light": {
+     "background": "rgba(119, 119, 119, 0.76)",
+     "border": "none",
+     "radius": "999"
+    }
+   },
+   "spacing": {
+    "margin": "5 0 0 0",
+    "padding": "0"
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-2.detailed",
+    "lavoro.detailed",
+    "piano.detailed"
+   ],
+   "size": [
+    "14",
+    "10"
+   ],
+   "shown": true
+  },
+  {
+   "where": "flow-checklist / plan-step-mark",
+   "role": "plan-step-mark",
+   "paint": {
+    "dark": {
+     "background": "rgba(134, 134, 134, 0.76)",
+     "border": "none",
+     "radius": "999"
+    },
+    "light": {
+     "background": "rgba(119, 119, 119, 0.76)",
+     "border": "none",
+     "radius": "999"
+    }
+   },
+   "spacing": {
+    "margin": "5 0 0 0",
+    "padding": "0"
+   },
+   "seen": [
+    "flusso-2.detailed",
+    "flusso-2.reasoning"
+   ],
+   "size": [
+    "14",
+    "10"
+   ],
+   "shown": true
+  },
+  {
+   "where": "flow-diff / flow-diff-row",
+   "role": "flow-diff-row",
+   "paint": {
+    "dark": {
+     "background": "rgba(248, 81, 73, 0.14)",
+     "border": "none",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(182, 15, 7, 0.14)",
+     "border": "none",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "codex.detailed",
+    "lavoro.detailed"
+   ],
+   "size": [
+    "21",
+    "42"
+   ],
+   "shown": true
+  },
+  {
+   "where": "md.list / md.list-item > md.code-inline",
+   "role": "md.code-inline",
+   "inline": true,
+   "paint": {
+    "dark": {
+     "background": "rgb(28, 28, 28)",
+     "border": "none",
+     "radius": "4"
+    },
+    "light": {
+     "background": "rgb(240, 240, 240)",
+     "border": "none",
+     "radius": "4"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "1 3"
+   },
+   "seen": [
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "markdown.reasoning"
+   ],
+   "size": []
+  },
+  {
+   "where": "md.quote / md.paragraph > md.code-inline",
+   "role": "md.code-inline",
+   "inline": true,
+   "paint": {
+    "dark": {
+     "background": "rgb(28, 28, 28)",
+     "border": "none",
+     "radius": "4"
+    },
+    "light": {
+     "background": "rgb(240, 240, 240)",
+     "border": "none",
+     "radius": "4"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "1 3"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "size": []
+  },
+  {
+   "where": "md.quote / md.quote",
+   "role": "md.quote",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 2 solid rgb(62, 62, 62)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 2 solid rgb(206, 206, 206)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "14 0",
+    "padding": "2 16"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "size": [
+    "34"
+   ],
+   "shown": true
+  },
+  {
+   "where": "md.table-row / md.table-cell",
+   "role": "md.table-cell",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "right+bottom 1 solid rgb(34, 34, 34)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "right+bottom 1 solid rgb(234, 234, 234)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "size": [
+    "75",
+    "45"
+   ],
+   "shown": true
+  },
+  {
+   "where": "md.table-row / md.table-cell > md.code-inline",
+   "role": "md.code-inline",
+   "inline": true,
+   "paint": {
+    "dark": {
+     "background": "rgb(28, 28, 28)",
+     "border": "none",
+     "radius": "4"
+    },
+    "light": {
+     "background": "rgb(240, 240, 240)",
+     "border": "none",
+     "radius": "4"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "1 3"
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "size": []
+  },
+  {
+   "where": "md.table-row / md.table-header-cell",
+   "role": "md.table-header-cell",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "right+bottom 1 solid rgb(34, 34, 34)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "right+bottom 1 solid rgb(234, 234, 234)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "7 12"
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning"
+   ],
+   "size": [
+    "45",
+    "75"
+   ],
+   "shown": true
+  },
+  {
+   "where": "md.task-list / md.task-item > md.code-inline",
+   "role": "md.code-inline",
+   "inline": true,
+   "paint": {
+    "dark": {
+     "background": "rgb(28, 28, 28)",
+     "border": "none",
+     "radius": "4"
+    },
+    "light": {
+     "background": "rgb(240, 240, 240)",
+     "border": "none",
+     "radius": "4"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "1 3"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "size": []
+  },
+  {
+   "where": "plan-card / md.quote",
+   "role": "md.quote",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 2 solid rgb(62, 62, 62)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 2 solid rgb(206, 206, 206)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "14 0",
+    "padding": "2 16"
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "size": [
+    "29"
+   ],
+   "shown": true
+  },
+  {
+   "where": "question-summary / div",
+   "role": "div",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "top 1 solid rgb(44, 44, 44)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "top 1 solid rgb(225, 225, 225)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "14 0 0 0",
+    "padding": "14 0 0 0"
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "size": [
+    "67"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / activity-details",
+   "role": "activity-details",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+     "border": "1 solid rgb(33, 33, 33)",
+     "radius": "8",
+     "shadow": "rgba(0, 0, 0, 0.53) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.027) 0px -1px 0px 0px inset"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)",
+     "border": "1 solid rgb(225, 225, 225)",
+     "radius": "8",
+     "shadow": "rgba(0, 0, 0, 0.14) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.5) 0px -1px 0px 0px inset"
+    }
+   },
+   "spacing": {
+    "margin": "8 0 0 0",
+    "padding": "0"
+   },
+   "seen": [
+    "lavoro.detailed"
+   ],
+   "size": [
+    "67"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / attachment-file",
+   "role": "attachment-file",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(27, 27, 27) 0%, rgb(22, 22, 22) 55%, rgb(19, 19, 19) 100%), linear-gradient(rgb(55, 55, 55) 0%, rgb(38, 38, 38) 40%, rgb(30, 30, 30) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "9"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(251, 251, 251) 55%, rgb(245, 245, 245) 100%), linear-gradient(rgb(217, 217, 217) 0%, rgb(227, 227, 227) 40%, rgb(234, 234, 234) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "9"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "10 12"
+   },
+   "seen": [
+    "allegati.reasoning"
+   ],
+   "size": [
+    "44"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / attachment-preview",
+   "role": "attachment-preview",
+   "paint": {
+    "dark": {
+     "background": "rgb(18, 18, 18)",
+     "border": "1 solid rgb(34, 34, 34)",
+     "radius": "8",
+     "shadow": "rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.8) 0px 6px 14px -9px, rgba(0, 0, 0, 0.4) 0px 1px 2px -1px"
+    },
+    "light": {
+     "background": "rgb(250, 250, 250)",
+     "border": "1 solid rgb(234, 234, 234)",
+     "radius": "8",
+     "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.24) 0px 6px 14px -9px, rgba(0, 0, 0, 0.12) 0px 1px 2px -1px"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "allegati.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / bot-message",
+   "role": "bot-message",
+   "paint": {
+    "dark": {
+     "background": "rgb(17, 109, 210)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "20.5"
+    },
+    "light": {
+     "background": "rgb(18, 111, 212)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "20.5"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "9.5 14"
+   },
+   "seen": [
+    "bot.reasoning"
+   ],
+   "size": [
+    "43",
+    "65"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / cadrega-run-work-section__rule",
+   "role": "cadrega-run-work-section__rule",
+   "paint": {
+    "dark": {
+     "background": "rgb(29, 29, 29)",
+     "border": "none",
+     "radius": "999"
+    },
+    "light": {
+     "background": "rgb(239, 239, 239)",
+     "border": "none",
+     "radius": "999"
+    }
+   },
+   "spacing": {
+    "margin": "9 16 0 16",
+    "padding": "0"
+   },
+   "seen": [
+    "codex.compact",
+    "flusso-2.compact",
+    "flusso-3.compact",
+    "lavoro.compact",
+    "piano.compact",
+    "subagenti.compact"
+   ],
+   "size": [
+    "1"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / cadrega-timeline-activity-group__items",
+   "role": "cadrega-timeline-activity-group__items",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 1 solid color(srgb 0.113725 0.113725 0.113725 / 0.72)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 1 solid color(srgb 0.937255 0.937255 0.937255 / 0.72)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0 0 0 1",
+    "padding": "0 0 0 15"
+   },
+   "seen": [
+    "flusso-2.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / flow-card",
+   "role": "flow-card",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(25, 25, 25) 0%, rgb(21, 21, 21) 55%, rgb(18, 18, 18) 100%), linear-gradient(rgb(50, 50, 50) 0%, rgb(36, 36, 36) 40%, rgb(29, 29, 29) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "10",
+     "shadow": "rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.8) 0px 4px 10px -6px"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(252, 252, 252) 55%, rgb(247, 247, 247) 100%), linear-gradient(rgb(223, 223, 223) 0%, rgb(231, 231, 231) 40%, rgb(237, 237, 237) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "10",
+     "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.24) 0px 4px 10px -6px"
+    }
+   },
+   "spacing": {
+    "margin": "8 0 0 0",
+    "padding": "0"
+   },
+   "seen": [
+    "codex.detailed",
+    "flusso-1.detailed",
+    "flusso-2.detailed",
+    "flusso-3.detailed",
+    "lavoro.detailed",
+    "piano.detailed"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / flow-checklist",
+   "role": "flow-checklist",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(25, 25, 25) 0%, rgb(21, 21, 21) 55%, rgb(18, 18, 18) 100%), linear-gradient(rgb(50, 50, 50) 0%, rgb(36, 36, 36) 40%, rgb(29, 29, 29) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "10"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(252, 252, 252) 55%, rgb(247, 247, 247) 100%), linear-gradient(rgb(223, 223, 223) 0%, rgb(231, 231, 231) 40%, rgb(237, 237, 237) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "10"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "12 14"
+   },
+   "seen": [
+    "flusso-2.detailed",
+    "flusso-2.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / flow-footer-status",
+   "role": "flow-footer-status",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+     "border": "none",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)",
+     "border": "none",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.detailed",
+    "flusso-3.reasoning"
+   ],
+   "size": [
+    "24"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / md.code-block",
+   "role": "md.code-block",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+     "border": "1 solid rgb(33, 33, 33)",
+     "radius": "10"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)",
+     "border": "1 solid rgb(225, 225, 225)",
+     "radius": "10"
+    }
+   },
+   "spacing": {
+    "margin": "12 0 0 0",
+    "padding": "15 17"
+   },
+   "seen": [
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "markdown.reasoning"
+   ],
+   "size": [
+    "62"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / md.code-block > md.code-block-text",
+   "role": "md.code-block-text",
+   "inline": true,
+   "paint": {
+    "light": {
+     "background": "rgb(240, 240, 240)",
+     "border": "none",
+     "radius": "4"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "markdown.reasoning"
+   ],
+   "size": []
+  },
+  {
+   "where": "row / md.paragraph > md.code-inline",
+   "role": "md.code-inline",
+   "inline": true,
+   "paint": {
+    "dark": {
+     "background": "rgb(28, 28, 28)",
+     "border": "none",
+     "radius": "4"
+    },
+    "light": {
+     "background": "rgb(240, 240, 240)",
+     "border": "none",
+     "radius": "4"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "1 3"
+   },
+   "seen": [
+    "markdown.reasoning",
+    "testo.reasoning"
+   ],
+   "size": []
+  },
+  {
+   "where": "row / md.quote",
+   "role": "md.quote",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 2 solid rgb(62, 62, 62)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "left 2 solid rgb(206, 206, 206)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "14 0",
+    "padding": "2 16"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "size": [
+    "34"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / md.rule",
+   "role": "md.rule",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "1 inset rgb(128, 128, 128)",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "border": "1 inset rgb(128, 128, 128)",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "9 0",
+    "padding": "0"
+   },
+   "seen": [
+    "markdown.reasoning"
+   ],
+   "size": [
+    "2"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / plan-card",
+   "role": "plan-card",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(25, 25, 25) 0%, rgb(21, 21, 21) 55%, rgb(18, 18, 18) 100%), linear-gradient(rgb(50, 50, 50) 0%, rgb(36, 36, 36) 40%, rgb(29, 29, 29) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "12",
+     "shadow": "rgba(255, 255, 255, 0.03) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.8) 0px 4px 10px -6px"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(252, 252, 252) 55%, rgb(247, 247, 247) 100%), linear-gradient(rgb(223, 223, 223) 0%, rgb(231, 231, 231) 40%, rgb(237, 237, 237) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "12",
+     "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.24) 0px 4px 10px -6px"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / question-summary",
+   "role": "question-summary",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(27, 27, 27) 0%, rgb(22, 22, 22) 55%, rgb(19, 19, 19) 100%), linear-gradient(rgb(55, 55, 55) 0%, rgb(38, 38, 38) 40%, rgb(30, 30, 30) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "14"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(251, 251, 251) 55%, rgb(245, 245, 245) 100%), linear-gradient(rgb(217, 217, 217) 0%, rgb(227, 227, 227) 40%, rgb(234, 234, 234) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "14"
+    }
+   },
+   "spacing": {
+    "margin": "8 0 16 0",
+    "padding": "12 10"
+   },
+   "seen": [
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / runtime-notice",
+   "role": "runtime-notice",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(17, 17, 17) 0%, rgb(21, 21, 21) 100%)",
+     "border": "left 2 solid rgb(199, 139, 118)",
+     "radius": "5"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(239, 239, 239) 0%, rgb(245, 245, 245) 100%)",
+     "border": "left 2 solid rgb(137, 77, 56)",
+     "radius": "5"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "12 15"
+   },
+   "seen": [
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / user-message",
+   "role": "user-message",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(25, 25, 25) 0%, rgb(21, 21, 21) 55%, rgb(18, 18, 18) 100%), linear-gradient(rgb(50, 50, 50) 0%, rgb(36, 36, 36) 40%, rgb(29, 29, 29) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "18"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(252, 252, 252) 55%, rgb(247, 247, 247) 100%), linear-gradient(rgb(223, 223, 223) 0%, rgb(231, 231, 231) 40%, rgb(237, 237, 237) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "18"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "9 16"
+   },
+   "seen": [
+    "allegati.reasoning",
+    "codex.compact",
+    "codex.detailed",
+    "codex.reasoning",
+    "flusso-1.compact",
+    "flusso-1.detailed",
+    "flusso-1.reasoning",
+    "flusso-2.compact",
+    "flusso-2.detailed",
+    "flusso-2.reasoning",
+    "flusso-3.compact",
+    "flusso-3.detailed",
+    "flusso-3.reasoning",
+    "lavoro.compact",
+    "lavoro.detailed",
+    "lavoro.reasoning",
+    "markdown.reasoning",
+    "piano.compact",
+    "piano.detailed",
+    "piano.reasoning",
+    "prosa.reasoning",
+    "subagenti.compact",
+    "subagenti.detailed",
+    "subagenti.reasoning",
+    "testo.reasoning"
+   ],
+   "size": [
+    "46",
+    "72"
+   ],
+   "shown": true
+  },
+  {
+   "where": "row / user-message",
+   "role": "user-message",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(25, 25, 25) 0%, rgb(21, 21, 21) 55%, rgb(18, 18, 18) 100%), linear-gradient(rgb(50, 50, 50) 0%, rgb(36, 36, 36) 40%, rgb(29, 29, 29) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "18"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(252, 252, 252) 55%, rgb(247, 247, 247) 100%), linear-gradient(rgb(223, 223, 223) 0%, rgb(231, 231, 231) 40%, rgb(237, 237, 237) 100%)",
+     "border": "1 solid rgba(0, 0, 0, 0)",
+     "radius": "18"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "9 16 0 16"
+   },
+   "seen": [
+    "allegati.reasoning",
+    "prosa.reasoning",
+    "testo.reasoning"
+   ],
+   "size": [],
+   "shown": true
+  },
+  {
+   "where": "row / work-verb",
+   "role": "work-verb",
+   "paint": {
+    "dark": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(90deg, rgb(129, 129, 129) 0%, rgb(129, 129, 129) 35%, rgb(221, 221, 221) 50%, rgb(129, 129, 129) 65%, rgb(129, 129, 129) 100%)",
+     "border": "none",
+     "radius": "0"
+    },
+    "light": {
+     "background": "rgba(0, 0, 0, 0)",
+     "backgroundImage": "linear-gradient(90deg, rgb(124, 124, 124) 0%, rgb(124, 124, 124) 35%, rgb(24, 24, 24) 50%, rgb(124, 124, 124) 65%, rgb(124, 124, 124) 100%)",
+     "border": "none",
+     "radius": "0"
+    }
+   },
+   "spacing": {
+    "margin": "0",
+    "padding": "0"
+   },
+   "seen": [
+    "flusso-2.compact",
+    "flusso-2.reasoning"
+   ],
+   "size": [
+    "28"
+   ],
+   "shown": true
+  }
+ ]
+}

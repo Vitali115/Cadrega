@@ -1,0 +1,61 @@
+<div id="app">
+  <div id="window">
+    <div id="workspace">
+      <main id="viewport" aria-label="Canvas di design" tabindex="0">
+        <div id="world"></div>
+        <div id="board-labels"></div>
+        <div id="selection-layer"></div>
+        <div id="marquee" hidden></div>
+        <div id="toolbars">
+          <button id="menu-button" class="menu-button" data-action="main-menu" aria-haspopup="menu" aria-label="Canvas menu" data-tip="Pages, artifact, zoom and view">{{more}}</button>
+          <div class="floating-toolbar" id="fancy-toolbar" role="toolbar" aria-label="Strumenti di disegno" aria-orientation="horizontal">
+            <button class="ftool" data-tool="select" data-tip="Seleziona · V" aria-label="Seleziona (V)" aria-pressed="false">
+              <svg class="pointer-icon" viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="M4 3.2v23.1a.8.8 0 0 0 1.4.5l6.2-7.1 9.4.2a.8.8 0 0 0 .5-1.4L5.3 2.6a.8.8 0 0 0-1.3.6Z"/></svg>
+            </button>
+            <button class="ftool" data-tool="hand" data-tip="Sposta la vista · H / Spazio" aria-label="Mano (H), oppure tieni premuto Spazio" aria-pressed="false">
+              <svg class="hand-icon" viewBox="0 0 28 31" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 17-2.7-5.7c-1.1-2.2-3.7-1-2.9 1.4l4 11.8c.6 1.6 1.4 3.4 2.3 4.3h12.1c1.5-2.7 2.6-6.6 2.9-10l1-11c.2-2.3-3-2.6-3.3-.2l-.8 8.1-.2-11.4c0-2.6-3.5-2.5-3.5 0l.1 10.5-1.5-12c-.3-2.5-3.6-2.1-3.4.4l1.1 11.9-2.8-10.9c-.7-2.4-3.8-1.5-3.2.8L9.8 17"/></svg>
+            </button>
+            <span class="ftool-divider" aria-hidden="true"></span>
+            <button class="ftool marker-tool" data-tool="pen" data-tip="Pennarello · P / D" aria-label="Pennarello (P)" aria-pressed="false">
+              <svg class="marker-icon" viewBox="0 0 36 49" aria-hidden="true"><defs><linearGradient id="marker-body"><stop offset="0" stop-color="#dededb"/><stop offset=".38" stop-color="#fff"/><stop offset=".75" stop-color="#f9f9f7"/><stop offset="1" stop-color="#c3c3c0"/></linearGradient></defs><path class="marker-nib" d="M13 15 16 9q2-3.4 4 0L24 15Z"/><path d="M12 15q.7-1.7 3-1.7h6q2.3 0 3 1.7l7 16V54H5V31Z" fill="url(#marker-body)" stroke="#a7a7a2" stroke-width=".6"/><path class="marker-band" d="M5 43.5h26v2H5zM5 47h26v.8H5z"/></svg>
+            </button>
+            <button class="ftool text-tool" data-tool="text" data-tip="Testo · T" aria-label="Testo (T)" aria-pressed="false">
+              <svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.05"><path d="M3 5h16v5M3 10V5m8 0v19m-4 0h8M23 5h6m-3 0v19m-3 0h6M24 13h4"/><path d="M10 5h2v19h-2Z" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div class="shape-tool" id="fshape-tool" role="group" aria-label="Forme: cerchio in alto, rettangolo in basso" data-tip="Forme · R / O">
+              <button class="shape-part ellipse-part" data-tool="shape" data-shape="circle" aria-label="Ellisse (O)" aria-pressed="false"></button>
+              <button class="shape-part rectangle-part" data-tool="shape" data-shape="rectangle" aria-label="Rettangolo (R)" aria-pressed="false"></button>
+            </div>
+            <button class="ftool arrow-tool" data-tool="shape" data-shape="arrow" data-tip="Freccia · A" aria-label="Freccia (A)" aria-pressed="false">
+              <svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 23 18-18M13 5h11v11"/></svg>
+            </button>
+            <button class="ftool note-tool" data-tool="note" data-tip="Nota adesiva · N" aria-label="Nota adesiva (N)" aria-pressed="false">
+              <svg class="notes-stack" viewBox="0 0 48 48"><rect x="4" y="19" width="22" height="16" rx="5" fill="#ba7996"/><path d="M9 25h12M9 29h9" stroke="#845b70" stroke-width="2" stroke-linecap="round"/><rect x="22" y="6" width="21" height="23" rx="4" fill="#a4beb2"/><path d="M26 12h12M26 16h10" stroke="#768f82" stroke-width="2" stroke-linecap="round"/><rect x="19" y="22" width="25" height="23" rx="4" fill="#c6c4e9"/><path d="m25 36 1-7 4 7 3-5 3 3 3-2" fill="none" stroke="#9390b3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="note-active-icon" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="var(--note-color)"/><path d="m8 21 1-10 5 8 4-5 3 3 3-3" fill="none" stroke="#8d814b" stroke-opacity=".6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div id="simple-toolbar" class="toolbar tools-simple" role="toolbar" aria-label="Strumenti">
+            <button class="tool active" data-tool="select" data-tip="Select · V" aria-label="Select" aria-pressed="true">{{cursor}}</button>
+            <button class="tool" data-tool="hand" data-tip="Hand · H / Space" aria-label="Hand">{{hand}}</button>
+            <button class="tool" data-tool="text" data-tip="Text · T" aria-label="Text">{{text}}</button>
+            <button class="tool" data-tool="frame" data-tip="Artboard · F" aria-label="Artboard">{{frame}}</button>
+            <button class="tool" data-tool="note" data-tip="Sticky note · N" aria-label="Sticky note">{{sticky}}</button>
+            <button class="tool" data-tool="pen" data-tip="Draw · P" aria-label="Draw">{{pen}}</button>
+            <button id="shapes-button" class="tool shape-tool" data-action="shapes-menu" data-tip="Shapes" aria-label="Shapes">{{shapes}}{{chevron-down}}</button>
+          </div>
+        </div>
+        <div id="floating-toolbar" class="toolbar" hidden></div>
+        <div id="preview-toolbar" hidden></div>
+        <div id="preview-stage" hidden></div>
+        <div id="grid-stage" hidden></div>
+        <div id="empty-state" hidden><div class="empty-icon">{{frame}}</div><h2>Una pagina, tutte le possibilità.</h2><p>Aggiungi una tavola, un testo o una nota dalla toolbar.</p><button class="primary-button" data-action="add-board">New artboard</button></div>
+      </main>
+    </div>
+  </div>
+  <div id="page-gutter"></div>
+  <div id="menus"></div>
+  <div id="modal-layer" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <input id="file-input" type="file" accept=".json,.txt,.html,.htm,.png,.jpg,.jpeg,.svg,.webp,.gif" multiple hidden>
+</div>

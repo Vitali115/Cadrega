@@ -1,0 +1,49 @@
+{
+  "$comment": "The life of the pages nobody sees (docs/shell.md, «Pages at rest»): every delay with its reason, and the tool kinds whose tab page may be closed. ONE place, read by the shell (include_str!) and by the helper and the pages (packages/contracts/src/shell.ts `SURFACE_POLICY`). A check shortens every delay to at most CADREGA_CHECK_SURFACE_DELAYS milliseconds; only the check launcher sets it, and both sides honour it only in a shielded check.",
+  "delays": {
+    "restAfter": {
+      "ms": 10000,
+      "why": "A page out of sight goes from «near» to «away» (hidden and throttled) after this: a glance away and back costs nothing, a page left behind draws nothing (the shell's REST_AFTER since 2026-11-08)."
+    },
+    "pinAway": {
+      "ms": 1800000,
+      "why": "A page an agent showed that the person pressed keeps its live state while its chat is in front and this long after the chat left: within a working stretch the widget is found as left; what goes is the page that lived 28 hours (the conductor, 2026-11-26)."
+    },
+    "diffAway": {
+      "ms": 60000,
+      "why": "The diff card's preview page lives while a diff card is in view in the chat in front, its preview shows, or the last card left the view less than this ago; it opens again (about 220 ms) well inside the hover's 700 ms."
+    },
+    "settingsAway": {
+      "ms": 300000,
+      "why": "Settings closes this long after it is dismissed: going back and forth while tuning a style finds it at once; opened again later it shows the section it was left on."
+    },
+    "tabAway": {
+      "ms": 600000,
+      "why": "A tab of a chat neither in front nor read ahead, left this long ago, has its page closed, if its kind is in closableTabKinds (proved to come back exactly as left); it comes back from its still."
+    },
+    "browserAway": {
+      "ms": 1800000,
+      "why": "A browser tab whose surface has been closed this long, beyond the browserKept most recently shown, has its page discarded (its history kept, reloaded at any use)."
+    },
+    "agentTouch": {
+      "ms": 1800000,
+      "why": "A browser tab an agent's command touched less than this ago is the agent's: never discarded."
+    }
+  },
+  "closeAnswer": {
+    "ms": 4000,
+    "why": "The longest the helper lets the shell wait for the answer to a close (the shell holds the page's name until it hears, S6): from the moment the close arrives, its wait behind the page's earlier messages included (each up to 2 s), its settling too. Past it the helper answers itself: kept if the page said it holds something of the person's or is an editor whose edits are not written (a save question the person is answering included: it is answered kept at once, the question stays open), otherwise the page is ended and closed. Never shortened by a check's cap: it bounds a wait, it is no page's lifetime."
+  },
+  "browserDiscard": {
+    "on": true,
+    "why": "The switch of the browser's discard (apps/desktop/browser-discard.ts), read by the helper: off, no browser page ever gives its renderer back and nothing else of this policy changes. A page is taken only when nothing keeps it live and the page itself answers, at that moment, that no field of its holds input and it has no beforeunload handler; a use of a taken page goes on only once its main document has loaded again."
+  },
+  "browserKept": {
+    "count": 4,
+    "why": "The most recently shown browser pages without a surface are never discarded: a person going back to a recent tab finds it live."
+  },
+  "closableTabKinds": {
+    "kinds": ["browser", "launcher", "media", "widgets"],
+    "why": "A tab's page is closed only for a tool kind PROVED to come back exactly as it was left (reading position, selection, zoom; a terminal's screen and scrollback). browser: its tab page draws nothing once the tab has a page (TabSurface.tsx `shown`), the page lives in the helper's browser host, and a new tab keeps its site and scroll (newTabKept.ts); launcher: an older save's name of a browser new tab; media and widgets: their filter, kinds or search and scope, the gallery's cell size, proportions, captions and item open, and their scroll kept by tab (tabView.ts, docs/galleria.md), proved by a real close and reopen (scripts/shell/vita-superfici.mjs scene=schede). Not the others (2026-11-26): files (editor scroll, caret, selection, undo), canvas (selection, board preview), agents (folds, the lane's scroll among the pages it loads as it scrolls), review (each file's place), chat (reading place), page (trail, scroll, text not yet sent), app (all inside its frame), terminal (selected terminal and scroll position; its output does come back)."
+  }
+}

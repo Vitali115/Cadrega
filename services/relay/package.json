@@ -1,0 +1,26 @@
+{
+  "name": "@cadrega/relay",
+  "version": "3.5.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vitali115/Cadrega.git",
+    "directory": "services/relay"
+  },
+  "type": "module",
+  "description": "Cadrega Connect relay for sealed streams. Optional Worker APNs alerts process device tokens transiently and retain expiring verification digests (DEPLOY.md).",
+  "scripts": {
+    "dev": "wrangler dev --local --ip 127.0.0.1 --var JURISDICTION:",
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261117.1",
+    "@types/ws": "^8.5.12",
+    "wrangler": "^4.40.0"
+  }
+}

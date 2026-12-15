@@ -1,0 +1,385 @@
+/* The Revisione tab (ReviewTab.tsx), measured on Codex's recordings 14.22.32 and
+   14.22.48 (docs/review-files.md),
+   already at Cadrega's scale. The recordings' frames are tagged HDTV and read mid
+   greys a few levels darker than the screen shows them, so every grey here is the
+   screenshot equivalent (video-review.md's «≈ screenshot», 255·(v/255)^0.9 of the
+   raw value); values up to #20, the whites and the saturated colours are the same
+   either way. The light theme is generated from this file
+   (scripts/generate-light-theme.mjs); the code surfaces' own colours come from
+   code.css tokens that carry both themes. */
+
+.rv-tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--code-bg);
+  color: #fafbfa;
+  font: 15px/20px var(--font);
+  container: rv-tab / inline-size;
+}
+
+/* ── Row 1: 36.5 px pills whose centre is 28 px under the tab strip ── */
+.rv-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 36.5px;
+  margin-top: 9.5px;
+  padding: 0 9px 0 8.5px;
+  min-width: 0;
+}
+/* A pane too narrow for one row (the side view at its narrowest): the tools
+   move under the repository and the level instead of being cut off. */
+@container rv-tab (max-width: 640px) {
+  .rv-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    height: auto;
+  }
+  .rv-tools {
+    margin-left: auto;
+  }
+  /* Qualified: the plain rules come later in this file. */
+  .rv-tab .rv-crumbs {
+    margin-top: 8px;
+  }
+  /* Codex's tree is 285 px in every layout it was seen in (757 px and wider);
+     in a narrower pane it would leave the code a strip. */
+  .rv-body .rv-tree {
+    width: max(180px, 40%);
+  }
+}
+.rv-counts {
+  min-width: 0;
+  overflow: hidden;
+}
+/* The repository: a ghost button whose text starts 17.5 px from the pane's edge. */
+.rv-repo {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36.5px;
+  padding: 0 9px;
+  border-radius: 18.25px;
+  color: #fbfcfb;
+  white-space: nowrap;
+}
+.rv-repo:hover,
+.rv-repo.is-open {
+  background: var(--tool-fill-hover);
+}
+.rv-repo-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-chevron {
+  flex: none;
+  width: 10.5px;
+  height: 7px;
+}
+.rv-chevron.is-small {
+  width: 8.5px;
+  height: 5.5px;
+}
+/* The level: 78 × 36.5 for «Ramo», fully round, 15 px after the repository's chevron. */
+.rv-level {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36.5px;
+  margin-left: 6px;
+  padding: 0 9.5px 0 15px;
+  border-radius: var(--s-button-radius,18.25px);
+  background: var(--s-button-bg,var(--tool-fill));
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: #fafbfa;
+  white-space: nowrap;
+}
+.rv-level:hover,
+.rv-level.is-open {
+  background: var(--tool-fill-hover);
+}
+.rv-counts {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 5.5px;
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rv-counts .is-added {
+  color: var(--code-addition);
+}
+.rv-counts .is-deleted {
+  color: var(--code-deletion);
+}
+
+/* The tools: 263 × 36.5, seven 31.5 px buttons 37.7 px apart, 9 px from the edge,
+   on Cadrega's pill (the tools' fill in their 1 px edge). */
+.rv-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6.2px;
+  height: 36.5px;
+  margin-left: auto;
+  padding: 0 2.4px 0 2.8px;
+  border-radius: var(--s-button-radius,18.25px);
+  background: var(--s-button-bg,var(--tool-fill));
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
+}
+.rv-tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 31.5px;
+  height: 31.5px;
+  border-radius: 50%;
+  color: #fafbfa;
+}
+.rv-tool .icon {
+  width: 16px;
+  height: 16px;
+}
+.rv-tool .rv-dots {
+  width: 15px;
+  height: 15px;
+}
+.rv-tool.is-muted {
+  color: #aeaeae;
+}
+.rv-tool:hover,
+.rv-tool.is-open {
+  background: var(--tool-fill-hover);
+}
+/* Pressed (the tree's toggle): a chip in the edge's grey, the glyph at full
+   strength; Codex's navy and blue are not Cadrega's. */
+.rv-tool.is-active {
+  background: var(--tool-edge);
+  color: #fafbfa;
+}
+.rv-tool.is-active:hover {
+  background: var(--tool-edge);
+}
+.rv-tool:disabled {
+  opacity: 0.4;
+  background: none;
+}
+.rv-style-glyph .is-deleted {
+  fill: var(--code-deletion);
+  opacity: 0.75;
+}
+.rv-style-glyph .is-added {
+  fill: var(--code-addition);
+  opacity: 0.75;
+}
+.rv-menu-check {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: #fafbfa;
+}
+.rv-base-menu {
+  max-height: min(460px, calc(100vh - 12px));
+}
+
+/* ── Row 2: the breadcrumb, centred 79.5 px under the strip ── */
+.rv-crumbs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  margin-top: 15.5px;
+  padding: 0 17.5px;
+  min-width: 0;
+  color: #9a9a9a;
+  white-space: nowrap;
+}
+.rv-crumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-crumb-arrow {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0 15px 0 14px;
+  color: #9a9a9a;
+}
+.rv-crumb-dot {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  margin: 0 10px;
+  border-radius: 50%;
+  background: #777777;
+}
+.rv-base {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 30px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: #9a9a9a;
+}
+.rv-base .rv-chevron {
+  color: #b8b8b8;
+}
+.rv-base:hover,
+.rv-base.is-open {
+  background: #1e1e1e;
+  color: #bababa;
+}
+
+/* ── The banner: 69.5 tall, radius 21, 8.5 px inside each edge ── */
+.rv-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 69.5px;
+  margin: 11.5px 8.5px 0;
+  padding: 0 13.5px 0 25.5px;
+  border: var(--s-card-border,1px solid #3e3e3e);
+  border-radius: var(--s-card-radius,21px);
+  background: var(--s-card-bg,#303130);
+  color: #fafbfa;
+}
+.rv-banner-icon {
+  flex: none;
+  width: 15.7px;
+  height: 15.7px;
+  color: #7ba9dc;
+}
+.rv-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 17.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-banner-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fafbfa;
+}
+.rv-banner-step + .rv-banner-step {
+  margin-left: 10px;
+}
+.rv-banner-step .icon {
+  width: 15px;
+  height: 15px;
+}
+.rv-banner-step:hover {
+  background: #434443;
+}
+.rv-banner-step:disabled {
+  opacity: 0.35;
+  background: none;
+}
+
+.rv-note {
+  flex: none;
+  margin: 8px 17.5px 0;
+  color: #9a9a9a;
+  font-size: 14px;
+}
+
+/* ── The body: the diff, and the tree at a fixed 285 px ── */
+.rv-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 9px;
+}
+.rv-diff {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.rv-code {
+  flex: 1 1 auto;
+}
+.rv-tree {
+  box-sizing: border-box;
+  flex: none;
+  width: 285px;
+  min-height: 0;
+  border-left: 1px solid #2e2e2e;
+}
+
+/* The file header inside Pierre's slot: the whole row folds the file. */
+.rv-file-head {
+  display: block;
+  cursor: default;
+  outline: none;
+}
+.rv-file-head:focus-visible .code-file-header {
+  box-shadow: inset 0 0 0 1.5px #0094fe;
+  border-radius: 6px;
+}
+.rv-file-note {
+  color: #9a9a9a;
+  font-size: 14px;
+}
+
+/* ── Empty states and errors ── */
+.rv-empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  /* In the upper third: the full view's floating chat covers the lower half. */
+  justify-content: flex-start;
+  gap: 6px;
+  padding: min(16vh, 150px) 24px 0;
+  text-align: center;
+}
+.rv-empty-icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  color: #a9a9a9;
+}
+.rv-empty-title {
+  margin: 0;
+  color: #fafbfa;
+  font-size: 17.5px;
+  line-height: 24px;
+}
+.rv-empty-detail {
+  max-width: 420px;
+  margin: 0;
+  color: #a9a9a9;
+  overflow-wrap: anywhere;
+}
+.rv-retry {
+  margin-top: 10px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--s-button-radius,16px);
+  background: var(--s-button-bg,var(--tool-fill));
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: #fafbfa;
+}
+.rv-retry:hover {
+  background: var(--s-button-bg-hover,var(--tool-fill-hover));
+}

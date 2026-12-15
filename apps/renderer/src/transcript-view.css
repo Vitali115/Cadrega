@@ -1,0 +1,350 @@
+/* The open transcript views, Ragionamento and Dettagliata (docs/transcript-view.md):
+   Claude's "Vista trascrizione" restated on Cadrega's timeline scale. The turn
+   is one list in journal order; cards follow the work log's detail panels. */
+
+.work-turn.work-flow {
+  --flow-mono:
+    13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  --flow-card-surface: #181818;
+  --flow-card-inset: #131313;
+  --flow-card-ring: color-mix(
+    in srgb,
+    var(--cadrega-border-subtle) 72%,
+    transparent
+  );
+}
+.work-flow-body {
+  display: grid;
+  min-width: 0;
+  gap: var(--cadrega-timeline-row-gap);
+}
+.work-flow-body > * {
+  min-width: 0;
+}
+/* Cadrega 2's live-row entrance (cadrega-run-footer-enter), for what arrives. */
+.work-flow .work-item[data-fresh],
+.work-flow .cadrega-timeline-activity-group[data-fresh],
+.work-flow .flow-thought[data-fresh] {
+  animation: flow-footer-enter 180ms ease-out both;
+}
+
+/* A thought where it was thought: the turn's own words, in grey. */
+.flow-thought {
+  padding: 0 var(--work-inset);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 17px/28px var(--font);
+  color: #8c8c8c;
+}
+
+/* An activity's card, open. Off screen it costs nothing to paint. */
+.work-flow .work-item .cadrega-timeline-detail-body__inner > .flow-card {
+  margin-top: 8px;
+}
+.flow-card {
+  display: grid;
+  min-width: 0;
+  border: var(--s-events-border,var(--s-card-border,1px solid var(--flow-card-ring)));
+  border-radius: var(--s-events-radius,var(--s-card-radius,10px));
+  background: var(--s-events-bg,var(--s-card-bg,var(--flow-card-surface)));
+  box-shadow: var(--s-events-shadow,var(--s-card-shadow,inset 0 1px 0 #ffffff08,
+    inset 0 -1px 0 #00000030));
+  overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+.flow-card-label {
+  padding: 9px 12px 7px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #8a8a8a;
+}
+.flow-card-command,
+.flow-card-params {
+  margin: 0 8px 8px;
+  padding: 9px 11px;
+  border: var(--s-code-border,var(--s-field-border,1px solid var(--flow-card-ring)));
+  border-radius: var(--s-code-radius,var(--s-field-radius,7px));
+  background: var(--s-code-bg,var(--s-field-bg,var(--flow-card-inset)));
+  font: var(--flow-mono);
+  color: #d6d6d6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.flow-card-prompt,
+.flow-card-key {
+  color: #707070;
+}
+.flow-card-path {
+  padding: 0 12px 8px;
+  font: var(--flow-mono);
+  color: #8a8a8a;
+  overflow-wrap: anywhere;
+}
+.flow-card-output,
+.flow-card-error {
+  margin: 0;
+  padding: 2px 12px 10px;
+  font: var(--flow-mono);
+  color: #bdbdbd;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.flow-card-error {
+  color: #d7998c;
+}
+.flow-card-media {
+  padding: 0 12px 10px;
+}
+.flow-card-steps {
+  padding: 2px 12px 12px;
+}
+.flow-card-note {
+  padding: 0 12px 8px;
+  font-size: 12px;
+  color: #707070;
+}
+.flow-card-foot {
+  padding: 7px 12px 8px;
+  border-top: 1px solid var(--flow-card-ring);
+  font-size: 13px;
+  line-height: 18px;
+  color: #8a8a8a;
+}
+.flow-card-foot[data-failed] {
+  color: #d7998c;
+}
+
+/* A change, line by line: numbers in the gutter, additions and removals tinted. */
+.flow-diff {
+  margin: 0 8px 8px;
+  padding: 4px 0;
+  border: var(--s-code-border,var(--s-field-border,1px solid var(--flow-card-ring)));
+  border-radius: var(--s-code-radius,var(--s-field-radius,7px));
+  background: var(--s-code-bg,var(--s-field-bg,var(--flow-card-inset)));
+  font: var(--flow-mono);
+  max-height: min(440px, 58vh);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.flow-diff-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  min-width: 0;
+  color: #c9c9c9;
+}
+.flow-diff-n {
+  padding-right: 10px;
+  text-align: right;
+  color: #6d6d6d;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.flow-diff-text {
+  padding-right: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.flow-diff-row[data-kind="add"] {
+  background: #2ea04324;
+  color: #d3ecd7;
+}
+.flow-diff-row[data-kind="add"] .flow-diff-n {
+  color: #6fbf7d;
+}
+.flow-diff-row[data-kind="del"] {
+  background: #f8514924;
+  color: #f2cfcc;
+}
+.flow-diff-row[data-kind="del"] .flow-diff-n {
+  color: #e0857d;
+}
+.flow-diff-row[data-kind="hunk"] {
+  color: #6d6d6d;
+}
+
+/* The live row and the to-do list above it. */
+.flow-live {
+  display: grid;
+  gap: 14px;
+  padding: var(--cadrega-timeline-row-gap) var(--work-inset) 0;
+}
+/* The plan above the live row: a veiled card (plan-marks.css `.plan-veil`), compact, its arrow to
+   the Riepilogo at the top right on hover (room kept for it on the right). */
+.flow-checklist {
+  padding: 8px 36px 8px 12px;
+}
+.flow-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font: 16px/24px var(--font);
+  color: var(--work-verb);
+  animation: flow-footer-enter 180ms ease-out both;
+}
+.flow-footer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+.flow-footer-number {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+/* Waiting, the row takes the line: in Dettagliata the names fill what is left. */
+.flow-footer[data-waiting] .flow-footer-meta {
+  flex: 1 1 0;
+}
+/* A step changing state eases, as the list's marks do in the work log. */
+.flow-checklist .plan-steps li {
+  transition: color 180ms ease-out;
+}
+.flow-checklist .plan-step-mark {
+  transition: color 180ms ease-out;
+}
+.flow-footer-sep {
+  flex: none;
+  color: var(--work-detail);
+}
+.flow-footer-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes flow-footer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Cadrega 2's run glyph (styles.css .cadrega-run-progress-glyph), in the
+   accent the timeline gives its live verbs. */
+.cadrega-run-progress-glyph {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 1.25em;
+  height: 1.1em;
+  min-width: 1.25em;
+  overflow: visible;
+  color: #d0d0d0;
+  font-family:
+    "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans",
+    sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  user-select: none;
+}
+.cadrega-run-progress-glyph__layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transform-origin: center;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cadrega-run-progress-glyph__layer {
+    transform: none !important;
+    will-change: auto;
+  }
+  .flow-footer,
+  .work-flow [data-fresh] {
+    animation: none;
+  }
+}
+
+/* Claude's offer to make a view the default, low on the right of the chat. */
+.transcript-nudge-anchor {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  z-index: 5;
+}
+.transcript-nudge {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--composer-offset, 115px) + 8px);
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 22px;
+  gap: 10px;
+  width: min(360px, 100%);
+  padding: 14px 12px 14px 14px;
+  border: var(--s-card-border,1px solid #303030);
+  border-radius: var(--s-card-radius,12px);
+  background: var(--s-card-bg,#1d1d1d);
+  box-shadow: var(--s-card-shadow,0 8px 28px #0000005c);
+  color: #d6d6d6;
+  pointer-events: auto;
+  animation: flow-footer-enter 180ms ease-out both;
+}
+.transcript-nudge > .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #a2a2a2;
+}
+.transcript-nudge-title {
+  font-size: 15px;
+  line-height: 21px;
+}
+.transcript-nudge-text {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #9a9a9a;
+}
+.transcript-nudge-action {
+  margin-top: 10px;
+  padding: 5px 11px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,8px);
+  background: var(--s-button-bg,#2f2f2f);
+  color: #e6e6e6;
+  font: 14px/20px var(--font);
+  cursor: pointer;
+}
+.transcript-nudge-action:hover {
+  background: var(--s-button-bg-hover,#383838);
+}
+.transcript-nudge-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #8a8a8a;
+  cursor: pointer;
+}
+.transcript-nudge-close:hover {
+  background: #2a2a2a;
+  color: #d6d6d6;
+}
+.transcript-nudge-close .icon {
+  width: 14px;
+  height: 14px;
+}

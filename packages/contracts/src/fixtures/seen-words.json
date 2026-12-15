@@ -1,0 +1,185 @@
+{
+ "rule": "packages/contracts/src/computers.ts (seenWhen, seenWords) and apps/shell/src/seen.rs (when, words): the same words. Times in ms since 1970; offsets in minutes east of UTC, each as the zone had it at that moment.",
+ "vectors": [
+  {
+   "why": "this morning",
+   "at": 1795077600000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "oggi alle 9:40",
+   "words": "visto oggi alle 9:40"
+  },
+  {
+   "why": "minutes under ten keep two digits, hours none",
+   "at": 1795075500000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "oggi alle 9:05",
+   "words": "visto oggi alle 9:05"
+  },
+  {
+   "why": "yesterday evening",
+   "at": 1795023600000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "ieri alle 18:40",
+   "words": "visto ieri alle 18:40"
+  },
+  {
+   "why": "Monday, three days before a Thursday: its weekday",
+   "at": 1794830400000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "lunedì",
+   "words": "visto lunedì"
+  },
+  {
+   "why": "six days before: still its weekday",
+   "at": 1794571200000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "venerdì",
+   "words": "visto venerdì"
+  },
+  {
+   "why": "seven days before: its date",
+   "at": 1794484800000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "il 12 novembre",
+   "words": "visto il 12 novembre"
+  },
+  {
+   "why": "earlier this month",
+   "at": 1793707200000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "il 3 novembre",
+   "words": "visto il 3 novembre"
+  },
+  {
+   "why": "the first of the month",
+   "at": 1793534400000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "il 1º novembre",
+   "words": "visto il 1º novembre"
+  },
+  {
+   "why": "the eighth: l'",
+   "at": 1794139200000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "l'8 novembre",
+   "words": "visto l'8 novembre"
+  },
+  {
+   "why": "the eleventh: l'",
+   "at": 1794398400000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "l'11 novembre",
+   "words": "visto l'11 novembre"
+  },
+  {
+   "why": "another year says it",
+   "at": 1767096000000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "il 30 dicembre 2025",
+   "words": "visto il 30 dicembre 2025"
+  },
+  {
+   "why": "the local day, not UTC's: both on the 18th in UTC, on the 19th here",
+   "at": 1795043400000,
+   "now": 1795044600000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "oggi alle 0:10",
+   "words": "visto oggi alle 0:10"
+  },
+  {
+   "why": "the local day, not UTC's: yesterday here",
+   "at": 1795023600000,
+   "now": 1795044600000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "ieri alle 18:40",
+   "words": "visto ieri alle 18:40"
+  },
+  {
+   "why": "summer time then, winter time now: the same calendar",
+   "at": 1792854000000,
+   "now": 1793005200000,
+   "atOffset": 120,
+   "nowOffset": 60,
+   "when": "sabato",
+   "words": "visto sabato"
+  },
+  {
+   "why": "the night the clocks go back: its hour as it was then",
+   "at": 1792888200000,
+   "now": 1792922400000,
+   "atOffset": 120,
+   "nowOffset": 60,
+   "when": "oggi alle 2:30",
+   "words": "visto oggi alle 2:30"
+  },
+  {
+   "why": "west of Greenwich",
+   "at": 1795057200000,
+   "now": 1795100400000,
+   "atOffset": -300,
+   "nowOffset": -300,
+   "when": "ieri alle 22:00",
+   "words": "visto ieri alle 22:00"
+  },
+  {
+   "why": "a clock ahead of this one: a later day says its date",
+   "at": 1795176000000,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "il 20 novembre",
+   "words": "visto il 20 novembre"
+  },
+  {
+   "why": "across the new year, within the week: its weekday, no year",
+   "at": 1798754400000,
+   "now": 1798880400000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "giovedì",
+   "words": "visto giovedì"
+  },
+  {
+   "why": "across the new year, past the week: its date with its year",
+   "at": 1797768000000,
+   "now": 1798880400000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": "il 20 dicembre 2026",
+   "words": "visto il 20 dicembre 2026"
+  },
+  {
+   "why": "never seen",
+   "at": null,
+   "now": 1795078800000,
+   "atOffset": 60,
+   "nowOffset": 60,
+   "when": null,
+   "words": "mai visto"
+  }
+ ]
+}

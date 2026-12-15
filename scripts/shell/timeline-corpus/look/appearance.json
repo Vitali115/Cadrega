@@ -1,0 +1,50 @@
+{
+  "theme": "dark",
+  "sidebar": {
+    "enabled": false,
+    "intensity": 100
+  },
+  "center": {
+    "enabled": false,
+    "intensity": 100
+  },
+  "panels": {
+    "enabled": false,
+    "intensity": 100
+  },
+  "menus": {
+    "enabled": true,
+    "intensity": 50
+  },
+  "font": "inter",
+  "themes": {
+    "dark": {
+      "preset": "custom",
+      "accent": "#339cff",
+      "surface": "#0d0d0d",
+      "ink": "#dedede",
+      "contrast": 50
+    },
+    "light": {
+      "preset": "vercel",
+      "accent": "#006aff",
+      "surface": "#ffffff",
+      "ink": "#171717",
+      "contrast": 40
+    }
+  },
+  "timelineIcons": false,
+  "canvasToolbar": "fancy",
+  "doubleCommand": true,
+  "transcriptView": "reasoning",
+  "transcriptViews": {},
+  "providers": {
+    "order": [],
+    "colors": {
+      "claude:default": "terracotta",
+      "codex:default": "violet",
+      "antigravity:default": "graphite"
+    },
+    "hidden": []
+  }
+}

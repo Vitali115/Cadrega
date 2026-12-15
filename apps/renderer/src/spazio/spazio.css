@@ -1,0 +1,298 @@
+/* Spazio's pages (docs/spazio.md): the home of a Pagina tab, in Cadrega's tokens
+   (design.css): the tools' boxes, fields and toggles as the File tab draws them,
+   the dialogs' primary button, the new tab's cards. The light theme redefines the
+   tokens, so it follows by itself. */
+
+.spz-page,
+.spz-pmenu {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.spz-icon { display: block; flex: none; }
+
+.spz-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--tool-surface, var(--bg));
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* ── The home: the filters, then Griglia · Elenco, Cerca, Nuova pagina; the pages ── */
+.spz-home { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; container-type: inline-size; }
+.spz-home-inner { --pad: 40px; max-width: 1180px; margin: 0 auto; padding: 18px var(--pad) 40px; box-sizing: border-box; }
+
+/* Questa chat · Progetto · Tutte · Cestino on the left, the tools on the right */
+.spz-tabs { display: flex; align-items: center; gap: 12px; }
+.spz-tablist { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.spz-tab {
+  flex: none;
+  height: 31px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: default;
+  white-space: nowrap;
+}
+.spz-tab:hover { background: var(--tool-hover); color: var(--text); }
+.spz-tab.is-on { background: var(--tool-fill); box-shadow: inset 0 0 0 1px var(--tool-edge); color: var(--text); }
+.spz-tab-tools { display: flex; align-items: center; gap: 2px; flex: none; }
+.spz-tab-tools .spz-search { margin-left: 6px; }
+.spz-tab-tools .spz-new-button { margin-left: 6px; }
+/* Filtra: the icon alone; its menu chooses Griglia or Elenco. */
+.spz-circle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+.spz-circle:hover,
+.spz-circle.is-open { color: var(--text); }
+.spz-circle-icon { width: 17px; height: 17px; }
+/* Cerca: the tree's filter field (code.css). */
+.spz-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-radius: var(--s-field-radius,9px);
+  background: var(--s-field-bg,var(--tool-fill));
+  box-shadow: var(--s-field-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: var(--muted);
+}
+.spz-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); font: inherit; }
+.spz-search input::placeholder { color: var(--faint); }
+/* Nuova pagina: the dialogs' primary button (cx.css). */
+.spz-new-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+}
+.spz-new-button:hover { opacity: 0.88; }
+
+/* Elenco: Nome · Ultima attività */
+.spz-list { margin-top: 18px; }
+.spz-list-head,
+.spz-row { display: grid; grid-template-columns: 1fr 140px; align-items: center; }
+.spz-list-head {
+  height: 34px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--tool-rule);
+  color: var(--muted);
+  font-size: 13px;
+}
+.spz-row {
+  position: relative;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  outline: none;
+}
+.spz-row:hover,
+.spz-row:focus-visible { background: var(--tool-hover); }
+.spz-row-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.spz-row-pin { color: var(--faint); }
+.spz-tile { --spz-tint: var(--muted); display: grid; place-items: center; flex: none; color: color-mix(in oklab, var(--spz-tint) 60%, var(--muted)); }
+.spz-row-open {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.spz-row-muted { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spz-row-more {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  margin-top: -14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  opacity: 0;
+}
+.spz-row-more:hover { background: var(--tool-fill-hover); color: var(--text); }
+.spz-row:hover .spz-row-more,
+.spz-row:focus-visible .spz-row-more,
+.spz-row-more.is-open { opacity: 1; }
+
+.spz-empty { display: grid; justify-items: center; gap: 4px; padding: 80px 0; text-align: center; }
+.spz-empty-title { color: var(--text); font-weight: 500; }
+.spz-empty-text { max-width: 340px; color: var(--muted); font-size: 14px; line-height: 20px; }
+
+/* ── Griglia: Claude's artifact gallery, in the new tab's cards ───────── */
+.spz-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.spz-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--s-card-radius,12px);
+  background: var(--s-card-bg,var(--tool-fill));
+  box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
+}
+.spz-card:hover { background: var(--s-card-bg-hover,var(--tool-fill-hover)); }
+.spz-card-hit { position: absolute; inset: 0; z-index: 2; border: 0; border-radius: inherit; background: none; cursor: default; }
+.spz-card-hit:focus-visible { outline: 2px solid var(--spz-agent, #459cff); outline-offset: -2px; }
+.spz-card-preview {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  margin: 1px 1px 0;
+  border-radius: 11px 11px 0 0;
+}
+/* The picture: dots on the card's ground (dotArt.ts). */
+/* The dots keep clear of the sheet: none behind it, so its bottom fades onto the
+   plain ground; above it and at its sides they stay. */
+.spz-art {
+  position: absolute;
+  inset: 0;
+  color: var(--spz-art-dot);
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(20% - 14px), transparent calc(20% - 2px), transparent calc(80% + 2px), #000 calc(80% + 14px)), linear-gradient(#000 14px, transparent 28px);
+  -webkit-mask-composite: source-over;
+  mask-image: linear-gradient(to right, #000 calc(20% - 14px), transparent calc(20% - 2px), transparent calc(80% + 2px), #000 calc(80% + 14px)), linear-gradient(#000 14px, transparent 28px);
+  mask-composite: add;
+}
+/* The ground is grey and fades into the card, so there is no line where the
+   picture ends: lighter than the card on dark, darker on light. A page's colour
+   only leans it, a little of the colour and not the colour. */
+.spz-card-preview {
+  --spz-tint: #808080;
+  --spz-art-dot: color-mix(in oklab, var(--spz-tint) 25%, #ffffff);
+  --spz-art-strength: 0.5;
+  background: linear-gradient(color-mix(in oklab, var(--spz-tint) 14%, #363636), transparent);
+}
+body.synara-light .spz-card-preview {
+  --spz-art-dot: color-mix(in oklab, var(--spz-tint) 35%, #000000);
+  --spz-art-strength: 0.32;
+  background: linear-gradient(color-mix(in oklab, var(--spz-tint) 10%, #d2d2d2), transparent);
+}
+/* A page's colour: the Bots' palette (bots/palette.ts). */
+.spz-tint-brown { --spz-tint: #a16b39; }
+.spz-tint-red { --spz-tint: #fc2c3e; }
+.spz-tint-orange { --spz-tint: #f9670e; }
+.spz-tint-yellow { --spz-tint: #f69412; }
+.spz-tint-green { --spz-tint: #14c370; }
+.spz-tint-cyan { --spz-tint: #13b8a3; }
+.spz-tint-blue { --spz-tint: #1884fc; }
+.spz-tint-violet { --spz-tint: #905afb; }
+.spz-tint-magenta { --spz-tint: #fb3499; }
+/* One sheet with the page's first lines: nothing above it, and no edge where
+   the picture ends, the sheet fades into the dots. */
+.spz-sheet {
+  position: absolute;
+  left: 20%;
+  top: 30px;
+  width: 60%;
+  height: 150px;
+  box-sizing: border-box;
+  padding: 18px 16px 0;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--tool-edge);
+  color: var(--muted);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 70px, transparent 128px);
+  mask-image: linear-gradient(#000 70px, transparent 128px);
+}
+.spz-sheet-title {
+  margin-bottom: 9px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spz-sheet-body { font-size: 11px; line-height: 15px; }
+.spz-sheet-body.is-empty { color: var(--faint); font-style: italic; }
+.spz-sheet-body p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.spz-sheet-body p.is-heading { margin-top: 6px; color: var(--text); font-weight: 600; }
+.spz-sheet-body p.is-code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 10px; }
+.spz-sheet-body hr { height: 1px; margin: 6px 0; border: 0; background: var(--tool-rule); }
+.spz-card-foot { display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 10px 0 15px; box-sizing: border-box; }
+.spz-card-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.spz-card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.spz-card-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; line-height: 18px; }
+.spz-card-more {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  opacity: 0;
+  cursor: default;
+}
+.spz-card:hover .spz-card-more,
+.spz-card-more.is-open,
+.spz-card-more:focus-visible { opacity: 1; }
+.spz-card-more:hover { background: var(--tool-hover); color: var(--text); }
+
+/* A narrower panel: the tools under the filters, the search taking the room. */
+@container (max-width: 900px) {
+  .spz-tabs { flex-wrap: wrap; row-gap: 10px; }
+  /* The filters scroll edge to edge, not cut short at the margin. */
+  .spz-tablist { flex: 1 1 100%; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scroll-padding-inline: var(--pad); }
+  .spz-tab-tools { flex: 1 1 100%; }
+  .spz-tab-tools .spz-search { flex: 1; width: auto; min-width: 0; margin-left: 4px; }
+}
+@container (max-width: 640px) {
+  .spz-home-inner { --pad: 20px; padding-top: 14px; padding-bottom: 32px; }
+  /* «Nuova pagina» keeps its icon alone. */
+  .spz-new-button { width: 32px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+  .spz-cards { gap: 12px; }
+  .spz-list-head,
+  .spz-row { grid-template-columns: 1fr 84px; }
+}

@@ -1,0 +1,15 @@
+{
+  "valid": [
+    { "type": "surface.field", "id": "composer:side#2", "seq": 5, "field": null, "chat": "same", "bandGeneration": 11 },
+    { "type": "surface.caret", "id": "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK#8", "rect": [3, 4, 1, 14], "chat": "same", "bandGeneration": 12 },
+    { "type": "surface.dropped", "id": "composer#4", "gesture": "edit", "chat": "same", "bandGeneration": 13 },
+    { "type": "surface.field", "id": "composer#1", "seq": 1, "field": null },
+    { "type": "surface.caret", "id": "composer#1", "rect": null },
+    { "type": "surface.dropped", "id": "composer#1", "gesture": "key" }
+  ],
+  "invalid": [
+    { "type": "surface.field", "id": "composer:side#2", "seq": 5, "field": null, "chat": "same", "bandGeneration": 0 },
+    { "type": "surface.caret", "id": "composer#1", "rect": null, "chat": "another/chat/same", "bandGeneration": 1 },
+    { "type": "surface.dropped", "id": "composer#1", "gesture": "edit", "chat": "same", "bandGeneration": 1.5 }
+  ]
+}

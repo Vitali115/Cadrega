@@ -1,0 +1,149 @@
+/* The agents' and processes' marks, wherever they appear: the Subagenti tab,
+   the chat's agent rows, the summary card and the tab preview. */
+.agent-mark {
+  display: block;
+  flex: none;
+}
+/* A working mark is layers in a box of its size: what moves is an element of its own, animated
+   in transform and opacity only, so the compositor moves it and the page never lays itself out
+   for it (docs/shell.md, «Quanto costa»: an SVG's parts animated cost a page 8 % of a core). */
+.agent-layers {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.agent-layers > svg,
+.agent-layers > .agent-dot {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* A working Claude creature steps: two frames, 400 ms each. */
+.agent-mark.is-live .agent-step-a {
+  animation: agent-step-a 0.8s steps(1, end) infinite;
+  will-change: opacity;
+}
+.agent-mark.is-live .agent-step-b {
+  animation: agent-step-b 0.8s steps(1, end) infinite;
+  will-change: opacity;
+}
+@keyframes agent-step-a {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes agent-step-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* A working shape breathes from its white centre. */
+.agent-mark.is-shape.is-live .agent-dot {
+  inset: auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  /* Twenty steps a cycle: the compositor draws only when it changes, a dot a few pixels wide
+     breathing as smoothly to the eye; eased, it drew at the display's rate (the pill's GPU). */
+  animation: agent-dot 1.6s steps(20, jump-none) infinite;
+  will-change: transform, opacity;
+}
+@keyframes agent-dot {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.55;
+  }
+}
+/* Claude's light pastels need more ink on a light ground. OpenCode's creatures are always
+   `.is-tinted` (their own graphite or their account's shades, one a theme): never filtered. */
+body.synara-light .agent-mark.is-pixel {
+  filter: saturate(1.15) brightness(0.86);
+}
+/* A process's tile: the ink of the text, so it never competes with an agent's colours. */
+.process-mark {
+  display: block;
+  flex: none;
+  color: var(--sa-muted, var(--muted));
+}
+.process-mark.is-live {
+  color: var(--sa-ink, var(--text));
+}
+/* The tile without its moving part, and the layer with that part alone (visibility is inherited
+   and a part can take it back, wherever the glyph nests it). */
+.process-still .process-mark-cursor,
+.process-still .process-mark-pulse {
+  visibility: hidden;
+}
+.process-layer {
+  visibility: hidden;
+}
+.process-layer .process-mark-cursor,
+.process-layer .process-mark-pulse {
+  visibility: visible;
+}
+.process-layer.is-cursor {
+  animation: process-cursor 1.1s steps(1, end) infinite;
+  will-change: opacity;
+}
+@keyframes process-cursor {
+  50% {
+    opacity: 0.15;
+  }
+}
+/* A glyph drawn in one piece breathes instead of blinking. */
+.process-layer.is-pulse {
+  animation: process-pulse 1.1s steps(14, jump-none) infinite;
+  will-change: opacity;
+}
+@keyframes process-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-mark.is-live .agent-step-a,
+  .agent-mark.is-shape.is-live .agent-dot,
+  .process-layer {
+    animation: none;
+  }
+  .agent-mark.is-live .agent-step-b {
+    display: none;
+  }
+}
+/* A run that says nothing, or waits for the person (runRest.ts): its marks stand still as the
+   reduced motion draws them, their shape and colour kept (still `is-live`), no animation running. */
+.run-rest .agent-mark.is-live .agent-step-a,
+.run-rest .agent-mark.is-shape.is-live .agent-dot,
+.run-rest .process-layer {
+  animation: none;
+}
+.run-rest .agent-mark.is-live .agent-step-b {
+  display: none;
+}
+/* In the account's colour (Settings › Providers › Sub-agents): the mark carries a
+   shade for each theme, and the theme picks it. The shades already keep 3:1 on
+   the light page, so Claude's light filter stays off them. */
+.agent-mark.is-tinted {
+  --agent-fill: var(--agent-fill-dark);
+  --agent-from: var(--agent-from-dark);
+  --agent-to: var(--agent-to-dark);
+  --agent-ink: var(--agent-ink-dark);
+}
+body.synara-light .agent-mark.is-tinted {
+  --agent-fill: var(--agent-fill-light);
+  --agent-from: var(--agent-from-light);
+  --agent-to: var(--agent-to-light);
+  --agent-ink: var(--agent-ink-light);
+}
+/* A shape's centre: dark where its shade is too light for white (agentShades.ts `DOT`). */
+.agent-mark.is-shape.is-live.is-tinted .agent-dot {
+  background: color-mix(in srgb, var(--agent-ink) 90%, transparent);
+}
+body.synara-light .agent-mark.is-pixel.is-tinted {
+  filter: none;
+}

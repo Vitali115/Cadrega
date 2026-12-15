@@ -1,0 +1,95 @@
+name: Bug report
+description: Report something that does not work as expected.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please search existing issues first.
+        **Security vulnerabilities must not be reported here**: use [GitHub Security Advisories](https://github.com/cadrega/cadrega/security/advisories/new) instead.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS (Apple Silicon), desktop app
+        - macOS, headless Core or web client
+        - Linux (x64), headless Core or web client
+        - Linux (arm64), headless Core or web client
+        - iOS companion
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cadrega version
+      description: The release (for example `3.5.0`) or the commit you built from.
+      placeholder: "3.5.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component or area
+      options:
+        - Native shell (window, sidebar, timeline, composer)
+        - Core and conversation runtime
+        - Providers (Codex, Claude Code, Grok, Meta Code, Antigravity)
+        - History CLI
+        - Terminals and processes
+        - Browser
+        - Canvas or Spazio pages
+        - Bots or Routines
+        - Wallet
+        - Connect or relay (Early Access)
+        - iOS companion (Early Access)
+        - Orchestra (Early Access)
+        - Build, packaging or CI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Relevant output or screenshots. Remove tokens, credentials, personal data and private paths before pasting.
+      render: shell
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Provider and model, configuration (`CADREGA_*` variables), or anything else that helps.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed secrets and personal data from this report.
+          required: true

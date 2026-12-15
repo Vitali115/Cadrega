@@ -1,0 +1,112 @@
+/* Appearance: glass surfaces and the light theme. Both are opt-in from Settings;
+   with neither, no pixel of the dark baseline changes. */
+
+/* ── Glass ───────────────────────────────────────────────────────────────────
+   On a translucent window the page stops painting behind everything, and each
+   region owns its fill. A region with glass on keeps its own colour at a lower
+   opacity; the blurred desktop comes from the window, the CSS blur only softens
+   what the page itself puts behind the surface. */
+body.is-translucent {
+  background: transparent;
+}
+body.is-translucent #workspace {
+  background: transparent;
+}
+body.glass-sidebar #sidebar {
+  background: color-mix(
+    in srgb,
+    var(--sb-bg) var(--glass-sidebar-fill),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(var(--glass-sidebar-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-sidebar-blur)) saturate(130%);
+}
+body.glass-center .leaf {
+  background: color-mix(
+    in srgb,
+    var(--bg) var(--glass-center-fill),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(var(--glass-center-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-center-blur)) saturate(130%);
+}
+/* A pinned message can no longer hide the scrolled text above it behind an opaque
+   strip, so the timeline itself stops painting in that strip. */
+body.glass-center .user-turn {
+  background: none;
+}
+body.glass-center .chat-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 11px, #000 12px);
+  mask-image: linear-gradient(to bottom, transparent 11px, #000 12px);
+}
+body.glass-center .timeline-fade {
+  opacity: 0.55;
+}
+body.glass-panels #tools-panel {
+  background: color-mix(
+    in srgb,
+    var(--bg) var(--glass-panels-fill),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(var(--glass-panels-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-panels-blur)) saturate(130%);
+}
+body.glass-panels {
+  --canvas-surface: transparent;
+}
+body.glass-panels .quick-tools {
+  background: color-mix(
+    in srgb,
+    var(--bg) var(--glass-panels-fill),
+    transparent
+  );
+}
+
+/* ── Glass menus ─────────────────────────────────────────────────────────────
+   Menus, popovers, tooltips and dialogs as ⌘K draws itself: their tint over the
+   app beneath, blurred. Settings › Appearance turns it off and sets the
+   intensity (--glass-menus-fill/-blur, from appearance.ts). The backdrop is the
+   page, not the desktop, so it works without a translucent window. The menus'
+   own rules set opaque backgrounds at every specificity, light ones included,
+   hence !important. Left out: the activity popover's empty shell, a usage
+   sub-menu nested in its menu (it would blur only its parent) and the canvas,
+   whose menus live in its shadow DOM. */
+body {
+  --glass-menu-tint: #1d1d1d;
+}
+body.glass-menus
+  :is(
+    .menu:not(.activity-popover),
+    .cx-menu,
+    .ig-menu,
+    .ig-model-menu,
+    .ig-list-menu,
+    .bp-search-menu,
+    .bot-floating,
+    .cc-hc,
+    .diff-preview,
+    .tip,
+    .browser-popover,
+    .cx-dialog,
+    .fc-branch-dialog,
+    .cb-dialog,
+    .runtime-dialog,
+    .attachment-lightbox-panel
+  ) {
+  background: color-mix(
+    in srgb,
+    var(--glass-menu-tint) var(--glass-menus-fill),
+    transparent
+  ) !important;
+  -webkit-backdrop-filter: blur(var(--glass-menus-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-menus-blur)) saturate(130%);
+}
+
+/* ── The tools' boxes in the light theme: the summary box's light colours ─── */
+body.synara-light {
+  --tool-fill: #f0f0f0;
+  --tool-fill-hover: #e4e4e4;
+  --tool-edge: #dddddd;
+  --tool-hover: rgba(0, 0, 0, 0.05);
+  --tool-rule: #dddddd;
+}

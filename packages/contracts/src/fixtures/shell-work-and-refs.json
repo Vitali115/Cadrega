@@ -1,0 +1,572 @@
+{
+  "description": "Delivery 4 (pagine-lavoro): shell contract fixtures for delegation observation, remote.panel job (remote & local), composer band context, chatReferences/chatReferenceResult, and OpenChatReference.",
+  "shellToHelper": {
+    "valid": [
+      {
+        "type": "delegation.observe",
+        "owner": "conv-parent-1",
+        "watch": 1
+      },
+      {
+        "type": "delegation.observe",
+        "owner": null,
+        "watch": 2
+      },
+      {
+        "type": "delegation.observe",
+        "owner": "same",
+        "watch": 3
+      }
+    ],
+    "invalid": [
+      {
+        "type": "delegation.observe",
+        "owner": "",
+        "watch": 1
+      },
+      {
+        "type": "delegation.observe",
+        "owner": "conv-1",
+        "watch": 0
+      },
+      {
+        "type": "delegation.observe",
+        "owner": "conv-1",
+        "watch": -1
+      }
+    ]
+  },
+  "helperToShell": {
+    "valid": [
+      {
+        "type": "delegation.rows",
+        "owner": "conv-parent-1",
+        "watch": 1,
+        "revision": 0,
+        "rows": []
+      },
+      {
+        "type": "delegation.rows",
+        "owner": "conv-parent-1",
+        "watch": 1,
+        "revision": 4,
+        "rows": [
+          {
+            "delegationId": "del-0001",
+            "targetPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "targetName": "Mac mini",
+            "jobChatId": "conv-job-1",
+            "jobTitle": "Analisi build",
+            "phase": "working",
+            "since": 1764345000000,
+            "reach": "reachable",
+            "reachSince": 1764344900000,
+            "lastHeardAt": 1764345600000,
+            "delivered": false,
+            "createdAt": 1764344950000,
+            "usage": {
+              "tokens": 12400,
+              "cost": 0.14
+            },
+            "stopSubject": {
+              "kind": "job",
+              "parent": "conv-parent-1",
+              "delegationId": "del-0001",
+              "phase": "working",
+              "since": 1764345000000
+            }
+          },
+          {
+            "delegationId": "del-0002",
+            "targetPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "targetName": "Mac mini",
+            "phase": "asked",
+            "since": 1764345605000,
+            "reach": "unreachable",
+            "reachSince": 1764345500000,
+            "delivered": false,
+            "createdAt": 1764345605000,
+            "stopAskedAt": 1764345610000,
+            "stopSubject": {
+              "kind": "job",
+              "parent": "conv-parent-1",
+              "delegationId": "del-0002",
+              "phase": "asked",
+              "since": 1764345605000
+            }
+          },
+          {
+            "delegationId": "del-0003",
+            "targetPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "targetName": "Mac mini",
+            "jobChatId": "conv-job-3",
+            "phase": "done",
+            "since": 1764345500000,
+            "reach": "reachable",
+            "lastHeardAt": 1764345500000,
+            "delivered": true,
+            "createdAt": 1764345000000,
+            "usage": {
+              "tokens": 41200,
+              "cost": 0.42
+            }
+          },
+          {
+            "delegationId": "del-0004",
+            "targetPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "targetName": "Mac mini",
+            "phase": "failed",
+            "since": 1764345620000,
+            "reach": "reachable",
+            "delivered": true,
+            "createdAt": 1764345619000,
+            "refusal": "jobs-off"
+          }
+        ]
+      }
+    ],
+    "invalid": [
+      {
+        "type": "delegation.rows",
+        "owner": "",
+        "watch": 1,
+        "revision": 0,
+        "rows": []
+      },
+      {
+        "type": "delegation.rows",
+        "owner": "conv-1",
+        "watch": 0,
+        "revision": 0,
+        "rows": []
+      },
+      {
+        "type": "delegation.rows",
+        "owner": "conv-1",
+        "watch": 1,
+        "revision": 1,
+        "rows": [
+          {
+            "delegationId": "del-1",
+            "targetPin": "not-a-pin",
+            "targetName": "Mini",
+            "phase": "working",
+            "since": 1,
+            "reach": "reachable",
+            "delivered": false,
+            "createdAt": 1
+          }
+        ]
+      },
+      {
+        "type": "delegation.rows",
+        "owner": "conv-1",
+        "watch": 1,
+        "revision": 1,
+        "rows": [
+          {
+            "delegationId": "del-1",
+            "targetPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "targetName": "Mini",
+            "phase": "bogus",
+            "since": 1,
+            "reach": "reachable",
+            "delivered": false,
+            "createdAt": 1
+          }
+        ]
+      }
+    ]
+  },
+  "shellRequest": {
+    "valid": [
+      {
+        "action": "remote.panel",
+        "owner": "conv-parent-1",
+        "exposure": 3,
+        "op": "job",
+        "delegationId": "del-0001"
+      },
+      {
+        "action": "remote.panel",
+        "owner": "conv-parent-1",
+        "source": "conv-parent-1",
+        "exposure": 4,
+        "op": "job",
+        "delegationId": "del-0001"
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-local-1",
+          "title": "Note locali"
+        },
+        "source": "conv-parent-1",
+        "exposure": 2,
+        "requestId": 1
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-remote-1",
+          "title": "Analisi build",
+          "computer": {
+            "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "name": "Mac mini"
+          }
+        },
+        "source": "conv-parent-1",
+        "exposure": 2,
+        "requestId": 2
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "same",
+          "title": "Stesso ID",
+          "computer": {
+            "pin": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+            "name": "MacBook"
+          }
+        },
+        "source": "same",
+        "exposure": 7,
+        "requestId": 9
+      }
+    ],
+    "invalid": [
+      {
+        "action": "remote.panel",
+        "owner": "conv-parent-1",
+        "exposure": 3,
+        "op": "job"
+      },
+      {
+        "action": "remote.panel",
+        "owner": "conv-parent-1",
+        "exposure": 3,
+        "op": "job",
+        "delegationId": "del-0001",
+        "child": "conv-job-1"
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-1",
+          "title": "Missing fields"
+        }
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-1",
+          "title": "Zero exposure"
+        },
+        "source": "conv-p",
+        "exposure": 0,
+        "requestId": 1
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-1",
+          "title": "Zero requestId"
+        },
+        "source": "conv-p",
+        "exposure": 1,
+        "requestId": 0
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-1",
+          "title": "Empty source"
+        },
+        "source": "",
+        "exposure": 1,
+        "requestId": 1
+      },
+      {
+        "action": "OpenChatReference",
+        "ref": {
+          "id": "conv-1",
+          "title": "Bad pin",
+          "computer": {
+            "pin": "short",
+            "name": "Mini"
+          }
+        },
+        "source": "conv-p",
+        "exposure": 1,
+        "requestId": 1
+      }
+    ]
+  },
+  "surfaceContext": {
+    "valid": [
+      {
+        "remotePanel": {
+          "owner": "conv-local-1",
+          "exposure": 5,
+          "executionId": null
+        }
+      },
+      {
+        "chatReferences": {
+          "computers": [
+            {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Studio"
+            },
+            {
+              "pin": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+              "name": "MacBook"
+            }
+          ],
+          "exposure": 3
+        },
+        "chatReferenceResult": null
+      },
+      {
+        "chatReferences": null,
+        "chatReferenceResult": null
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 1,
+          "source": "conv-local-1",
+          "ref": {
+            "id": "conv-remote-1",
+            "title": "Analisi",
+            "computer": {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini"
+            }
+          },
+          "status": "opened"
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 2,
+          "source": "conv-local-1",
+          "ref": {
+            "id": "conv-remote-1",
+            "title": "Analisi",
+            "computer": {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini"
+            }
+          },
+          "status": "unreachable"
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 3,
+          "source": "conv-local-1",
+          "ref": {
+            "id": "conv-remote-1",
+            "title": "Analisi",
+            "computer": {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini"
+            }
+          },
+          "status": "withdrawn"
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 4,
+          "source": "conv-local-1",
+          "ref": {
+            "id": "conv-remote-1",
+            "title": "Analisi",
+            "computer": {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini"
+            }
+          },
+          "status": "unpaired"
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 5,
+          "source": "conv-local-1",
+          "ref": {
+            "id": "conv-remote-1",
+            "title": "Analisi",
+            "computer": {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini"
+            }
+          },
+          "status": "unconfirmed"
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 6,
+          "source": "conv-local-1",
+          "ref": {
+            "id": "conv-remote-1",
+            "title": "Analisi",
+            "computer": {
+              "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini"
+            }
+          },
+          "status": "pending"
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "chatReferences": {
+          "computers": [
+            {
+              "pin": "short",
+              "name": "Mini"
+            }
+          ],
+          "exposure": 1
+        }
+      },
+      {
+        "chatReferences": {
+          "computers": [],
+          "exposure": 0
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 0,
+          "source": "c",
+          "ref": {
+            "id": "x",
+            "title": "X"
+          },
+          "status": "unreachable"
+        }
+      },
+      {
+        "chatReferenceResult": {
+          "requestId": 1,
+          "source": "c",
+          "ref": {
+            "id": "x",
+            "title": "X"
+          },
+          "status": "bogus"
+        }
+      }
+    ]
+  },
+  "chatDrag": {
+    "valid": [
+      {
+        "id": "conv-local-1",
+        "title": "Locale"
+      },
+      {
+        "id": "conv-remote-1",
+        "title": "Remota",
+        "computer": {
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "name": "Mac mini"
+        }
+      },
+      {
+        "id": "same",
+        "title": "Stesso ID",
+        "computer": {
+          "pin": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+          "name": "MacBook"
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "id": "conv-1",
+        "title": "Bad pin",
+        "computer": {
+          "pin": "not-a-pin",
+          "name": "Mini"
+        }
+      },
+      {
+        "id": "conv-1",
+        "title": "Extra computer field",
+        "computer": {
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "name": "Mini",
+          "extra": 1
+        }
+      }
+    ]
+  },
+  "composerBands": {
+    "localMotherWithRemoteJob": {
+      "local": {
+        "generation": 1,
+        "front": "same",
+        "chats": [
+          {
+            "conversation": "same",
+            "width": 640,
+            "height": 420
+          }
+        ],
+        "zoom": 1
+      },
+      "remoteRightOnly": {
+        "generation": 2,
+        "front": "same",
+        "chats": [
+          {
+            "conversation": "same",
+            "width": 520,
+            "height": 420,
+            "side": true
+          }
+        ],
+        "zoom": 1,
+        "keyboard": null,
+        "bandGeneration": 4
+      }
+    },
+    "remoteMotherWithLocalJob": {
+      "remoteLeft": {
+        "generation": 3,
+        "front": "same",
+        "chats": [
+          {
+            "conversation": "same",
+            "width": 640,
+            "height": 420
+          }
+        ],
+        "zoom": 1,
+        "keyboard": "same",
+        "bandGeneration": 5
+      },
+      "localSide": {
+        "generation": 4,
+        "front": "same",
+        "chats": [
+          {
+            "conversation": "same",
+            "width": 520,
+            "height": 420,
+            "side": true
+          }
+        ],
+        "zoom": 1,
+        "keyboard": null,
+        "bandGeneration": 6
+      }
+    }
+  }
+}

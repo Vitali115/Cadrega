@@ -1,0 +1,499 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cadrega.timeline-geometry/1",
+  "title": "A timeline's geometry",
+  "description": "One chat drawn at one width, in one transcript view and one theme: its rows, the blocks in them, each block's text as runs and line boxes, and the resolved style of each. Written by scripts/shell/timeline-reference.mjs for the web build; a native renderer writes the same for the same corpus chat, and scripts/shell/timeline-compare.mjs judges the two. Every length is in CSS px (points), in the timeline's own coordinates: x from the left edge of the chat column, y from the top of the timeline's content (as if scrolled to the top). The picture (`image`) is the same area at `scale` device pixels per px.",
+  "type": "object",
+  "required": [
+    "schema",
+    "renderer",
+    "chat",
+    "view",
+    "theme",
+    "width",
+    "scale",
+    "image",
+    "timeline",
+    "styles",
+    "rows"
+  ],
+  "properties": {
+    "schema": {
+      "const": "cadrega.timeline-geometry/1"
+    },
+    "renderer": {
+      "type": "string",
+      "description": "Who drew it: \"web\" or \"native\"."
+    },
+    "chat": {
+      "type": "string",
+      "description": "The corpus chat's id (corpus.json)."
+    },
+    "view": {
+      "enum": [
+        "compact",
+        "reasoning",
+        "detailed"
+      ],
+      "description": "The transcript view (⌃O): Compatta, Ragionamento, Dettagliata."
+    },
+    "theme": {
+      "enum": [
+        "dark",
+        "light"
+      ]
+    },
+    "width": {
+      "type": "number",
+      "description": "The chat column's width, in px."
+    },
+    "window": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "The shell's window the column is in, [width, height] in px: media queries are answered for it (surfaces/media.ts), container queries for the column. Left out: the window is the column."
+    },
+    "scale": {
+      "type": "number",
+      "description": "Device pixels per px in the picture: 2."
+    },
+    "now": {
+      "type": "number",
+      "description": "The frozen clock, epoch ms (corpus.json's `now`)."
+    },
+    "timeZone": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string",
+      "description": "The PNG beside this file: the whole timeline, `timeline.width` × `timeline.height` px at `scale`."
+    },
+    "imageSize": {
+      "$ref": "#/$defs/size"
+    },
+    "viewport": {
+      "$ref": "#/$defs/size",
+      "description": "The page's size when measured (the web makes it as tall as the timeline)."
+    },
+    "timeline": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "description": "The column's width."
+        },
+        "height": {
+          "type": "number",
+          "description": "The timeline's content height (at least the room above the composer)."
+        }
+      }
+    },
+    "endless": {
+      "type": "integer",
+      "description": "Endless animations (shimmer, spinners) stopped at their first frame before measuring."
+    },
+    "styles": {
+      "type": "array",
+      "description": "The resolved styles, each once; blocks, runs and inlines refer to them by index.",
+      "items": {
+        "$ref": "#/$defs/style"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "description": "The timeline's rows in order, then the blocks outside every row (the list's foot, a Bot's indicator) as a row of index -1.",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    }
+  },
+  "$defs": {
+    "size": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": [
+        "index",
+        "type",
+        "bounds",
+        "blocks"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "description": "The row's place in the timeline (the web's `data-index`); -1 for what is outside the rows."
+        },
+        "key": {
+          "type": "string",
+          "description": "The row's identity in the data, as the client's transcriptRows names it: a user message's item id, `work:<runId>[:input:<itemId>]…`, `outside` for the row of index -1. The judge matches rows by it when both sides give it, else by kind and first text."
+        },
+        "type": {
+          "enum": [
+            "user",
+            "work",
+            "bot",
+            "outside"
+          ]
+        },
+        "bounds": {
+          "$ref": "#/$defs/box"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "description": "A box that paints (a background, a border, a shadow, a mask, a picture or an icon), holds text of its own, is a Markdown block (paragraph, heading, list, item, quote, code block, table and its rows and cells, rule) or is the row itself. Wrappers that do none of these are left out. Blocks are listed in document order.",
+      "required": [
+        "key",
+        "role",
+        "bounds",
+        "style"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "`r<row>/<role>#<n>`: the n-th block of that role in the row, from 0 (`out/…` outside the rows)."
+        },
+        "role": {
+          "type": "string",
+          "description": "What the block is, in the web build's words, which the native renderer uses too: `row`; `md.<kind>` for Markdown (paragraph, heading1…heading6, list, list-ordered, task-list, list-item, task-item, checkbox, quote, code-block, table, table-head, table-body, table-row, table-header-cell, table-cell, rule, image, footnotes); `icon` or `icon.<name>` for an icon; otherwise the element's first class (user-text, user-message, work-item-title, cadrega-run-work-section__header, flow-card, plan-card, attachment-card, bot-message, turn-actions__time…). docs/timeline-style.md lists those the corpus shows."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Web only: the element's tag."
+        },
+        "classes": {
+          "type": "string",
+          "description": "Web only: the element's classes."
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The key of the nearest enclosing block, or null."
+        },
+        "bounds": {
+          "$ref": "#/$defs/box",
+          "description": "The border box."
+        },
+        "style": {
+          "type": "integer",
+          "description": "Index into `styles`."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "False when laid out but not seen (opacity 0 or visibility hidden on it or around it): the actions a pointer reveals."
+        },
+        "endless": {
+          "type": "boolean",
+          "description": "It holds an endless animation, drawn at its first frame."
+        },
+        "text": {
+          "type": "string",
+          "description": "Its own text, white space collapsed."
+        },
+        "lines": {
+          "type": "array",
+          "description": "Its own text's line boxes, top to bottom. A line's box is the union of the text boxes laid on it (the fonts' ascent to descent, not the line height); `baseline` is where its glyphs stand.",
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "runs": {
+          "type": "array",
+          "description": "Its own text, one run per stretch of one style (a text node in the web), in reading order.",
+          "items": {
+            "$ref": "#/$defs/run"
+          }
+        },
+        "inlines": {
+          "type": "array",
+          "description": "Inline boxes inside it that paint or are links: inline code, links, chips, diff counts; one rectangle per line they cross.",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "style",
+              "rects"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "md.code-inline, md.link, md.strong… or the element's first class."
+              },
+              "style": {
+                "type": "integer"
+              },
+              "rects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/box"
+                }
+              }
+            }
+          }
+        },
+        "marker": {
+          "type": "object",
+          "description": "A list item's marker, which no text holds: `1.` or `•`, and its style (the ::marker's).",
+          "required": [
+            "text",
+            "style"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "style": {
+              "type": "integer"
+            }
+          }
+        },
+        "pseudo": {
+          "type": "array",
+          "description": "Generated content on the block (::before, ::after): fades over a clamped card, a rule's light, a `·` separator. Its style holds `content` and its position (position, top, right, bottom, left, width, height).",
+          "items": {
+            "type": "object",
+            "required": [
+              "which",
+              "style"
+            ],
+            "properties": {
+              "which": {
+                "enum": [
+                  "::before",
+                  "::after"
+                ]
+              },
+              "style": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "baseline",
+        "text"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "baseline": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "description": "What the line shows, white space collapsed: its last word is where it broke."
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "style",
+        "text",
+        "fragments"
+      ],
+      "properties": {
+        "style": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string",
+          "description": "The block's role, or the inline element's (md.strong, md.code-inline, work-detail…)."
+        },
+        "text": {
+          "type": "string",
+          "description": "The run's text as written (before white space collapses)."
+        },
+        "fragments": {
+          "type": "array",
+          "description": "The run cut by the lines it crosses: one fragment per line.",
+          "items": {
+            "type": "object",
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h",
+              "baseline",
+              "text"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              },
+              "baseline": {
+                "type": "number"
+              },
+              "start": {
+                "type": "integer",
+                "description": "UTF-16 offset in the run's text where the fragment begins."
+              },
+              "end": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "style": {
+      "description": "Resolved values as CSS gives them: lengths as \"<n>px\", colours as \"rgb(r, g, b)\" or \"rgba(r, g, b, a)\" (\"#rrggbb[aa]\" is read too), weights as numbers, line height as \"<n>px\" or \"normal\". The web writes every property below; a native renderer writes those it knows, and the judge compares the ones both have from its list (fontFamily's first family, fontSize, fontWeight, fontStyle, lineHeight, letterSpacing, color, backgroundColor, the borders' widths and colours, the radii, the paddings, opacity, textDecorationLine, textAlign, whiteSpace).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "properties": {
+        "fontFamily": {
+          "type": "string"
+        },
+        "fontSize": {
+          "type": "string"
+        },
+        "fontWeight": {
+          "type": "string"
+        },
+        "fontStyle": {
+          "type": "string"
+        },
+        "lineHeight": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "fontVariationSettings": {
+          "type": "string"
+        },
+        "fontFeatureSettings": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "webkitTextFillColor": {
+          "type": "string"
+        },
+        "backgroundColor": {
+          "type": "string"
+        },
+        "backgroundImage": {
+          "type": "string"
+        },
+        "borderTopWidth": {
+          "type": "string"
+        },
+        "borderTopColor": {
+          "type": "string"
+        },
+        "borderTopLeftRadius": {
+          "type": "string"
+        },
+        "paddingTop": {
+          "type": "string"
+        },
+        "paddingLeft": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "string"
+        },
+        "textDecorationLine": {
+          "type": "string"
+        },
+        "whiteSpace": {
+          "type": "string"
+        },
+        "cornerShape": {
+          "type": "string",
+          "description": "CSS corner-shape (squircle) where the style sets it."
+        }
+      }
+    }
+  }
+}

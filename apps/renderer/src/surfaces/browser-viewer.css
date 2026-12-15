@@ -1,0 +1,130 @@
+/* Delivery 3: the viewer of a browser tab of another Computer (BrowserViewer.tsx). */
+.browser-viewer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #151515;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.browser-viewer-picture {
+  position: absolute;
+  display: block;
+  image-rendering: auto;
+}
+.browser-viewer-cursor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(64, 140, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.browser-viewer-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  color: #a8a8a8;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.browser-viewer-said,
+.browser-viewer-hint {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 48px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(28, 28, 28, 0.92);
+  color: #e6e6e6;
+  font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.browser-viewer-said {
+  top: 16px;
+}
+.browser-viewer-said.is-over {
+  color: #f0c27a;
+}
+.browser-viewer-hint {
+  bottom: 20px;
+}
+.browser-viewer-downloads {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(360px, calc(100% - 24px));
+}
+.browser-viewer-download {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(30, 30, 30, 0.95);
+  color: #e6e6e6;
+  font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.browser-viewer-download-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browser-viewer-save {
+  flex: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 4px 9px;
+  background: #3a3a3a;
+  color: #f2f2f2;
+  font: inherit;
+  cursor: pointer;
+}
+.browser-viewer-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.browser-viewer-download-said {
+  flex: none;
+  color: #a8a8a8;
+}
+.browser-viewer-waiting {
+  flex-direction: column;
+  gap: 12px;
+}
+/* This window's light look (its theme is the page's only authority: appearance.ts `applyWindowLook`):
+   the ground is the theme's page, as the panel's own (#tools-panel), and what is said on it reads on
+   it; the picture is the other Computer's, untouched, and what floats over it (the road's pill, the
+   hint, the downloads) stays as it is, over any picture. Dark exactly as before. */
+body.synara-light .browser-viewer {
+  background: var(--s-page-solid,#f9f9f9);
+}
+body.synara-light .browser-viewer-card {
+  color: var(--muted, #696969);
+}
+body.synara-light .browser-viewer-card .browser-viewer-save {
+  background: var(--s-button-bg,#e4e4e4);
+  color: var(--text, #212121);
+}
+.browser-viewer-waiting-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

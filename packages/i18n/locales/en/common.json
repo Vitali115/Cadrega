@@ -1,0 +1,23 @@
+{
+  "common.cancel": "Cancel",
+  "common.save": "Save",
+  "common.close": "Close",
+  "common.open": "Open",
+  "common.delete": "Delete",
+  "common.edit": "Edit",
+  "common.copy": "Copy",
+  "common.done": "Done",
+  "common.search": "Search",
+  "common.retry": "Retry",
+  "common.loading": "Loading…",
+  "common.back": "Back",
+  "common.settings": "Settings",
+  "common.update.button": "Update · {version}",
+  "common.update.tooltip": "Cadrega {version} is available — open release",
+  "common.update.dismiss": "Dismiss update notice",
+  "common.language.system": "System (automatic)",
+  "common.language.it": "Italiano",
+  "common.language.en": "English",
+  "common.items.one": "{count} item",
+  "common.items.other": "{count} items"
+}

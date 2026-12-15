@@ -1,0 +1,514 @@
+/* The store and the Wallet's view. Built on the settings' palette and on the materials of the
+   style in use (settings.css `--m-*`), so they follow the same styles. */
+.sx-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 23%;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+.st .sx-icon svg.icon {
+  width: 1em;
+  height: 1em;
+}
+.sx-icon.is-plain {
+  background: var(--st-fill);
+  box-shadow: inset 0 0 0 1px var(--st-line);
+  color: var(--st-text);
+}
+.sx-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 2px 20px;
+  margin: 0 -8px;
+}
+.sx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
+}
+.sx-row-copy {
+  flex: 1;
+  min-width: 0;
+}
+.sx-row-copy strong,
+.sx-row-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-row-copy strong {
+  font-size: 14px;
+  font-weight: 540;
+}
+.sx-row-copy small {
+  color: var(--st-muted);
+  font-size: 12.5px;
+}
+.sx-note {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+
+/* The Wallet: a view in the panel of Settings' sheet (apps.css `.cn-wallet-view`), which it fills. Its
+   side margin is the panel's own, so it narrows with the sheet (28, 22, 18 px). */
+.wz {
+  --wz-pad: var(--st-pad, 28px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+/* Each of its places says where it is on the sheet's bar (controls.tsx `SubViewHeader`): here the
+   bar begins the view, edge to edge. With the cards it stays put, the same in both views, so the
+   stage under it doesn't change size and neither do the cards in flight; in the catalog it stays
+   at the top as the services scroll under it. */
+.wz > .st-sub-head {
+  flex: none;
+  margin: 0;
+}
+.wz-catalog > .st-sub-head {
+  margin: 0 calc(-1 * var(--wz-pad)) 14px;
+}
+.wz-choose > .st-sub-head {
+  margin: 0 calc(-1 * var(--wz-pad)) 10px;
+}
+.wz-add-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-pearl, var(--st-primary));
+  box-shadow: var(--m-pearl-shadow, none);
+  color: var(--m-pearl-ink, var(--st-primary-text));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.st .wz-add-button .icon {
+  width: 15px;
+  height: 15px;
+}
+.wz-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.wz-note {
+  margin: 8px var(--wz-pad);
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.wz-note.is-warn {
+  color: var(--st-danger);
+}
+.wz-sheet {
+  --wz-left: rgba(255, 255, 255, 0.16);
+  --wz-right: rgba(255, 255, 255, 0.16);
+  position: absolute;
+  /* Under the deck: the same height CardDeck gives it. */
+  inset: min(47%, 440px) 0 0;
+  z-index: 2;
+  padding: 22px var(--wz-pad) 0;
+  overflow-y: auto;
+  border-radius: 26px 26px 0 0;
+  background: color-mix(in srgb, var(--st-text) 3.5%, var(--st-bg));
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.22);
+  transition: transform 0.56s cubic-bezier(0.22, 0.9, 0.24, 1), visibility 0.56s;
+}
+.wz-sheet.is-away {
+  visibility: hidden;
+  transform: translateY(104%);
+}
+/* The edge catches the colour of the cards on either side, as glass would. */
+.wz-sheet::before {
+  content: "";
+  position: sticky;
+  top: -22px;
+  display: block;
+  height: 26px;
+  margin: -22px calc(-1 * var(--wz-pad)) -4px;
+  border-radius: 26px 26px 0 0;
+  border-top: 1px solid transparent;
+  background: linear-gradient(90deg, var(--wz-left), rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0.12) 70%, var(--wz-right)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) border-box, linear-gradient(#000 0 0) padding-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.wz-actions {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin-bottom: 18px;
+}
+.wz-action {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--st-text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.wz-action span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--st-fill-hover);
+  font-size: 18px;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.wz-action:hover span {
+  background: color-mix(in srgb, var(--st-text) 16%, transparent);
+  transform: translateY(-1px);
+}
+.wz-action.is-strong span {
+  background: var(--m-pearl, var(--st-primary));
+  box-shadow: var(--m-pearl-shadow, none);
+  color: var(--m-pearl-ink, var(--st-primary-text));
+}
+.wz-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  align-items: start;
+  padding-bottom: 24px;
+}
+.wz-list h3 {
+  margin: 0;
+  padding: 9px 10px 3px;
+  color: var(--st-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wz-list {
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--st-fill);
+}
+.wz-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+}
+.wz-row-icon {
+  display: grid;
+  flex: none;
+  width: 22px;
+  place-items: center;
+  font-size: 18px;
+}
+.wz-row-mark {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--st-fill-hover);
+  font-size: 16px;
+}
+.wz-row-mark.is-event {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+}
+.wz-row-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+  font-size: 13.5px;
+}
+.wz-row-copy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wz-row-copy small {
+  overflow: hidden;
+  color: var(--st-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wz-row-when {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 1px;
+  color: var(--st-muted);
+  font-size: 12px;
+}
+.wz-row em {
+  color: var(--st-danger);
+  font-style: normal;
+}
+.wz-empty {
+  margin: 0;
+  padding: 18px 12px;
+  color: var(--st-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.wz-add {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 0 30px;
+  text-align: center;
+}
+.wz-add h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.wz-add p {
+  max-width: 420px;
+  margin: 0 0 8px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.wz-catalog {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--wz-pad) 36px;
+}
+/* Under the catalog's bar: what adding a service means, once. */
+.wz-lead {
+  margin: 0 0 16px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.wz-port {
+  margin: 4px 0 28px;
+  padding: 16px 18px 8px;
+  border-radius: 16px;
+  background: var(--st-fill);
+}
+.wz-port h3 {
+  margin: 0 0 3px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.wz-port > p {
+  margin: 0 0 10px;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.wz-port > p b {
+  color: var(--st-soft);
+  font-weight: 540;
+}
+.wz-port-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--st-line);
+}
+.wz-port-copy {
+  flex: 1;
+  min-width: 0;
+}
+.wz-port-copy strong,
+.wz-port-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wz-port-copy strong {
+  font-size: 14px;
+  font-weight: 540;
+}
+.wz-port-copy small {
+  color: var(--st-muted);
+  font-size: 12.5px;
+}
+.wz-port-copy .wz-port-address {
+  color: var(--st-faint);
+  font-family: var(--st-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11.5px;
+}
+.wz-port-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.wz-port-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--st-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.wz-included {
+  padding: 2px 0 28px;
+}
+/* The way to App from Connect: a link, never a card (App is its own section). */
+.wz-apps-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  color: var(--st-muted);
+  font-size: 13px;
+  transition: color 0.15s, background 0.15s;
+}
+.wz-apps-link:hover {
+  background: var(--st-fill);
+  color: var(--st-text);
+}
+.wz-apps-link .icon {
+  width: 15px;
+  height: 15px;
+}
+.wz-apps-line {
+  margin: 14px 0 0;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.wz-included-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--st-line);
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.wz-included .sx-note {
+  margin: 0 0 18px;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.wz-included section + section {
+  margin-top: 22px;
+}
+.wz-included h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.wz-catalog > .st-group,
+.wz-catalog > section:first-of-type {
+  margin-top: 6px;
+}
+.wz-shelf {
+  margin: 22px 0 26px;
+}
+.wz-shelf h3 {
+  margin: 0 0 12px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.wz-shelf-row {
+  display: flex;
+  gap: 16px;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wz-shelf-row::-webkit-scrollbar {
+  display: none;
+}
+.wz-shelf-item {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  width: 212px;
+}
+.wz-shelf-item strong {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 540;
+}
+.wz-shelf-item small {
+  overflow: hidden;
+  color: var(--st-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wz-choose {
+  padding: 0 var(--wz-pad) 24px;
+  box-sizing: border-box;
+}
+.wz-choose-copy {
+  flex: none;
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+.wz-choose-copy h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.wz-choose-copy p {
+  margin: 8px 0 0;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.wz-choose-deck {
+  flex: 1;
+  min-height: 200px;
+  margin: 0 calc(-1 * var(--wz-pad));
+}
+.wz-choose-action {
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+.wz-cta {
+  width: min(420px, 100%);
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-pearl, var(--st-primary));
+  box-shadow: var(--m-pearl-shadow, none);
+  color: var(--m-pearl-ink, var(--st-primary-text));
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.wz-cta:hover {
+  transform: translateY(-1px);
+}

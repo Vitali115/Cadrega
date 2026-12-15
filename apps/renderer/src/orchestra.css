@@ -1,0 +1,117 @@
+/* Orchestra's two inks besides the calm one, the same in every page that says a started chat's
+   state (the vocabulary of the design «D», 15 November 2026): attention (one asks, a budget at
+   three quarters or spent, one stands still or went past its budget) and failure. One amber and
+   one red: before, the pages had three ambers and two reds. */
+:root {
+  --orchestra-attention: #e9b949;
+  --orchestra-failure: #f07171;
+}
+body.synara-light {
+  --orchestra-attention: #9a6500;
+  --orchestra-failure: #c53b3b;
+}
+
+/* Chats an agent started (orchestraChats.tsx): the provider's mark where a subagent shows
+   its avatar, at the avatar's size. Its colours are the model picker's (model-picker.css). */
+.orchestra-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.orchestra-mark > .provider-mark {
+  width: 100%;
+  height: 100%;
+}
+/* A provider missing or unknown: Orchestra's own mark, in the quiet ink of a provider's grey. */
+.orchestra-mark-unknown {
+  color: #969696;
+}
+body.synara-light .orchestra-mark-unknown {
+  color: #696969;
+}
+
+/* Over the composer (ComposerAsks in orchestraAsks.tsx): the chats this chat started that ask
+   the person something, one compact line each, in the card's surface like the queue above the
+   composer: the asking chat's mark, «Titolo chiede: …» cut to one line, «Apri» at the end. A
+   line, never a dialog: nothing in it takes the focus. The attention ink is only on the verb. */
+.composer-asks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 4px;
+  border: var(--s-card-border, 1px solid #343434);
+  border-radius: var(--s-card-radius, 14px);
+  background: var(--s-card-bg, #191919);
+  font: 13.5px/1.35 var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+}
+.composer-ask {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  border-radius: 9px;
+  color: var(--orchestra-attention);
+}
+.composer-ask-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.composer-ask-title {
+  color: var(--text, #eee);
+  font-weight: 500;
+}
+.composer-ask-open {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--orchestra-attention) 16%, transparent);
+  color: var(--orchestra-attention);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.composer-ask-open:hover {
+  background: color-mix(in srgb, var(--orchestra-attention) 26%, transparent);
+}
+.composer-ask-open:focus-visible {
+  outline: 1.5px solid var(--orchestra-attention);
+  outline-offset: 1px;
+}
+
+.orchestra-banner[data-tone="failure"] .orchestra-banner-row {
+  color: var(--orchestra-failure);
+}
+.orchestra-banner[data-tone="failure"] .composer-ask-open {
+  background: color-mix(in srgb, var(--orchestra-failure) 16%, transparent);
+  color: var(--orchestra-failure);
+}
+.orchestra-banner[data-tone="failure"] .composer-ask-open:hover {
+  background: color-mix(in srgb, var(--orchestra-failure) 26%, transparent);
+}
+.orchestra-banner-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.orchestra-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.orchestra-banner-btn-secondary {
+  background: color-mix(in srgb, var(--text, #eee) 10%, transparent);
+  color: var(--text, #eee);
+}
+.orchestra-banner-btn-secondary:hover {
+  background: color-mix(in srgb, var(--text, #eee) 18%, transparent);
+}

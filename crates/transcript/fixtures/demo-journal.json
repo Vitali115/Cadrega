@@ -1,0 +1,6670 @@
+[
+ {
+  "name": "a plain turn",
+  "text": "hello",
+  "events": [
+   {
+    "at": 0,
+    "event": {
+     "type": "session",
+     "conversationId": "c",
+     "provider": "demo",
+     "nativeId": "demo-c",
+     "watermark": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "hello-1",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "reasoning",
+      "title": "Diagnostic stream",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-1",
+     "part": {
+      "id": "body",
+      "kind": "reasoning",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Running a deterministic transport check. No model is connected."
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "hello-1",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "hello-2",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "tool",
+      "title": "stream-check · simulated command",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "diagnostic --stream --steps 80\n"
+    }
+   },
+   {
+    "at": 50,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "[01/80] streaming output · 128 bytes processed\n"
+    }
+   },
+   {
+    "at": 90,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "[02/80] streaming output · 256 bytes processed\n"
+    }
+   },
+   {
+    "at": 140,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "[03/80] streaming output · 384 bytes processed\n"
+    }
+   },
+   {
+    "at": 190,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": "[04/80] streaming output · 512 bytes processed\n"
+    }
+   },
+   {
+    "at": 230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "[05/80] streaming output · 640 bytes processed\n"
+    }
+   },
+   {
+    "at": 280,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 6,
+     "revision": 7,
+     "text": "[06/80] streaming output · 768 bytes processed\n"
+    }
+   },
+   {
+    "at": 330,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 7,
+     "revision": 8,
+     "text": "[07/80] streaming output · 896 bytes processed\n"
+    }
+   },
+   {
+    "at": 370,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 8,
+     "revision": 9,
+     "text": "[08/80] streaming output · 1024 bytes processed\n"
+    }
+   },
+   {
+    "at": 420,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 9,
+     "revision": 10,
+     "text": "[09/80] streaming output · 1152 bytes processed\n"
+    }
+   },
+   {
+    "at": 460,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 10,
+     "revision": 11,
+     "text": "[10/80] streaming output · 1280 bytes processed\n"
+    }
+   },
+   {
+    "at": 510,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 11,
+     "revision": 12,
+     "text": "[11/80] streaming output · 1408 bytes processed\n"
+    }
+   },
+   {
+    "at": 560,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 12,
+     "revision": 13,
+     "text": "[12/80] streaming output · 1536 bytes processed\n"
+    }
+   },
+   {
+    "at": 600,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 13,
+     "revision": 14,
+     "text": "[13/80] streaming output · 1664 bytes processed\n"
+    }
+   },
+   {
+    "at": 650,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 14,
+     "revision": 15,
+     "text": "[14/80] streaming output · 1792 bytes processed\n"
+    }
+   },
+   {
+    "at": 700,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 15,
+     "revision": 16,
+     "text": "[15/80] streaming output · 1920 bytes processed\n"
+    }
+   },
+   {
+    "at": 740,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 16,
+     "revision": 17,
+     "text": "[16/80] streaming output · 2048 bytes processed\n"
+    }
+   },
+   {
+    "at": 790,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 17,
+     "revision": 18,
+     "text": "[17/80] streaming output · 2176 bytes processed\n"
+    }
+   },
+   {
+    "at": 830,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 18,
+     "revision": 19,
+     "text": "[18/80] streaming output · 2304 bytes processed\n"
+    }
+   },
+   {
+    "at": 880,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 19,
+     "revision": 20,
+     "text": "[19/80] streaming output · 2432 bytes processed\n"
+    }
+   },
+   {
+    "at": 930,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 20,
+     "revision": 21,
+     "text": "[20/80] streaming output · 2560 bytes processed\n"
+    }
+   },
+   {
+    "at": 970,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 21,
+     "revision": 22,
+     "text": "[21/80] streaming output · 2688 bytes processed\n"
+    }
+   },
+   {
+    "at": 1020,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 22,
+     "revision": 23,
+     "text": "[22/80] streaming output · 2816 bytes processed\n"
+    }
+   },
+   {
+    "at": 1060,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 23,
+     "revision": 24,
+     "text": "[23/80] streaming output · 2944 bytes processed\n"
+    }
+   },
+   {
+    "at": 1110,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 24,
+     "revision": 25,
+     "text": "[24/80] streaming output · 3072 bytes processed\n"
+    }
+   },
+   {
+    "at": 1160,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 25,
+     "revision": 26,
+     "text": "[25/80] streaming output · 3200 bytes processed\n"
+    }
+   },
+   {
+    "at": 1200,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 26,
+     "revision": 27,
+     "text": "[26/80] streaming output · 3328 bytes processed\n"
+    }
+   },
+   {
+    "at": 1250,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 27,
+     "revision": 28,
+     "text": "[27/80] streaming output · 3456 bytes processed\n"
+    }
+   },
+   {
+    "at": 1290,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 28,
+     "revision": 29,
+     "text": "[28/80] streaming output · 3584 bytes processed\n"
+    }
+   },
+   {
+    "at": 1340,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 29,
+     "revision": 30,
+     "text": "[29/80] streaming output · 3712 bytes processed\n"
+    }
+   },
+   {
+    "at": 1390,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 30,
+     "revision": 31,
+     "text": "[30/80] streaming output · 3840 bytes processed\n"
+    }
+   },
+   {
+    "at": 1430,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 31,
+     "revision": 32,
+     "text": "[31/80] streaming output · 3968 bytes processed\n"
+    }
+   },
+   {
+    "at": 1480,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 32,
+     "revision": 33,
+     "text": "[32/80] streaming output · 4096 bytes processed\n"
+    }
+   },
+   {
+    "at": 1530,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 33,
+     "revision": 34,
+     "text": "[33/80] streaming output · 4224 bytes processed\n"
+    }
+   },
+   {
+    "at": 1570,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 34,
+     "revision": 35,
+     "text": "[34/80] streaming output · 4352 bytes processed\n"
+    }
+   },
+   {
+    "at": 1620,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 35,
+     "revision": 36,
+     "text": "[35/80] streaming output · 4480 bytes processed\n"
+    }
+   },
+   {
+    "at": 1670,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 36,
+     "revision": 37,
+     "text": "[36/80] streaming output · 4608 bytes processed\n"
+    }
+   },
+   {
+    "at": 1710,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 37,
+     "revision": 38,
+     "text": "[37/80] streaming output · 4736 bytes processed\n"
+    }
+   },
+   {
+    "at": 1760,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 38,
+     "revision": 39,
+     "text": "[38/80] streaming output · 4864 bytes processed\n"
+    }
+   },
+   {
+    "at": 1800,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 39,
+     "revision": 40,
+     "text": "[39/80] streaming output · 4992 bytes processed\n"
+    }
+   },
+   {
+    "at": 1850,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 40,
+     "revision": 41,
+     "text": "[40/80] streaming output · 5120 bytes processed\n"
+    }
+   },
+   {
+    "at": 1900,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 41,
+     "revision": 42,
+     "text": "[41/80] streaming output · 5248 bytes processed\n"
+    }
+   },
+   {
+    "at": 1940,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 42,
+     "revision": 43,
+     "text": "[42/80] streaming output · 5376 bytes processed\n"
+    }
+   },
+   {
+    "at": 1990,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 43,
+     "revision": 44,
+     "text": "[43/80] streaming output · 5504 bytes processed\n"
+    }
+   },
+   {
+    "at": 2030,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 44,
+     "revision": 45,
+     "text": "[44/80] streaming output · 5632 bytes processed\n"
+    }
+   },
+   {
+    "at": 2080,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 45,
+     "revision": 46,
+     "text": "[45/80] streaming output · 5760 bytes processed\n"
+    }
+   },
+   {
+    "at": 2130,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 46,
+     "revision": 47,
+     "text": "[46/80] streaming output · 5888 bytes processed\n"
+    }
+   },
+   {
+    "at": 2170,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 47,
+     "revision": 48,
+     "text": "[47/80] streaming output · 6016 bytes processed\n"
+    }
+   },
+   {
+    "at": 2220,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 48,
+     "revision": 49,
+     "text": "[48/80] streaming output · 6144 bytes processed\n"
+    }
+   },
+   {
+    "at": 2270,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 49,
+     "revision": 50,
+     "text": "[49/80] streaming output · 6272 bytes processed\n"
+    }
+   },
+   {
+    "at": 2310,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 50,
+     "revision": 51,
+     "text": "[50/80] streaming output · 6400 bytes processed\n"
+    }
+   },
+   {
+    "at": 2360,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 51,
+     "revision": 52,
+     "text": "[51/80] streaming output · 6528 bytes processed\n"
+    }
+   },
+   {
+    "at": 2400,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 52,
+     "revision": 53,
+     "text": "[52/80] streaming output · 6656 bytes processed\n"
+    }
+   },
+   {
+    "at": 2450,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 53,
+     "revision": 54,
+     "text": "[53/80] streaming output · 6784 bytes processed\n"
+    }
+   },
+   {
+    "at": 2500,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 54,
+     "revision": 55,
+     "text": "[54/80] streaming output · 6912 bytes processed\n"
+    }
+   },
+   {
+    "at": 2540,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 55,
+     "revision": 56,
+     "text": "[55/80] streaming output · 7040 bytes processed\n"
+    }
+   },
+   {
+    "at": 2590,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 56,
+     "revision": 57,
+     "text": "[56/80] streaming output · 7168 bytes processed\n"
+    }
+   },
+   {
+    "at": 2640,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 57,
+     "revision": 58,
+     "text": "[57/80] streaming output · 7296 bytes processed\n"
+    }
+   },
+   {
+    "at": 2680,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 58,
+     "revision": 59,
+     "text": "[58/80] streaming output · 7424 bytes processed\n"
+    }
+   },
+   {
+    "at": 2730,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 59,
+     "revision": 60,
+     "text": "[59/80] streaming output · 7552 bytes processed\n"
+    }
+   },
+   {
+    "at": 2780,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 60,
+     "revision": 61,
+     "text": "[60/80] streaming output · 7680 bytes processed\n"
+    }
+   },
+   {
+    "at": 2820,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 61,
+     "revision": 62,
+     "text": "[61/80] streaming output · 7808 bytes processed\n"
+    }
+   },
+   {
+    "at": 2870,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 62,
+     "revision": 63,
+     "text": "[62/80] streaming output · 7936 bytes processed\n"
+    }
+   },
+   {
+    "at": 2910,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 63,
+     "revision": 64,
+     "text": "[63/80] streaming output · 8064 bytes processed\n"
+    }
+   },
+   {
+    "at": 2960,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 64,
+     "revision": 65,
+     "text": "[64/80] streaming output · 8192 bytes processed\n"
+    }
+   },
+   {
+    "at": 3010,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 65,
+     "revision": 66,
+     "text": "[65/80] streaming output · 8320 bytes processed\n"
+    }
+   },
+   {
+    "at": 3050,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 66,
+     "revision": 67,
+     "text": "[66/80] streaming output · 8448 bytes processed\n"
+    }
+   },
+   {
+    "at": 3100,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 67,
+     "revision": 68,
+     "text": "[67/80] streaming output · 8576 bytes processed\n"
+    }
+   },
+   {
+    "at": 3140,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 68,
+     "revision": 69,
+     "text": "[68/80] streaming output · 8704 bytes processed\n"
+    }
+   },
+   {
+    "at": 3190,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 69,
+     "revision": 70,
+     "text": "[69/80] streaming output · 8832 bytes processed\n"
+    }
+   },
+   {
+    "at": 3240,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 70,
+     "revision": 71,
+     "text": "[70/80] streaming output · 8960 bytes processed\n"
+    }
+   },
+   {
+    "at": 3280,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 71,
+     "revision": 72,
+     "text": "[71/80] streaming output · 9088 bytes processed\n"
+    }
+   },
+   {
+    "at": 3330,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 72,
+     "revision": 73,
+     "text": "[72/80] streaming output · 9216 bytes processed\n"
+    }
+   },
+   {
+    "at": 3380,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 73,
+     "revision": 74,
+     "text": "[73/80] streaming output · 9344 bytes processed\n"
+    }
+   },
+   {
+    "at": 3420,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 74,
+     "revision": 75,
+     "text": "[74/80] streaming output · 9472 bytes processed\n"
+    }
+   },
+   {
+    "at": 3470,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 75,
+     "revision": 76,
+     "text": "[75/80] streaming output · 9600 bytes processed\n"
+    }
+   },
+   {
+    "at": 3510,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 76,
+     "revision": 77,
+     "text": "[76/80] streaming output · 9728 bytes processed\n"
+    }
+   },
+   {
+    "at": 3560,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 77,
+     "revision": 78,
+     "text": "[77/80] streaming output · 9856 bytes processed\n"
+    }
+   },
+   {
+    "at": 3610,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 78,
+     "revision": 79,
+     "text": "[78/80] streaming output · 9984 bytes processed\n"
+    }
+   },
+   {
+    "at": 3650,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 79,
+     "revision": 80,
+     "text": "[79/80] streaming output · 10112 bytes processed\n"
+    }
+   },
+   {
+    "at": 3700,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 80,
+     "revision": 81,
+     "text": "[80/80] streaming output · 10240 bytes processed\n"
+    }
+   },
+   {
+    "at": 3700,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "hello-2",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3700,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "hello-3",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 3730,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Streamin"
+    }
+   },
+   {
+    "at": 3760,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "g comple"
+    }
+   },
+   {
+    "at": 3790,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "ted. Thi"
+    }
+   },
+   {
+    "at": 3820,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "s is the"
+    }
+   },
+   {
+    "at": 3850,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": " **diagn"
+    }
+   },
+   {
+    "at": 3890,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "ostic pr"
+    }
+   },
+   {
+    "at": 3920,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 6,
+     "revision": 7,
+     "text": "ovider**"
+    }
+   },
+   {
+    "at": 3950,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 7,
+     "revision": 8,
+     "text": ": tool e"
+    }
+   },
+   {
+    "at": 3980,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 8,
+     "revision": 9,
+     "text": "vents, c"
+    }
+   },
+   {
+    "at": 4010,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 9,
+     "revision": 10,
+     "text": "ancellat"
+    }
+   },
+   {
+    "at": 4040,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 10,
+     "revision": 11,
+     "text": "ion and "
+    }
+   },
+   {
+    "at": 4070,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 11,
+     "revision": 12,
+     "text": "persiste"
+    }
+   },
+   {
+    "at": 4100,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 12,
+     "revision": 13,
+     "text": "nce use "
+    }
+   },
+   {
+    "at": 4130,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 13,
+     "revision": 14,
+     "text": "the real"
+    }
+   },
+   {
+    "at": 4170,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 14,
+     "revision": 15,
+     "text": " Cadrega"
+    }
+   },
+   {
+    "at": 4200,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 15,
+     "revision": 16,
+     "text": " runtime"
+    }
+   },
+   {
+    "at": 4230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 16,
+     "revision": 17,
+     "text": ", with s"
+    }
+   },
+   {
+    "at": 4260,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 17,
+     "revision": 18,
+     "text": "imulated"
+    }
+   },
+   {
+    "at": 4290,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 18,
+     "revision": 19,
+     "text": " provide"
+    }
+   },
+   {
+    "at": 4320,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 19,
+     "revision": 20,
+     "text": "r output"
+    }
+   },
+   {
+    "at": 4350,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 20,
+     "revision": 21,
+     "text": ". Select"
+    }
+   },
+   {
+    "at": 4380,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 21,
+     "revision": 22,
+     "text": " Codex o"
+    }
+   },
+   {
+    "at": 4410,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 22,
+     "revision": 23,
+     "text": "r Claude"
+    }
+   },
+   {
+    "at": 4440,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 23,
+     "revision": 24,
+     "text": " for a r"
+    }
+   },
+   {
+    "at": 4470,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 24,
+     "revision": 25,
+     "text": "eal conv"
+    }
+   },
+   {
+    "at": 4510,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 25,
+     "revision": 26,
+     "text": "ersation"
+    }
+   },
+   {
+    "at": 4540,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 26,
+     "revision": 27,
+     "text": "."
+    }
+   },
+   {
+    "at": 4540,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "hello-3",
+     "status": "completed"
+    }
+   }
+  ]
+ },
+ {
+  "name": "a silent thought",
+  "text": "silent",
+  "events": [
+   {
+    "at": 0,
+    "event": {
+     "type": "session",
+     "conversationId": "c",
+     "provider": "demo",
+     "nativeId": "demo-c",
+     "watermark": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "silent-1",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "reasoning",
+      "title": "Diagnostic stream",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 1500,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "silent-1",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 1500,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "silent-2",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "tool",
+      "title": "stream-check · simulated command",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 1500,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "diagnostic --stream --steps 80\n"
+    }
+   },
+   {
+    "at": 1550,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "[01/80] streaming output · 128 bytes processed\n"
+    }
+   },
+   {
+    "at": 1590,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "[02/80] streaming output · 256 bytes processed\n"
+    }
+   },
+   {
+    "at": 1640,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "[03/80] streaming output · 384 bytes processed\n"
+    }
+   },
+   {
+    "at": 1690,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": "[04/80] streaming output · 512 bytes processed\n"
+    }
+   },
+   {
+    "at": 1730,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "[05/80] streaming output · 640 bytes processed\n"
+    }
+   },
+   {
+    "at": 1780,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 6,
+     "revision": 7,
+     "text": "[06/80] streaming output · 768 bytes processed\n"
+    }
+   },
+   {
+    "at": 1830,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 7,
+     "revision": 8,
+     "text": "[07/80] streaming output · 896 bytes processed\n"
+    }
+   },
+   {
+    "at": 1870,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 8,
+     "revision": 9,
+     "text": "[08/80] streaming output · 1024 bytes processed\n"
+    }
+   },
+   {
+    "at": 1920,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 9,
+     "revision": 10,
+     "text": "[09/80] streaming output · 1152 bytes processed\n"
+    }
+   },
+   {
+    "at": 1960,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 10,
+     "revision": 11,
+     "text": "[10/80] streaming output · 1280 bytes processed\n"
+    }
+   },
+   {
+    "at": 2010,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 11,
+     "revision": 12,
+     "text": "[11/80] streaming output · 1408 bytes processed\n"
+    }
+   },
+   {
+    "at": 2060,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 12,
+     "revision": 13,
+     "text": "[12/80] streaming output · 1536 bytes processed\n"
+    }
+   },
+   {
+    "at": 2100,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 13,
+     "revision": 14,
+     "text": "[13/80] streaming output · 1664 bytes processed\n"
+    }
+   },
+   {
+    "at": 2150,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 14,
+     "revision": 15,
+     "text": "[14/80] streaming output · 1792 bytes processed\n"
+    }
+   },
+   {
+    "at": 2200,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 15,
+     "revision": 16,
+     "text": "[15/80] streaming output · 1920 bytes processed\n"
+    }
+   },
+   {
+    "at": 2240,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 16,
+     "revision": 17,
+     "text": "[16/80] streaming output · 2048 bytes processed\n"
+    }
+   },
+   {
+    "at": 2290,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 17,
+     "revision": 18,
+     "text": "[17/80] streaming output · 2176 bytes processed\n"
+    }
+   },
+   {
+    "at": 2330,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 18,
+     "revision": 19,
+     "text": "[18/80] streaming output · 2304 bytes processed\n"
+    }
+   },
+   {
+    "at": 2380,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 19,
+     "revision": 20,
+     "text": "[19/80] streaming output · 2432 bytes processed\n"
+    }
+   },
+   {
+    "at": 2430,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 20,
+     "revision": 21,
+     "text": "[20/80] streaming output · 2560 bytes processed\n"
+    }
+   },
+   {
+    "at": 2470,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 21,
+     "revision": 22,
+     "text": "[21/80] streaming output · 2688 bytes processed\n"
+    }
+   },
+   {
+    "at": 2520,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 22,
+     "revision": 23,
+     "text": "[22/80] streaming output · 2816 bytes processed\n"
+    }
+   },
+   {
+    "at": 2560,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 23,
+     "revision": 24,
+     "text": "[23/80] streaming output · 2944 bytes processed\n"
+    }
+   },
+   {
+    "at": 2610,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 24,
+     "revision": 25,
+     "text": "[24/80] streaming output · 3072 bytes processed\n"
+    }
+   },
+   {
+    "at": 2660,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 25,
+     "revision": 26,
+     "text": "[25/80] streaming output · 3200 bytes processed\n"
+    }
+   },
+   {
+    "at": 2700,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 26,
+     "revision": 27,
+     "text": "[26/80] streaming output · 3328 bytes processed\n"
+    }
+   },
+   {
+    "at": 2750,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 27,
+     "revision": 28,
+     "text": "[27/80] streaming output · 3456 bytes processed\n"
+    }
+   },
+   {
+    "at": 2800,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 28,
+     "revision": 29,
+     "text": "[28/80] streaming output · 3584 bytes processed\n"
+    }
+   },
+   {
+    "at": 2840,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 29,
+     "revision": 30,
+     "text": "[29/80] streaming output · 3712 bytes processed\n"
+    }
+   },
+   {
+    "at": 2890,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 30,
+     "revision": 31,
+     "text": "[30/80] streaming output · 3840 bytes processed\n"
+    }
+   },
+   {
+    "at": 2930,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 31,
+     "revision": 32,
+     "text": "[31/80] streaming output · 3968 bytes processed\n"
+    }
+   },
+   {
+    "at": 2980,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 32,
+     "revision": 33,
+     "text": "[32/80] streaming output · 4096 bytes processed\n"
+    }
+   },
+   {
+    "at": 3030,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 33,
+     "revision": 34,
+     "text": "[33/80] streaming output · 4224 bytes processed\n"
+    }
+   },
+   {
+    "at": 3070,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 34,
+     "revision": 35,
+     "text": "[34/80] streaming output · 4352 bytes processed\n"
+    }
+   },
+   {
+    "at": 3120,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 35,
+     "revision": 36,
+     "text": "[35/80] streaming output · 4480 bytes processed\n"
+    }
+   },
+   {
+    "at": 3160,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 36,
+     "revision": 37,
+     "text": "[36/80] streaming output · 4608 bytes processed\n"
+    }
+   },
+   {
+    "at": 3210,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 37,
+     "revision": 38,
+     "text": "[37/80] streaming output · 4736 bytes processed\n"
+    }
+   },
+   {
+    "at": 3260,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 38,
+     "revision": 39,
+     "text": "[38/80] streaming output · 4864 bytes processed\n"
+    }
+   },
+   {
+    "at": 3300,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 39,
+     "revision": 40,
+     "text": "[39/80] streaming output · 4992 bytes processed\n"
+    }
+   },
+   {
+    "at": 3350,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 40,
+     "revision": 41,
+     "text": "[40/80] streaming output · 5120 bytes processed\n"
+    }
+   },
+   {
+    "at": 3400,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 41,
+     "revision": 42,
+     "text": "[41/80] streaming output · 5248 bytes processed\n"
+    }
+   },
+   {
+    "at": 3440,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 42,
+     "revision": 43,
+     "text": "[42/80] streaming output · 5376 bytes processed\n"
+    }
+   },
+   {
+    "at": 3490,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 43,
+     "revision": 44,
+     "text": "[43/80] streaming output · 5504 bytes processed\n"
+    }
+   },
+   {
+    "at": 3530,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 44,
+     "revision": 45,
+     "text": "[44/80] streaming output · 5632 bytes processed\n"
+    }
+   },
+   {
+    "at": 3580,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 45,
+     "revision": 46,
+     "text": "[45/80] streaming output · 5760 bytes processed\n"
+    }
+   },
+   {
+    "at": 3630,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 46,
+     "revision": 47,
+     "text": "[46/80] streaming output · 5888 bytes processed\n"
+    }
+   },
+   {
+    "at": 3670,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 47,
+     "revision": 48,
+     "text": "[47/80] streaming output · 6016 bytes processed\n"
+    }
+   },
+   {
+    "at": 3720,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 48,
+     "revision": 49,
+     "text": "[48/80] streaming output · 6144 bytes processed\n"
+    }
+   },
+   {
+    "at": 3770,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 49,
+     "revision": 50,
+     "text": "[49/80] streaming output · 6272 bytes processed\n"
+    }
+   },
+   {
+    "at": 3810,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 50,
+     "revision": 51,
+     "text": "[50/80] streaming output · 6400 bytes processed\n"
+    }
+   },
+   {
+    "at": 3860,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 51,
+     "revision": 52,
+     "text": "[51/80] streaming output · 6528 bytes processed\n"
+    }
+   },
+   {
+    "at": 3910,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 52,
+     "revision": 53,
+     "text": "[52/80] streaming output · 6656 bytes processed\n"
+    }
+   },
+   {
+    "at": 3950,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 53,
+     "revision": 54,
+     "text": "[53/80] streaming output · 6784 bytes processed\n"
+    }
+   },
+   {
+    "at": 4000,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 54,
+     "revision": 55,
+     "text": "[54/80] streaming output · 6912 bytes processed\n"
+    }
+   },
+   {
+    "at": 4040,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 55,
+     "revision": 56,
+     "text": "[55/80] streaming output · 7040 bytes processed\n"
+    }
+   },
+   {
+    "at": 4090,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 56,
+     "revision": 57,
+     "text": "[56/80] streaming output · 7168 bytes processed\n"
+    }
+   },
+   {
+    "at": 4140,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 57,
+     "revision": 58,
+     "text": "[57/80] streaming output · 7296 bytes processed\n"
+    }
+   },
+   {
+    "at": 4180,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 58,
+     "revision": 59,
+     "text": "[58/80] streaming output · 7424 bytes processed\n"
+    }
+   },
+   {
+    "at": 4230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 59,
+     "revision": 60,
+     "text": "[59/80] streaming output · 7552 bytes processed\n"
+    }
+   },
+   {
+    "at": 4270,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 60,
+     "revision": 61,
+     "text": "[60/80] streaming output · 7680 bytes processed\n"
+    }
+   },
+   {
+    "at": 4320,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 61,
+     "revision": 62,
+     "text": "[61/80] streaming output · 7808 bytes processed\n"
+    }
+   },
+   {
+    "at": 4370,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 62,
+     "revision": 63,
+     "text": "[62/80] streaming output · 7936 bytes processed\n"
+    }
+   },
+   {
+    "at": 4410,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 63,
+     "revision": 64,
+     "text": "[63/80] streaming output · 8064 bytes processed\n"
+    }
+   },
+   {
+    "at": 4460,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 64,
+     "revision": 65,
+     "text": "[64/80] streaming output · 8192 bytes processed\n"
+    }
+   },
+   {
+    "at": 4500,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 65,
+     "revision": 66,
+     "text": "[65/80] streaming output · 8320 bytes processed\n"
+    }
+   },
+   {
+    "at": 4550,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 66,
+     "revision": 67,
+     "text": "[66/80] streaming output · 8448 bytes processed\n"
+    }
+   },
+   {
+    "at": 4590,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 67,
+     "revision": 68,
+     "text": "[67/80] streaming output · 8576 bytes processed\n"
+    }
+   },
+   {
+    "at": 4640,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 68,
+     "revision": 69,
+     "text": "[68/80] streaming output · 8704 bytes processed\n"
+    }
+   },
+   {
+    "at": 4690,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 69,
+     "revision": 70,
+     "text": "[69/80] streaming output · 8832 bytes processed\n"
+    }
+   },
+   {
+    "at": 4730,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 70,
+     "revision": 71,
+     "text": "[70/80] streaming output · 8960 bytes processed\n"
+    }
+   },
+   {
+    "at": 4780,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 71,
+     "revision": 72,
+     "text": "[71/80] streaming output · 9088 bytes processed\n"
+    }
+   },
+   {
+    "at": 4830,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 72,
+     "revision": 73,
+     "text": "[72/80] streaming output · 9216 bytes processed\n"
+    }
+   },
+   {
+    "at": 4870,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 73,
+     "revision": 74,
+     "text": "[73/80] streaming output · 9344 bytes processed\n"
+    }
+   },
+   {
+    "at": 4920,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 74,
+     "revision": 75,
+     "text": "[74/80] streaming output · 9472 bytes processed\n"
+    }
+   },
+   {
+    "at": 4960,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 75,
+     "revision": 76,
+     "text": "[75/80] streaming output · 9600 bytes processed\n"
+    }
+   },
+   {
+    "at": 5010,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 76,
+     "revision": 77,
+     "text": "[76/80] streaming output · 9728 bytes processed\n"
+    }
+   },
+   {
+    "at": 5060,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 77,
+     "revision": 78,
+     "text": "[77/80] streaming output · 9856 bytes processed\n"
+    }
+   },
+   {
+    "at": 5100,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 78,
+     "revision": 79,
+     "text": "[78/80] streaming output · 9984 bytes processed\n"
+    }
+   },
+   {
+    "at": 5150,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 79,
+     "revision": 80,
+     "text": "[79/80] streaming output · 10112 bytes processed\n"
+    }
+   },
+   {
+    "at": 5190,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 80,
+     "revision": 81,
+     "text": "[80/80] streaming output · 10240 bytes processed\n"
+    }
+   },
+   {
+    "at": 5190,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "silent-2",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 5190,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "silent-3",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 5230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Streamin"
+    }
+   },
+   {
+    "at": 5260,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "g comple"
+    }
+   },
+   {
+    "at": 5290,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "ted. Thi"
+    }
+   },
+   {
+    "at": 5320,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "s is the"
+    }
+   },
+   {
+    "at": 5350,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": " **diagn"
+    }
+   },
+   {
+    "at": 5380,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "ostic pr"
+    }
+   },
+   {
+    "at": 5410,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 6,
+     "revision": 7,
+     "text": "ovider**"
+    }
+   },
+   {
+    "at": 5440,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 7,
+     "revision": 8,
+     "text": ": tool e"
+    }
+   },
+   {
+    "at": 5470,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 8,
+     "revision": 9,
+     "text": "vents, c"
+    }
+   },
+   {
+    "at": 5510,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 9,
+     "revision": 10,
+     "text": "ancellat"
+    }
+   },
+   {
+    "at": 5540,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 10,
+     "revision": 11,
+     "text": "ion and "
+    }
+   },
+   {
+    "at": 5570,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 11,
+     "revision": 12,
+     "text": "persiste"
+    }
+   },
+   {
+    "at": 5600,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 12,
+     "revision": 13,
+     "text": "nce use "
+    }
+   },
+   {
+    "at": 5630,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 13,
+     "revision": 14,
+     "text": "the real"
+    }
+   },
+   {
+    "at": 5660,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 14,
+     "revision": 15,
+     "text": " Cadrega"
+    }
+   },
+   {
+    "at": 5690,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 15,
+     "revision": 16,
+     "text": " runtime"
+    }
+   },
+   {
+    "at": 5720,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 16,
+     "revision": 17,
+     "text": ", with s"
+    }
+   },
+   {
+    "at": 5750,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 17,
+     "revision": 18,
+     "text": "imulated"
+    }
+   },
+   {
+    "at": 5790,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 18,
+     "revision": 19,
+     "text": " provide"
+    }
+   },
+   {
+    "at": 5820,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 19,
+     "revision": 20,
+     "text": "r output"
+    }
+   },
+   {
+    "at": 5850,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 20,
+     "revision": 21,
+     "text": ". Select"
+    }
+   },
+   {
+    "at": 5880,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 21,
+     "revision": 22,
+     "text": " Codex o"
+    }
+   },
+   {
+    "at": 5910,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 22,
+     "revision": 23,
+     "text": "r Claude"
+    }
+   },
+   {
+    "at": 5940,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 23,
+     "revision": 24,
+     "text": " for a r"
+    }
+   },
+   {
+    "at": 5970,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 24,
+     "revision": 25,
+     "text": "eal conv"
+    }
+   },
+   {
+    "at": 6000,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 25,
+     "revision": 26,
+     "text": "ersation"
+    }
+   },
+   {
+    "at": 6040,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 26,
+     "revision": 27,
+     "text": "."
+    }
+   },
+   {
+    "at": 6040,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "silent-3",
+     "status": "completed"
+    }
+   }
+  ]
+ },
+ {
+  "name": "an approval",
+  "text": "approval",
+  "events": [
+   {
+    "at": 0,
+    "event": {
+     "type": "session",
+     "conversationId": "c",
+     "provider": "demo",
+     "nativeId": "demo-c",
+     "watermark": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "approval-1",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "reasoning",
+      "title": "Diagnostic stream",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-1",
+     "part": {
+      "id": "body",
+      "kind": "reasoning",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Running a deterministic transport check. No model is connected."
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "approval-1",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "approval-2",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "tool",
+      "title": "stream-check · simulated command",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "diagnostic --stream --steps 80\n"
+    }
+   },
+   {
+    "at": 50,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "[01/80] streaming output · 128 bytes processed\n"
+    }
+   },
+   {
+    "at": 90,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "[02/80] streaming output · 256 bytes processed\n"
+    }
+   },
+   {
+    "at": 140,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "[03/80] streaming output · 384 bytes processed\n"
+    }
+   },
+   {
+    "at": 190,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": "[04/80] streaming output · 512 bytes processed\n"
+    }
+   },
+   {
+    "at": 230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "[05/80] streaming output · 640 bytes processed\n"
+    }
+   },
+   {
+    "at": 280,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 6,
+     "revision": 7,
+     "text": "[06/80] streaming output · 768 bytes processed\n"
+    }
+   },
+   {
+    "at": 320,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 7,
+     "revision": 8,
+     "text": "[07/80] streaming output · 896 bytes processed\n"
+    }
+   },
+   {
+    "at": 370,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 8,
+     "revision": 9,
+     "text": "[08/80] streaming output · 1024 bytes processed\n"
+    }
+   },
+   {
+    "at": 420,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 9,
+     "revision": 10,
+     "text": "[09/80] streaming output · 1152 bytes processed\n"
+    }
+   },
+   {
+    "at": 460,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 10,
+     "revision": 11,
+     "text": "[10/80] streaming output · 1280 bytes processed\n"
+    }
+   },
+   {
+    "at": 510,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 11,
+     "revision": 12,
+     "text": "[11/80] streaming output · 1408 bytes processed\n"
+    }
+   },
+   {
+    "at": 550,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 12,
+     "revision": 13,
+     "text": "[12/80] streaming output · 1536 bytes processed\n"
+    }
+   },
+   {
+    "at": 600,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 13,
+     "revision": 14,
+     "text": "[13/80] streaming output · 1664 bytes processed\n"
+    }
+   },
+   {
+    "at": 650,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 14,
+     "revision": 15,
+     "text": "[14/80] streaming output · 1792 bytes processed\n"
+    }
+   },
+   {
+    "at": 690,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 15,
+     "revision": 16,
+     "text": "[15/80] streaming output · 1920 bytes processed\n"
+    }
+   },
+   {
+    "at": 740,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 16,
+     "revision": 17,
+     "text": "[16/80] streaming output · 2048 bytes processed\n"
+    }
+   },
+   {
+    "at": 780,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 17,
+     "revision": 18,
+     "text": "[17/80] streaming output · 2176 bytes processed\n"
+    }
+   },
+   {
+    "at": 830,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 18,
+     "revision": 19,
+     "text": "[18/80] streaming output · 2304 bytes processed\n"
+    }
+   },
+   {
+    "at": 880,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 19,
+     "revision": 20,
+     "text": "[19/80] streaming output · 2432 bytes processed\n"
+    }
+   },
+   {
+    "at": 920,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 20,
+     "revision": 21,
+     "text": "[20/80] streaming output · 2560 bytes processed\n"
+    }
+   },
+   {
+    "at": 970,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 21,
+     "revision": 22,
+     "text": "[21/80] streaming output · 2688 bytes processed\n"
+    }
+   },
+   {
+    "at": 1020,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 22,
+     "revision": 23,
+     "text": "[22/80] streaming output · 2816 bytes processed\n"
+    }
+   },
+   {
+    "at": 1060,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 23,
+     "revision": 24,
+     "text": "[23/80] streaming output · 2944 bytes processed\n"
+    }
+   },
+   {
+    "at": 1110,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 24,
+     "revision": 25,
+     "text": "[24/80] streaming output · 3072 bytes processed\n"
+    }
+   },
+   {
+    "at": 1150,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 25,
+     "revision": 26,
+     "text": "[25/80] streaming output · 3200 bytes processed\n"
+    }
+   },
+   {
+    "at": 1200,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 26,
+     "revision": 27,
+     "text": "[26/80] streaming output · 3328 bytes processed\n"
+    }
+   },
+   {
+    "at": 1250,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 27,
+     "revision": 28,
+     "text": "[27/80] streaming output · 3456 bytes processed\n"
+    }
+   },
+   {
+    "at": 1290,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 28,
+     "revision": 29,
+     "text": "[28/80] streaming output · 3584 bytes processed\n"
+    }
+   },
+   {
+    "at": 1340,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 29,
+     "revision": 30,
+     "text": "[29/80] streaming output · 3712 bytes processed\n"
+    }
+   },
+   {
+    "at": 1390,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 30,
+     "revision": 31,
+     "text": "[30/80] streaming output · 3840 bytes processed\n"
+    }
+   },
+   {
+    "at": 1430,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 31,
+     "revision": 32,
+     "text": "[31/80] streaming output · 3968 bytes processed\n"
+    }
+   },
+   {
+    "at": 1480,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 32,
+     "revision": 33,
+     "text": "[32/80] streaming output · 4096 bytes processed\n"
+    }
+   },
+   {
+    "at": 1520,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 33,
+     "revision": 34,
+     "text": "[33/80] streaming output · 4224 bytes processed\n"
+    }
+   },
+   {
+    "at": 1570,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 34,
+     "revision": 35,
+     "text": "[34/80] streaming output · 4352 bytes processed\n"
+    }
+   },
+   {
+    "at": 1620,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 35,
+     "revision": 36,
+     "text": "[35/80] streaming output · 4480 bytes processed\n"
+    }
+   },
+   {
+    "at": 1660,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 36,
+     "revision": 37,
+     "text": "[36/80] streaming output · 4608 bytes processed\n"
+    }
+   },
+   {
+    "at": 1710,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 37,
+     "revision": 38,
+     "text": "[37/80] streaming output · 4736 bytes processed\n"
+    }
+   },
+   {
+    "at": 1750,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 38,
+     "revision": 39,
+     "text": "[38/80] streaming output · 4864 bytes processed\n"
+    }
+   },
+   {
+    "at": 1800,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 39,
+     "revision": 40,
+     "text": "[39/80] streaming output · 4992 bytes processed\n"
+    }
+   },
+   {
+    "at": 1850,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 40,
+     "revision": 41,
+     "text": "[40/80] streaming output · 5120 bytes processed\n"
+    }
+   },
+   {
+    "at": 1890,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 41,
+     "revision": 42,
+     "text": "[41/80] streaming output · 5248 bytes processed\n"
+    }
+   },
+   {
+    "at": 1940,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 42,
+     "revision": 43,
+     "text": "[42/80] streaming output · 5376 bytes processed\n"
+    }
+   },
+   {
+    "at": 1980,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 43,
+     "revision": 44,
+     "text": "[43/80] streaming output · 5504 bytes processed\n"
+    }
+   },
+   {
+    "at": 2030,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 44,
+     "revision": 45,
+     "text": "[44/80] streaming output · 5632 bytes processed\n"
+    }
+   },
+   {
+    "at": 2080,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 45,
+     "revision": 46,
+     "text": "[45/80] streaming output · 5760 bytes processed\n"
+    }
+   },
+   {
+    "at": 2120,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 46,
+     "revision": 47,
+     "text": "[46/80] streaming output · 5888 bytes processed\n"
+    }
+   },
+   {
+    "at": 2170,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 47,
+     "revision": 48,
+     "text": "[47/80] streaming output · 6016 bytes processed\n"
+    }
+   },
+   {
+    "at": 2210,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 48,
+     "revision": 49,
+     "text": "[48/80] streaming output · 6144 bytes processed\n"
+    }
+   },
+   {
+    "at": 2260,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 49,
+     "revision": 50,
+     "text": "[49/80] streaming output · 6272 bytes processed\n"
+    }
+   },
+   {
+    "at": 2300,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 50,
+     "revision": 51,
+     "text": "[50/80] streaming output · 6400 bytes processed\n"
+    }
+   },
+   {
+    "at": 2350,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 51,
+     "revision": 52,
+     "text": "[51/80] streaming output · 6528 bytes processed\n"
+    }
+   },
+   {
+    "at": 2400,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 52,
+     "revision": 53,
+     "text": "[52/80] streaming output · 6656 bytes processed\n"
+    }
+   },
+   {
+    "at": 2440,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 53,
+     "revision": 54,
+     "text": "[53/80] streaming output · 6784 bytes processed\n"
+    }
+   },
+   {
+    "at": 2490,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 54,
+     "revision": 55,
+     "text": "[54/80] streaming output · 6912 bytes processed\n"
+    }
+   },
+   {
+    "at": 2530,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 55,
+     "revision": 56,
+     "text": "[55/80] streaming output · 7040 bytes processed\n"
+    }
+   },
+   {
+    "at": 2580,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 56,
+     "revision": 57,
+     "text": "[56/80] streaming output · 7168 bytes processed\n"
+    }
+   },
+   {
+    "at": 2630,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 57,
+     "revision": 58,
+     "text": "[57/80] streaming output · 7296 bytes processed\n"
+    }
+   },
+   {
+    "at": 2670,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 58,
+     "revision": 59,
+     "text": "[58/80] streaming output · 7424 bytes processed\n"
+    }
+   },
+   {
+    "at": 2720,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 59,
+     "revision": 60,
+     "text": "[59/80] streaming output · 7552 bytes processed\n"
+    }
+   },
+   {
+    "at": 2770,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 60,
+     "revision": 61,
+     "text": "[60/80] streaming output · 7680 bytes processed\n"
+    }
+   },
+   {
+    "at": 2810,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 61,
+     "revision": 62,
+     "text": "[61/80] streaming output · 7808 bytes processed\n"
+    }
+   },
+   {
+    "at": 2860,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 62,
+     "revision": 63,
+     "text": "[62/80] streaming output · 7936 bytes processed\n"
+    }
+   },
+   {
+    "at": 2900,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 63,
+     "revision": 64,
+     "text": "[63/80] streaming output · 8064 bytes processed\n"
+    }
+   },
+   {
+    "at": 2950,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 64,
+     "revision": 65,
+     "text": "[64/80] streaming output · 8192 bytes processed\n"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 65,
+     "revision": 66,
+     "text": "[65/80] streaming output · 8320 bytes processed\n"
+    }
+   },
+   {
+    "at": 3040,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 66,
+     "revision": 67,
+     "text": "[66/80] streaming output · 8448 bytes processed\n"
+    }
+   },
+   {
+    "at": 3090,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 67,
+     "revision": 68,
+     "text": "[67/80] streaming output · 8576 bytes processed\n"
+    }
+   },
+   {
+    "at": 3130,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 68,
+     "revision": 69,
+     "text": "[68/80] streaming output · 8704 bytes processed\n"
+    }
+   },
+   {
+    "at": 3180,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 69,
+     "revision": 70,
+     "text": "[69/80] streaming output · 8832 bytes processed\n"
+    }
+   },
+   {
+    "at": 3230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 70,
+     "revision": 71,
+     "text": "[70/80] streaming output · 8960 bytes processed\n"
+    }
+   },
+   {
+    "at": 3270,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 71,
+     "revision": 72,
+     "text": "[71/80] streaming output · 9088 bytes processed\n"
+    }
+   },
+   {
+    "at": 3320,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 72,
+     "revision": 73,
+     "text": "[72/80] streaming output · 9216 bytes processed\n"
+    }
+   },
+   {
+    "at": 3370,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 73,
+     "revision": 74,
+     "text": "[73/80] streaming output · 9344 bytes processed\n"
+    }
+   },
+   {
+    "at": 3410,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 74,
+     "revision": 75,
+     "text": "[74/80] streaming output · 9472 bytes processed\n"
+    }
+   },
+   {
+    "at": 3460,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 75,
+     "revision": 76,
+     "text": "[75/80] streaming output · 9600 bytes processed\n"
+    }
+   },
+   {
+    "at": 3500,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 76,
+     "revision": 77,
+     "text": "[76/80] streaming output · 9728 bytes processed\n"
+    }
+   },
+   {
+    "at": 3550,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 77,
+     "revision": 78,
+     "text": "[77/80] streaming output · 9856 bytes processed\n"
+    }
+   },
+   {
+    "at": 3600,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 78,
+     "revision": 79,
+     "text": "[78/80] streaming output · 9984 bytes processed\n"
+    }
+   },
+   {
+    "at": 3640,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 79,
+     "revision": 80,
+     "text": "[79/80] streaming output · 10112 bytes processed\n"
+    }
+   },
+   {
+    "at": 3690,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "part": {
+      "id": "body",
+      "kind": "output",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 80,
+     "revision": 81,
+     "text": "[80/80] streaming output · 10240 bytes processed\n"
+    }
+   },
+   {
+    "at": 3690,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "approval-2",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3690,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "approval-3",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 3720,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Streamin"
+    }
+   },
+   {
+    "at": 3750,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "g comple"
+    }
+   },
+   {
+    "at": 3780,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "ted. Thi"
+    }
+   },
+   {
+    "at": 3810,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "s is the"
+    }
+   },
+   {
+    "at": 3840,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": " **diagn"
+    }
+   },
+   {
+    "at": 3880,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "ostic pr"
+    }
+   },
+   {
+    "at": 3910,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 6,
+     "revision": 7,
+     "text": "ovider**"
+    }
+   },
+   {
+    "at": 3940,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 7,
+     "revision": 8,
+     "text": ": tool e"
+    }
+   },
+   {
+    "at": 3970,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 8,
+     "revision": 9,
+     "text": "vents, c"
+    }
+   },
+   {
+    "at": 4000,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 9,
+     "revision": 10,
+     "text": "ancellat"
+    }
+   },
+   {
+    "at": 4030,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 10,
+     "revision": 11,
+     "text": "ion and "
+    }
+   },
+   {
+    "at": 4060,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 11,
+     "revision": 12,
+     "text": "persiste"
+    }
+   },
+   {
+    "at": 4090,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 12,
+     "revision": 13,
+     "text": "nce use "
+    }
+   },
+   {
+    "at": 4120,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 13,
+     "revision": 14,
+     "text": "the real"
+    }
+   },
+   {
+    "at": 4150,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 14,
+     "revision": 15,
+     "text": " Cadrega"
+    }
+   },
+   {
+    "at": 4180,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 15,
+     "revision": 16,
+     "text": " runtime"
+    }
+   },
+   {
+    "at": 4220,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 16,
+     "revision": 17,
+     "text": ", with s"
+    }
+   },
+   {
+    "at": 4250,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 17,
+     "revision": 18,
+     "text": "imulated"
+    }
+   },
+   {
+    "at": 4280,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 18,
+     "revision": 19,
+     "text": " provide"
+    }
+   },
+   {
+    "at": 4310,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 19,
+     "revision": 20,
+     "text": "r output"
+    }
+   },
+   {
+    "at": 4340,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 20,
+     "revision": 21,
+     "text": ". Select"
+    }
+   },
+   {
+    "at": 4370,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 21,
+     "revision": 22,
+     "text": " Codex o"
+    }
+   },
+   {
+    "at": 4400,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 22,
+     "revision": 23,
+     "text": "r Claude"
+    }
+   },
+   {
+    "at": 4430,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 23,
+     "revision": 24,
+     "text": " for a r"
+    }
+   },
+   {
+    "at": 4460,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 24,
+     "revision": 25,
+     "text": "eal conv"
+    }
+   },
+   {
+    "at": 4490,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 25,
+     "revision": 26,
+     "text": "ersation"
+    }
+   },
+   {
+    "at": 4530,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 26,
+     "revision": 27,
+     "text": "."
+    }
+   },
+   {
+    "at": 4530,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "approval-3",
+     "status": "completed"
+    }
+   }
+  ]
+ },
+ {
+  "name": "agents",
+  "text": "agents 3",
+  "events": [
+   {
+    "at": 0,
+    "event": {
+     "type": "session",
+     "conversationId": "c",
+     "provider": "demo",
+     "nativeId": "demo-c",
+     "watermark": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "agents-1",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "running"
+      },
+      "kind": "tool",
+      "title": "Agente uno",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 600,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "agents-2",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "running"
+      },
+      "kind": "tool",
+      "title": "Agente due",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 1200,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "agents-3",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "running"
+      },
+      "kind": "tool",
+      "title": "Agente tre",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 2810,
+    "event": {
+     "type": "item.update",
+     "conversationId": "c",
+     "itemId": "agents-2",
+     "patch": {
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "completed",
+       "resolution": "provider"
+      },
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "title": "Agente due"
+     }
+    }
+   },
+   {
+    "at": 2810,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "agents-2",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3810,
+    "event": {
+     "type": "item.update",
+     "conversationId": "c",
+     "itemId": "agents-3",
+     "patch": {
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "completed",
+       "resolution": "provider"
+      },
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "title": "Agente tre"
+     }
+    }
+   },
+   {
+    "at": 3810,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "agents-3",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 4810,
+    "event": {
+     "type": "item.update",
+     "conversationId": "c",
+     "itemId": "agents-1",
+     "patch": {
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "completed",
+       "resolution": "provider"
+      },
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "title": "Agente uno"
+     }
+    }
+   },
+   {
+    "at": 4810,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "agents-1",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 4810,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "agents-4",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 4810,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "agents-4",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Three simulated subagents finished. No model is connected."
+    }
+   },
+   {
+    "at": 4810,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "agents-4",
+     "status": "completed"
+    }
+   }
+  ]
+ },
+ {
+  "name": "waiting for agents",
+  "text": "attesa 3 2",
+  "events": [
+   {
+    "at": 0,
+    "event": {
+     "type": "session",
+     "conversationId": "c",
+     "provider": "demo",
+     "nativeId": "demo-c",
+     "watermark": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "attesa-1",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "running",
+       "tokens": 12400
+      },
+      "kind": "tool",
+      "title": "Fonti e file in chat",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "attesa-2",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "running",
+       "tokens": 24800
+      },
+      "kind": "tool",
+      "title": "Impostazioni alla qualità operativa",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "attesa-3",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "command",
+       "background": true,
+       "command": "pnpm check:long-timeline",
+       "taskId": "b44altmd0",
+       "taskType": "local_bash"
+      },
+      "kind": "tool",
+      "title": "Repeat the long timeline check on old and new builds",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "attesa-4",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "activity": {
+       "kind": "command",
+       "background": true,
+       "command": "until grep -q DONE m2.log; do sleep 5; done",
+       "taskId": "m44altmd0",
+       "taskType": "monitor_ws"
+      },
+      "kind": "tool",
+      "title": "Wait for detail measures and summarise them",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "attesa-5",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "attesa-5",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Started. No model is connected."
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "attesa-5",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "turn.phase",
+     "conversationId": "c",
+     "turnId": "turn",
+     "phase": "waiting_for_agents"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.update",
+     "conversationId": "c",
+     "itemId": "attesa-1",
+     "patch": {
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "completed",
+       "tokens": 12400,
+       "resolution": "provider"
+      },
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "title": "Fonti e file in chat"
+     }
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "attesa-1",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.update",
+     "conversationId": "c",
+     "itemId": "attesa-2",
+     "patch": {
+      "activity": {
+       "kind": "agent",
+       "agentStatus": "completed",
+       "tokens": 24800,
+       "resolution": "provider"
+      },
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "title": "Impostazioni alla qualità operativa"
+     }
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "attesa-2",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "attesa-3",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "attesa-4",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "turn.phase",
+     "conversationId": "c",
+     "turnId": "turn",
+     "phase": "working"
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "attesa-6",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "attesa-6",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Everything reported. No model is connected."
+    }
+   },
+   {
+    "at": 3000,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "attesa-6",
+     "status": "completed"
+    }
+   }
+  ]
+ },
+ {
+  "name": "a question",
+  "text": "question",
+  "events": [
+   {
+    "at": 0,
+    "event": {
+     "type": "session",
+     "conversationId": "c",
+     "provider": "demo",
+     "nativeId": "demo-c",
+     "watermark": 0
+    }
+   },
+   {
+    "at": 0,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "question-1",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "responsePhase": "commentary",
+      "kind": "assistant",
+      "title": "Diagnostic message",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 30,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-1",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Ok — n"
+    }
+   },
+   {
+    "at": 50,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-1",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": "uova d"
+    }
+   },
+   {
+    "at": 80,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-1",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "omanda"
+    }
+   },
+   {
+    "at": 100,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-1",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": "."
+    }
+   },
+   {
+    "at": 100,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "question-1",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 100,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "question-2",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "responsePhase": "commentary",
+      "kind": "assistant",
+      "title": "Diagnostic message",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 130,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Chiaro"
+    }
+   },
+   {
+    "at": 150,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 1,
+     "revision": 2,
+     "text": " — Pro"
+    }
+   },
+   {
+    "at": 180,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 2,
+     "revision": 3,
+     "text": "attivo"
+    }
+   },
+   {
+    "at": 200,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 3,
+     "revision": 4,
+     "text": ", ma c"
+    }
+   },
+   {
+    "at": 230,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 4,
+     "revision": 5,
+     "text": "hiedi "
+    }
+   },
+   {
+    "at": 250,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 5,
+     "revision": 6,
+     "text": "prima."
+    }
+   },
+   {
+    "at": 250,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "question-2",
+     "status": "completed"
+    }
+   },
+   {
+    "at": 250,
+    "event": {
+     "type": "item.start",
+     "item": {
+      "id": "question-3",
+      "conversationId": "c",
+      "runId": "run",
+      "turnId": "turn",
+      "native": {
+       "sessionId": "demo-c"
+      },
+      "responsePhase": "final",
+      "kind": "assistant",
+      "title": "Diagnostic result",
+      "text": "",
+      "provider": "demo",
+      "status": "running"
+     }
+    }
+   },
+   {
+    "at": 250,
+    "event": {
+     "type": "item.part",
+     "conversationId": "c",
+     "itemId": "question-3",
+     "part": {
+      "id": "body",
+      "kind": "text",
+      "format": "text"
+     },
+     "operation": "append",
+     "baseRevision": 0,
+     "revision": 1,
+     "text": "Fine della prova: la domanda resta nella chat come traccia."
+    }
+   },
+   {
+    "at": 250,
+    "event": {
+     "type": "item.complete",
+     "conversationId": "c",
+     "itemId": "question-3",
+     "status": "completed"
+    }
+   }
+  ]
+ }
+]

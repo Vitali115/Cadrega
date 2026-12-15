@@ -1,0 +1,494 @@
+/* Codex's image viewer (ImageViewer.tsx): measures are Codex's × 1.112, the
+   2026-10-23 11-46-18 recording calibrated on the sidebar (393 video px = 311). */
+:root {
+  /* Codex's --ease-spring-snappy. */
+  --iv-spring-snappy: linear(
+    0,
+    0.086,
+    0.2539,
+    0.428,
+    0.5786,
+    0.698,
+    0.7879,
+    0.8534,
+    0.8998,
+    0.9323,
+    0.9546,
+    0.9697,
+    0.98,
+    0.9868,
+    0.9913,
+    0.9943,
+    0.9963,
+    0.9976,
+    0.9985,
+    1
+  );
+  --iv-bar: 53px;
+  --iv-gutter: 80px;
+  --iv-tools-height: 40px;
+  /* Past the window's traffic lights (x 18, three of 12 px with 8 px between). */
+  --iv-bar-inset: 82px;
+}
+
+/* The thumbnail's box morphs into the image's and back on Codex's snappy
+   spring. The code says 200 ms opening, 150 closing; the recording opens as
+   fast as it closes (0.6 of the way at 33 ms, settled by 85), so both are 150.
+   Opening, the scrim and the bars are there in the first frame: the page does
+   not crossfade. Closing, they fade with the image. */
+html.iv-opening::view-transition-group(*) {
+  animation-duration: 150ms;
+  animation-timing-function: var(--iv-spring-snappy);
+}
+html.iv-opening::view-transition-old(root),
+html.iv-opening::view-transition-new(root) {
+  animation: none;
+}
+html.iv-closing::view-transition-group(*) {
+  animation-duration: 150ms;
+  animation-timing-function: var(--iv-spring-snappy);
+}
+html.iv-opening::view-transition-old(iv-image) {
+  display: none;
+}
+html.iv-opening::view-transition-new(iv-image),
+html.iv-closing::view-transition-old(iv-image) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+}
+html.iv-closing::view-transition-new(iv-image) {
+  display: none;
+}
+/* Closing, the big image takes the thumbnail's corners as it shrinks into it. */
+html.iv-closing::view-transition-image-pair(iv-image) {
+  overflow: hidden;
+  animation: iv-corners 150ms var(--iv-spring-snappy) both;
+}
+@keyframes iv-corners {
+  from {
+    border-radius: 0;
+  }
+  to {
+    border-radius: var(--iv-thumb-radius, 8px);
+  }
+}
+/* The tool bar is there at once, above the crossfade. */
+html.iv-opening::view-transition-group(iv-tools),
+html.iv-closing::view-transition-group(iv-tools) {
+  z-index: 40;
+}
+html.iv-opening::view-transition-new(iv-tools),
+html.iv-opening::view-transition-old(iv-tools) {
+  animation: none;
+}
+
+.iv {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  color: #ececec;
+  font: 400 14.5px/22px var(--font);
+  -webkit-app-region: no-drag;
+}
+/* The live app, dimmed: Codex's _dimmedOverlay. */
+.iv-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(1px);
+}
+.iv-stage {
+  position: absolute;
+  inset: 0;
+}
+/* Between the bar and the tool bar, the gutters at the sides. */
+.iv-fit {
+  position: absolute;
+  top: var(--iv-bar);
+  left: var(--iv-gutter);
+  right: var(--iv-gutter);
+  bottom: calc(var(--iv-footer, 140px) + var(--iv-tools-height) + 36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.iv-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  transform-origin: center;
+  view-transition-name: iv-image;
+  pointer-events: auto;
+  user-select: none;
+  outline: none;
+}
+.iv-image.is-animated {
+  transition: transform 150ms ease-out;
+}
+.iv-image.can-pan {
+  cursor: grab;
+}
+.iv-image.is-dragging {
+  cursor: grabbing;
+}
+.iv-missing {
+  pointer-events: auto;
+  padding: 24px 32px;
+  border-radius: 12px;
+  background: rgba(40, 40, 40, 0.9);
+  color: #bdbdbd;
+}
+
+/* The bar: «Immagine ⌄» at the left, the zoom, «Apri ⌄», download and close at the right. */
+.iv-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: var(--iv-bar);
+  padding: 9px 9px 9px calc(9px + var(--iv-bar-inset));
+  box-sizing: border-box;
+  pointer-events: none;
+  user-select: none;
+}
+.iv-bar > *,
+.iv-trailing > *,
+.iv-actions > * {
+  pointer-events: auto;
+}
+.iv-trailing,
+.iv-actions {
+  display: flex;
+  align-items: center;
+  gap: 6.7px;
+}
+.iv-trailing {
+  margin-left: auto;
+}
+/* Codex's _controlSurface: an elevated surface, a hairline, a soft shadow, blur. */
+.iv-control {
+  position: relative;
+  box-sizing: border-box;
+  height: 36px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--s-chip-bg, #383838);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 8px 16px -4px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(24px);
+  color: #ececec;
+  font: inherit;
+}
+.iv-control::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.iv-control:hover::after,
+.iv-control[aria-expanded="true"]::after {
+  background: rgba(255, 255, 255, 0.1);
+}
+.iv-control:focus-visible,
+.iv-control button:focus-visible {
+  outline: 1.5px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 1px;
+}
+.iv-control:disabled {
+  opacity: 0.6;
+}
+.iv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  cursor: pointer;
+}
+.iv-pill.is-dropdown {
+  gap: 4.5px;
+  padding-right: 7px;
+}
+.iv-pill.is-zoom {
+  gap: 4.5px;
+  padding: 0 4.5px 0 9px;
+}
+.iv-pill-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.iv-truncate {
+  display: block;
+  max-width: 187px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.iv-glyph {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.iv-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.iv-percent {
+  font-variant-numeric: tabular-nums;
+}
+.iv-circle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  cursor: pointer;
+}
+.iv-circle .icon {
+  width: 20px;
+  height: 20px;
+}
+/* «Apri»: one surface, the app's half and the chevron's, no divider. */
+.iv-split {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+.iv-split::after {
+  display: none;
+}
+.iv-split button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.iv-split button:hover,
+.iv-split button[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+.iv-split-main {
+  gap: 6.7px;
+  padding: 0 4.5px 0 9px;
+}
+.iv-split-more {
+  padding: 0 6.7px 0 2.2px;
+}
+.iv-split-more .iv-chevron {
+  width: 15.5px;
+  height: 15.5px;
+  opacity: 0.5;
+}
+.iv-app-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Previous and next, in the side gutters, when the list holds several images. */
+.iv-nav {
+  position: absolute;
+  top: var(--iv-bar);
+  bottom: var(--iv-footer, 140px);
+  z-index: 30;
+  width: var(--iv-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.iv-nav.is-prev {
+  left: 0;
+}
+.iv-nav.is-next {
+  right: 0;
+}
+.iv-nav button {
+  pointer-events: auto;
+}
+
+/* Menus: Cadrega's CxMenu above the viewer; the zoom's checks on the right. */
+.cx-menu.iv-menu .iv-check {
+  width: 18px;
+  height: 18px;
+}
+.cx-menu.iv-menu .iv-check.is-hidden {
+  visibility: hidden;
+}
+.iv-title-section {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 378px;
+  padding: 6.7px 18px 6.7px 9px;
+}
+.iv-title-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: #c9c9c9;
+}
+.iv-title-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+/* The tool bar: forced dark, 16 px (Codex) above the composer, draggable. */
+.iv-tools-area {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  bottom: calc(var(--iv-footer, 140px) + 18px);
+  z-index: 40;
+  pointer-events: none;
+  container-type: size;
+}
+.iv-tools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 13px;
+  background: var(--s-chip-bg, #383838);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 10px 15px -3px rgba(0, 0, 0, 0.25),
+    0 4px 6px -4px rgba(0, 0, 0, 0.2);
+  color: #c8c8c8;
+  pointer-events: auto;
+  view-transition-name: iv-tools;
+}
+.iv-tools-handle {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #a8a8a8;
+  cursor: grab;
+}
+.iv-tools-handle:active {
+  cursor: grabbing;
+}
+.iv-tools-handle .icon {
+  width: 18px;
+  height: 18px;
+}
+.iv-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.7px;
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+.iv-tool .icon {
+  width: 18px;
+  height: 18px;
+}
+.iv-tools-handle:hover,
+.iv-tool:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ececec;
+}
+@container (max-width: 450px) {
+  .iv-tool span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* The composer's stand-in: a copy of the chat's, centred, at its height. */
+.iv-composer {
+  position: absolute;
+  left: 50%;
+  z-index: 30;
+  transform: translateX(-50%);
+}
+.iv-composer textarea {
+  cursor: default;
+}
+/* Only for the composer's rules: none of a chat pane's box or background. */
+.iv .leaf.iv-leaf {
+  display: block;
+  height: auto;
+  min-height: 0;
+  position: static;
+  container-type: normal;
+  background: none;
+}
+
+body.synara-light .iv {
+  color: #1f1f1f;
+}
+body.synara-light .iv-scrim {
+  background: rgba(227, 227, 227, 0.5);
+}
+body.synara-light .iv-image {
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+body.synara-light .iv-tools {
+  background: #383838;
+}
+body.synara-light .iv-control {
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+  color: #1f1f1f;
+}
+body.synara-light .iv-control:hover::after,
+body.synara-light .iv-control[aria-expanded="true"]::after,
+body.synara-light .iv-split button:hover,
+body.synara-light .iv-split button[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.05);
+}
+body.synara-light .iv-control:focus-visible,
+body.synara-light .iv-control button:focus-visible {
+  outline-color: rgba(0, 0, 0, 0.6);
+}
+body.synara-light .iv-title-icon {
+  color: #555;
+}
+body.synara-light .iv-missing {
+  background: rgba(255, 255, 255, 0.92);
+  color: #555;
+}

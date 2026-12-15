@@ -1,0 +1,97 @@
+import type { Tier, Tokens } from "./transcripts";
+
+/**
+ * API list prices per token, from LiteLLM's public table (the source T3 Code
+ * uses): a trimmed copy ships with Cadrega (rates.json, `node
+ * scripts/usage-rates.mjs`), and a fresh one is fetched at most once a day
+ * when someone opens the usage window. The cost is an estimate of what the
+ * same tokens would cost on the API, not what a subscription charged.
+ *
+ * Better than a flat rate: hour-long cache writes are priced as such (Claude
+ * records them apart), and Codex's priority and flex tiers use their own rates.
+ */
+
+/** input, output, cache read, cache write (5 minutes), cache write (1 hour). */
+export type Rate = [number, number, number, number, number];
+export interface ModelRates {
+  s: Rate;
+  /** Priority ("fast") tier, when it has its own rates or a multiplier. */
+  p?: Rate;
+  f?: Rate;
+}
+export interface RateTable {
+  fetchedAt: number | null;
+  source: "litellm" | "bundled";
+  models: Record<string, ModelRates>;
+}
+
+export const LITELLM_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
+
+/** The model families Cadrega's harnesses run. */
+const FAMILY = /^(claude-|gpt-|o[1-9]|codex-|grok-|gemini-|meta\/muse-)/;
+const num = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null);
+
+/** The trimmed table from LiteLLM's document: one entry per bare model name. */
+export function ratesFromLiteLLM(doc: Record<string, unknown>, fetchedAt: number): RateTable {
+  const models: Record<string, ModelRates> = {};
+  const read = (entry: Record<string, unknown>, suffix: string, base?: Rate): Rate | null => {
+    const input = num(entry[`input_cost_per_token${suffix}`]);
+    const output = num(entry[`output_cost_per_token${suffix}`]);
+    if (input === null || output === null) return null;
+    // A missing cache rate keeps the standard tier's ratio, or the input rate.
+    const scaled = (i: number) => (base && base[0] > 0 ? (base[i]! / base[0]) * input : input);
+    const read = num(entry[`cache_read_input_token_cost${suffix}`]) ?? scaled(2);
+    const write = num(entry[`cache_creation_input_token_cost${suffix}`]) ?? scaled(3);
+    const hour = num(entry[`cache_creation_input_token_cost_above_1hr${suffix}`]) ?? (base ? scaled(4) : write);
+    return [input, output, read, write, hour];
+  };
+  for (const [name, value] of Object.entries(doc)) {
+    if (!value || typeof value !== "object") continue;
+    const entry = value as Record<string, unknown>;
+    const key = name.toLowerCase();
+    // Bare names, and Meta's own (which LiteLLM lists only under meta/).
+    if (key.includes("/") && !key.startsWith("meta/")) continue;
+    if (!FAMILY.test(key)) continue;
+    const s = read(entry, "");
+    if (!s || (s[0] === 0 && s[1] === 0)) continue;
+    const rates: ModelRates = { s };
+    const fast = num((entry.provider_specific_entry as Record<string, unknown> | undefined)?.fast);
+    const p = read(entry, "_priority", s) ?? (fast ? (s.map((v) => v * fast) as Rate) : null);
+    const f = read(entry, "_flex", s);
+    if (p) rates.p = p;
+    if (f) rates.f = f;
+    models[key.startsWith("meta/") ? key.slice(5) : key] = rates;
+  }
+  return { fetchedAt, source: "litellm", models };
+}
+
+/** Bare family names are ambiguous across generations: never guessed. */
+const AMBIGUOUS = new Set(["<synthetic>", "synthetic", "opus", "sonnet", "haiku", "fable", "grok", "default"]);
+
+/** The table's entry for a transcript's model name, or null. */
+export function lookup(table: RateTable, model: string): ModelRates | null {
+  let key = model.trim().toLowerCase();
+  // `claude-fable-5-1[1m]`: Claude Code's 1M-context variant, priced at the base tier.
+  const bracket = key.indexOf("[");
+  if (bracket !== -1) key = key.slice(0, bracket);
+  const slash = key.lastIndexOf("/");
+  if (slash !== -1) key = key.slice(slash + 1);
+  if (!key || AMBIGUOUS.has(key)) return null;
+  return (
+    table.models[key] ??
+    // A dated snapshot (`claude-haiku-4-5-20251001`) or `-latest` priced as its model.
+    table.models[key.replace(/-(\d{8}|latest)$/, "")] ??
+    null
+  );
+}
+
+/** Dollars of one model's tokens at a tier, and what its cache saved. */
+export function price(rates: ModelRates | null, tier: Tier | undefined, t: Tokens) {
+  if (!rates) return null;
+  const r = (tier === "priority" ? rates.p : tier === "flex" ? rates.f : undefined) ?? rates.s;
+  const hour = Math.min(t.cacheWrite, t.cacheWrite1h ?? 0);
+  return {
+    cost: t.input * r[0] + t.output * r[1] + t.cachedInput * r[2] + (t.cacheWrite - hour) * r[3] + hour * r[4],
+    savings: t.cachedInput * Math.max(0, r[0] - r[2]),
+  };
+}

@@ -1,0 +1,16 @@
+/* The dictation capsule's additions (DictationStrip.tsx): the engine's mark,
+   the cleanup under way and its review. The capsule itself is in voice.css. */
+.chat-composer .dictation-capsule-engine{display:grid;place-items:center;width:14px;height:14px;flex:none;opacity:.72}
+.chat-composer .dictation-capsule-engine .provider-mark{width:14px;height:14px;display:grid;place-items:center}
+.chat-composer .dictation-capsule-engine .provider-mark svg{width:13px;height:13px}
+.chat-composer .dictation-capsule.is-failed .dictation-capsule-engine{opacity:.85}
+.chat-composer .dictation-capsule-cleaning,
+.chat-composer .dictation-capsule-review-label{font-size:13px;color:#cfcfcf;padding:0 2px}
+.chat-composer .dictation-capsule.is-review{gap:6px;padding-left:12px}
+.chat-composer .dictation-capsule.is-review .dictation-capsule-retry{display:inline-flex;align-items:center;gap:5px}
+.chat-composer .dictation-capsule.is-review .dictation-capsule-retry .icon{width:12px;height:12px}
+@media (prefers-reduced-motion:no-preference){.chat-composer .dictation-capsule-cleaning{animation:dictation-cleaning 1.6s ease-in-out infinite}}
+@keyframes dictation-cleaning{50%{opacity:.55}}
+body.synara-light .chat-composer .dictation-capsule-cleaning,
+body.synara-light .chat-composer .dictation-capsule-review-label{color:#333}
+body.synara-light .chat-composer .dictation-capsule.is-review .dictation-capsule-retry{background:#ffffffb3;box-shadow:0 0 0 1px #d0d0d0 inset;color:#1f1f1f}

@@ -1,0 +1,1237 @@
+{
+ "schema": "cadrega.opencode-creatures/1",
+ "version": "w9-opencode-creatures · 2026-12-08",
+ "provider": "opencode",
+ "grid": {
+  "cols": 12,
+  "rows": 12,
+  "unit": 2,
+  "viewBox": "0 0 24 24",
+  "chars": {
+   ".": "buco: si vede il fondo (occhi, spazi tra le gambe, finestre)",
+   "#": "tono primario: il telaio del monolite",
+   "=": "tono interno: il blocco incassato del logo, stesso colore del # con fill-opacity 0.38"
+  },
+  "runs": "una corsa orizzontale di celle uguali = un sottopercorso M{x*2} {y*2}h{n*2}v2h-{n*2}Z, righe dall'alto, celle da sinistra; prima il path dei #, poi quello degli ="
+ },
+ "animation": {
+  "frames": 2,
+  "frameMs": 400,
+  "cycleMs": 800,
+  "rule": "frame 1 (step) quando live && (t % 800) >= 400; altrimenti frame 0 (rows)",
+  "css": "due livelli .agent-step-a/.agent-step-b, animation 0.8s steps(1, end) infinite (agent-avatar.css, invariato)",
+  "reducedMotion": "solo frame 0 (prefers-reduced-motion e .run-rest, regole già esistenti)"
+ },
+ "selection": {
+  "hash": "h = (h * 31 + codeUnit) >>> 0 su ogni code point dell'id (la prima unità UTF-16), come AgentAvatar.tsx / avatar.rs",
+  "creature": "h % 12",
+  "colour": "Math.floor(h / 12) % 12  (Rust: (h / 12) % 12)"
+ },
+ "inner": {
+  "mode": "opacity",
+  "fillOpacity": 0.38,
+  "why": "la regola monocroma del logo OpenCode (central-icons: blocco interno a opacità 0.4; T3 a due toni): il = è il # verso il fondo, nei due temi; un solo meccanismo per grafite e tinta account, nessun colore calcolato in più"
+ },
+ "palette": {
+  "dark": [
+   "#F1ECEC",
+   "#BAC4CE",
+   "#A99C90",
+   "#E3E5EA",
+   "#C9C3C2",
+   "#93A0AC",
+   "#EEE6DB",
+   "#B9BBC3",
+   "#A39C9C",
+   "#DCE5EE",
+   "#CBBFB2",
+   "#9B9DA6"
+  ],
+  "light": [
+   "#211E1E",
+   "#38434E",
+   "#6B5E52",
+   "#1D1F25",
+   "#3E3838",
+   "#56636F",
+   "#2B241D",
+   "#3A3C45",
+   "#625A5A",
+   "#1B2630",
+   "#4A3F34",
+   "#5A5D67"
+  ],
+  "names": [
+   "Monolito",
+   "Titanio",
+   "Pietra",
+   "Zinco",
+   "Cenere",
+   "Acciaio",
+   "Gesso",
+   "Ardesia",
+   "Fumo",
+   "Argento",
+   "Tortora",
+   "Piombo"
+  ],
+  "innerOpacity": 0.38,
+  "order": "4 temperature (neutro OpenCode, pietra calda, titanio freddo, zinco) × 3 luminosità, alternate come LIGHTNESS/HUE di agentShades.ts: indici vicini differiscono sempre",
+  "lightFilter": "nessuno: la palette chiara è già scura; i creature OpenCode non prendono il filtro saturate(1.15) brightness(0.86) di Claude"
+ },
+ "contrast": {
+  "dark": [
+   {
+    "index": 0,
+    "name": "Monolito",
+    "fill": "#F1ECEC",
+    "grounds": {
+     "#050505": {
+      "inner": "#5f5d5d",
+      "fillVsGround": 17.42,
+      "innerVsGround": 3.12,
+      "innerVsFill": 5.59
+     },
+     "#0d0d0d": {
+      "inner": "#646262",
+      "fillVsGround": 16.61,
+      "innerVsGround": 3.21,
+      "innerVsFill": 5.18
+     },
+     "#141414": {
+      "inner": "#686666",
+      "fillVsGround": 15.75,
+      "innerVsGround": 3.23,
+      "innerVsFill": 4.88
+     }
+    }
+   },
+   {
+    "index": 1,
+    "name": "Titanio",
+    "fill": "#BAC4CE",
+    "grounds": {
+     "#050505": {
+      "inner": "#4a4e51",
+      "fillVsGround": 11.53,
+      "innerVsGround": 2.43,
+      "innerVsFill": 4.75
+     },
+     "#0d0d0d": {
+      "inner": "#4f5356",
+      "fillVsGround": 10.99,
+      "innerVsGround": 2.5,
+      "innerVsFill": 4.39
+     },
+     "#141414": {
+      "inner": "#53575b",
+      "fillVsGround": 10.42,
+      "innerVsGround": 2.53,
+      "innerVsFill": 4.12
+     }
+    }
+   },
+   {
+    "index": 2,
+    "name": "Pietra",
+    "fill": "#A99C90",
+    "grounds": {
+     "#050505": {
+      "inner": "#433e3a",
+      "fillVsGround": 7.61,
+      "innerVsGround": 1.93,
+      "innerVsFill": 3.94
+     },
+     "#0d0d0d": {
+      "inner": "#48433f",
+      "fillVsGround": 7.26,
+      "innerVsGround": 1.99,
+      "innerVsFill": 3.65
+     },
+     "#141414": {
+      "inner": "#4d4843",
+      "fillVsGround": 6.88,
+      "innerVsGround": 2.04,
+      "innerVsFill": 3.38
+     }
+    }
+   },
+   {
+    "index": 3,
+    "name": "Zinco",
+    "fill": "#E3E5EA",
+    "grounds": {
+     "#050505": {
+      "inner": "#595a5c",
+      "fillVsGround": 16.17,
+      "innerVsGround": 2.95,
+      "innerVsFill": 5.48
+     },
+     "#0d0d0d": {
+      "inner": "#5e5f61",
+      "fillVsGround": 15.42,
+      "innerVsGround": 3.04,
+      "innerVsFill": 5.07
+     },
+     "#141414": {
+      "inner": "#636365",
+      "fillVsGround": 14.62,
+      "innerVsGround": 3.07,
+      "innerVsFill": 4.76
+     }
+    }
+   },
+   {
+    "index": 4,
+    "name": "Cenere",
+    "fill": "#C9C3C2",
+    "grounds": {
+     "#050505": {
+      "inner": "#4f4d4d",
+      "fillVsGround": 11.71,
+      "innerVsGround": 2.43,
+      "innerVsFill": 4.83
+     },
+     "#0d0d0d": {
+      "inner": "#545252",
+      "fillVsGround": 11.17,
+      "innerVsGround": 2.5,
+      "innerVsFill": 4.46
+     },
+     "#141414": {
+      "inner": "#595756",
+      "fillVsGround": 10.59,
+      "innerVsGround": 2.56,
+      "innerVsFill": 4.13
+     }
+    }
+   },
+   {
+    "index": 5,
+    "name": "Acciaio",
+    "fill": "#93A0AC",
+    "grounds": {
+     "#050505": {
+      "inner": "#3b4044",
+      "fillVsGround": 7.63,
+      "innerVsGround": 1.94,
+      "innerVsFill": 3.93
+     },
+     "#0d0d0d": {
+      "inner": "#404549",
+      "fillVsGround": 7.28,
+      "innerVsGround": 2,
+      "innerVsFill": 3.63
+     },
+     "#141414": {
+      "inner": "#44494e",
+      "fillVsGround": 6.9,
+      "innerVsGround": 2.03,
+      "innerVsFill": 3.41
+     }
+    }
+   },
+   {
+    "index": 6,
+    "name": "Gesso",
+    "fill": "#EEE6DB",
+    "grounds": {
+     "#050505": {
+      "inner": "#5e5b56",
+      "fillVsGround": 16.48,
+      "innerVsGround": 3.02,
+      "innerVsFill": 5.46
+     },
+     "#0d0d0d": {
+      "inner": "#635f5b",
+      "fillVsGround": 15.71,
+      "innerVsGround": 3.07,
+      "innerVsFill": 5.12
+     },
+     "#141414": {
+      "inner": "#676460",
+      "fillVsGround": 14.89,
+      "innerVsGround": 3.13,
+      "innerVsFill": 4.76
+     }
+    }
+   },
+   {
+    "index": 7,
+    "name": "Ardesia",
+    "fill": "#B9BBC3",
+    "grounds": {
+     "#050505": {
+      "inner": "#494a4d",
+      "fillVsGround": 10.64,
+      "innerVsGround": 2.3,
+      "innerVsFill": 4.62
+     },
+     "#0d0d0d": {
+      "inner": "#4e4f52",
+      "fillVsGround": 10.14,
+      "innerVsGround": 2.37,
+      "innerVsFill": 4.27
+     },
+     "#141414": {
+      "inner": "#535357",
+      "fillVsGround": 9.61,
+      "innerVsGround": 2.41,
+      "innerVsFill": 4
+     }
+    }
+   },
+   {
+    "index": 8,
+    "name": "Fumo",
+    "fill": "#A39C9C",
+    "grounds": {
+     "#050505": {
+      "inner": "#413e3e",
+      "fillVsGround": 7.56,
+      "innerVsGround": 1.92,
+      "innerVsFill": 3.93
+     },
+     "#0d0d0d": {
+      "inner": "#464343",
+      "fillVsGround": 7.21,
+      "innerVsGround": 1.98,
+      "innerVsFill": 3.63
+     },
+     "#141414": {
+      "inner": "#4a4848",
+      "fillVsGround": 6.84,
+      "innerVsGround": 2.03,
+      "innerVsFill": 3.37
+     }
+    }
+   },
+   {
+    "index": 9,
+    "name": "Argento",
+    "fill": "#DCE5EE",
+    "grounds": {
+     "#050505": {
+      "inner": "#575a5e",
+      "fillVsGround": 16,
+      "innerVsGround": 2.94,
+      "innerVsFill": 5.44
+     },
+     "#0d0d0d": {
+      "inner": "#5c5f63",
+      "fillVsGround": 15.26,
+      "innerVsGround": 3.03,
+      "innerVsFill": 5.04
+     },
+     "#141414": {
+      "inner": "#606367",
+      "fillVsGround": 14.46,
+      "innerVsGround": 3.05,
+      "innerVsFill": 4.74
+     }
+    }
+   },
+   {
+    "index": 10,
+    "name": "Tortora",
+    "fill": "#CBBFB2",
+    "grounds": {
+     "#050505": {
+      "inner": "#504c47",
+      "fillVsGround": 11.29,
+      "innerVsGround": 2.39,
+      "innerVsFill": 4.72
+     },
+     "#0d0d0d": {
+      "inner": "#55514c",
+      "fillVsGround": 10.77,
+      "innerVsGround": 2.47,
+      "innerVsFill": 4.36
+     },
+     "#141414": {
+      "inner": "#5a5550",
+      "fillVsGround": 10.21,
+      "innerVsGround": 2.5,
+      "innerVsFill": 4.08
+     }
+    }
+   },
+   {
+    "index": 11,
+    "name": "Piombo",
+    "fill": "#9B9DA6",
+    "grounds": {
+     "#050505": {
+      "inner": "#3e3f42",
+      "fillVsGround": 7.54,
+      "innerVsGround": 1.94,
+      "innerVsFill": 3.89
+     },
+     "#0d0d0d": {
+      "inner": "#434447",
+      "fillVsGround": 7.19,
+      "innerVsGround": 2,
+      "innerVsFill": 3.6
+     },
+     "#141414": {
+      "inner": "#47484b",
+      "fillVsGround": 6.81,
+      "innerVsGround": 2.01,
+      "innerVsFill": 3.38
+     }
+    }
+   }
+  ],
+  "light": [
+   {
+    "index": 0,
+    "name": "Monolito",
+    "fill": "#211E1E",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#abaaaa",
+      "fillVsGround": 16.55,
+      "innerVsGround": 2.32,
+      "innerVsFill": 7.14
+     },
+     "#f5f5f5": {
+      "inner": "#a4a3a3",
+      "fillVsGround": 15.18,
+      "innerVsGround": 2.31,
+      "innerVsFill": 6.58
+     }
+    }
+   },
+   {
+    "index": 1,
+    "name": "Titanio",
+    "fill": "#38434E",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#b3b8bc",
+      "fillVsGround": 10.09,
+      "innerVsGround": 2,
+      "innerVsFill": 5.05
+     },
+     "#f5f5f5": {
+      "inner": "#adb1b6",
+      "fillVsGround": 9.26,
+      "innerVsGround": 1.98,
+      "innerVsFill": 4.68
+     }
+    }
+   },
+   {
+    "index": 2,
+    "name": "Pietra",
+    "fill": "#6B5E52",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#c7c2bd",
+      "fillVsGround": 6.27,
+      "innerVsGround": 1.77,
+      "innerVsFill": 3.55
+     },
+     "#f5f5f5": {
+      "inner": "#c1bcb7",
+      "fillVsGround": 5.75,
+      "innerVsGround": 1.73,
+      "innerVsFill": 3.33
+     }
+    }
+   },
+   {
+    "index": 3,
+    "name": "Zinco",
+    "fill": "#1D1F25",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#a9aaac",
+      "fillVsGround": 16.47,
+      "innerVsGround": 2.32,
+      "innerVsFill": 7.08
+     },
+     "#f5f5f5": {
+      "inner": "#a3a4a6",
+      "fillVsGround": 15.11,
+      "innerVsGround": 2.29,
+      "innerVsFill": 6.6
+     }
+    }
+   },
+   {
+    "index": 4,
+    "name": "Cenere",
+    "fill": "#3E3838",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#b6b3b3",
+      "fillVsGround": 11.49,
+      "innerVsGround": 2.08,
+      "innerVsFill": 5.52
+     },
+     "#f5f5f5": {
+      "inner": "#afadad",
+      "fillVsGround": 10.54,
+      "innerVsGround": 2.05,
+      "innerVsFill": 5.15
+     }
+    }
+   },
+   {
+    "index": 5,
+    "name": "Acciaio",
+    "fill": "#56636F",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#bfc4c8",
+      "fillVsGround": 6.16,
+      "innerVsGround": 1.76,
+      "innerVsFill": 3.5
+     },
+     "#f5f5f5": {
+      "inner": "#b9bec2",
+      "fillVsGround": 5.65,
+      "innerVsGround": 1.72,
+      "innerVsFill": 3.29
+     }
+    }
+   },
+   {
+    "index": 6,
+    "name": "Gesso",
+    "fill": "#2B241D",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#aeaca9",
+      "fillVsGround": 15.3,
+      "innerVsGround": 2.26,
+      "innerVsFill": 6.76
+     },
+     "#f5f5f5": {
+      "inner": "#a8a6a3",
+      "fillVsGround": 14.03,
+      "innerVsGround": 2.23,
+      "innerVsFill": 6.3
+     }
+    }
+   },
+   {
+    "index": 7,
+    "name": "Ardesia",
+    "fill": "#3A3C45",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#b4b5b8",
+      "fillVsGround": 10.98,
+      "innerVsGround": 2.05,
+      "innerVsFill": 5.36
+     },
+     "#f5f5f5": {
+      "inner": "#aeafb2",
+      "fillVsGround": 10.07,
+      "innerVsGround": 2.01,
+      "innerVsFill": 5.01
+     }
+    }
+   },
+   {
+    "index": 8,
+    "name": "Fumo",
+    "fill": "#625A5A",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#c3c0c0",
+      "fillVsGround": 6.71,
+      "innerVsGround": 1.81,
+      "innerVsFill": 3.71
+     },
+     "#f5f5f5": {
+      "inner": "#bdbaba",
+      "fillVsGround": 6.16,
+      "innerVsGround": 1.77,
+      "innerVsFill": 3.48
+     }
+    }
+   },
+   {
+    "index": 9,
+    "name": "Argento",
+    "fill": "#1B2630",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#a8adb0",
+      "fillVsGround": 15.37,
+      "innerVsGround": 2.27,
+      "innerVsFill": 6.78
+     },
+     "#f5f5f5": {
+      "inner": "#a2a6aa",
+      "fillVsGround": 14.1,
+      "innerVsGround": 2.25,
+      "innerVsFill": 6.27
+     }
+    }
+   },
+   {
+    "index": 10,
+    "name": "Tortora",
+    "fill": "#4A3F34",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#bab6b2",
+      "fillVsGround": 10.24,
+      "innerVsGround": 2.01,
+      "innerVsFill": 5.08
+     },
+     "#f5f5f5": {
+      "inner": "#b4b0ac",
+      "fillVsGround": 9.39,
+      "innerVsGround": 1.98,
+      "innerVsFill": 4.75
+     }
+    }
+   },
+   {
+    "index": 11,
+    "name": "Piombo",
+    "fill": "#5A5D67",
+    "grounds": {
+     "#ffffff": {
+      "inner": "#c0c1c5",
+      "fillVsGround": 6.57,
+      "innerVsGround": 1.8,
+      "innerVsFill": 3.65
+     },
+     "#f5f5f5": {
+      "inner": "#babbbf",
+      "fillVsGround": 6.03,
+      "innerVsGround": 1.76,
+      "innerVsFill": 3.43
+     }
+    }
+   }
+  ]
+ },
+ "tint": {
+  "setting": "appearance.providers.subagentTint",
+  "on": "# = tones[mode][colour].fill (agentShades.ts shades() / tint.rs Tones::shade(index, light).fill), = = la stessa fill con fill-opacity 0.38; il filtro chiaro resta spento (classe is-tinted)",
+  "off": "palette grafite di questo file, sempre per tema",
+  "nativePreset": "NON aggiungere opencode a NATIVE_PRESETS / native_preset per le ombre dei sub-agent: un account OpenCode senza colore scelto resta in grafite curata anche a switch acceso; con un colore scelto prende le sue 12 ombre",
+  "presets": {
+   "violet": [
+    "#838aff",
+    "#5d56d8"
+   ],
+   "blue": [
+    "#459cff",
+    "#1f6fe0"
+   ],
+   "aqua": [
+    "#3fbfce",
+    "#13808f"
+   ],
+   "green": [
+    "#5cc38d",
+    "#268250"
+   ],
+   "sage": [
+    "#b6bebc",
+    "#414947"
+   ],
+   "amber": [
+    "#e2a543",
+    "#a26a12"
+   ],
+   "terracotta": [
+    "#c6785c",
+    "#b0603f"
+   ],
+   "coral": [
+    "#ef7262",
+    "#c4452f"
+   ],
+   "pink": [
+    "#e67daa",
+    "#bb4079"
+   ],
+   "graphite": [
+    "#f5f5f5",
+    "#0a0a0a"
+   ]
+  }
+ },
+ "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{size}\" height=\"{size}\" viewBox=\"0 0 24 24\"{crisp}><g fill=\"{fill}\"><path d=\"{primary}\"/><path fill-opacity=\"0.38\" d=\"{inner}\"/></g></svg>  — crisp = ' shape-rendering=\"crispEdges\"' quando size % 6 == 0",
+ "logo": {
+  "t3": {
+   "source": "t3code/packages/provider-opencode/src/client.ts",
+   "viewBox": "0 0 32 40",
+   "fill": {
+    "light": "#211E1E",
+    "dark": "#F1ECEC"
+   },
+   "paths": [
+    {
+     "d": "M24 32H8V16H24V32Z",
+     "role": "blocco interno",
+     "fill": {
+      "light": "#CFCECD",
+      "dark": "#4B4646"
+     }
+    },
+    {
+     "d": "M24 8H8V32H24V8ZM32 40H0V0H32V40Z",
+     "role": "telaio",
+     "fill": "icon.fill"
+    }
+   ],
+   "fillRule": "nonzero (default di ProviderPackageIcon); avvolgimento verificato: contorno esterno area firmata +1280 (orario, y in giù), finestra −384 (antiorario) → con nonzero e con evenodd la finestra 8..24 × 8..32 resta vuota, stessi pixel"
+  },
+  "mark24": {
+   "source": "synara/apps/web/public/central-icons-fill/opencode.svg",
+   "viewBox": "0 0 24 24",
+   "transformFromT3": "translate(4 2) scale(0.5)",
+   "box": {
+    "x": 4,
+    "y": 2,
+    "w": 16,
+    "h": 20
+   },
+   "inner": {
+    "d": "M16 10.0002V18.0002H8V10.0002H16Z",
+    "opacity": 0.4,
+    "clean": "M8 10h8v8H8Z"
+   },
+   "frame": {
+    "d": "M20 22H4V2H20V22ZM16 6H8V18H16V6Z",
+    "fillRule": "evenodd",
+    "clean": "M20 22H4V2h16v20ZM16 6H8v12h8V6Z"
+   }
+  },
+  "cadrega": {
+   "providerPaths": "<path fill=\"currentColor\" fill-opacity=\".38\" d=\"M8 10h8v8H8Z\"/><path fill=\"currentColor\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M20 22H4V2h16v20ZM16 6H8v12h8V6Z\"/>",
+   "where": [
+    "apps/renderer/src/ModelPicker.tsx PROVIDER_PATHS.opencode",
+    "apps/shell/src/sidebar/marks.rs PATHS (\"opencode\", …), stessa stringa",
+    "apps/renderer/src/island/segno/marks.tsx: ramo a due path come META_LINE (PROVIDER_LOGOS è un solo d)"
+   ],
+   "colour": "inchiostro del testo, come grok (marks.rs tint: \"grok\" | \"orchestra\" | \"opencode\" => ink); in .provider-mark.opencode lo stesso colore di .grok",
+   "opticalSize": "16×20 su 24, centrato: area simile a cursor (2..22) e codex; claude 24×15, antigravity 24×22",
+   "brand": {
+    "dark": {
+     "frame": "#F1ECEC",
+     "inner": "#4B4646"
+    },
+    "light": {
+     "frame": "#211E1E",
+     "inner": "#CFCECD"
+    }
+   }
+  }
+ },
+ "creatures": [
+  {
+   "index": 0,
+   "key": "mono",
+   "name": "Mono",
+   "archetype": "Il monolite di OpenCode che cammina: il logo 8×10 in persona, la finestra divisa in due occhi, il nucleo = in pancia.",
+   "motion": "Passo: i piedi da larghi a stretti, come Clawd.",
+   "rows": [
+    "..########..",
+    "..########..",
+    "..##.##.##..",
+    "..##.##.##..",
+    "..##====##..",
+    "..##====##..",
+    "..##====##..",
+    "..##====##..",
+    "..########..",
+    "..########..",
+    "..##....##..",
+    "............"
+   ],
+   "step": {
+    "10": "...##..##..."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M4 0h16v2h-16ZM4 2h16v2h-16ZM4 4h4v2h-4ZM10 4h4v2h-4ZM16 4h4v2h-4ZM4 6h4v2h-4ZM10 6h4v2h-4ZM16 6h4v2h-4ZM4 8h4v2h-4ZM16 8h4v2h-4ZM4 10h4v2h-4ZM16 10h4v2h-4ZM4 12h4v2h-4ZM16 12h4v2h-4ZM4 14h4v2h-4ZM16 14h4v2h-4ZM4 16h16v2h-16ZM4 18h16v2h-16ZM4 20h4v2h-4ZM16 20h4v2h-4Z",
+     "inner": "M8 8h8v2h-8ZM8 10h8v2h-8ZM8 12h8v2h-8ZM8 14h8v2h-8Z"
+    },
+    "step": {
+     "primary": "M4 0h16v2h-16ZM4 2h16v2h-16ZM4 4h4v2h-4ZM10 4h4v2h-4ZM16 4h4v2h-4ZM4 6h4v2h-4ZM10 6h4v2h-4ZM16 6h4v2h-4ZM4 8h4v2h-4ZM16 8h4v2h-4ZM4 10h4v2h-4ZM16 10h4v2h-4ZM4 12h4v2h-4ZM16 12h4v2h-4ZM4 14h4v2h-4ZM16 14h4v2h-4ZM4 16h16v2h-16ZM4 18h16v2h-16ZM6 20h4v2h-4ZM14 20h4v2h-4Z",
+     "inner": "M8 8h8v2h-8ZM8 10h8v2h-8ZM8 12h8v2h-8ZM8 14h8v2h-8Z"
+    }
+   }
+  },
+  {
+   "index": 1,
+   "key": "cubo",
+   "name": "Cubo",
+   "archetype": "Un terminale squadrato: lo schermo = è la faccia, due occhi accesi nello schermo.",
+   "motion": "Saltella: tutto il corpo su di un pixel, piedi raccolti.",
+   "rows": [
+    "............",
+    "............",
+    ".##########.",
+    ".#========#.",
+    ".#=.====.=#.",
+    ".#=.====.=#.",
+    ".#========#.",
+    ".##########.",
+    ".##########.",
+    ".##########.",
+    ".##......##.",
+    "............"
+   ],
+   "step": {
+    "1": ".##########.",
+    "2": ".#========#.",
+    "3": ".#=.====.=#.",
+    "5": ".#========#.",
+    "6": ".##########.",
+    "9": "..##....##..",
+    "10": "............"
+   },
+   "paths": {
+    "rest": {
+     "primary": "M2 4h20v2h-20ZM2 6h2v2h-2ZM20 6h2v2h-2ZM2 8h2v2h-2ZM20 8h2v2h-2ZM2 10h2v2h-2ZM20 10h2v2h-2ZM2 12h2v2h-2ZM20 12h2v2h-2ZM2 14h20v2h-20ZM2 16h20v2h-20ZM2 18h20v2h-20ZM2 20h4v2h-4ZM18 20h4v2h-4Z",
+     "inner": "M4 6h16v2h-16ZM4 8h2v2h-2ZM8 8h8v2h-8ZM18 8h2v2h-2ZM4 10h2v2h-2ZM8 10h8v2h-8ZM18 10h2v2h-2ZM4 12h16v2h-16Z"
+    },
+    "step": {
+     "primary": "M2 2h20v2h-20ZM2 4h2v2h-2ZM20 4h2v2h-2ZM2 6h2v2h-2ZM20 6h2v2h-2ZM2 8h2v2h-2ZM20 8h2v2h-2ZM2 10h2v2h-2ZM20 10h2v2h-2ZM2 12h20v2h-20ZM2 14h20v2h-20ZM2 16h20v2h-20ZM4 18h4v2h-4ZM16 18h4v2h-4Z",
+     "inner": "M4 4h16v2h-16ZM4 6h2v2h-2ZM8 6h8v2h-8ZM18 6h2v2h-2ZM4 8h2v2h-2ZM8 8h8v2h-8ZM18 8h2v2h-2ZM4 10h16v2h-16Z"
+    }
+   }
+  },
+  {
+   "index": 2,
+   "key": "visore",
+   "name": "Visore",
+   "archetype": "Casco smussato con la visiera =: due occhi che scrutano.",
+   "motion": "Scansione: gli occhi scivolano di due pixel da sinistra a destra.",
+   "rows": [
+    "............",
+    "...######...",
+    "..########..",
+    ".##########.",
+    ".#=.==.===#.",
+    ".#=.==.===#.",
+    ".##########.",
+    "..########..",
+    "...######...",
+    "...#....#...",
+    "..##....##..",
+    "............"
+   ],
+   "step": {
+    "4": ".#===.==.=#.",
+    "5": ".#===.==.=#."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M6 2h12v2h-12ZM4 4h16v2h-16ZM2 6h20v2h-20ZM2 8h2v2h-2ZM20 8h2v2h-2ZM2 10h2v2h-2ZM20 10h2v2h-2ZM2 12h20v2h-20ZM4 14h16v2h-16ZM6 16h12v2h-12ZM6 18h2v2h-2ZM16 18h2v2h-2ZM4 20h4v2h-4ZM16 20h4v2h-4Z",
+     "inner": "M4 8h2v2h-2ZM8 8h4v2h-4ZM14 8h6v2h-6ZM4 10h2v2h-2ZM8 10h4v2h-4ZM14 10h6v2h-6Z"
+    },
+    "step": {
+     "primary": "M6 2h12v2h-12ZM4 4h16v2h-16ZM2 6h20v2h-20ZM2 8h2v2h-2ZM20 8h2v2h-2ZM2 10h2v2h-2ZM20 10h2v2h-2ZM2 12h20v2h-20ZM4 14h16v2h-16ZM6 16h12v2h-12ZM6 18h2v2h-2ZM16 18h2v2h-2ZM4 20h4v2h-4ZM16 20h4v2h-4Z",
+     "inner": "M4 8h6v2h-6ZM12 8h4v2h-4ZM18 8h2v2h-2ZM4 10h6v2h-6ZM12 10h4v2h-4ZM18 10h2v2h-2Z"
+    }
+   }
+  },
+  {
+   "index": 3,
+   "key": "torre",
+   "name": "Torre",
+   "archetype": "Torre stretta con i merli e un ascensore = nel vano.",
+   "motion": "L'ascensore scende di due pixel e risale.",
+   "rows": [
+    "...##..##...",
+    "...######...",
+    "...#.##.#...",
+    "...######...",
+    "...##..##...",
+    "...##==##...",
+    "...##==##...",
+    "...##..##...",
+    "...##..##...",
+    "...######...",
+    "...##..##...",
+    "............"
+   ],
+   "step": {
+    "5": "...##..##...",
+    "6": "...##..##...",
+    "7": "...##==##...",
+    "8": "...##==##..."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M6 0h4v2h-4ZM14 0h4v2h-4ZM6 2h12v2h-12ZM6 4h2v2h-2ZM10 4h4v2h-4ZM16 4h2v2h-2ZM6 6h12v2h-12ZM6 8h4v2h-4ZM14 8h4v2h-4ZM6 10h4v2h-4ZM14 10h4v2h-4ZM6 12h4v2h-4ZM14 12h4v2h-4ZM6 14h4v2h-4ZM14 14h4v2h-4ZM6 16h4v2h-4ZM14 16h4v2h-4ZM6 18h12v2h-12ZM6 20h4v2h-4ZM14 20h4v2h-4Z",
+     "inner": "M10 10h4v2h-4ZM10 12h4v2h-4Z"
+    },
+    "step": {
+     "primary": "M6 0h4v2h-4ZM14 0h4v2h-4ZM6 2h12v2h-12ZM6 4h2v2h-2ZM10 4h4v2h-4ZM16 4h2v2h-2ZM6 6h12v2h-12ZM6 8h4v2h-4ZM14 8h4v2h-4ZM6 10h4v2h-4ZM14 10h4v2h-4ZM6 12h4v2h-4ZM14 12h4v2h-4ZM6 14h4v2h-4ZM14 14h4v2h-4ZM6 16h4v2h-4ZM14 16h4v2h-4ZM6 18h12v2h-12ZM6 20h4v2h-4ZM14 20h4v2h-4Z",
+     "inner": "M10 14h4v2h-4ZM10 16h4v2h-4Z"
+    }
+   }
+  },
+  {
+   "index": 4,
+   "key": "doppia",
+   "name": "Doppia",
+   "archetype": "Due piccoli monoliti gemelli che si guardano, ciascuno col suo nucleo =.",
+   "motion": "Saltano a turno: uno su, l'altro giù.",
+   "rows": [
+    "............",
+    "............",
+    ".####.......",
+    ".##.#..####.",
+    ".####..#.##.",
+    ".#==#..####.",
+    ".#==#..#==#.",
+    ".#==#..#==#.",
+    ".####..#==#.",
+    ".#..#..####.",
+    ".......#..#.",
+    "............"
+   ],
+   "step": {
+    "2": ".......####.",
+    "3": ".####..#.##.",
+    "4": ".##.#..####.",
+    "5": ".####..#==#.",
+    "8": ".#==#..####.",
+    "9": ".####..#..#.",
+    "10": ".#..#......."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M2 4h8v2h-8ZM2 6h4v2h-4ZM8 6h2v2h-2ZM14 6h8v2h-8ZM2 8h8v2h-8ZM14 8h2v2h-2ZM18 8h4v2h-4ZM2 10h2v2h-2ZM8 10h2v2h-2ZM14 10h8v2h-8ZM2 12h2v2h-2ZM8 12h2v2h-2ZM14 12h2v2h-2ZM20 12h2v2h-2ZM2 14h2v2h-2ZM8 14h2v2h-2ZM14 14h2v2h-2ZM20 14h2v2h-2ZM2 16h8v2h-8ZM14 16h2v2h-2ZM20 16h2v2h-2ZM2 18h2v2h-2ZM8 18h2v2h-2ZM14 18h8v2h-8ZM14 20h2v2h-2ZM20 20h2v2h-2Z",
+     "inner": "M4 10h4v2h-4ZM4 12h4v2h-4ZM16 12h4v2h-4ZM4 14h4v2h-4ZM16 14h4v2h-4ZM16 16h4v2h-4Z"
+    },
+    "step": {
+     "primary": "M14 4h8v2h-8ZM2 6h8v2h-8ZM14 6h2v2h-2ZM18 6h4v2h-4ZM2 8h4v2h-4ZM8 8h2v2h-2ZM14 8h8v2h-8ZM2 10h8v2h-8ZM14 10h2v2h-2ZM20 10h2v2h-2ZM2 12h2v2h-2ZM8 12h2v2h-2ZM14 12h2v2h-2ZM20 12h2v2h-2ZM2 14h2v2h-2ZM8 14h2v2h-2ZM14 14h2v2h-2ZM20 14h2v2h-2ZM2 16h2v2h-2ZM8 16h2v2h-2ZM14 16h8v2h-8ZM2 18h8v2h-8ZM14 18h2v2h-2ZM20 18h2v2h-2ZM2 20h2v2h-2ZM8 20h2v2h-2Z",
+     "inner": "M16 10h4v2h-4ZM4 12h4v2h-4ZM16 12h4v2h-4ZM4 14h4v2h-4ZM16 14h4v2h-4ZM4 16h4v2h-4Z"
+    }
+   }
+  },
+  {
+   "index": 5,
+   "key": "antenna",
+   "name": "Antenna",
+   "archetype": "Una radio con l'antenna e un faro quadrato = in cima.",
+   "motion": "Il faro si accende (= → #) e si piega di un pixel; un piede si sposta.",
+   "rows": [
+    "....####....",
+    "....#==#....",
+    ".....##.....",
+    ".##########.",
+    ".##.####.##.",
+    ".##.####.##.",
+    ".##########.",
+    ".###====###.",
+    ".##########.",
+    "..##....##..",
+    "..##....##..",
+    "............"
+   ],
+   "step": {
+    "0": ".....####...",
+    "1": ".....####...",
+    "9": "...##..##..."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M8 0h8v2h-8ZM8 2h2v2h-2ZM14 2h2v2h-2ZM10 4h4v2h-4ZM2 6h20v2h-20ZM2 8h4v2h-4ZM8 8h8v2h-8ZM18 8h4v2h-4ZM2 10h4v2h-4ZM8 10h8v2h-8ZM18 10h4v2h-4ZM2 12h20v2h-20ZM2 14h6v2h-6ZM16 14h6v2h-6ZM2 16h20v2h-20ZM4 18h4v2h-4ZM16 18h4v2h-4ZM4 20h4v2h-4ZM16 20h4v2h-4Z",
+     "inner": "M10 2h4v2h-4ZM8 14h8v2h-8Z"
+    },
+    "step": {
+     "primary": "M10 0h8v2h-8ZM10 2h8v2h-8ZM10 4h4v2h-4ZM2 6h20v2h-20ZM2 8h4v2h-4ZM8 8h8v2h-8ZM18 8h4v2h-4ZM2 10h4v2h-4ZM8 10h8v2h-8ZM18 10h4v2h-4ZM2 12h20v2h-20ZM2 14h6v2h-6ZM16 14h6v2h-6ZM2 16h20v2h-20ZM6 18h4v2h-4ZM14 18h4v2h-4ZM4 20h4v2h-4ZM16 20h4v2h-4Z",
+     "inner": "M8 14h8v2h-8Z"
+    }
+   }
+  },
+  {
+   "index": 6,
+   "key": "granchio",
+   "name": "Granchio",
+   "archetype": "Granchio squadrato con chele a tenaglia e ventre =.",
+   "motion": "Le chele si chiudono, le zampe zampettano.",
+   "rows": [
+    "##........##",
+    "#.#......#.#",
+    "###......###",
+    ".#..####..#.",
+    ".##########.",
+    "..#.####.#..",
+    "..#.####.#..",
+    "..##====##..",
+    "..########..",
+    ".#.#....#.#.",
+    "#..#....#..#",
+    "............"
+   ],
+   "step": {
+    "0": ".##......##.",
+    "9": "..#.#..#.#..",
+    "10": ".#..#..#..#."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M0 0h4v2h-4ZM20 0h4v2h-4ZM0 2h2v2h-2ZM4 2h2v2h-2ZM18 2h2v2h-2ZM22 2h2v2h-2ZM0 4h6v2h-6ZM18 4h6v2h-6ZM2 6h2v2h-2ZM8 6h8v2h-8ZM20 6h2v2h-2ZM2 8h20v2h-20ZM4 10h2v2h-2ZM8 10h8v2h-8ZM18 10h2v2h-2ZM4 12h2v2h-2ZM8 12h8v2h-8ZM18 12h2v2h-2ZM4 14h4v2h-4ZM16 14h4v2h-4ZM4 16h16v2h-16ZM2 18h2v2h-2ZM6 18h2v2h-2ZM16 18h2v2h-2ZM20 18h2v2h-2ZM0 20h2v2h-2ZM6 20h2v2h-2ZM16 20h2v2h-2ZM22 20h2v2h-2Z",
+     "inner": "M8 14h8v2h-8Z"
+    },
+    "step": {
+     "primary": "M2 0h4v2h-4ZM18 0h4v2h-4ZM0 2h2v2h-2ZM4 2h2v2h-2ZM18 2h2v2h-2ZM22 2h2v2h-2ZM0 4h6v2h-6ZM18 4h6v2h-6ZM2 6h2v2h-2ZM8 6h8v2h-8ZM20 6h2v2h-2ZM2 8h20v2h-20ZM4 10h2v2h-2ZM8 10h8v2h-8ZM18 10h2v2h-2ZM4 12h2v2h-2ZM8 12h8v2h-8ZM18 12h2v2h-2ZM4 14h4v2h-4ZM16 14h4v2h-4ZM4 16h16v2h-16ZM4 18h2v2h-2ZM8 18h2v2h-2ZM14 18h2v2h-2ZM18 18h2v2h-2ZM2 20h2v2h-2ZM8 20h2v2h-2ZM14 20h2v2h-2ZM20 20h2v2h-2Z",
+     "inner": "M8 14h8v2h-8Z"
+    }
+   }
+  },
+  {
+   "index": 7,
+   "key": "sentinella",
+   "name": "Sentinella",
+   "archetype": "Guardia alta con un occhio solo nella feritoia = e braccia staccate.",
+   "motion": "L'occhio sbatte: la palpebra = chiude la feritoia.",
+   "rows": [
+    "....####....",
+    "...######...",
+    "...#=..=#...",
+    "...######...",
+    ".##########.",
+    ".#.######.#.",
+    ".#.##==##.#.",
+    ".#.##==##.#.",
+    "...######...",
+    "...##..##...",
+    "...##..##...",
+    "............"
+   ],
+   "step": {
+    "2": "...#====#..."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M8 0h8v2h-8ZM6 2h12v2h-12ZM6 4h2v2h-2ZM16 4h2v2h-2ZM6 6h12v2h-12ZM2 8h20v2h-20ZM2 10h2v2h-2ZM6 10h12v2h-12ZM20 10h2v2h-2ZM2 12h2v2h-2ZM6 12h4v2h-4ZM14 12h4v2h-4ZM20 12h2v2h-2ZM2 14h2v2h-2ZM6 14h4v2h-4ZM14 14h4v2h-4ZM20 14h2v2h-2ZM6 16h12v2h-12ZM6 18h4v2h-4ZM14 18h4v2h-4ZM6 20h4v2h-4ZM14 20h4v2h-4Z",
+     "inner": "M8 4h2v2h-2ZM14 4h2v2h-2ZM10 12h4v2h-4ZM10 14h4v2h-4Z"
+    },
+    "step": {
+     "primary": "M8 0h8v2h-8ZM6 2h12v2h-12ZM6 4h2v2h-2ZM16 4h2v2h-2ZM6 6h12v2h-12ZM2 8h20v2h-20ZM2 10h2v2h-2ZM6 10h12v2h-12ZM20 10h2v2h-2ZM2 12h2v2h-2ZM6 12h4v2h-4ZM14 12h4v2h-4ZM20 12h2v2h-2ZM2 14h2v2h-2ZM6 14h4v2h-4ZM14 14h4v2h-4ZM20 14h2v2h-2ZM6 16h12v2h-12ZM6 18h4v2h-4ZM14 18h4v2h-4ZM6 20h4v2h-4ZM14 20h4v2h-4Z",
+     "inner": "M8 4h8v2h-8ZM10 12h4v2h-4ZM10 14h4v2h-4Z"
+    }
+   }
+  },
+  {
+   "index": 8,
+   "key": "arco",
+   "name": "Arco",
+   "archetype": "Un arco con la chiave di volta = e due pilastri per gambe.",
+   "motion": "I pilastri si alzano a turno: cammina.",
+   "rows": [
+    "............",
+    "...######...",
+    "..###==###..",
+    ".####==####.",
+    ".##.####.##.",
+    ".##.####.##.",
+    ".##########.",
+    ".###....###.",
+    ".##......##.",
+    ".##......##.",
+    ".##.........",
+    "............"
+   ],
+   "step": {
+    "10": ".........##."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M6 2h12v2h-12ZM4 4h6v2h-6ZM14 4h6v2h-6ZM2 6h8v2h-8ZM14 6h8v2h-8ZM2 8h4v2h-4ZM8 8h8v2h-8ZM18 8h4v2h-4ZM2 10h4v2h-4ZM8 10h8v2h-8ZM18 10h4v2h-4ZM2 12h20v2h-20ZM2 14h6v2h-6ZM16 14h6v2h-6ZM2 16h4v2h-4ZM18 16h4v2h-4ZM2 18h4v2h-4ZM18 18h4v2h-4ZM2 20h4v2h-4Z",
+     "inner": "M10 4h4v2h-4ZM10 6h4v2h-4Z"
+    },
+    "step": {
+     "primary": "M6 2h12v2h-12ZM4 4h6v2h-6ZM14 4h6v2h-6ZM2 6h8v2h-8ZM14 6h8v2h-8ZM2 8h4v2h-4ZM8 8h8v2h-8ZM18 8h4v2h-4ZM2 10h4v2h-4ZM8 10h8v2h-8ZM18 10h4v2h-4ZM2 12h20v2h-20ZM2 14h6v2h-6ZM16 14h6v2h-6ZM2 16h4v2h-4ZM18 16h4v2h-4ZM2 18h4v2h-4ZM18 18h4v2h-4ZM18 20h4v2h-4Z",
+     "inner": "M10 4h4v2h-4ZM10 6h4v2h-4Z"
+    }
+   }
+  },
+  {
+   "index": 9,
+   "key": "pilone",
+   "name": "Pilone",
+   "archetype": "Totem a gradoni, tre piani, due nuclei =.",
+   "motion": "La testa salta su una molla di un pixel.",
+   "rows": [
+    "............",
+    "...######...",
+    "...#.##.#...",
+    "...######...",
+    "..########..",
+    "..##====##..",
+    "..########..",
+    ".##########.",
+    ".###====###.",
+    ".##########.",
+    ".##......##.",
+    "............"
+   ],
+   "step": {
+    "0": "...######...",
+    "1": "...#.##.#...",
+    "2": "...######...",
+    "3": ".....##....."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M6 2h12v2h-12ZM6 4h2v2h-2ZM10 4h4v2h-4ZM16 4h2v2h-2ZM6 6h12v2h-12ZM4 8h16v2h-16ZM4 10h4v2h-4ZM16 10h4v2h-4ZM4 12h16v2h-16ZM2 14h20v2h-20ZM2 16h6v2h-6ZM16 16h6v2h-6ZM2 18h20v2h-20ZM2 20h4v2h-4ZM18 20h4v2h-4Z",
+     "inner": "M8 10h8v2h-8ZM8 16h8v2h-8Z"
+    },
+    "step": {
+     "primary": "M6 0h12v2h-12ZM6 2h2v2h-2ZM10 2h4v2h-4ZM16 2h2v2h-2ZM6 4h12v2h-12ZM10 6h4v2h-4ZM4 8h16v2h-16ZM4 10h4v2h-4ZM16 10h4v2h-4ZM4 12h16v2h-16ZM2 14h20v2h-20ZM2 16h6v2h-6ZM16 16h6v2h-6ZM2 18h20v2h-20ZM2 20h4v2h-4ZM18 20h4v2h-4Z",
+     "inner": "M8 10h8v2h-8ZM8 16h8v2h-8Z"
+    }
+   }
+  },
+  {
+   "index": 10,
+   "key": "kapsula",
+   "name": "Kapsula",
+   "archetype": "Capsula che fluttua, oblò = con gli occhi, propulsori =.",
+   "motion": "Sale di un pixel e le fiamme = si allungano.",
+   "rows": [
+    "............",
+    "............",
+    "..########..",
+    ".##########.",
+    "##=.====.=##",
+    "##========##",
+    ".##########.",
+    "..########..",
+    "...==..==...",
+    "....=..=....",
+    "............",
+    "............"
+   ],
+   "step": {
+    "1": "..########..",
+    "2": ".##########.",
+    "3": "##=.====.=##",
+    "4": "##========##",
+    "5": ".##########.",
+    "6": "..########..",
+    "7": "...==..==...",
+    "10": "....=..=...."
+   },
+   "paths": {
+    "rest": {
+     "primary": "M4 4h16v2h-16ZM2 6h20v2h-20ZM0 8h4v2h-4ZM20 8h4v2h-4ZM0 10h4v2h-4ZM20 10h4v2h-4ZM2 12h20v2h-20ZM4 14h16v2h-16Z",
+     "inner": "M4 8h2v2h-2ZM8 8h8v2h-8ZM18 8h2v2h-2ZM4 10h16v2h-16ZM6 16h4v2h-4ZM14 16h4v2h-4ZM8 18h2v2h-2ZM14 18h2v2h-2Z"
+    },
+    "step": {
+     "primary": "M4 2h16v2h-16ZM2 4h20v2h-20ZM0 6h4v2h-4ZM20 6h4v2h-4ZM0 8h4v2h-4ZM20 8h4v2h-4ZM2 10h20v2h-20ZM4 12h16v2h-16Z",
+     "inner": "M4 6h2v2h-2ZM8 6h8v2h-8ZM18 6h2v2h-2ZM4 8h16v2h-16ZM6 14h4v2h-4ZM14 14h4v2h-4ZM6 16h4v2h-4ZM14 16h4v2h-4ZM8 18h2v2h-2ZM14 18h2v2h-2ZM8 20h2v2h-2ZM14 20h2v2h-2Z"
+    }
+   }
+  },
+  {
+   "index": 11,
+   "key": "scintilla",
+   "name": "Scintilla",
+   "archetype": "Scintilla quadrata: un nucleo = con gli occhi e quattro raggi.",
+   "motion": "I raggi passano da dritti a diagonali: brilla.",
+   "rows": [
+    ".....##.....",
+    ".....##.....",
+    "............",
+    "...######...",
+    "...#.##.#...",
+    "##.##==##.##",
+    "##.##==##.##",
+    "...######...",
+    "............",
+    ".....##.....",
+    ".....##.....",
+    "............"
+   ],
+   "step": {
+    "0": "............",
+    "1": ".##......##.",
+    "2": ".##......##.",
+    "5": "...##==##...",
+    "6": "...##==##...",
+    "8": ".##......##.",
+    "9": ".##......##.",
+    "10": "............"
+   },
+   "paths": {
+    "rest": {
+     "primary": "M10 0h4v2h-4ZM10 2h4v2h-4ZM6 6h12v2h-12ZM6 8h2v2h-2ZM10 8h4v2h-4ZM16 8h2v2h-2ZM0 10h4v2h-4ZM6 10h4v2h-4ZM14 10h4v2h-4ZM20 10h4v2h-4ZM0 12h4v2h-4ZM6 12h4v2h-4ZM14 12h4v2h-4ZM20 12h4v2h-4ZM6 14h12v2h-12ZM10 18h4v2h-4ZM10 20h4v2h-4Z",
+     "inner": "M10 10h4v2h-4ZM10 12h4v2h-4Z"
+    },
+    "step": {
+     "primary": "M2 2h4v2h-4ZM18 2h4v2h-4ZM2 4h4v2h-4ZM18 4h4v2h-4ZM6 6h12v2h-12ZM6 8h2v2h-2ZM10 8h4v2h-4ZM16 8h2v2h-2ZM6 10h4v2h-4ZM14 10h4v2h-4ZM6 12h4v2h-4ZM14 12h4v2h-4ZM6 14h12v2h-12ZM2 16h4v2h-4ZM18 16h4v2h-4ZM2 18h4v2h-4ZM18 18h4v2h-4Z",
+     "inner": "M10 10h4v2h-4ZM10 12h4v2h-4Z"
+    }
+   }
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "agent-1",
+   "hash": 3233979241,
+   "creature": 1,
+   "creatureKey": "cubo",
+   "colour": 2,
+   "dark": "#A99C90",
+   "light": "#6B5E52",
+   "svgDark16Rest": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><g fill=\"#A99C90\"><path d=\"M2 4h20v2h-20ZM2 6h2v2h-2ZM20 6h2v2h-2ZM2 8h2v2h-2ZM20 8h2v2h-2ZM2 10h2v2h-2ZM20 10h2v2h-2ZM2 12h2v2h-2ZM20 12h2v2h-2ZM2 14h20v2h-20ZM2 16h20v2h-20ZM2 18h20v2h-20ZM2 20h4v2h-4ZM18 20h4v2h-4Z\"/><path fill-opacity=\"0.38\" d=\"M4 6h16v2h-16ZM4 8h2v2h-2ZM8 8h8v2h-8ZM18 8h2v2h-2ZM4 10h2v2h-2ZM8 10h8v2h-8ZM18 10h2v2h-2ZM4 12h16v2h-16Z\"/></g></svg>",
+   "svgLight18Step": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" shape-rendering=\"crispEdges\"><g fill=\"#6B5E52\"><path d=\"M2 2h20v2h-20ZM2 4h2v2h-2ZM20 4h2v2h-2ZM2 6h2v2h-2ZM20 6h2v2h-2ZM2 8h2v2h-2ZM20 8h2v2h-2ZM2 10h2v2h-2ZM20 10h2v2h-2ZM2 12h20v2h-20ZM2 14h20v2h-20ZM2 16h20v2h-20ZM4 18h4v2h-4ZM16 18h4v2h-4Z\"/><path fill-opacity=\"0.38\" d=\"M4 4h16v2h-16ZM4 6h2v2h-2ZM8 6h8v2h-8ZM18 6h2v2h-2ZM4 8h2v2h-2ZM8 8h8v2h-8ZM18 8h2v2h-2ZM4 10h16v2h-16Z\"/></g></svg>"
+  },
+  {
+   "id": "a-1",
+   "hash": 94661,
+   "creature": 5,
+   "creatureKey": "antenna",
+   "colour": 4,
+   "dark": "#C9C3C2",
+   "light": "#3E3838"
+  },
+  {
+   "id": "ab",
+   "hash": 3105,
+   "creature": 9,
+   "creatureKey": "pilone",
+   "colour": 6,
+   "dark": "#EEE6DB",
+   "light": "#2B241D"
+  },
+  {
+   "id": "toolu_01OpenCode",
+   "hash": 2488835098,
+   "creature": 10,
+   "creatureKey": "kapsula",
+   "colour": 0,
+   "dark": "#F1ECEC",
+   "light": "#211E1E"
+  },
+  {
+   "id": "sub-agent-explore",
+   "hash": 3211496190,
+   "creature": 6,
+   "creatureKey": "granchio",
+   "colour": 10,
+   "dark": "#CBBFB2",
+   "light": "#4A3F34"
+  },
+  {
+   "id": "opencode:task-7",
+   "hash": 1572175762,
+   "creature": 10,
+   "creatureKey": "kapsula",
+   "colour": 2,
+   "dark": "#A99C90",
+   "light": "#6B5E52"
+  }
+ ]
+}

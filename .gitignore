@@ -1,0 +1,25 @@
+node_modules
+dist/
+.cadrega/
+.test-data/
+coverage/
+*.log
+.DS_Store
+.env*
+!.env.example
+
+apps/renderer/src/theme-light.generated.css
+
+/PR_BODY.md
+
+# Local research, reviews and generated project reports.
+/research_notes/
+/reports/
+/outputs/
+/review-tests/
+
+# Rust workspace build.
+/target/
+
+# Cadrega.app and what is made from it (scripts/shell/bundle.mjs).
+/out/

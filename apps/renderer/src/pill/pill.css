@@ -1,0 +1,1007 @@
+/* The pill over every app (canvas 04df24da): Codex's Mini overlay × 1.18 in
+   Cadrega's floating-surface colours. The window is transparent: only the
+   pill and the cards are painted. */
+html:has(.pl-root),
+body:has(.pl-root),
+body:has(.pl-root) #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+.pl-root {
+  --pl-surface: var(--s-chip-solid, #1d1d1d);
+  --pl-ring: var(--s-frame-edge, #303030);
+  --pl-inset: rgba(255, 255, 255, 0.008);
+  --pl-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  --pl-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --pl-hover: #292929;
+  --pl-sep: #303030;
+  --pl-text: #fafafa;
+  --pl-sub: #adadad;
+  --pl-muted: #8d8d8d;
+  --pl-placeholder: #666;
+  --pl-field: var(--s-page-solid, #141414);
+  --pl-ctl: #303030;
+  --pl-ctl-text: #afafaf;
+  --pl-ctl-hover: #767676;
+  --pl-stop-hover: #5d5d5d;
+  --pl-opt: #292929;
+  --pl-opt-main: #e7e7e7;
+  --pl-opt-main-text: #262626;
+  --pl-ok: #4cc38a;
+  --pl-ok-ink: #0f2a1c;
+  --pl-warn: #f0b96f;
+  --pl-err: #dd8176;
+  --pl-info: #5b9cf5;
+  --pl-shine: #ffffff5c;
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 418px;
+  padding: 14px 14px 26px;
+  box-sizing: border-box;
+  font: 400 15px/19px var(--font);
+  color: var(--pl-text);
+  user-select: none;
+}
+body.synara-light .pl-root {
+  --pl-surface: var(--s-chip-solid, #f0f0f0);
+  --pl-ring: var(--s-frame-edge, #dddddd);
+  --pl-inset: rgba(0, 0, 0, 0.008);
+  --pl-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+  --pl-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.14);
+  --pl-hover: #e4e4e4;
+  --pl-sep: #d9d9d9;
+  --pl-text: #1f1f1f;
+  --pl-sub: #6b6b6b;
+  --pl-muted: #8a8a8a;
+  --pl-placeholder: #9a9a9a;
+  --pl-field: var(--s-page-solid, #e3e3e3);
+  --pl-ctl: #e3e3e3;
+  --pl-ctl-text: #8f8f8f;
+  --pl-ctl-hover: #afafaf;
+  --pl-stop-hover: #8f8f8f;
+  --pl-opt: #e3e3e3;
+  --pl-opt-main: #262626;
+  --pl-opt-main-text: #f5f5f5;
+  --pl-ok: #2f9e6c;
+  --pl-ok-ink: #ffffff;
+  --pl-warn: #b7791f;
+  --pl-err: #c2554a;
+  --pl-info: #2f7de1;
+  --pl-shine: #00000047;
+}
+.pl-root button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* The pill: 47 px controls on a 47 px step, 1 × 24 px rules; it drags the window. */
+.pl-bar {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.pl-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 47px;
+  border-radius: 23.5px;
+  background: var(--s-chip-bg, var(--pl-surface));
+  box-shadow: 0 0 0 1px var(--pl-ring), var(--s-chip-shadow, 0 0 0 1px var(--pl-inset) inset, var(--pl-shadow));
+  touch-action: none;
+}
+.pl-seg {
+  position: relative;
+  flex: none;
+  width: 47px;
+  height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pl-text);
+}
+.pl-seg::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.pl-seg:hover::before {
+  background: var(--pl-hover);
+}
+.pl-seg .icon {
+  position: relative;
+  width: 21px;
+  height: 21px;
+}
+.pl-rule {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 -0.5px;
+  background: var(--pl-sep);
+  position: relative;
+  z-index: 1;
+}
+.pl-seg:hover + .pl-rule,
+.pl-rule:has(+ .pl-seg:hover) {
+  visibility: hidden;
+}
+/* Voice: mic 45 | orb 54 | speaker 45 in a 146 px slot, the bar's spring. */
+.pl-vslot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 47px;
+  height: 47px;
+  transition: width 0.33s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pl-vslot.is-live {
+  width: 146px;
+}
+.pl-vbtn {
+  width: 45px;
+}
+.pl-vbtn.is-off {
+  color: var(--pl-muted);
+}
+.pl-orbbtn {
+  width: 54px;
+}
+.pl-orbbtn::before {
+  display: none;
+}
+.pl-orbbtn .voice-orb.is-mini {
+  width: 33px;
+  height: 33px;
+}
+.pl-stopico {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: 0;
+}
+.pl-stopico .icon {
+  width: 14px;
+  height: 14px;
+}
+.pl-orbbtn:hover .pl-stopico {
+  opacity: 1;
+}
+.pl-orbbtn:hover .voice-orb {
+  filter: brightness(0.62);
+}
+.pl-vrule {
+  width: 1px;
+  align-self: stretch;
+  margin: 9px 0;
+  background: var(--pl-sep);
+  flex: none;
+}
+.pl-startdot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pl-dot 1.25s ease-in-out infinite;
+}
+@keyframes pl-dot {
+  50% {
+    transform: scale(1.25);
+  }
+}
+.pl-cslot {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  width: 0;
+  transition: width 0.33s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pl-cslot.is-on {
+  width: 48px;
+}
+.pl-bell {
+  position: relative;
+  display: flex;
+}
+.pl-badge {
+  position: absolute;
+  top: 2px;
+  right: -5px;
+  translate: 0 -50%;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3.5px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 9.5px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: var(--pl-info);
+}
+.pl-badge[data-tint="success"] {
+  background: var(--pl-ok);
+}
+.pl-badge[data-tint="attention"] {
+  background: var(--pl-warn);
+}
+/* A new chat from the pill: the bar becomes a field, 390 wide. */
+.pl-compose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 390px;
+  height: 47px;
+  box-sizing: border-box;
+  padding: 0 7px 0 19px;
+  border-radius: 23.5px;
+  background: var(--s-chip-bg, var(--pl-surface));
+  box-shadow: 0 0 0 1px var(--pl-ring), var(--s-chip-shadow, 0 0 0 1px var(--pl-inset) inset, var(--pl-shadow));
+}
+.pl-compose input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 16px;
+}
+.pl-compose input::placeholder {
+  color: var(--pl-placeholder);
+}
+.pl-send {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-opt-main) !important;
+  color: var(--pl-opt-main-text) !important;
+}
+.pl-send:disabled {
+  opacity: 0.4;
+}
+.pl-send .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Cards: 390 wide, min 66, 14/19 padding, capsule; 14 px under the pill, 9 apart. */
+.pl-tray {
+  position: relative;
+  width: 390px;
+  margin-top: 14px;
+  transition: height 0.47s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.18s ease-out;
+}
+/* The picture-in-picture docked to the pill: centred under the bar, 8 pt
+   below it (× 1.18), the pill as wide as the deck. */
+.pl-pip {
+  display: flex;
+  justify-content: center;
+  margin-top: 9px;
+  min-width: 390px;
+}
+/* A list longer than the tray scrolls inside it; the ring, shadows and the
+   corner × keep the room around the cards, and an end that hides cards fades. */
+.pl-scroll {
+  position: absolute;
+  inset: 0;
+}
+.pl-scroll.is-scrolling {
+  inset: -6px -14px;
+  padding: 6px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  --pl-fade-top: #000;
+  --pl-fade-bottom: #000;
+  mask-image: linear-gradient(to bottom, var(--pl-fade-top), #000 34px, #000 calc(100% - 34px), var(--pl-fade-bottom));
+}
+.pl-scroll.is-scrolling::-webkit-scrollbar {
+  display: none;
+}
+.pl-scroll[data-fade-top] {
+  --pl-fade-top: transparent;
+}
+.pl-scroll[data-fade-bottom] {
+  --pl-fade-bottom: transparent;
+}
+.pl-list {
+  position: relative;
+}
+.pl-tray.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.pl-tray.is-hidden .pl-card {
+  pointer-events: none;
+}
+.pl-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  min-height: 66px;
+  border-radius: 33px;
+  background: var(--s-chip-bg, var(--pl-surface));
+  box-shadow: 0 0 0 1px var(--pl-ring), var(--s-chip-shadow, 0 0 0 1px var(--pl-inset) inset, var(--pl-shadow));
+  transform-origin: 50% 0;
+  transition: transform 0.47s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.18s ease-out;
+  animation: pl-card-in 0.18s ease-out;
+  cursor: default;
+}
+@keyframes pl-card-in {
+  from {
+    opacity: 0;
+  }
+}
+.pl-fg {
+  transition: opacity 0.081s ease-out 0.117s;
+}
+.pl-card.is-behind .pl-fg {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.pl-card.is-behind .pl-x {
+  visibility: hidden;
+}
+.pl-body {
+  display: block;
+  min-height: 66px;
+  box-sizing: border-box;
+  padding: 14px 19px;
+}
+.pl-t {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-t.is-inline {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-weight: 400;
+  color: var(--pl-sub);
+}
+.pl-t.is-inline b {
+  font-weight: 600;
+  color: var(--pl-text);
+}
+.pl-sep {
+  margin: 0 7px;
+}
+.pl-s {
+  display: block;
+  color: var(--pl-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-st {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+.pl-st-done circle {
+  fill: var(--pl-ok);
+}
+.pl-st-done path {
+  stroke: var(--pl-ok-ink);
+}
+.pl-st-warn {
+  color: var(--pl-err);
+}
+/* Codex's running shimmer: 5 s, 48 steps, the sweep in the first 40 %. */
+.pl-shimmer {
+  background: currentColor linear-gradient(to right, transparent 0%, var(--pl-shine) 40%, var(--pl-shine) 60%, transparent 100%);
+  background-size: 50% 200%;
+  background-repeat: no-repeat;
+  background-position: -100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  max-width: 100%;
+  animation: pl-shimmer 5s steps(48, end) infinite;
+}
+/* The card's chat says nothing, or waits for the person (runRest.ts): its words stand still, in their colour. */
+.pl-shimmer.is-resting {
+  animation: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+@keyframes pl-shimmer {
+  0% {
+    background-position: -100% 0;
+  }
+  40%,
+  to {
+    background-position: 250% 0;
+  }
+}
+/* Hover: × out of the corner, ↩ (and ■ while running) on the right, no fade. */
+.pl-acts {
+  position: absolute;
+  top: 14px;
+  right: 19px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.pl-act {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-ctl) !important;
+  color: var(--pl-ctl-text) !important;
+}
+.pl-act .icon {
+  width: 19px;
+  height: 19px;
+}
+.pl-act:hover,
+.pl-act[aria-pressed="true"] {
+  background: var(--pl-ctl-hover) !important;
+  color: #fff !important;
+}
+.pl-act.is-stop:hover {
+  background: var(--pl-stop-hover) !important;
+}
+.pl-x {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-surface) !important;
+  box-shadow: 0 0 0 1px var(--pl-ring), var(--pl-shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+}
+.pl-x .icon {
+  width: 12px;
+  height: 12px;
+}
+.pl-card.is-hover .pl-acts,
+.pl-card.is-hover .pl-x {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Under the hover's buttons the title and the line fade; «Per te» and the chats below do not. */
+.pl-card.is-hover .pl-head,
+.pl-card.is-hover .pl-t.is-inline {
+  -webkit-mask-image: linear-gradient(to right, #000, #000 calc(100% - 117px), transparent calc(100% - 42px));
+  mask-image: linear-gradient(to right, #000, #000 calc(100% - 117px), transparent calc(100% - 42px));
+}
+.pl-card.is-hover.two .pl-head {
+  -webkit-mask-image: linear-gradient(to right, #000, #000 calc(100% - 165px), transparent calc(100% - 90px));
+  mask-image: linear-gradient(to right, #000, #000 calc(100% - 165px), transparent calc(100% - 90px));
+}
+/* «Prosegui»: 28 px corners, 16.5 px in from the card. */
+.pl-follow {
+  margin: 0 16.5px 16.5px;
+  border-radius: 28px;
+  background: var(--pl-field);
+  padding: 9px 12px;
+  animation: pl-follow-in 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes pl-follow-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+.pl-follow input {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--pl-text);
+  font: inherit;
+  padding: 0;
+}
+.pl-follow input::placeholder {
+  color: var(--pl-placeholder);
+}
+/* A permission asked by a chat: the choices on the right, the main one last. */
+.pl-req {
+  padding: 0 19px 16px;
+  margin-top: -4px;
+}
+.pl-what {
+  color: var(--pl-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-opts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 14px;
+}
+.pl-opt {
+  padding: 9px 19px !important;
+  border-radius: 999px;
+  background: var(--pl-opt) !important;
+  font-weight: 500 !important;
+}
+.pl-opt.is-main {
+  background: var(--pl-opt-main) !important;
+  color: var(--pl-opt-main-text) !important;
+}
+/* Native glass under the bar, the cards and their × (apps/desktop/native/glass.mm):
+   the page paints no fill or ring of its own there, the glass draws its edge and
+   shadow; what sits on the glass is translucent, as on macOS's own controls. */
+.pl-root[data-glass] .pl-pill,
+.pl-root[data-glass] .pl-compose,
+.pl-root[data-glass] .pl-card,
+.pl-root[data-glass] .pl-x {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.pl-root[data-glass] .pl-seg:hover::before {
+  background: rgba(255, 255, 255, 0.12);
+}
+.pl-root[data-glass] .pl-act {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+.pl-root[data-glass] .pl-act:hover,
+.pl-root[data-glass] .pl-act[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+.pl-root[data-glass] .pl-follow {
+  background: rgba(0, 0, 0, 0.22);
+}
+@media (prefers-color-scheme: light) {
+  .pl-root[data-glass] .pl-seg:hover::before,
+  .pl-root[data-glass] .pl-act {
+    background: rgba(0, 0, 0, 0.07) !important;
+  }
+  .pl-root[data-glass] .pl-act:hover,
+  .pl-root[data-glass] .pl-act[aria-pressed="true"] {
+    background: rgba(0, 0, 0, 0.14) !important;
+  }
+  .pl-root[data-glass] .pl-follow {
+    background: rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* ── A card's chat: its provider's mark with a dot for its state, the title, the work's
+   time and figure (docs/voice.md, «Pill»). */
+.pl-head {
+  display: block;
+}
+.pl-t:not(.is-inline) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pl-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pl-who {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  vertical-align: -3px;
+}
+.pl-t.is-inline .pl-who {
+  margin-right: 7px;
+}
+.pl-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pl-muted);
+  box-shadow: 0 0 0 1.5px var(--pl-surface);
+}
+.pl-root[data-glass] .pl-dot {
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35);
+}
+body.synara-light .pl-root[data-glass] .pl-dot {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+}
+.pl-who[data-state="done"] .pl-dot {
+  background: var(--pl-ok);
+}
+.pl-who[data-state="waiting"] .pl-dot {
+  background: var(--orchestra-attention);
+}
+.pl-who[data-state="failed"] .pl-dot {
+  background: var(--orchestra-failure);
+}
+.pl-meta {
+  flex: none;
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--pl-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pl-meta[data-warn] {
+  color: var(--orchestra-attention);
+}
+
+/* The line of the chat's timeline (AgentsStatusRow.tsx, D's wait line): what leads it, the box
+   of every subagent's and terminal's own mark and of each started chat's, then the words. */
+.pl-line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 24px;
+  margin-top: 4px;
+  color: var(--pl-sub);
+  font-size: 13.5px;
+  line-height: 19px;
+  --work-verb: var(--pl-sub);
+  --work-detail: var(--pl-muted);
+  --border-strong: var(--pl-sep);
+}
+.pl-line .wait-tasks {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.pl-line .wait-lead,
+.pl-lead {
+  width: 18px;
+  margin-right: 7px;
+  color: var(--pl-text);
+}
+.pl-lead .cadrega-run-progress-glyph {
+  font-size: 15px;
+}
+.pl-line .wait-label {
+  color: var(--pl-sub);
+}
+.pl-line .wait-label [data-tone="attention"] {
+  color: var(--orchestra-attention);
+}
+.pl-line .wait-label [data-tone="failure"] {
+  color: var(--orchestra-failure);
+}
+.pl-root[data-glass] .wait-box {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+.pl-quiet {
+  color: var(--pl-muted);
+}
+
+/* «Per te» and the started chats, in D's rows (orchestra-d.css), at the pill's measure: their
+   text lines up with the card's, their hover reaches a little past it. */
+.pl-root .od-section[data-kind="pill"] {
+  --od-ink: var(--pl-text);
+  --od-dim: var(--pl-sub);
+  --od-faint: var(--pl-muted);
+  --od-hover: var(--pl-hover);
+  --od-line: var(--s-divider-color, var(--pl-sep));
+  --od-focus: var(--pl-info);
+  --od-px: 9px;
+  --od-f1: 14px;
+  --od-lh1: 19px;
+  --od-row1: 28px;
+  --od-ask: 44px;
+  margin: 8px -10px 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--od-line);
+}
+.pl-root[data-glass] .od-section[data-kind="pill"] {
+  --od-hover: rgba(255, 255, 255, 0.08);
+  --od-line: rgba(255, 255, 255, 0.1);
+}
+.pl-foryou .od-label {
+  height: 22px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.pl-ask {
+  height: auto;
+  min-height: var(--od-ask);
+  align-items: center;
+  padding: 5px 4px 5px var(--od-px);
+  box-sizing: border-box;
+}
+.pl-ask .orchestra-mark {
+  margin-top: 0;
+  align-self: flex-start;
+  margin-top: 3px;
+}
+/* A permission shown whole, to be allowed or refused here: its text over the whole row, the
+   buttons under it on the right; a command in monospace, untruncated. */
+.pl-ask[data-full] {
+  flex-wrap: wrap;
+}
+.pl-ask[data-full] .od-ask-l2 {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.pl-ask[data-full] .pl-ask-acts {
+  width: 100%;
+  justify-content: flex-end;
+  margin: 6px 0 0;
+}
+.pl-ask-code,
+.pl-req .pl-ask-code {
+  display: block;
+  margin-top: 4px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: var(--pl-field);
+  color: var(--pl-text);
+  font: 12px/17px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.pl-root[data-glass] .pl-ask-code {
+  background: rgba(0, 0, 0, 0.22);
+}
+.pl-ask-resource,
+.pl-what.pl-what-whole {
+  display: block;
+  color: var(--pl-sub);
+  font-size: 13px;
+  white-space: normal;
+  word-break: break-all;
+}
+/* Why a voice call did not start, under the bar for a while. */
+.pl-note {
+  max-width: 390px;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--s-chip-bg, var(--pl-surface));
+  box-shadow: 0 0 0 1px var(--pl-ring), var(--pl-shadow);
+  color: var(--orchestra-attention);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Shown in its own direction: invisible direction controls never reach an allowed request
+   (pillModel.ts `fullRequest`), and plain text keeps its order. */
+.pl-ask-code,
+.pl-ask-resource,
+.pl-what.pl-what-whole {
+  unicode-bidi: plaintext;
+}
+/* «Consenti» arms once its permission has been shown unchanged for 500 ms (the JS guard is
+   pillModel.ts `consentReady`); a different permission is a new button, and arms again. */
+.pl-opt.is-main[data-arming] {
+  animation: pl-arm 500ms steps(1, end) both;
+}
+@keyframes pl-arm {
+  from {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+/* What it asks, on two lines at most: the buttons keep the right. */
+.pl-ask .od-ask-l2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+.pl-ask-acts {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin-left: 6px;
+}
+.pl-opt.pl-opt-sm {
+  padding: 5px 12px !important;
+  font-size: 13px;
+  line-height: 18px;
+}
+.pl-allow {
+  padding-right: 4px;
+}
+.pl-tree .od-row1,
+.pl-tree .od-fold {
+  width: 100%;
+}
+.pl-tree .od-row-body {
+  padding-right: 4px;
+}
+.pl-tree .od-figure {
+  width: auto;
+  min-width: 38px;
+}
+.pl-tree .od-signs {
+  gap: 6px;
+}
+.pl-tree .od-finished {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding-right: 4px;
+  font-size: 14px;
+}
+.pl-tree .od-took {
+  color: var(--od-faint);
+  font-size: 12.5px;
+}
+.pl-fold {
+  height: 26px;
+  font-size: 13px;
+}
+.pl-root .pl-tree .od-row:hover,
+.pl-root .pl-tree .od-fold:hover,
+.pl-root .pl-foryou .od-ask:hover {
+  background: var(--od-hover);
+}
+
+/* The deck under the pill (docs/browser.md, «Pill»): a bar always in sight with whose pages
+   they are and the way back, «Riporta nella chat»; the deck itself under it. */
+.pl-pip {
+  flex-direction: column;
+  align-items: center;
+}
+/* Over the bar, the cards under it; or, without room above, under the cards. */
+.pl-pip.is-above {
+  margin: 0 0 12px;
+}
+.pl-pip.is-below {
+  margin-top: 14px;
+}
+.pl-pip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 390px;
+  height: 42px;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 0 6px 0 14px;
+  border-radius: 21px;
+  background: var(--s-chip-bg, var(--pl-surface));
+  box-shadow: 0 0 0 1px var(--pl-ring), var(--s-chip-shadow, 0 0 0 1px var(--pl-inset) inset, var(--pl-shadow));
+}
+.pl-root[data-glass] .pl-pip-head {
+  background: transparent;
+  box-shadow: none;
+}
+.pl-pip-what {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+}
+.pl-pip-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pl-pip-count {
+  flex: none;
+  color: var(--pl-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.pl-root .pl-pip-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border-radius: 15px;
+  background: var(--pl-opt-main);
+  color: var(--pl-opt-main-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pl-root .pl-pip-back:hover {
+  filter: brightness(0.92);
+}
+.pl-root .pl-pip-back:focus-visible {
+  outline: 2px solid var(--pl-info);
+  outline-offset: 2px;
+}
+/* Pulled out of the pill: what letting go will do, on the card. */
+.pip-pull {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font: 600 12px/16px var(--font, -apple-system, system-ui, sans-serif);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pip-pull[data-out] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d1d1d;
+}
+.pip-deck.is-pill[data-pull="out"] .pip-card.is-front .pip-face {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Glass in the light theme: what sits on it darkens a little instead of lightening. */
+@media (prefers-color-scheme: light) {
+  .pl-root[data-glass] .od-section[data-kind="pill"] {
+    --od-hover: rgba(0, 0, 0, 0.05);
+    --od-line: rgba(0, 0, 0, 0.09);
+  }
+  .pl-root[data-glass] .wait-box {
+    border-color: rgba(0, 0, 0, 0.08);
+    background: rgba(0, 0, 0, 0.035);
+  }
+}
+
+/* Nothing moves for a person who asked for less motion: the springs, fades and the shimmer
+   rest; the marks stand still (OrchestraMark and the run's glyph already do). */
+@media (prefers-reduced-motion: reduce) {
+  .pl-root *,
+  .pl-root *::before,
+  .pl-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .pl-shimmer {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

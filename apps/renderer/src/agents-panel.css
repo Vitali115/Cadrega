@@ -1,0 +1,724 @@
+/* The Subagenti tab, restated at the sidebar's scale (sidebar.css): 16px names
+   on 22px lines in 59px two-line rows, 13px metadata on 19px lines, 15px group
+   headers with their count at 13px, 10px from the edges, 8px radius, hover at
+   4 % ink. Colors are the app's tokens, so the light theme holds. */
+.sa-view {
+  --sa-ink: var(--text);
+  --sa-muted: var(--muted);
+  --sa-faint: color-mix(in srgb, var(--text) 40%, transparent);
+  --sa-hover: color-mix(in srgb, var(--text) 4%, transparent);
+  --sa-mono: 12px/19px ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* What waits for the person: a full Orchestra tree. */
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px 20px;
+  color: var(--sa-ink);
+  font: 400 16px/1.4 var(--font);
+  scrollbar-width: thin;
+}
+/* The Subagenti page of a chat of another Computer keeps its list and the lanes shown last
+   mounted, one in sight (AgentsView.tsx `ComputerAgentsView`): each in a box that takes the
+   tab's whole room, the others taking none. */
+.sa-kept {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.sa-kept[hidden] {
+  display: none;
+}
+/* A flex column would squeeze its rows to fit instead of scrolling. */
+.sa-view:not(.sa-detail) > *,
+.sa-group > * {
+  flex: none;
+}
+.sa-group {
+  display: flex;
+  flex-direction: column;
+}
+.sa-group + .sa-group {
+  margin-top: 10px;
+}
+.sa-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 37px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sa-muted);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.sa-section:hover {
+  background: var(--sa-hover);
+}
+.sa-section:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(51, 134, 214, 0.63);
+}
+.sa-section-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sa-section-chevron {
+  display: flex;
+  margin-inline-start: 4px;
+  transition: transform 150ms ease;
+}
+.sa-section-chevron .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.sa-section-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+.sa-section-count {
+  margin-left: auto;
+  color: var(--sa-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sa-empty {
+  padding: 12px 8px 14px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--sa-muted);
+}
+/* A row read, not opened: a process of a chat of another Computer (AgentsView.tsx `PROCESS_ELSEWHERE`). */
+.sa-row.is-still {
+  cursor: default;
+}
+.sa-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  height: 59px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.sa-row:hover {
+  background: var(--sa-hover);
+}
+.sa-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(51, 134, 214, 0.63);
+}
+.sa-row .sa-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  /* the mark sits on the name's line, as the sidebar's state glyph does */
+  align-self: flex-start;
+  margin-top: 11px;
+}
+.sa-text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.sa-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.sa-row .sa-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 22px;
+  color: var(--sa-ink);
+}
+.sa-time {
+  flex: none;
+  font-size: 13px;
+  color: var(--sa-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sa-row.is-live .sa-time {
+  color: var(--sa-ink);
+}
+.sa-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--sa-muted);
+}
+.sa-meta > * {
+  flex: none;
+}
+.sa-meta > .sa-meta-text,
+.sa-meta > .sa-meta-command {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* between the parts of the metadata: the sidebar's short upright hairline */
+.sa-meta-sep {
+  width: 1px;
+  height: 9px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+.sa-meta-command {
+  font: var(--sa-mono);
+  color: var(--sa-muted);
+}
+/* The vocabulary's two inks (orchestra.css), for subagents as for started chats. */
+.sa-meta-state[data-status="failed"] {
+  color: var(--orchestra-failure);
+}
+.sa-meta-state[data-status="waiting"] {
+  color: var(--orchestra-attention);
+}
+.sa-avatar svg {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-section-chevron {
+    transition: none;
+  }
+}
+/* The tab carries the agent identity. Keep commands beside the timeline
+   without duplicating that title or reserving a second title bar. */
+.sa-lane-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 12px 6px;
+  color: var(--muted);
+}
+.sa-lane-actions .sa-model {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+}
+.sa-lane-actions .sa-stop { margin-left: auto; }
+.sa-orchestra-jobs .activity-row { display: flex; }
+.sa-orchestra-jobs .activity-delegation-job { overflow-wrap: anywhere; }
+.sa-orchestra-jobs .activity-delegation-title { font-size: 14px; }
+.sa-orchestra-jobs .activity-delegations-head { padding-block: 8px; }
+.sa-orchestra-jobs .activity-rule { display: none; }
+.sa-view.sa-detail {
+  padding: 0;
+  font-size: 14px;
+}
+.sa-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 47.5px;
+  padding: 0 17px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sa-head .icon-button {
+  flex: none;
+  margin-right: 8px;
+}
+.sa-head .sa-avatar {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+}
+.sa-head .sa-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.sa-model {
+  flex: none;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* What the stop of ONE subagent came to (AgentsView.tsx `useStopButton`), beside its button. */
+.sa-stop-said {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 10px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #c9a25f;
+  overflow-wrap: anywhere;
+}
+.sa-stop {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 10px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+}
+.sa-model[data-status="failed"] {
+  color: var(--orchestra-failure);
+}
+.sa-stop:disabled {
+  opacity: 0.5;
+}
+.sa-stop .icon {
+  width: 11px;
+  height: 11px;
+}
+/* a process: its facts, its command and what it reported, each as a block */
+.sa-process {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 24px;
+}
+.sa-process-facts {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.sa-process-prose {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.sa-process-part {
+  margin-top: 18px;
+}
+.sa-process-label {
+  margin-bottom: 7px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted);
+}
+.sa-process-command,
+.sa-process-output {
+  margin: 0;
+  padding: 10px 12px;
+  border: var(--s-code-border,var(--s-field-border,1px solid var(--border)));
+  border-radius: var(--s-code-radius,var(--s-field-radius,8px));
+  background: var(--s-code-bg,var(--s-field-bg,color-mix(in srgb, var(--text) 3%, transparent)));
+  color: var(--text);
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.sa-process-output {
+  max-height: min(520px, 60vh);
+  overflow: auto;
+  color: color-mix(in srgb, var(--text) 86%, transparent);
+  scrollbar-width: thin;
+}
+.sa-process-cwd {
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-process .sa-empty {
+  padding: 18px 0 0;
+}
+/* the lane: the chat's work sections, one per activation, 16.4 from the left edge */
+.sa-lane {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Same ramp as TopFade::below_strip. Keep the first row and fixed actions clear. */
+  padding: 18px 17px 24px 16.4px;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 20%), rgb(0 0 0 / 44%) 10.8px,
+    rgb(0 0 0 / 68%) 18px, rgb(0 0 0 / 96%) 25.2px, black 28.8px);
+}
+.sa-lane-body {
+  display: flex;
+  flex-direction: column;
+}
+.sa-activation {
+  padding-top: 14px;
+}
+.sa-activation[data-first] {
+  padding-top: 6px;
+}
+.sa-prompt {
+  padding: 6px 0 12px;
+}
+.sa-prompt .user-message {
+  position: static;
+  margin: 0;
+  box-shadow: none;
+}
+/* an event: a bubble and a line, at the reference's 62 % ink, on the rows' inset */
+.sa-event {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px var(--work-inset, 12px);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sa-event .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* "Sto pensando": still, at 34 %, as in the recording */
+.sa-thinking {
+  color: color-mix(in srgb, var(--text) 34%, transparent);
+}
+/* inside the lane the register is the point: every tool listed, no inner scroll,
+   no fade, no arrow or indent for rows that already are the agent's */
+.sa-lane .cadrega-timeline-activity-group__items {
+  max-height: none;
+  overflow: visible;
+}
+.sa-lane .cadrega-timeline-activity-group__items-viewport::before,
+.sa-lane .cadrega-timeline-activity-group__items-viewport::after {
+  display: none;
+}
+.sa-lane .work-agent-label {
+  display: none;
+}
+/* Every row of a lane is the agent's own: it keeps the rows' inset, not the
+   indent and rule that mark an agent's rows inside the parent chat. */
+.sa-lane .work-turn .work-agent-lane {
+  margin-left: 0;
+  padding-left: var(--work-inset);
+  border-left: 0;
+}
+.sa-lane .turn-actions {
+  margin-top: 6px;
+}
+/* The line under a closed turn whose agents are still at work. */
+.work-agents-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-top: 8px;
+  padding: var(--cadrega-timeline-row-gap, 8px) var(--work-inset, 0) 0;
+  font: 16px/24px var(--font);
+  color: var(--work-verb);
+}
+/* What a run waits for: the box of the marks and how many. The box holds its
+   size; the words give way, and in Dettagliata the names go first. */
+.wait-tasks {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  animation: flow-footer-enter 180ms ease-out both;
+}
+/* A chip of the style in use, like the changed files' above the composer. */
+.wait-box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 24px;
+  margin-right: 1px;
+  padding: 0 6px;
+  border: var(--s-chip-border, 1px solid var(--border-strong));
+  border-radius: var(--s-chip-radius, 8px);
+  background: var(--s-chip-bg, var(--raised));
+  box-shadow: var(--s-chip-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.06));
+}
+.wait-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 62px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wait-marks::-webkit-scrollbar {
+  display: none;
+}
+.wait-marks[data-shown="5"] {
+  max-width: 106px;
+}
+/* The next mark shows a little, fading: there is more this way. */
+.wait-marks[data-overflow] {
+  max-width: 74px;
+}
+.wait-marks[data-overflow][data-shown="5"] {
+  max-width: 118px;
+}
+.wait-marks[data-fade="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+}
+.wait-marks[data-fade="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 16px), transparent);
+}
+.wait-marks[data-fade="start end"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent
+  );
+}
+.wait-mark,
+.wait-more,
+.wait-label,
+.wait-names {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wait-mark {
+  display: block;
+  flex: none;
+  border-radius: 4px;
+  animation: wait-mark-in 200ms ease-out both;
+}
+.wait-mark:hover {
+  filter: brightness(1.2);
+}
+.wait-mark:focus-visible {
+  outline: 1px solid var(--cadrega-accent-primary, #7aa2f7);
+  outline-offset: -1px;
+}
+.wait-more:focus-visible,
+.wait-label:focus-visible,
+.wait-names:focus-visible {
+  outline: 2px solid var(--cadrega-accent-primary, #7aa2f7);
+  outline-offset: 2px;
+}
+@keyframes wait-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.wait-more {
+  flex: none;
+  color: var(--work-verb);
+  font-size: 13px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.wait-more:hover,
+.wait-names:hover {
+  color: var(--cadrega-text-primary, var(--text));
+}
+.wait-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wait-names {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 3px;
+  color: var(--work-detail);
+  text-align: left;
+  container-type: inline-size;
+}
+.wait-names > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A letter and three dots say nothing: without room for a word, no names. */
+@container (max-width: 96px) {
+  .wait-names > span {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-tasks,
+  .wait-mark {
+    animation: none;
+  }
+}
+.agents-live {
+  color: var(--cadrega-accent-primary, #7aa2f7) !important;
+}
+/* A lane of a started chat's subagent: the chat it belongs to, where the model would be. */
+.sa-nested-where {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 45%;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sa-nested-where > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-head-mark {
+    transition: none;
+  }
+}
+/* The line at a chat's end as the design «D» draws it (AgentsStatusRow.tsx): Orchestra's mark
+   leading when the chat is at rest, the box with the chat's own marks, a hairline, the started
+   chats in their providers' colours with their signs and dots; the words, which give way first,
+   in their inks and without a shimmer. */
+.wait-lead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22.5px;
+  margin-right: 3px;
+  color: var(--cadrega-text-primary, var(--text));
+}
+.wait-div {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--border-strong, var(--border));
+}
+/* Every mark shown (the owner, 15 November 2026: «fa' che siano mostrabili tutti»): the box
+   wraps onto another line rather than cut one, and the words give way before it does. */
+.wait-box {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  row-gap: 3px;
+  height: auto;
+  min-height: 24px;
+  min-width: 0;
+  padding-block: 2px;
+}
+.wait-tasks .wait-label {
+  flex: 0 1000 auto;
+}
+/* A started chat and what it runs, kept together: its mark, its own agents' and processes'
+   marks one by one (moving while they work, as in their rows), its chats at work. */
+.wait-chat {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 3px;
+}
+.wait-chat-own {
+  display: flex;
+}
+/* Between one chat's group and the next, more room than between its marks: whose they are reads. */
+.wait-chat + .wait-chat {
+  margin-left: 6px;
+}
+.wait-chat-more {
+  flex: none;
+  color: var(--work-detail, inherit);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.wait-chat-mark {
+  position: relative;
+  display: flex;
+}
+.wait-chat[data-failed] .wait-chat-mark .orchestra-mark {
+  opacity: 0.45;
+}
+.wait-chat-dot {
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orchestra-attention);
+  box-shadow: 0 0 0 1.5px var(--s-chip-bg, var(--raised));
+}
+.wait-chat-dot[data-tone="failure"] {
+  background: var(--orchestra-failure);
+}
+.wait-chat .od-signs {
+  gap: 4px;
+  margin-right: 2px;
+  color: var(--work-detail, inherit);
+  font-size: 11px;
+}
+.wait-chat .od-sign {
+  gap: 1px;
+}
+.wait-label [data-tone="attention"] {
+  color: var(--orchestra-attention);
+}
+.wait-label [data-tone="failure"] {
+  color: var(--orchestra-failure);
+}
+.wait-sep {
+  color: var(--work-detail, inherit);
+}
+/* At the end of a running turn's line: its started chats, pushed to the end. */
+.flow-footer-meta:has(.wait-running) {
+  flex: 1 1 0;
+}
+.wait-running {
+  margin-left: auto;
+}
+.wait-running > .orchestra-ring {
+  flex: none;
+  color: var(--cadrega-text-primary, var(--text));
+}

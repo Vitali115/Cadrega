@@ -1,0 +1,55 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the suggestion. Please search existing issues first; for larger changes, a short discussion before any code helps.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what makes it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should Cadrega do? Describe the behavior you would like.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Native shell (window, sidebar, timeline, composer)
+        - Core and conversation runtime
+        - Providers
+        - History CLI
+        - Terminals and processes
+        - Browser
+        - Canvas or Spazio pages
+        - Bots or Routines
+        - Wallet
+        - Connect or relay (Early Access)
+        - iOS companion (Early Access)
+        - Orchestra (Early Access)
+        - Localization
+        - Build, packaging or CI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have considered.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, examples or links.

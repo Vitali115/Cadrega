@@ -1,0 +1,97 @@
+/* The turn card's hover preview (video-card-hover.md §4, crops card-05, -08,
+   -22), Cadrega px: radius 11.4, a 40.5 px header; in Cadrega's colours (the
+   hover cards' #1d1d1d in a 1 px #303030 edge, not Codex's #2f2f2f / #464646)
+   with the full path and the counts, then the diff flush under it on the
+   page's colour, with the popover's colour in the 4.3 px bands between hunks.
+   Only a soft shadow below and at the sides. Literal neutrals, so the light
+   theme is generated from this file (scripts/generate-light-theme.mjs). */
+.diff-preview {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: var(--s-panel-border,1px solid #303030);
+  border-radius: var(--s-panel-radius,11.4px);
+  background: var(--s-panel-bg,#1d1d1d);
+  box-shadow: var(--s-panel-shadow,0 6px 18px rgb(0 0 0 / 22%));
+  /* The hunk bands are the popover showing through. */
+  --code-separator: #1d1d1d;
+  /* Line 1 right under the header, the last line on the bottom edge. */
+  --diffs-gap-block: 0px;
+  font-family: var(--font);
+  cursor: default;
+}
+/* Mounted and highlighting, not yet shown: the first frame is already coloured. */
+.diff-preview[data-pending] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.diff-preview__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  height: 40.5px;
+  padding: 0 20.5px 0 19.5px;
+  border-bottom: 1px solid #303030;
+  background: var(--s-panel-solid,#1d1d1d);
+  color: #fafbfa;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* Long paths lose their start, never the file name. */
+.diff-preview__path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+.diff-preview__path > bdi {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.diff-preview__previous {
+  color: #b5b5b5;
+}
+.diff-preview__counts {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.diff-preview__counts .is-added {
+  color: var(--code-addition);
+}
+.diff-preview__counts .is-deleted {
+  color: var(--code-deletion);
+}
+.diff-preview__body {
+  position: relative;
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.diff-preview__layer {
+  position: relative;
+  overflow: hidden;
+}
+/* The next file, highlighting behind the one on screen until it is ready. */
+.diff-preview__layer[data-hidden] {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+.diff-preview__empty {
+  margin: 0;
+  padding: 0 19.5px;
+  color: #b5b5b5;
+  font-size: 15px;
+  line-height: 26.7px;
+}

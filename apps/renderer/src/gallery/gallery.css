@@ -1,0 +1,803 @@
+/*
+ * The gallery (docs/galleria.md): the grid, the toolbar and the container. Photos' layout and
+ * motion, our Fumé materials: capsules are the `button` family, the segmented track and the search
+ * field the `field` family, each token read with a value of its own. The detail's stage, flight and
+ * info panel are styled in gallery-detail.css.
+ */
+
+.gl-root {
+  /* macOS's selection blue: the style system has no accent token. */
+  --gl-accent: #0a84ff;
+  --gl-text: var(--text, #dedede);
+  --gl-muted: var(--muted, #969696);
+  --gl-faint: var(--faint, #656565);
+  --gl-ground: var(--tool-surface, var(--bg, #141414));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: gl / inline-size;
+  color: var(--gl-text);
+  font: 400 13px/1.35 var(--font);
+  outline: none;
+}
+body.synara-light .gl-root {
+  --gl-accent: #007aff;
+  --gl-text: #262626;
+  --gl-muted: #6e6e6e;
+  --gl-faint: #9a9a9a;
+}
+
+/* ---- The grid's layer: fades out under an item opening, back in under one closing. */
+.gl-grid-layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--gl-hero-ms, 250ms) var(--gl-hero-ease, ease-in-out);
+}
+.gl-root.is-detail .gl-grid-layer {
+  opacity: 0;
+}
+
+.gl-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+.gl-sizer {
+  --p: 1;
+  position: relative;
+  width: 100%;
+}
+.gl-tiles,
+.gl-leaving-layer {
+  position: absolute;
+  inset: 0;
+}
+.gl-leaving-layer {
+  pointer-events: none;
+}
+
+/* A tile: its cell. Its picture box, the thumb inside it, the ring and the captions are placed by
+   the grid in px. The custom properties are its motion during a change (layout.ts motionVars). */
+.gl-tile {
+  --dx: 0;
+  --dy: 0;
+  --ds: 1;
+  --o0: 1;
+  --o1: 1;
+  --ct: 0;
+  --cr: 0;
+  --cb: 0;
+  --cl: 0;
+  --ts: 1;
+  --r0: var(--r1, 0);
+  position: absolute;
+  transform-origin: 0 0;
+  outline: none;
+  contain: layout style;
+}
+.gl-tile.opens {
+  cursor: pointer;
+}
+.gl-pic {
+  position: absolute;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.04);
+}
+body.synara-light .gl-pic {
+  background: rgb(0 0 0 / 0.04);
+}
+.gl-thumb {
+  position: absolute;
+}
+.gl-thumb > img,
+.gl-thumb > picture,
+.gl-thumb > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gl-thumb img {
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.gl-sizer.is-square .gl-thumb img,
+.gl-thumb.is-shaped img {
+  object-fit: cover;
+}
+.gl-tile.is-away .gl-pic {
+  visibility: hidden;
+}
+/* A pinned tile (Artefatti v3): a quiet pin in the picture's top right corner, on a small blurred
+   disc of the pane's ground so it reads on any picture. */
+.gl-pin {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gl-ground) 72%, transparent);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gl-text) 18%, transparent);
+  color: var(--gl-text);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.gl-pin .icon {
+  width: 12px;
+  height: 12px;
+}
+/* A tile that drags out as a pointer to its item (Artefatti v3): the card in hand dims and sinks a
+   little where it was, back on letting go. */
+.gl-tile.is-draggable {
+  -webkit-user-drag: element;
+}
+.gl-tile.is-draggable .gl-pic {
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+.gl-tile.is-dragging .gl-pic {
+  opacity: 0.52;
+  transform: scale(0.95);
+}
+.gl-ring {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3.5px solid var(--gl-accent);
+  pointer-events: none;
+}
+.gl-tile:focus-visible:not([aria-selected="true"]) .gl-pic {
+  outline: 2px solid var(--gl-accent);
+  outline-offset: 2px;
+}
+.gl-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-top: 6px;
+  text-align: center;
+}
+.gl-caption-primary,
+.gl-caption-secondary {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gl-caption-primary {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gl-text);
+}
+.gl-caption-secondary {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gl-muted);
+}
+.gl-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gl-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A change of arrangement: one progress --p (0 → 1) on the sizer drives every tile. A tile sits
+   at its end box; its transform takes it back to its start as --p goes to 0. */
+.gl-sizer.is-moving .gl-tile,
+.gl-leaving {
+  transform: translate(calc(var(--dx) * (1 - var(--p)) * 1px), calc(var(--dy) * (1 - var(--p)) * 1px)) scale(calc(1 + (var(--ds) - 1) * (1 - var(--p))));
+  opacity: calc(var(--o0) + (var(--o1) - var(--o0)) * var(--p));
+  will-change: transform, opacity;
+}
+.gl-leaving {
+  pointer-events: none;
+}
+/* The proportions: the picture's box grows from fitted to its whole cell (or back) as a clip, the
+   thumb scaling from its fitted size to the size that covers the cell. */
+.gl-sizer.is-reshaping .gl-pic {
+  overflow: visible;
+  border-radius: 0 !important;
+  clip-path: inset(
+    calc(var(--ct) * (1 - var(--p)) * 1px) calc(var(--cr) * (1 - var(--p)) * 1px) calc(var(--cb) * (1 - var(--p)) * 1px) calc(var(--cl) * (1 - var(--p)) * 1px)
+      round calc((var(--r1, 0) + (var(--r0) - var(--r1, 0)) * (1 - var(--p))) * 1px)
+  );
+}
+.gl-sizer.is-reshaping .gl-thumb {
+  transform: scale(calc(1 + (var(--ts) - 1) * (1 - var(--p))));
+  transform-origin: 50% 50%;
+}
+
+/* ---- Nothing to show (as .media-empty). */
+.gl-empty {
+  position: absolute;
+  inset: 52px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 40px 80px;
+  text-align: center;
+  color: #8a8a8a;
+  font-size: 15px;
+}
+.gl-empty .icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  color: #6f6f6f;
+}
+.gl-empty strong {
+  color: var(--gl-text);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+/* ---- The detail's layer and the flights' layer. */
+.gl-detail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  outline: none;
+}
+.gl-detail-item {
+  position: absolute;
+  inset: 0;
+  animation: gl-step-in 120ms ease-out;
+}
+@keyframes gl-step-in {
+  from {
+    opacity: 0;
+  }
+}
+.gl-hero-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---- The toolbar: one row 52 high over the grid, no opaque bar: what passes under it is blurred
+   and faded into the pane's ground. */
+.gl-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  z-index: 3;
+  pointer-events: none;
+}
+.gl-bar-ground {
+  position: absolute;
+  inset: 0 0 -16px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--gl-ground) 82%, transparent) 30%, color-mix(in srgb, var(--gl-ground) 0%, transparent));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+.gl-bar-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px 0 18px;
+  opacity: 0;
+  transition: opacity var(--gl-swap-ms, 100ms) linear;
+}
+.gl-bar-row.is-active {
+  opacity: 1;
+}
+.gl-bar-row.is-active > *,
+.gl-bar-row.is-active .gl-controls > * {
+  pointer-events: auto;
+}
+.gl-bar-row.is-active .gl-title-block,
+.gl-bar-row.is-active .gl-controls,
+.gl-bar-row.is-active .gl-heading {
+  pointer-events: none;
+}
+.gl-title-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.gl-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 19px;
+  color: var(--gl-text);
+}
+.gl-dates {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--gl-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gl-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  min-width: 0;
+}
+.gl-zoom {
+  margin-right: 8px;
+}
+
+/* A capsule: the `button` family, blurred over the content as .iv-control is. */
+.gl-capsule {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 36px;
+  border-radius: var(--s-button-radius, 999px);
+  background: var(--s-button-bg, var(--tool-fill));
+  box-shadow: var(--s-button-shadow, inset 0 0 0 1px var(--tool-edge));
+  color: var(--s-button-ink, var(--gl-text));
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.gl-icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--s-button-radius, 999px);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.gl-icon-button .icon {
+  width: 18px;
+  height: 18px;
+}
+.gl-icon-button:hover:not(:disabled),
+.gl-icon-button[aria-expanded="true"] {
+  background: var(--s-button-bg-hover, var(--tool-fill-hover));
+}
+.gl-icon-button:disabled {
+  opacity: 0.35;
+}
+.gl-icon-button:focus-visible,
+.gl-segment:focus-visible,
+.gl-segment-picker:focus-visible,
+.gl-slider-track:focus-visible {
+  outline: 1.5px solid var(--gl-accent);
+  outline-offset: -2px;
+}
+.gl-icon-button.is-marked::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gl-accent);
+}
+.gl-hairline {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 -0.5px;
+  background: var(--s-divider-color, #333333);
+}
+body.synara-light .gl-hairline {
+  background: var(--s-divider-color, #dddddd);
+}
+
+/* The segmented control: the `field` family's track, the chosen segment the `button` family's pill. */
+.gl-segmented {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: calc(var(--n, 3) * 94px + 6px);
+  height: 36px;
+  padding: 3px;
+  border-radius: var(--s-field-radius, 999px);
+  background: var(--s-field-bg, #171717);
+  box-shadow: var(--s-field-shadow, 0 0 0 1px #2c2c2c);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.gl-segmented-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n, 3));
+  transform: translateX(calc(var(--i, 0) * 100%));
+  border-radius: var(--s-button-radius, 999px);
+  background: var(--s-button-bg, #1d1d1d);
+  box-shadow: var(--s-button-shadow, 0 1px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px #ffffff0d);
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+.gl-segment {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--s-button-radius, 999px);
+  background: none;
+  color: var(--gl-muted);
+  font: 500 13px/30px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gl-segment[aria-checked="true"],
+.gl-segment:hover {
+  color: var(--gl-text);
+}
+.gl-segment-count {
+  margin-left: 5px;
+  color: var(--gl-faint);
+  font-variant-numeric: tabular-nums;
+}
+body.synara-light .gl-segmented {
+  background: var(--s-field-bg, #ececec);
+  box-shadow: var(--s-field-shadow, 0 0 0 1px #dcdcdc);
+}
+body.synara-light .gl-segmented-pill {
+  background: var(--s-button-bg, #ffffff);
+  box-shadow: var(--s-button-shadow, 0 1px 3px rgb(0 0 0 / 0.12));
+}
+
+/* The search field: the `field` family. Narrow, a round button opens it over the row. */
+.gl-search {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  width: 230px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--s-field-radius, 999px);
+  background: var(--s-field-bg, #171717);
+  box-shadow: var(--s-field-shadow, 0 0 0 1px #2c2c2c);
+  color: var(--gl-muted);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.gl-search .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.gl-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--gl-text);
+  font: 400 13px var(--font);
+}
+.gl-search input::placeholder {
+  color: var(--gl-muted);
+}
+.gl-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.gl-search:focus-within {
+  box-shadow: var(--s-field-shadow, 0 0 0 1px #2c2c2c), 0 0 0 2px color-mix(in srgb, var(--gl-accent) 55%, transparent);
+}
+.gl-search-round {
+  display: none;
+}
+body.synara-light .gl-search {
+  background: var(--s-field-bg, #ececec);
+  box-shadow: var(--s-field-shadow, 0 0 0 1px #dcdcdc);
+}
+
+/* A level up before the grid's title (a canvas's album back to every artifact). */
+.gl-up {
+  flex: none;
+  margin-right: 1px;
+}
+/* When the labels would be illegible the same options live in a single menu. */
+.gl-segment-picker {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
+  padding: 0 11px 0 14px;
+  gap: 7px;
+  border: 0;
+  cursor: pointer;
+  font: 500 13px/1 var(--font);
+}
+.gl-segment-picker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-segment-picker .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--gl-muted);
+}
+.gl-segment-picker:hover,
+.gl-segment-picker[aria-expanded="true"] {
+  background: var(--s-button-bg-hover, var(--tool-fill-hover));
+}
+
+/* One action of the whole view, with its words: the `button` family as the capsules. */
+.gl-primary-action {
+  gap: 6px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  font: 500 13px/1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gl-primary-action .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.gl-primary-action:hover:not(:disabled) {
+  background: var(--s-button-bg-hover, var(--tool-fill-hover));
+}
+.gl-primary-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gl-primary-action:focus-visible {
+  outline: 1.5px solid var(--gl-accent);
+  outline-offset: 2px;
+}
+
+/* The detail's row: back and zoom slider at the left, the heading in the centre, the item capsule at the right. */
+.gl-bar-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: 0 9px 0 7px;
+}
+.gl-detail-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.gl-detail-right {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.gl-back,
+.gl-back .gl-icon-button {
+  width: 35px;
+  height: 35px;
+}
+.gl-heading {
+  min-width: 0;
+  max-width: 50cqi;
+  text-align: center;
+}
+.gl-heading-title,
+.gl-heading-subtitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gl-heading-title {
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--gl-text);
+}
+.gl-heading-subtitle {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--gl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The zoom slider: small «−», a track with a white pill thumb, small «+». */
+.gl-slider {
+  gap: 4px;
+  width: 112px;
+  padding: 0 7px;
+}
+.gl-slider-step {
+  flex: none;
+  width: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gl-muted);
+  font: 400 13px/1 var(--font);
+}
+.gl-slider-step:disabled {
+  opacity: 0.45;
+}
+.gl-slider-track {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  outline: none;
+  touch-action: none;
+}
+.gl-slider-track::before,
+.gl-slider-fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+}
+.gl-slider-track::before {
+  right: 0;
+  background: rgb(255 255 255 / 0.18);
+}
+.gl-slider-fill {
+  width: calc(11px + var(--share, 0) * (100% - 22px));
+  background: var(--gl-accent);
+  opacity: 0;
+}
+.gl-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--share, 0) * (100% - 22px));
+  width: 22px;
+  height: 13px;
+  margin-top: -6.5px;
+  border-radius: 7px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.gl-slider.is-lit .gl-slider-fill {
+  opacity: 1;
+}
+.gl-slider-value {
+  position: absolute;
+  bottom: calc(100% - 3px);
+  left: calc(11px + var(--share, 0) * (100% - 22px));
+  transform: translateX(-50%);
+  color: var(--gl-text);
+  font: 500 10px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body.synara-light .gl-slider-track::before {
+  background: rgb(0 0 0 / 0.14);
+}
+body.synara-light .gl-slider-thumb {
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+/* ---- Giving way as the pane narrows (layout.ts FOLD holds the same widths; a test checks). */
+@container gl (max-width: 1119.98px) {
+  .gl-search {
+    display: none;
+  }
+  .gl-search-round {
+    display: inline-flex;
+  }
+  .gl-search.is-open {
+    position: absolute;
+    top: 8px;
+    left: 9px;
+    right: 9px;
+    z-index: 2;
+    display: flex;
+    width: auto;
+    pointer-events: auto;
+  }
+}
+@container gl (max-width: 929.98px) {
+  .gl-title-block {
+    display: none;
+  }
+}
+@container gl (max-width: 719.98px) {
+  .gl-foldable {
+    display: none;
+  }
+  .gl-primary-action {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .gl-primary-label {
+    display: none;
+  }
+}
+@container gl (max-width: 599.98px) {
+  .gl-bar-grid {
+    padding: 0 6px;
+  }
+  .gl-controls {
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+  .gl-zoom {
+    margin-right: 3px;
+  }
+  .gl-segment-picker {
+    margin-right: auto;
+  }
+  .gl-bar-grid .gl-icon-button {
+    width: 32px;
+  }
+  .gl-segmented {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .gl-segment {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .gl-segment-count {
+    display: none;
+  }
+  /* The detail's heading keeps «8 di 16», in the room the two sides leave. */
+  .gl-bar-detail {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .gl-heading {
+    max-width: none;
+  }
+  .gl-heading-title {
+    display: none;
+  }
+  .gl-slider {
+    width: 88px;
+  }
+}
+@container gl (max-width: 469.98px) {
+  .gl-shape-button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-grid-layer,
+  .gl-bar-row,
+  .gl-segmented-pill,
+  .gl-tile.is-draggable .gl-pic {
+    transition: none;
+  }
+  .gl-tile.is-dragging .gl-pic {
+    transform: none;
+  }
+  .gl-detail-item {
+    animation: none;
+  }
+}

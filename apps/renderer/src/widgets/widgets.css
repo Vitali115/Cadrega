@@ -1,0 +1,450 @@
+/* The Widget panel (WidgetsTab.tsx): the gallery (docs/galleria.md) in the tab's box, its tiles
+   the widgets' stills, the detail the widget live. Then the viewer (WidgetViewer.tsx), over the
+   window. */
+.wg-view {
+  position: absolute;
+  inset: 0;
+  color: #dedede;
+  font: 400 16px/1.4 var(--font);
+}
+/* The gallery fills its positioned box. */
+.wg-gallery {
+  position: absolute;
+  inset: 0;
+}
+/* A still in its box (StillPicture): the page's whole width at the box's width, its top first;
+   taller than the box it is cut at the bottom (“safe” keeps an overflowing still at the top),
+   shorter it is centred on the chat's own ground, which the stills were taken on. */
+.wg-still {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  justify-content: safe center;
+  align-items: safe center;
+  overflow: hidden;
+  background: #141414;
+}
+.wg-still picture {
+  display: contents;
+}
+.wg-still picture img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  object-fit: fill;
+}
+body.synara-light .wg-still {
+  background: #fafafa;
+}
+/* A still is on the chat's own ground, much the pane's: a faint edge says where the tile is. */
+.gl-thumb > .wg-still,
+.gl-thumb > .wg-placeholder {
+  outline: 1px solid rgba(255, 255, 255, 0.07);
+  outline-offset: -1px;
+}
+body.synara-light .gl-thumb > .wg-still,
+body.synara-light .gl-thumb > .wg-placeholder {
+  outline-color: rgba(0, 0, 0, 0.08);
+}
+/* No still yet (one being made, or none can be): the cube on the chat's ground. */
+.wg-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #141414;
+  color: #4d4d4d;
+}
+.wg-placeholder .icon {
+  width: 26px;
+  height: 26px;
+}
+.wg-placeholder[data-waiting] .icon {
+  animation: wg-waiting 1.4s ease-in-out infinite alternate;
+}
+@keyframes wg-waiting {
+  to {
+    opacity: 0.4;
+  }
+}
+body.synara-light .wg-placeholder {
+  background: #fafafa;
+  color: #c4c4c4;
+}
+/* The second caption line: the chat's mark and title, its tags, the time. Inline, so the line
+   ends in an ellipsis like the gallery's own. */
+.wg-cap .chat-mark,
+.wg-cap svg,
+.wg-cap img {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+.wg-cap-time::before {
+  content: " · ";
+}
+.wg-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #a4a4a4;
+  font-size: 11px;
+  line-height: 15px;
+}
+body.synara-light .wg-tag {
+  background: rgba(0, 0, 0, 0.05);
+  color: #6a6a6a;
+}
+/* The info card's second line: the chat's mark and title. */
+.wg-info-chat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* The opened widget in the detail's box: its still while it flies, then its live page, which
+   scrolls inside the box when it turns out taller than its recorded height. */
+.wg-detail {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: #141414;
+}
+.wg-detail.is-still {
+  overflow: hidden;
+}
+/* The detail has its own actions: the block's corner «Apri» would only open it again. */
+.wg-detail .visual-open {
+  display: none;
+}
+/* The block alone: no reply's margins, the chat's own ground under it. */
+.wg-detail .visual-block {
+  margin: 0 !important;
+}
+body.synara-light .wg-detail {
+  background: #fafafa;
+}
+/* No place for a live page here (a tab's page in the native shell): the window-wide viewer has one. */
+.wg-live {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: 18px;
+  background: rgba(24, 24, 24, 0.82);
+  color: #f4f4f4;
+  font: 500 14px/1 var(--font);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 6px 20px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.wg-live .icon {
+  width: 16px;
+  height: 16px;
+}
+.wg-live:hover {
+  background: rgba(40, 40, 40, 0.9);
+}
+body.synara-light .wg-live {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1f1f1f;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+body.synara-light .wg-view {
+  color: #2a2a2a;
+}
+
+/* «Vai alla chat»: the row it found flashes once (as Media's «Mostra nella chat»). */
+.message-list .is-located,
+.island.is-located {
+  animation: wg-located 1.6s ease-out;
+  border-radius: 10px;
+}
+@keyframes wg-located {
+  0%,
+  30% {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* The viewer: the widget at its own width where there is room, scaled into the window where
+   not, tall ones scrolling; the bar above with its chat and actions, the strip of stills below. */
+.wv:focus {
+  outline: none;
+}
+.wv {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  font: 400 15px/1.4 var(--font);
+  color: #ececec;
+}
+.wv-backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  /* Dense: in the native shell the overlay is a page over the window's own drawing, which a
+     backdrop filter cannot reach, so the scrim alone has to set the widget apart. */
+  background: rgba(8, 8, 8, 0.9);
+  backdrop-filter: blur(10px);
+  cursor: default;
+}
+.wv-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+.wv-sheet > * {
+  pointer-events: auto;
+}
+.wv-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+  /* Past the window's traffic lights, as the image viewer's bar (image-viewer.css). */
+  padding: 14px 18px 10px calc(18px + var(--iv-bar-inset, 82px));
+}
+.wv-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.wv-title {
+  overflow: hidden;
+  color: #f4f4f4;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wv-chat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #9a9a9a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wv-chat-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wv-when {
+  flex: none;
+  color: #777;
+}
+.wv-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.wv-count {
+  margin-right: 6px;
+  color: #8a8a8a;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.wv-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ececec;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wv-action .icon {
+  width: 16px;
+  height: 16px;
+}
+.wv-action:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.wv-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #cfcfcf;
+  cursor: pointer;
+}
+.wv-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+.wv-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.wv-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+  padding: 8px 24px 16px;
+  scrollbar-width: thin;
+}
+.wv-page {
+  flex: none;
+  margin: auto 0;
+  max-width: 100%;
+}
+/* The viewer has its own actions: the block's corner «Apri» would only open it again. */
+.wv-page .visual-open {
+  display: none;
+}
+/* The block alone in the viewer: no reply's margins, the chat's own ground under it. */
+.wv-page .visual-block {
+  margin: 0 !important;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #141414;
+}
+.wv-step {
+  position: fixed;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(30, 30, 30, 0.86);
+  color: #f2f2f2;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+.wv-step .icon {
+  width: 18px;
+  height: 18px;
+}
+.wv-step.is-prev {
+  left: 14px;
+}
+.wv-step.is-next {
+  right: 14px;
+}
+.wv-step:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.wv-empty {
+  margin: auto;
+  color: #9a9a9a;
+}
+.wv-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 18px 16px;
+  overflow: hidden;
+}
+.wv-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #1b1b1b;
+  color: #555;
+  opacity: 0.55;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  cursor: pointer;
+}
+.wv-thumb .icon {
+  width: 16px;
+  height: 16px;
+}
+.wv-thumb:hover {
+  opacity: 0.85;
+}
+.wv-thumb[aria-current="true"] {
+  opacity: 1;
+  box-shadow: 0 0 0 1.5px #e6e6e6;
+}
+body.synara-light .wv {
+  color: #1f1f1f;
+}
+body.synara-light .wv-backdrop {
+  background: rgba(246, 246, 246, 0.92);
+}
+body.synara-light .wv-title {
+  color: #141414;
+}
+body.synara-light .wv-chat,
+body.synara-light .wv-count {
+  color: #6f6f6f;
+}
+body.synara-light .wv-action {
+  background: rgba(0, 0, 0, 0.06);
+  color: #1f1f1f;
+}
+body.synara-light .wv-action:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+body.synara-light .wv-icon {
+  color: #3a3a3a;
+}
+body.synara-light .wv-icon:hover {
+  background: rgba(0, 0, 0, 0.07);
+  color: #000;
+}
+body.synara-light .wv-page .visual-block {
+  background: #fafafa;
+}
+body.synara-light .wv-step {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f1f1f;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+body.synara-light .wv-thumb {
+  background: #efefef;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06) inset;
+}
+body.synara-light .wv-thumb[aria-current="true"] {
+  box-shadow: 0 0 0 1.5px #2a2a2a;
+}

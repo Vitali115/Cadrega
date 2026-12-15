@@ -1,0 +1,1787 @@
+/* The activity panel: the Cadrega-3 canvas, page "Pannello attività" (the 02.25 board,
+   with its Subagenti section), 361 wide, laid out as the app's menus (cx.css): a
+   4.5 px sheet, 33 px rows of 15 px text one under the other, glyphs in a 20 px
+   column 13.5 px from the edge and text at 42, titles as the menus' headings, rules
+   9 px in. Dressed as the sidebar's hover cards (chrome.css .cc-hc): the new chat
+   composer's #1d1d1d inside a 1 px #303030 ring, radius 12. Motion: activityMotion.ts. */
+
+/* The wall the panel leaves into: the chat's right edge, or the shortcuts' left edge
+   when the collapsed workspace shows them. It clips only while the panel moves, so
+   the shadow at rest is whole. */
+.activity-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.activity-clip[data-moving] {
+  overflow: hidden;
+}
+.leaf:has(> .quick-tools) > .activity-clip {
+  right: 62px;
+}
+@media (max-width: 760px) {
+  .leaf:has(> .quick-tools) > .activity-clip {
+    right: 0;
+  }
+}
+.activity-slot {
+  position: absolute;
+  top: calc(58px + var(--hud-space, 0px));
+  right: 8px;
+  /* In a narrow column it lies over the chat, as wide as the column lets it. */
+  width: min(361px, calc(100% - 16px));
+  max-height: calc(100% - 58px - 150px - var(--hud-space, 0px));
+  display: flex;
+  flex-direction: column;
+}
+/* The chat as the full view's first tab starts under the strip (50 px): the card
+   keeps its place 8 px under the window's header, as outside the full view. */
+.agent-area.is-chat-tab .activity-slot {
+  top: calc(8px + var(--hud-space, 0px));
+  max-height: calc(100% - 8px - 150px - var(--hud-space, 0px));
+}
+
+/* The chat column, moved beside a docked panel (activityMotion.ts sets the value). */
+.leaf > .chat-body > .chat-scroll > .message-list,
+.leaf > .chat-body > .followup-wrap {
+  translate: var(--activity-shift, none);
+}
+/* Narrowed to fit there, when moving it is not enough. */
+.leaf[data-activity-narrow] > .chat-body > .chat-scroll > .message-list,
+.leaf[data-activity-narrow] > .chat-body > .followup-wrap {
+  max-width: var(--activity-width, var(--timeline-width));
+}
+
+.activity-card,
+.activity-pill {
+  /* The card's own inks (apps/shell/src/kit/panel_theme.rs `SummaryInk`): the style's environment
+     (else panel) ground, rim, shadow and corner first; where the style sets none (Flat), the solid
+     #1d1d1d with a rim as faint as the composer's — a low alpha ring the eye takes as the edge and a
+     breath of light inside it, never a drawn line (fd3079120). */
+  --act-bg: var(--act-bg-base, #1d1d1d);
+  --act-edge: var(--act-edge-base, rgba(255, 255, 255, 0.06));
+  --act-ink: #fcfcfc;
+  --act-head: rgba(255, 255, 255, 0.64);
+  --act-dots: rgba(255, 255, 255, 0.58);
+  --act-chev: rgba(255, 255, 255, 0.81);
+  --act-rule: var(--act-rule-base, rgba(255, 255, 255, 0.06));
+  --act-hover: rgba(255, 255, 255, 0.07);
+  --act-stop: rgba(255, 255, 255, 0.58);
+  --act-quiet: rgba(255, 255, 255, 0.57);
+  --act-ring: 0 0 0 1px var(--act-edge), 0 0 0 1px rgba(255, 255, 255, 0.025) inset;
+  --act-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  /* What stands in it in the style's materials: a box pressed in (the field family: Fumé's well),
+     one standing on it (the button family: Fumé's raised) and its ground with the pointer. Flat's
+     are the card's own badge box and chip. */
+  --act-well: var(--s-field-bg, rgba(255, 255, 255, 0.05));
+  --act-well-border: var(--s-field-border, 1px solid rgba(255, 255, 255, 0.12));
+  --act-well-shadow: var(--s-field-shadow, none);
+  --act-raised: var(--s-button-bg, rgba(255, 255, 255, 0.07));
+  --act-raised-hover: var(--s-button-bg-hover, rgba(255, 255, 255, 0.12));
+  --act-raised-shadow: var(--s-button-shadow, none);
+  --act-tile: #2a2a2a;
+  --act-tile-edge: rgba(255, 255, 255, 0.07);
+  /* Added and deleted lines (workspace-diff.css), a word a row was told, a failure, a cost past its bounds. */
+  --act-added: #48a04d;
+  --act-deleted: #ce4035;
+  --act-said: #c9a25f;
+  --act-failed: #e06c75;
+  --act-heavy: #d9a441;
+}
+.activity-card {
+  /* Where a dragged section would drop: the card's own ink, white on the dark card (never the accent). */
+  --act-drop: #ffffff;
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4.5px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  border: var(--s-environment-border, var(--s-panel-border, 0));
+  border-radius: var(--s-environment-radius, var(--s-panel-radius, 12px));
+  background: var(--s-environment-bg, var(--s-panel-bg, var(--act-bg)));
+  box-shadow: var(--s-environment-shadow, var(--s-panel-shadow, var(--act-ring)));
+  color: var(--act-ink);
+  font: 400 15px/20px var(--font);
+  pointer-events: auto;
+  transform-origin: top right;
+  will-change: transform, opacity;
+  transition: box-shadow 0.06s linear;
+  /* Its own layout and paint: a row that changes never lays out the chat around it. */
+  contain: layout style;
+}
+.activity-card[data-shadow="1"] {
+  box-shadow: var(--s-environment-shadow, var(--s-panel-shadow, var(--act-ring), var(--act-shadow)));
+}
+.activity-group {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+/* The window's two small Riepilogo surfaces. A separate stack per chat, out
+   of the scroller and eight pixels below that pane's own header. */
+.side-chat:has(> .chat-hud) {
+  position: relative;
+}
+.chat-hud {
+  position: absolute;
+  top: 58px;
+  right: 12px;
+  z-index: 8;
+  width: min(300px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.side-chat > .chat-hud {
+  top: 52px;
+}
+.agent-area.is-chat-tab .chat-hud {
+  top: 8px;
+}
+/* Beside a wide summary, above a floating one in a narrow pane. */
+@container (min-width: 700px) {
+  .leaf:has(> .activity-clip .activity-card) > .chat-hud {
+    right: 381px;
+  }
+}
+@container (width < 700px) {
+  .activity-clip:has(~ .chat-hud > .activity-pill) {
+    --hud-space: 44px;
+  }
+  .activity-clip:has(~ .chat-hud > .activity-pill + .activity-pill) {
+    --hud-space: 88px;
+  }
+}
+/* Leave room to reveal even the first line at scrollTop zero and the hidden
+   end of a long user message. Restore the normal clamp with an empty query. */
+.chat-body:has(~ .chat-hud > .chat-find-pill[data-expanded="true"]) > .chat-scroll {
+  padding-top: 52px;
+}
+.chat-body:has(~ .chat-hud > .chat-find-pill[data-expanded="true"]) .user-turn .user-text {
+  max-height: none;
+  mask-image: none;
+}
+.activity-pill {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  max-width: 100%;
+  border-radius: 999px;
+  border: var(--s-environment-border, var(--s-panel-border, 0));
+  background: var(--s-environment-bg, var(--s-panel-bg, var(--act-bg)));
+  box-shadow: var(--s-environment-shadow, var(--s-panel-shadow, var(--act-ring), var(--act-shadow)));
+  color: var(--act-ink);
+  font: 400 14px/20px var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  transition: width 180ms ease, opacity 150ms ease, translate 150ms ease;
+}
+body.glass-menus .activity-pill {
+  background: color-mix(in srgb, var(--act-bg) var(--glass-menus-fill, 84%), transparent);
+  backdrop-filter: blur(var(--glass-menus-blur, 20px)) saturate(130%);
+}
+.activity-pill button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: var(--act-chev);
+}
+.activity-pill button:enabled:hover {
+  background: var(--act-hover);
+  color: var(--act-ink);
+}
+.activity-pill .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.chat-find-pill {
+  width: 220px;
+  padding: 0 5px 0 12px;
+}
+.chat-find-pill[data-expanded="true"] {
+  width: 300px;
+}
+.chat-find-pill > .icon,
+.chat-find-pill input::placeholder,
+.chat-find-results [data-empty="true"] {
+  color: var(--act-quiet);
+}
+.chat-find-pill input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  color: inherit;
+  padding: 0 6px 0 8px;
+  border: 0;
+  outline: 0;
+}
+.chat-find-results {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  transition: opacity 150ms ease;
+}
+.chat-find-results [role="status"] {
+  border-right: 1px solid var(--s-divider-color, var(--act-rule));
+  padding-right: 10px;
+  margin-right: 4px;
+  line-height: 16px;
+}
+.zoom-pill {
+  order: 1;
+  width: 153px;
+  overflow: clip;
+  padding: 0 5px;
+  font-weight: 500;
+}
+.zoom-pill:not(:has(button)) {
+  width: 72px;
+}
+.zoom-pill span {
+  flex: 1;
+  min-width: 56px;
+  text-align: center;
+}
+.zoom-pill button {
+  width: auto;
+  padding: 0 11px;
+  background: var(--act-raised);
+  box-shadow: var(--act-raised-shadow);
+  color: var(--act-ink);
+  font-size: 13px;
+}
+.zoom-pill button:enabled:hover {
+  background: var(--act-raised-hover);
+}
+/* Full-screen tools and settings have no visible chat pane. */
+body > .zoom-pill {
+  position: fixed;
+  top: 58px;
+  right: 12px;
+  z-index: 10000;
+}
+.zoom-pill[data-leaving="true"] {
+  opacity: 0;
+  translate: 0 -3px;
+  pointer-events: none;
+}
+@starting-style {
+  .activity-pill, .chat-find-results {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-pill, .chat-find-results {
+    transition: none;
+  }
+}
+
+::highlight(cadrega-find-match) {
+  background-color: rgb(255 191 48 / 32%);
+}
+::highlight(cadrega-find-active) {
+  background-color: #ffb735;
+  color: #281a04;
+}
+body.synara-light ::highlight(cadrega-find-match) {
+  background-color: rgb(255 192 30 / 40%);
+}
+body.synara-light ::highlight(cadrega-find-active) {
+  background-color: #ffab26;
+  color: #301900;
+}
+.activity-rule {
+  flex: none;
+  margin: 4.5px 9px;
+  border-top: 1px solid var(--s-divider-color, var(--act-rule));
+  box-shadow: var(--s-divider-light, none);
+}
+
+/* Titles: the project, a section. "…" stays; the section's ⌄ shows with the pointer. */
+.activity-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 33px;
+  flex: none;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--act-head);
+  font: inherit;
+  text-align: left;
+}
+.activity-head-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button.activity-head {
+  cursor: pointer;
+}
+.activity-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--act-chev);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.activity-section:hover .activity-chevron,
+.activity-section:focus-visible .activity-chevron {
+  opacity: 1;
+}
+.activity-arrow {
+  width: 8.5px;
+  height: 14px;
+  flex: none;
+  margin-left: 3.5px;
+  color: var(--act-chev);
+}
+.activity-more {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin: 0 -4.5px 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--act-dots);
+  cursor: pointer;
+}
+.activity-more svg {
+  width: 18px;
+  height: 18px;
+}
+.activity-more:hover,
+.activity-more[aria-expanded="true"] {
+  background: var(--act-hover);
+  color: var(--act-ink);
+}
+
+/* Rows: glyph, label, and at the right the numbers or, with the pointer, the stop. */
+.activity-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 33px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--act-ink);
+  transition: background-color 0.12s ease;
+}
+.activity-row.is-action:hover,
+.activity-row.is-action:focus-within {
+  background: var(--act-hover);
+}
+.activity-row-body {
+  display: flex;
+  align-items: center;
+  gap: 8.5px;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0 10px 0 9px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.activity-row-body:disabled {
+  cursor: default;
+}
+button.activity-row-body:not(:disabled) {
+  cursor: pointer;
+}
+.activity-row-body:focus-visible,
+.activity-head:focus-visible,
+.activity-more:focus-visible,
+.activity-stop:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: -1.5px;
+}
+.activity-glyph,
+.activity-card .pr-row .activity-glyph {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.activity-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* What a managed process costs (its memory and CPU); past 4 GB or a CPU high for a minute, a calm
+   amber mark before it. A word only: nothing is stopped for it (docs/shell.md, «Quanto costa»). */
+.activity-usage {
+  flex: none;
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.activity-usage.is-heavy {
+  color: #d9a441;
+}
+.activity-usage.is-heavy::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+body.synara-light .activity-usage.is-heavy {
+  color: #a8721a;
+}
+.activity-row .diff-numbers {
+  flex: none;
+  gap: 5.5px;
+  font-size: inherit;
+  line-height: inherit;
+}
+.activity-row.is-quiet {
+  color: var(--act-head);
+}
+
+.activity-stop {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-right: 4.5px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--act-stop);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.activity-stop::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+.activity-row:hover .activity-stop,
+.activity-row:focus-within .activity-stop {
+  opacity: 1;
+}
+.activity-stop:hover {
+  color: var(--act-ink);
+}
+.activity-row[data-stopping] .activity-label {
+  color: var(--act-head);
+}
+.activity-row[data-stopping] .activity-stop {
+  visibility: hidden;
+}
+
+/* Subagents: the faces in a row, "N in esecuzione", then "N completati" quieter at the right. */
+.activity-agents {
+  gap: 0;
+}
+.activity-avatars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin: 0 3px 0 2px;
+}
+.activity-avatars svg {
+  display: block;
+}
+.activity-label.is-idle {
+  color: var(--act-head);
+}
+.activity-quiet {
+  flex: none;
+  margin-left: 9.5px;
+  color: var(--act-quiet);
+  white-space: nowrap;
+}
+
+/* Media: the latest images in four fixed places, the fourth counting the rest, so
+   the card keeps its height while they arrive (MediaSection.tsx moves them). */
+.activity-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  flex: none;
+  padding: 1px 9px 4.5px;
+}
+.activity-strip button {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #2a2a2a;
+  cursor: zoom-in;
+  box-shadow: var(--s-card-shadow,none);
+}
+.activity-strip button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  pointer-events: none;
+}
+.activity-strip button:hover::after {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+/* Shown, not opened: another Computer's media and widgets in its page here (MediaSection, WidgetSection). */
+.activity-strip button:disabled {
+  cursor: default;
+}
+.activity-strip button:disabled:hover::after {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+body.synara-light .activity-strip button:disabled:hover::after {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07) inset;
+}
+.activity-strip button:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: 1px;
+}
+.activity-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.activity-strip .activity-strip-more {
+  cursor: pointer;
+}
+.activity-strip-more span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fcfcfc;
+  font-size: 15px;
+}
+.activity-row.is-quiet .activity-glyph {
+  color: var(--act-head);
+}
+
+/* The switch in the chat header. */
+.activity-toggle[aria-pressed="true"] {
+  color: #ddd;
+}
+
+body.synara-light .activity-card,
+body.synara-light .activity-pill {
+  --act-bg: #f0f0f0;
+  --act-edge: rgba(0, 0, 0, 0.08);
+  --act-ring: 0 0 0 1px var(--act-edge);
+  --act-ink: #262626;
+  --act-head: rgba(0, 0, 0, 0.55);
+  --act-dots: rgba(0, 0, 0, 0.5);
+  --act-chev: rgba(0, 0, 0, 0.55);
+  --act-rule: rgba(0, 0, 0, 0.07);
+  --act-hover: rgba(0, 0, 0, 0.05);
+  --act-stop: rgba(0, 0, 0, 0.5);
+  --act-quiet: rgba(0, 0, 0, 0.45);
+  --act-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+  --act-well: var(--s-field-bg, rgba(0, 0, 0, 0.04));
+  --act-well-border: var(--s-field-border, 1px solid rgba(0, 0, 0, 0.12));
+  --act-raised: var(--s-button-bg, rgba(0, 0, 0, 0.05));
+  --act-raised-hover: var(--s-button-bg-hover, rgba(0, 0, 0, 0.09));
+  --act-tile: #dcdcdc;
+  --act-tile-edge: rgba(0, 0, 0, 0.07);
+  --act-heavy: #a8721a;
+}
+body.synara-light .activity-card {
+  /* Near black on the light card. */
+  --act-drop: #262626;
+}
+body.synara-light .activity-strip button {
+  background: #dcdcdc;
+}
+body.synara-light .activity-strip button::after {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07) inset;
+}
+body.synara-light .activity-strip button:hover::after {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2) inset;
+}
+body.synara-light .activity-toggle[aria-pressed="true"] {
+  color: #262626;
+}
+
+/* The turn plan (PlanSection.tsx, docs/piano-di-turno.md), while it is docked here: the chat's veiled
+   card (plan-marks.css), on the panel's grid. The head is the other sections' (`Piano · 2 di 5`, 11 px
+   in); the card is as wide as a row, so its marks stand in the rows' 20 px glyph column 9 px in and
+   its text at the rows' 37.5 px, each step a 33 px row (20 px line, 6.5 px above and below), two
+   lines at most, then cut (its whole text in the title). Its «←» at the top right, centred on the
+   first step. At work: the ink, the timeline's shimmer (resting with its run). To do: the head's
+   grey. Done: quiet. The mark takes the row's ink. Its class is `activity-plan-group`, never
+   `activity-plan` (Compatta's details list, runtime.css). */
+.activity-plan-card {
+  margin: 0;
+  padding: 0 34px 0 0;
+}
+.activity-plan-steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-plan-steps li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8.5px;
+  margin: 0;
+  /* The rows' 9 px to the glyph, less the card's 1 px edge. */
+  padding: 6.5px 0 6.5px 8px;
+  color: var(--act-head);
+}
+.activity-plan-steps li[data-state="in_progress"] {
+  color: var(--act-ink);
+}
+.activity-plan-steps li[data-state="completed"] {
+  color: var(--act-quiet);
+}
+/* 16 px in the rows' 20 px glyph column, centred on the first line. */
+.activity-plan-steps .activity-plan-mark {
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+}
+.activity-plan-group .plan-dock {
+  top: 3.5px;
+  right: 3.5px;
+  color: var(--act-head);
+}
+.activity-plan-group .plan-dock:hover {
+  color: var(--act-ink);
+}
+.activity-plan-text {
+  display: -webkit-box;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* The timeline's working shimmer (work-log.css `.work-shimmer`), in the card's ink: the same sweep
+   and pace, its keyframes repeated here because a surface page may load this sheet alone. */
+.activity-plan-text.is-moving {
+  background-image: linear-gradient(90deg, var(--act-ink) 0%, var(--act-ink) 35%, var(--act-quiet) 50%, var(--act-ink) 65%, var(--act-ink) 100%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: cadrega-timeline-text-shimmer 2.1s linear infinite;
+}
+@keyframes cadrega-timeline-text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-plan-text.is-moving {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .activity-plan-group.is-leaving {
+    animation: none;
+  }
+}
+.activity-plan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Its run ended regularly, whatever is still pending: the group leaves quietly (PlanSection.tsx `LEAVE_MS`). */
+.activity-plan-group.is-leaving {
+  pointer-events: none;
+  animation: activity-plan-leave 240ms ease forwards;
+}
+@keyframes activity-plan-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Delivery 3, the chat's servers (ServersSection.tsx): a row per server, its ports as data, each
+   with «Apri»; who started it and since when on a second line. */
+.activity-row.activity-server {
+  height: auto;
+  min-height: 33px;
+  padding: 5px 6px 5px 10px;
+  gap: 10px;
+  align-items: flex-start;
+}
+.activity-server-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.activity-server-meta,
+.activity-server-said {
+  font-size: 11.5px;
+  color: var(--act-quiet, #8a8a8a);
+  overflow-wrap: anywhere;
+}
+.activity-server-said {
+  color: #c9a25f;
+}
+.activity-server-ports {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 55%;
+}
+.activity-server-port {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.activity-server-port:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.activity-server-address {
+  font-variant-numeric: tabular-nums;
+}
+.activity-server-open {
+  font-weight: 600;
+}
+body.synara-light .activity-server-port {
+  background: rgba(0, 0, 0, 0.05);
+}
+body.synara-light .activity-server-port:hover {
+  background: rgba(0, 0, 0, 0.09);
+}
+
+/* Delivery 4 — Delegated jobs in Riepilogo & Job origin header */
+.activity-assignments > summary { cursor: pointer; list-style: none; }
+.activity-assignments > summary .icon { width: 14px; height: 14px; }
+.activity-assignments[open] > summary .icon { transform: rotate(90deg); }
+.activity-delegations {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.activity-delegations-head,
+.activity-delegations-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 2px 10px;
+}
+.activity-delegations-subhead {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--act-quiet, #8a8a8a);
+}
+.activity-delegations-stopall-wrap {
+  display: inline-flex;
+}
+.activity-row.activity-delegation {
+  height: auto;
+  min-height: 36px;
+  padding: 6px 6px 6px 10px;
+  gap: 8px;
+  align-items: flex-start;
+}
+.activity-delegation-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.activity-delegation-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.activity-delegation-title {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.activity-delegation-phase {
+  font-size: 11.5px;
+  color: var(--act-quiet, #8a8a8a);
+}
+.activity-delegation[data-delegation-tone="waiting"] .activity-delegation-phase,
+.activity-delegation[data-delegation-tone="unreachable"] .activity-delegation-phase {
+  color: #c9a25f;
+}
+.activity-delegation[data-delegation-tone="failed"] .activity-delegation-phase {
+  color: #e06c75;
+}
+.activity-delegation-job,
+.activity-delegation-meta,
+.activity-delegation-usage,
+.activity-delegation-said,
+.activity-delegation-notice {
+  font-size: 11.5px;
+  color: var(--act-quiet, #8a8a8a);
+  overflow-wrap: anywhere;
+}
+.activity-delegation-said,
+.activity-delegation-notice {
+  color: #c9a25f;
+}
+.activity-delegation-notice {
+  padding: 3px 10px;
+}
+.activity-delegation-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.activity-delegation-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.activity-delegation-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.13);
+}
+.activity-delegation-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.activity-delegation-wait {
+  font-size: 11px;
+  color: var(--act-quiet, #8a8a8a);
+}
+body.synara-light .activity-delegation-btn {
+  background: rgba(0, 0, 0, 0.05);
+}
+body.synara-light .activity-delegation-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.09);
+}
+.job-origin-bar {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: var(--muted, #8a8a8a);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  user-select: text;
+}
+body.synara-light .job-origin-bar {
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+.job-origin-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── «Raffinata» (w8-riepilogo-spec §5.4; apps/shell/src/panel/activity/card.rs) ─────────────────
+   The native card's parts in the web card: one grid (glyphs in the 20 px column, labels at the rows'
+   inset, what stands at a row's right ending on the same edge and giving way, in the same place, to
+   the row's action), four bodies (15/20 rows and titles, 13/18 at the right and inside «Obiettivo»
+   and the branch menu, figures in tabular columns), glyphs quieter than words until the pointer is
+   on their row. Motion only on opacity and transform; nothing here lays out the chat around it. */
+
+/* A row's glyph: the head's grey at rest, the ink with the pointer on its row. */
+.activity-card .activity-row-body > svg.activity-glyph:not(.pr-glyph) {
+  color: var(--act-head);
+  transition: color 0.12s ease;
+}
+.activity-card .activity-row.is-action:hover > .activity-row-body > svg.activity-glyph:not(.pr-glyph),
+.activity-card .activity-row.is-action:focus-within > .activity-row-body > svg.activity-glyph:not(.pr-glyph),
+.activity-card .activity-row[data-open] > .activity-row-body > svg.activity-glyph:not(.pr-glyph) {
+  color: var(--act-ink);
+}
+.activity-card .activity-row.is-quiet {
+  color: var(--act-quiet);
+}
+
+/* The project's title. */
+.act-project {
+  padding-right: 6.5px;
+  color: var(--act-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.activity-more svg {
+  display: block;
+}
+
+/* What stands at a row's right: the smaller body, figures in columns. */
+.act-meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.act-diff {
+  display: inline-flex;
+  gap: 5px;
+}
+.act-diff-added {
+  color: var(--act-added);
+}
+.act-diff-deleted {
+  color: var(--act-deleted);
+}
+.act-clean,
+.act-sync {
+  color: var(--act-quiet);
+}
+.act-branch-row[data-open] {
+  background: var(--act-hover);
+}
+
+/* The branch menu, pressed into the card (the field family: Fumé's well). */
+.act-branch-menu {
+  flex: none;
+  margin: 2px 3.5px 6px;
+  padding: 4px 0;
+  border: var(--act-well-border);
+  border-radius: var(--s-field-radius, 10px);
+  background: var(--act-well);
+  box-shadow: var(--act-well-shadow);
+  font-size: 13px;
+  line-height: 18px;
+}
+.act-branch-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 5px;
+  cursor: text;
+}
+.act-menu-glyph {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0 3px;
+}
+.act-menu-glyph.is-quiet {
+  color: var(--act-quiet);
+}
+.act-branch-input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--act-ink);
+  caret-color: var(--act-ink);
+  font: inherit;
+}
+.act-branch-input::placeholder {
+  color: var(--act-quiet);
+}
+.act-groove {
+  height: 1px;
+  margin: 3px 8px 4px;
+  background: var(--s-divider-color, var(--act-rule));
+  box-shadow: var(--s-divider-light, none);
+}
+.act-branch-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 6px);
+  height: 28px;
+  margin: 0 3px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--act-head);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.act-branch-entry[data-current] {
+  color: var(--act-ink);
+}
+.act-branch-entry[aria-selected="true"],
+.act-branch-entry:hover {
+  background: var(--act-hover);
+}
+.act-branch-entry:disabled {
+  cursor: default;
+}
+.act-branch-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.act-menu-said {
+  display: -webkit-box;
+  min-height: 28px;
+  margin: 0 3px;
+  padding: 5px 2px 5px 30px;
+  overflow: hidden;
+  color: var(--act-quiet);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.act-menu-said.is-failed {
+  color: var(--act-failed);
+}
+
+/* A section's block: its grip out of the layout before its title, shown with the pointer on the
+   block or the keyboard on the grip; dragged, lifted on the raised ground with a ring. */
+.act-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+.act-block-body {
+  display: flex;
+  flex-direction: column;
+}
+.act-grip {
+  position: absolute;
+  top: 19.5px;
+  left: -3.65px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--act-quiet);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease;
+  touch-action: none;
+}
+.act-grip-glyph {
+  width: 14px;
+  height: 14px;
+}
+.act-block:hover > .act-grip,
+.act-grip:focus-visible,
+.act-block[data-dragging] > .act-grip {
+  opacity: 1;
+}
+.act-block:has(.act-title:hover) > .act-grip,
+.act-grip:hover,
+.act-grip:focus-visible {
+  color: var(--act-head);
+}
+.activity-card[data-dragging] .act-block:not([data-dragging]) > .act-grip {
+  opacity: 0;
+}
+.act-grip:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: 1px;
+}
+.activity-card[data-dragging],
+.activity-card[data-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+/* The dragged band: square between other blocks, round only where it meets the card's edge —
+   its top corners first in the card, its bottom corners last (activity/prefs.ts `bandCorners`,
+   set on the element). */
+.act-block[data-dragging] {
+  z-index: 1;
+  border-radius: 0;
+  background: var(--act-raised);
+}
+.act-block[data-dragging][data-band="middle"] {
+  border-radius: 0;
+}
+.act-band-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid color-mix(in srgb, var(--act-drop) 50%, transparent);
+  pointer-events: none;
+}
+/* Where it would drop: a crisp line in the card's ink with its glow and a dot at its start. */
+.act-drop {
+  position: absolute;
+  left: 8.5px;
+  right: 8.5px;
+  z-index: 3;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--act-drop);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--act-drop) 25%, transparent);
+  pointer-events: none;
+  animation: act-drop-in 90ms ease-out;
+}
+.act-drop[data-drop="top"] {
+  top: 4.5px;
+}
+.act-drop[data-drop="bottom"] {
+  bottom: -1px;
+}
+.act-drop::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--act-drop);
+}
+@keyframes act-drop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A section's title: its label, « · count» quieter, the card's one chevron right after it (with
+   the pointer while open, always and turned while folded), its own button at the right. */
+.act-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 33px;
+  flex: none;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--act-head);
+}
+.act-title-main {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.act-title-main {
+  cursor: pointer;
+}
+.act-block button.act-title-main {
+  cursor: grab;
+}
+.act-title-main:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: -1.5px;
+}
+.activity-count {
+  flex: none;
+  margin-left: 5px;
+  color: var(--act-quiet);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.activity-chev {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-left: 6px;
+  color: var(--act-chev);
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.12s ease, transform 0.16s ease;
+}
+.act-title:hover .activity-chev,
+.act-title-main:focus-visible .activity-chev {
+  opacity: 1;
+}
+.act-title[data-folded] .activity-chev {
+  opacity: 0.6;
+  transform: rotate(-90deg);
+}
+.act-title[data-folded]:hover .activity-chev {
+  opacity: 1;
+}
+.act-title-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+.act-title-button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: -5px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--act-dots);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+.act-title:hover .act-title-button,
+.act-title-button:focus-visible,
+.act-title-button[data-on] {
+  opacity: 1;
+}
+.act-title-button:hover,
+.act-title-button[data-on] {
+  background: var(--act-hover);
+  color: var(--act-ink);
+}
+.act-title-button:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: -1.5px;
+}
+.act-title-glyph {
+  width: 16px;
+  height: 16px;
+}
+.act-title-glyph.is-small {
+  width: 14px;
+  height: 14px;
+}
+
+/* «Piano» calm on the card, as the native card's lines: the chat's veil is not drawn here, and its
+   «←» stands at the right of the title, with the title's pointer. */
+.activity-card .activity-plan-card.plan-veil {
+  border-color: transparent;
+}
+.activity-card .activity-plan-card.plan-veil::before,
+.activity-card .activity-plan-card.plan-veil::after {
+  display: none;
+}
+.activity-card .activity-plan-group > .activity-plan-card > .plan-dock {
+  top: -28.5px;
+}
+
+/* «Obiettivo»: lines as the plan's, one line each, marks in the glyph column. */
+.act-lines {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.act-line {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  color: var(--act-head);
+}
+.act-line[data-state="running"] {
+  color: var(--act-ink);
+}
+.act-line[data-state="completed"] {
+  color: var(--act-quiet);
+}
+.act-line[data-state="failed"] {
+  color: var(--act-failed);
+}
+.act-line-body {
+  display: flex;
+  align-items: center;
+  gap: 8.5px;
+  width: 100%;
+  height: 33px;
+  padding: 0 10px 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.act-line-body {
+  cursor: pointer;
+}
+button.act-line-body:hover,
+button.act-line-body:focus-visible {
+  background: var(--act-hover);
+}
+button.act-line-body:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: -1.5px;
+}
+.act-line-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 2px;
+}
+.act-line-chev {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--act-chev);
+  opacity: 0;
+  transform: rotate(-90deg);
+  transition: opacity 0.12s ease, transform 0.16s ease;
+}
+.act-line-body:hover .act-line-chev,
+.act-line-body:focus-visible .act-line-chev,
+.act-line[data-open] .act-line-chev {
+  opacity: 1;
+}
+.act-line[data-open] .act-line-chev {
+  transform: none;
+}
+.act-line-note,
+.act-work-decisions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 11px 6px 37.5px;
+  color: var(--act-quiet);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.act-work-decisions {
+  padding-bottom: 8px;
+}
+.act-work-decisions-head {
+  margin-bottom: 2px;
+  color: var(--act-head);
+}
+.act-work-decision {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.act-line-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.act-line-link:hover,
+.act-line-link:focus-visible {
+  color: var(--act-ink);
+}
+.act-work-goal {
+  padding: 0 11px 4px;
+  color: var(--act-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+/* A stop: 24 square, a square of 10 rounded 2.5, quiet brightening to the ink. It stands where what
+   the row says at its right was, in the same place, with the pointer or the keyboard on the row. */
+.act-stop {
+  position: absolute;
+  top: 4.5px;
+  right: 4.5px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--act-stop);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease;
+}
+.act-stop::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: currentColor;
+}
+.act-stop:hover {
+  color: var(--act-ink);
+}
+.act-stop:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: -1.5px;
+}
+.act-stop:disabled {
+  visibility: hidden;
+}
+.activity-row:hover > .act-stop,
+.activity-row:focus-within > .act-stop {
+  opacity: 1;
+}
+.act-chip,
+.act-usage,
+.act-pr-alarm {
+  transition: opacity 0.12s ease;
+}
+.activity-row:has(> .act-stop):hover .act-chip,
+.activity-row:has(> .act-stop):focus-within .act-chip,
+.activity-row:has(> .act-stop):hover .act-usage,
+.activity-row:has(> .act-stop):focus-within .act-usage {
+  opacity: 0;
+}
+
+/* «Server»: one line, its globe, its title, the port standing on the card (the button family). */
+.act-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: var(--act-raised);
+  box-shadow: var(--act-raised-shadow);
+  color: var(--act-head);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.act-server:hover .act-chip {
+  color: var(--act-ink);
+}
+.act-server[data-said] .activity-label {
+  color: var(--act-said);
+}
+.act-server[data-stopping] .activity-label,
+.act-process[data-stopping] .activity-label {
+  color: var(--act-head);
+}
+
+/* «Processi in background»: no dot, what it costs at the right, amber past its bounds. */
+.act-usage {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.act-usage.is-heavy {
+  color: var(--act-heavy);
+}
+
+/* A pull request's alarm at the right («conflitti», «check falliti»), giving way to its «⋯». */
+.act-pr-alarm {
+  flex: none;
+  margin-left: auto;
+  color: var(--act-failed);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pr-row:hover .act-pr-alarm,
+.pr-row:focus-within .act-pr-alarm,
+.pr-row[data-open] .act-pr-alarm {
+  opacity: 0;
+}
+
+/* «Orchestra»: a row per started chat, its mark in its account's colour, no pill at rest. */
+.act-started-mark {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+}
+.act-started-mark .orchestra-mark,
+.act-started-mark .provider-mark {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.act-started[data-done] .act-started-mark {
+  opacity: 0.45;
+}
+.act-started[data-breathing] .act-started-mark {
+  animation: act-beat 1.6s ease-in-out infinite;
+}
+.act-started[data-tone="failed"] .activity-label {
+  color: var(--act-failed);
+}
+.act-started[data-tone="done"] .activity-label {
+  color: var(--act-quiet);
+}
+.act-started[data-tone="asks"] .activity-label {
+  color: var(--act-said);
+}
+@keyframes act-beat {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* «Subagenti»: their marks in a row from the glyph column, 4 apart. */
+.act-faces {
+  gap: 4px;
+  margin: 0 8.5px 0 2px;
+}
+.act-face {
+  display: inline-flex;
+}
+.act-face:not([data-live]) {
+  opacity: 0.45;
+}
+
+/* The fork: the timeline's fork glyph. */
+.act-fork-row .activity-row-body:disabled {
+  cursor: default;
+}
+
+/* «Artefatti»: four places from the glyph column to the right edge, 6 apart, 4:3; the fourth counts
+   the rest; a widget a small poster on the raised ground. */
+.act-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  flex: none;
+  padding: 1px 9px 6px;
+}
+.act-tile {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--act-tile);
+  cursor: pointer;
+}
+.act-tile.is-empty {
+  background: none;
+}
+.act-tile:not(.is-empty)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px var(--act-tile-edge) inset;
+  pointer-events: none;
+  transition: box-shadow 0.12s ease;
+}
+.act-tile:not(.is-empty):hover::after {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--act-ink) 14%, transparent) inset;
+}
+.act-tile:disabled {
+  cursor: default;
+}
+.act-tile:focus-visible {
+  outline: 1.5px solid var(--act-chev);
+  outline-offset: 1px;
+}
+.act-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.act-tile-more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fcfcfc;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.act-poster {
+  position: absolute;
+  inset: 0;
+  background: var(--act-raised);
+}
+.act-poster-line {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--act-ink) 20%, transparent);
+}
+.act-poster-line.is-mid {
+  top: 15px;
+  right: auto;
+  width: 52%;
+  height: 2px;
+  background: color-mix(in srgb, var(--act-ink) 10%, transparent);
+}
+.act-poster-line.is-short {
+  top: 20px;
+  right: auto;
+  width: 36%;
+  height: 2px;
+  background: color-mix(in srgb, var(--act-ink) 10%, transparent);
+}
+.act-poster-bars {
+  position: absolute;
+  top: 15px;
+  right: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.act-poster-bars i {
+  width: 4px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--accent, #7ab0ff) 60%, transparent);
+}
+
+/* An installed app's rows: 28 tall, labels at the rows' inset, details at the right. */
+.act-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  flex: none;
+  padding: 0 10px 0 37.5px;
+  border-radius: 8px;
+  color: var(--act-ink);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+}
+.act-sub.is-quiet {
+  color: var(--act-quiet);
+}
+.act-sub.is-link:hover {
+  background: var(--act-hover);
+}
+.act-sub.is-link:hover .act-sub-label {
+  text-decoration: underline;
+}
+.act-sub-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.act-sub-detail {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--act-quiet);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.act-sub-detail.is-warn {
+  color: var(--act-heavy);
+}
+
+/* «Personalizza sezioni»: the check in its own column. */
+.act-menu-check {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  place-items: center;
+}
+.act-menu-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-started[data-breathing] .act-started-mark,
+  .act-drop {
+    animation: none;
+  }
+  .activity-chev,
+  .act-line-chev,
+  .act-grip,
+  .act-stop,
+  .act-title-button {
+    transition: none;
+  }
+}

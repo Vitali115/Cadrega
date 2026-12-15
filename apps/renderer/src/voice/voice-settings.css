@@ -1,0 +1,308 @@
+/* Settings › Voce (VoiceSettings.tsx, DictationSettings.tsx), in the modal: no hero, no orb. The
+   head's compact state (who talks now, «Ascolta»), the one selector of engine and voice, the
+   rows' own pieces, the dictation's example, the Pill drawn before its row, and the two
+   sub-modals (the personality, a shortcut being pressed). The orb stays where a call draws it
+   (voice.css); this sheet comes with Settings, never with the first page. */
+
+/* ── The head: who talks now, on the title's line ────────────────────────────────────────── */
+.st-vo-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 4px 0 2px;
+  color: var(--st-soft);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.st-vo-now b {
+  color: var(--st-text);
+  font-weight: 500;
+}
+.st-vo-sep {
+  color: var(--st-faint);
+}
+/* Five bars: at rest the shape of a voice, and while «Ascolta» is on they move as it speaks
+   (VoiceSettings.tsx writes each bar's `--s`, 30 times a second at most). */
+.st-vo-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+  margin-right: 4px;
+}
+.st-vo-wave i {
+  display: block;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: rgba(var(--hero-ink-rgb), 0.5);
+  transform: scaleY(var(--s, 0.4));
+  transition: background-color 0.3s;
+}
+.st-vo-wave i:nth-child(1),
+.st-vo-wave i:nth-child(5) {
+  --s: 0.3;
+}
+.st-vo-wave i:nth-child(2),
+.st-vo-wave i:nth-child(4) {
+  --s: 0.56;
+}
+.st-vo-wave i:nth-child(3) {
+  --s: 0.82;
+}
+.st-vo-now.is-talking .st-vo-wave i {
+  background: var(--st-accent);
+}
+.st-vo-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: 1px;
+  border-radius: 50%;
+  background: var(--st-faint);
+}
+.st-vo-dot.is-on {
+  background: var(--st-ok);
+}
+.st-vo-dot.is-off {
+  background: var(--st-danger);
+}
+.st-button.st-vo-listen {
+  height: 30px;
+  gap: 6px;
+  padding: 0 10px 0 8px;
+}
+.st-button.st-vo-listen[aria-pressed="true"] {
+  color: var(--st-text);
+}
+.st .st-button.st-vo-listen .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── The voice's selector: the engine's mark, the voice's name, a line on its character ──── */
+.st-vo-pick {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 14px;
+  align-items: center;
+  column-gap: 10px;
+  width: 232px;
+  height: 46px;
+  padding: 0 10px 0 12px;
+  border: var(--m-well-border);
+  border-radius: 12px;
+  background: var(--m-well);
+  box-shadow: var(--m-well-shadow);
+  color: var(--st-text);
+  text-align: left;
+  transition: background-color 0.12s;
+}
+.st-vo-pick:hover,
+.st-vo-pick[aria-expanded="true"] {
+  background: var(--st-hover);
+}
+.st-vo-pick .provider-mark {
+  width: 16px;
+  height: 16px;
+}
+.st-vo-pick-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.st-vo-pick-name,
+.st-vo-pick-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-vo-pick-name {
+  font-size: 14.5px;
+  line-height: 19px;
+  font-weight: 500;
+}
+.st-vo-pick-words {
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 16px;
+}
+.st .st-vo-pick > .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--st-faint);
+}
+/* Its menu: every engine's voices in one list, as tall as nine of them and a heading or two. */
+.cx-menu.st-vo-menu {
+  max-height: min(424px, calc(100vh - 12px)) !important;
+}
+.cx-menu.st-vo-menu .cx-item-value {
+  max-width: none;
+}
+
+/* ── The rows' own pieces ────────────────────────────────────────────────────────────────── */
+/* The page's selects are one width, the selector's: their left edges line up. */
+.st-vo-row .st-row-control > .st-select {
+  width: 232px;
+}
+/* Two lines at most, of even length: no word alone on the last. */
+.st-vo-row .st-row-description {
+  text-wrap: balance;
+}
+.st-vo-warn {
+  color: var(--st-warn);
+}
+/* The personality as it is kept, under its row: a few lines of it, as a quotation. */
+.st-vo-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  padding: 1px 0 1px 12px;
+  border-left: 2px solid var(--st-line-strong);
+  color: var(--st-soft);
+  font-size: 13.5px;
+  line-height: 19px;
+  quotes: "«" "»";
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* ── Dettatura: the sentence as it was said, what the level deletes crossed out ──────────── */
+.st-vo-said {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--st-fill);
+  color: var(--st-soft);
+  font-size: 13.5px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.st-vo-said small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--st-faint);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.st-vo-said del {
+  color: var(--st-faint);
+  text-decoration-color: color-mix(in srgb, var(--st-danger) 65%, transparent);
+  text-decoration-thickness: 1.5px;
+}
+
+/* ── The Pill as it is, before its row: its two buttons, new chat and voice chat ─────────── */
+.st-vo-pill .st-row-leading {
+  margin-right: -2px;
+}
+.st-vo-pill .voice-pill-art {
+  height: 28px;
+  padding: 0 3px;
+  border: 1px solid var(--st-line-strong);
+  border-radius: 14px;
+  background: var(--m-sheet-solid);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.45);
+  color: var(--st-soft);
+}
+.st-vo-pill .voice-pill-art span {
+  width: 24px;
+  height: 26px;
+}
+.st .st-vo-pill .voice-pill-art .icon {
+  width: 14px;
+  height: 14px;
+}
+.st-vo-pill .voice-pill-art i {
+  height: 14px;
+}
+/* Off: where it would be, in outline. */
+.st-vo-pill .voice-pill-art.is-off {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+/* ── The sub-modals ──────────────────────────────────────────────────────────────────────── */
+.st-dialog.st-vo-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+.st-textarea.st-vo-personality {
+  min-height: 168px;
+}
+.st-vo-count {
+  margin-top: 6px;
+  color: var(--st-faint);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* The shortcut being pressed: its keys, large, in a well. */
+.st-vo-rec {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  border: var(--m-well-border);
+  border-radius: 14px;
+  background: var(--m-well);
+  box-shadow: var(--m-well-shadow);
+  outline: none;
+  transition: box-shadow 0.2s;
+}
+.st-vo-rec:focus-visible,
+.st-vo-rec:focus {
+  outline: none;
+  box-shadow:
+    var(--m-well-shadow),
+    0 0 0 2px color-mix(in srgb, var(--st-accent) 55%, transparent);
+}
+.st-vo-rec .st-keys {
+  gap: 6px;
+}
+.st-vo-rec .st-keys kbd {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--m-raised);
+  box-shadow: var(--m-raised-shadow);
+  color: var(--st-text);
+  font-size: 17px;
+}
+.st-vo-rec.is-held .st-keys kbd {
+  color: var(--st-muted);
+}
+.st-vo-rec-none {
+  color: var(--st-faint);
+  font-size: 14px;
+}
+.st-vo-rec-hint {
+  margin: 10px 2px 18px;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+.st-vo-rec-hint.is-warn {
+  color: var(--st-warn);
+}
+/* The way back sits apart from «Annulla» and «Salva». */
+.st-dialog-actions .st-vo-fallback {
+  margin-right: auto;
+}
+
+/* A narrower sheet: the selector and the selects a step narrower, together. */
+@container st-modal (max-width: 820px) {
+  .st-vo-pick,
+  .st-vo-row .st-row-control > .st-select {
+    width: 212px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-vo-wave i,
+  .st-vo-pick,
+  .st-vo-rec {
+    transition: none;
+  }
+}

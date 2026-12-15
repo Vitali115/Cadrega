@@ -1,0 +1,990 @@
+/* Settings › Aspetto: its banner (the app's window in small, on a neutral desktop), the colour
+   fields, the font and preset glyphs, the choices drawn as they look. Shared with the pages that
+   still open with a scene of their own (`.st-hero`, the lines under it, the folds). */
+
+/* ── A page's scene: one preview to click, the general choices under it ─── */
+.st-hero + .st-group {
+  margin-top: 46px;
+}
+.st-hero {
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.st-preview {
+  position: relative;
+  height: 300px;
+  border-bottom: 1px solid var(--st-line);
+  overflow: hidden;
+}
+/* ── The bar floating over the preview: what the picked part is ──────────── */
+.st-partbar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--st-bg) 74%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    0 0 0 1px var(--st-line-strong),
+    0 12px 32px rgb(0 0 0 / 32%);
+  color: var(--st-text);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.st-partbar-name {
+  font-weight: 500;
+}
+.st-partbar-rule {
+  width: 1px;
+  height: 18px;
+  background: var(--st-line-strong);
+}
+.st-partbar-label,
+.st-partbar-note {
+  color: var(--st-muted);
+}
+.st-partbar-slider {
+  width: 190px;
+  transition: opacity 0.15s;
+}
+.st-partbar-slider .st-slider {
+  gap: 10px;
+}
+.st-partbar-slider .st-slider output {
+  width: 38px;
+  font-size: 13.5px;
+}
+
+/* ── The general choices: label and control, as macOS lays them ──────────── */
+.st-hero-lines {
+  padding: 4px 0;
+}
+.st-hero-line {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  min-height: 64px;
+  padding: 12px 20px;
+}
+.st-hero-line + .st-hero-line {
+  border-top: 1px solid var(--st-line);
+}
+.st-hero-label {
+  color: var(--st-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+.st-hero-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.st-hero-line.is-found {
+  animation: st-found 0.9s ease-out;
+}
+
+/* Accent: macOS's dots; the picked one carries a white centre. */
+.st-accents {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st-accent {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0 !important;
+  border-radius: 50%;
+  background: var(--dot) !important;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 16%);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.st-accent:hover {
+  transform: scale(1.08);
+}
+.st-accent:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+.st-accent[aria-checked="true"]::after,
+.st-accent.is-custom.is-on::after {
+  content: "";
+  position: absolute;
+  inset: 7.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 2px rgb(0 0 0 / 30%);
+}
+/* The theme's own accent: set apart by a ring of the page around it. */
+.st-accent.is-theme {
+  margin-right: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 16%),
+    0 0 0 2px var(--st-bg),
+    0 0 0 3px var(--st-line-strong);
+}
+.st-accent.is-custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.st-accent-name {
+  margin-left: 6px;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+
+/* Font: two specimens. */
+.st-fonts {
+  display: flex;
+  gap: 14px;
+}
+.st-font {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0 !important;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.st-font[aria-checked="true"] {
+  color: var(--st-text);
+}
+.st-font-specimen {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 48px;
+  border-radius: 11px;
+  background: var(--st-fill);
+  box-shadow: 0 0 0 1px var(--st-line);
+  color: var(--st-text);
+  font-size: 22px;
+  font-weight: 500;
+  transition: box-shadow 0.12s;
+}
+.st-font:hover .st-font-specimen {
+  box-shadow: 0 0 0 1px var(--st-line-strong);
+}
+.st-font[aria-checked="true"] .st-font-specimen {
+  box-shadow: 0 0 0 2px var(--st-accent);
+}
+.st-font.is-inter .st-font-specimen {
+  font-family: var(--font-inter);
+  letter-spacing: -0.011em;
+}
+.st-font.is-system .st-font-specimen {
+  font-family: var(--font-system);
+  letter-spacing: normal;
+}
+
+/* ── Advanced: every colour and blur, folded ─────────────────────────────── */
+.st-advanced {
+  margin-top: 46px;
+}
+.st-advanced-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 18px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 18px;
+  color: var(--st-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.12s;
+}
+.st-advanced-toggle:hover {
+  background: var(--st-hover) !important;
+}
+.st-advanced-hint {
+  flex: 1;
+  color: var(--st-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.st .st-advanced-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--st-faint);
+  transition: rotate 0.2s;
+}
+.st-advanced.is-open .st-advanced-chevron {
+  rotate: 180deg;
+}
+.st-advanced-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+.st-advanced.is-open .st-advanced-fold {
+  grid-template-rows: 1fr;
+}
+.st-advanced-body {
+  min-height: 0;
+  overflow: hidden;
+}
+.st-advanced-body > :first-child {
+  margin-top: 34px;
+}
+.st-advanced-body > * + * {
+  margin-top: 46px;
+}
+
+/* ── Colour fields: the swatch opens the Mac's colour panel ───────────────── */
+.st-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-color-swatch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  cursor: pointer;
+}
+.st-color-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.st-color-swatch:focus-within {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+.st-color-hex {
+  width: 86px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--st-line);
+  border-radius: 11px;
+  background: var(--st-select);
+  color: var(--st-text);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-transform: lowercase;
+  outline: none;
+}
+.st-color-hex:focus {
+  border-color: var(--st-accent);
+}
+
+/* ── Glyphs in the selects ────────────────────────────────────────────────── */
+/* A preset: its surface, with the accent and ink as two dots on it. */
+.st-preset-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 50%, var(--a) 0 2.6px, transparent 3px),
+    radial-gradient(circle at 68% 50%, var(--i) 0 2.6px, transparent 3px),
+    var(--s);
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 35%);
+}
+
+/* ── Chats and canvas: each choice drawn as it looks ────────────────────── */
+.st-choices-row {
+  padding: 16px;
+}
+.st-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.st-choices.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.st-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+  outline: none;
+}
+.st-choice-art {
+  position: relative;
+  height: 212px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--pv-bg);
+  box-shadow: 0 0 0 1px var(--st-line);
+  transition: box-shadow 0.12s;
+}
+.st-choices.is-two .st-choice-art {
+  height: 118px;
+}
+.st-choice:hover .st-choice-art {
+  box-shadow: 0 0 0 1px var(--st-line-strong);
+}
+.st-choice[aria-checked="true"] .st-choice-art {
+  box-shadow: 0 0 0 2px var(--st-accent);
+}
+.st-choice:focus-visible .st-choice-art {
+  box-shadow:
+    0 0 0 2px var(--st-accent),
+    0 0 0 4px var(--st-line-strong);
+}
+.st-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+}
+.st-choice-label {
+  color: var(--st-muted);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.st-choice[aria-checked="true"] .st-choice-label {
+  color: var(--st-text);
+}
+.st-choice-hint {
+  color: var(--st-faint);
+  font-size: 13px;
+  line-height: 17px;
+}
+.st-toolbar-art {
+  height: 100%;
+}
+
+/* One turn, drawn small: the bubble, the work as the view shows it, the answer.
+   Measures follow the real transcript at about half its size. */
+.st-tr {
+  height: 100%;
+  padding: 13px 14px;
+  color: var(--pv-text);
+  font-size: 9px;
+  line-height: 1.45;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 98%);
+}
+.st-tr p {
+  margin: 0;
+}
+.st-tr-bubble {
+  width: max-content;
+  max-width: 82%;
+  margin: 0 0 12px auto;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: var(--pv-raised);
+}
+.st-tr-worked {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--pv-line);
+  color: var(--pv-muted);
+}
+.st .st-tr-chevron {
+  width: 8px;
+  height: 8px;
+  color: var(--pv-muted);
+}
+.st .st-tr-chevron.is-closed {
+  rotate: -90deg;
+}
+.st-tr-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 6px 0;
+  color: var(--pv-muted);
+  white-space: nowrap;
+}
+.st-tr-verb {
+  color: var(--pv-text);
+}
+.st-tr-glyph {
+  display: inline-flex;
+  margin-right: 2px;
+  color: var(--pv-muted);
+}
+.st-tr-thought {
+  color: var(--pv-muted);
+}
+.st-tr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 8px;
+  padding: 5px;
+  border: 1px solid var(--pv-line);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--pv-raised) 55%, transparent);
+}
+.st-tr-label,
+.st-tr-path {
+  padding: 0 2px;
+  color: var(--pv-muted);
+  font-size: 8px;
+}
+.st-tr-path,
+.st-tr-cmd,
+.st-tr-out,
+.st-tr-diff {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0;
+}
+.st-tr-cmd {
+  display: block;
+  padding: 3px 6px;
+  border: 1px solid var(--pv-line);
+  border-radius: 5px;
+  background: var(--pv-bg);
+  color: var(--pv-text);
+}
+.st-tr-cmd span {
+  color: var(--pv-muted);
+}
+.st-tr-out {
+  padding: 0 3px;
+  color: var(--pv-text);
+}
+.st-tr-diff {
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  overflow: hidden;
+  line-height: 1.6;
+}
+.st-tr-diff span {
+  display: block;
+  padding: 0 6px;
+  white-space: pre;
+}
+.st-tr-diff .is-del {
+  background: var(--pv-del);
+}
+.st-tr-diff .is-add {
+  background: var(--pv-add);
+}
+.st-tr-diff .is-del::first-letter {
+  color: var(--pv-del-ink);
+}
+.st-tr-diff .is-add::first-letter {
+  color: var(--pv-add-ink);
+}
+.st-tr-title {
+  margin-top: 10px !important;
+  font-size: 11px;
+  font-weight: 600;
+}
+.st-tr-title + .st-tr-answer {
+  margin-top: 3px !important;
+}
+.st-tr-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--pv-muted);
+  font-size: 8.5px;
+}
+.st .st-tr-foot .icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* ── Aspetto's banner (AppearanceSettings.tsx) ─────────────────────────────
+   A neutral desktop the whole card wide and, rising from its lower edge, the app's window in
+   small: the preview of «Tema» and «Interfaccia» (its four parts pick what the dock's bar sets)
+   or, on «Stile», the app's real pieces under the style in use (StylePreview.tsx). The name at
+   the top left in the desktop's own ink, the look in glass at the top right, the bar in the dock. */
+.st-ap-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* The card's own edge (a style's carved page) drawn over the desktop, which covers it. */
+.st-ap-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 17px;
+  box-shadow: var(--m-page-shadow);
+  pointer-events: none;
+}
+/* The name is on the desktop, so it is the desktop's ink, whatever the modal's theme. */
+.st-ap-hero .st-mhero-copy {
+  top: 13px;
+}
+.st-ap-hero h1 {
+  color: #f4f4f6;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 22%);
+}
+.st-mhero-stage:has(.st-ap-stage[data-mode="light"]) ~ .st-mhero-copy h1 {
+  color: #1c1c1f;
+  text-shadow: none;
+}
+/* The look: three words in a pill of glass, before each a window as small as a letter. */
+.st-ap-hero .st-mhero-tools {
+  top: 9px;
+  right: 12px;
+}
+.st-ap-modes {
+  padding: 0 2px;
+}
+.st-ap-modes .st-segmented {
+  gap: 0;
+}
+.st-ap-modes .st-segmented button {
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px 0 8px;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.st-ap-modes .st-segmented button[aria-checked="true"] {
+  color: var(--st-text);
+}
+/* A search result on the look: a ring around the pill, not a rectangle. */
+.st-ap-modes.st-found-target.is-found {
+  border-radius: 999px;
+}
+.st-ap-win {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.st-ap-win i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--p-side) 34%, var(--p-bg) 34%);
+}
+/* The Mac's own look: the dark window over the lower right half of the light one. */
+.st-ap-win i + i {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.st-ap-win::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 50%);
+}
+/* The window: centred and narrower than the card, cut by its lower edge, with air on both sides.
+   It starts under the look's pill, which would otherwise cover its corner. */
+.st-pv-window {
+  position: absolute;
+  top: 48px;
+  bottom: 0;
+  left: 50%;
+  width: min(580px, calc(100% - 200px));
+  translate: -50% 0;
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 22%),
+    0 -2px 30px rgb(0 0 0 / 22%),
+    0 18px 50px rgb(0 0 0 / 30%);
+  color: var(--pv-text);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+/* Its two contents, one over the other: a tab dissolves into the other, and nothing else moves. */
+.st-ap-layer {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.22s var(--st-ease),
+    visibility 0s;
+}
+.st-pv-window[data-layer="tema"] > .is-stile,
+.st-pv-window[data-layer="stile"] > .is-tema {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.22s var(--st-ease),
+    visibility 0s linear 0.22s;
+}
+
+/* «Tema» and «Interfaccia»: a small Cadrega in the mode's theme. Its colours come inline from the
+   theme (they must not be repainted by it), so nothing here names a colour of its own. */
+.st-ap-layer.is-tema {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr) 26%;
+}
+.st-ap-layer.is-tema > * {
+  min-width: 0;
+}
+.st-pv-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 24px 7px 8px;
+  border-right: 1px solid var(--pv-line);
+}
+.st-pv-lights {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow:
+    10px 0 0 #febc2e,
+    20px 0 0 #28c840;
+}
+.st-pv-nav {
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: var(--pv-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.st-pv-nav.is-current {
+  background: var(--pv-hover);
+}
+.st-pv-nav.is-faint {
+  margin-top: 5px;
+  color: var(--pv-faint);
+  font-size: 8.5px;
+}
+.st-pv-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The composer sits above the dock. */
+  padding: 14px 16px 72px;
+}
+.st-pv-bubble {
+  align-self: flex-end;
+  max-width: 78%;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: var(--pv-raised);
+}
+.st-pv-heading {
+  margin: 12px 0 3px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.st-pv-text {
+  margin: 0;
+  color: var(--pv-muted);
+}
+.st-pv-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 6px 6px 6px 9px;
+  border: 1px solid var(--pv-line);
+  border-radius: 10px;
+  background: var(--pv-raised);
+  color: var(--pv-faint);
+}
+.st-pv-send {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pv-accent);
+}
+.st-pv-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 9px;
+  border-left: 1px solid var(--pv-line);
+}
+.st-pv-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 0 -9px 4px;
+  padding: 0 9px;
+  border-bottom: 1px solid var(--pv-line);
+  color: var(--pv-muted);
+}
+.st-pv-tabs span {
+  padding: 2px 0 5px;
+}
+/* The current tab: its text and a straight accent rule on the tabs' line. */
+.st-pv-tabs .is-current {
+  margin-bottom: -1px;
+  border-bottom: 1.5px solid var(--pv-accent);
+  color: var(--pv-text);
+}
+.st-pv-line {
+  height: 5px;
+  width: 88%;
+  border-radius: 3px;
+  background: var(--pv-raised);
+}
+.st-pv-line.is-short {
+  width: 56%;
+}
+.st-pv-menu {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: 118px;
+  padding: 3px;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px var(--pv-line),
+    0 8px 22px rgb(0 0 0 / 34%);
+}
+.st-pv-menu span:not(.st-pv-chip) {
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.st-pv-menu .is-hover {
+  background: var(--pv-hover);
+}
+/* The parts are buttons: a ring on hover, the accent's when picked, and a name tag while the
+   pointer is on one. */
+.st-pv-part:not(.st-pv-menu) {
+  position: relative;
+}
+.st-pv-part {
+  cursor: pointer;
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+.st-pv-part:not(.st-pv-menu):hover {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pv-accent) 55%, transparent);
+}
+.st-pv-part:not(.st-pv-menu).is-picked,
+.st-pv-part:not(.st-pv-menu):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pv-accent);
+}
+.st-pv-menu:hover {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--pv-accent) 55%, transparent),
+    0 8px 22px rgb(0 0 0 / 34%);
+}
+.st-pv-menu.is-picked,
+.st-pv-menu:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--pv-accent),
+    0 8px 22px rgb(0 0 0 / 34%);
+}
+.st-pv-chip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 1;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pv-accent);
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% -2px;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+  pointer-events: none;
+}
+.st-pv-part:hover > .st-pv-chip {
+  opacity: 1;
+  translate: -50% 0;
+}
+.st-pv-menu > .st-pv-chip {
+  top: -18px;
+}
+
+/* «Stile»: the app's real pieces at their real size, scaled (`--ap-scale` is how small), filling
+   the same window. It keeps its panel whatever its width (styles.css drops it under 620 px). */
+.st-ap-layer.is-stile .st-sw-window {
+  inset: 0;
+  width: auto;
+  translate: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.st-ap-layer .st-sw-stage {
+  --ap-scale: 0.52;
+  grid-template-columns: 228px minmax(0, 1fr) 268px;
+  width: calc(100cqw / var(--ap-scale));
+  height: calc(100cqh / var(--ap-scale));
+  background: none;
+  transform: scale(var(--ap-scale));
+}
+.st-ap-layer .st-sw-panel {
+  display: flex;
+}
+/* A narrower window draws them smaller, before it squeezes the composer. */
+@container st-sw (max-width: 540px) {
+  .st-ap-layer .st-sw-stage {
+    --ap-scale: 0.47;
+  }
+}
+/* The composer sits above the dock, as the preview's does. */
+.st-ap-layer .st-sw-chat {
+  padding: 0 20px calc(68px / var(--ap-scale));
+  background: var(--bg);
+}
+.st-ap-layer .st-sw-title {
+  height: 42px;
+  line-height: 42px;
+}
+.st-ap-layer .st-sw-stage .st-sw-menu {
+  top: 212px;
+  right: 12px;
+}
+.st-ap-layer .st-preview-tools {
+  padding-inline: 10px;
+}
+/* The rings and the name tag as thick and as big as the preview's, whatever the scale. */
+.st-ap-layer .st-sw-part:hover:not(:has(.st-sw-part:hover))::after {
+  box-shadow: inset 0 0 0 calc(1.5px / var(--ap-scale)) color-mix(in srgb, var(--st-accent) 55%, transparent);
+}
+.st-ap-layer .st-sw-part.is-picked::after,
+.st-ap-layer .st-sw-part:focus-visible::after {
+  box-shadow: inset 0 0 0 calc(2px / var(--ap-scale)) var(--st-accent);
+}
+.st-ap-layer .st-sw-chip {
+  padding: calc(2px / var(--ap-scale)) calc(7px / var(--ap-scale));
+  font-size: calc(8.5px / var(--ap-scale));
+  line-height: 1.3;
+}
+/* A surface blurred: its own colour at the share the app gives it, the desktop behind it blurred. */
+.st-ap-layer.is-glass-sidebar .st-preview-side {
+  background: color-mix(in srgb, var(--s-sidebar-solid, var(--s-frame-solid, var(--sidebar))) var(--ap-sidebar-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--ap-sidebar-blur)) saturate(130%);
+  backdrop-filter: blur(var(--ap-sidebar-blur)) saturate(130%);
+}
+.st-ap-layer.is-glass-center .st-sw-chat {
+  background: color-mix(in srgb, var(--bg) var(--ap-center-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--ap-center-blur)) saturate(130%);
+  backdrop-filter: blur(var(--ap-center-blur)) saturate(130%);
+}
+.st-ap-layer.is-glass-panels .st-sw-panel {
+  background: color-mix(in srgb, var(--bg) var(--ap-panels-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--ap-panels-blur)) saturate(130%);
+  backdrop-filter: blur(var(--ap-panels-blur)) saturate(130%);
+}
+.st-ap-layer.is-glass-menus .st-preview-menu.cx-menu {
+  background: color-mix(in srgb, var(--s-menu-solid, var(--s-panel-solid, var(--glass-menu-tint))) var(--ap-menus-fill), transparent) !important;
+  -webkit-backdrop-filter: blur(var(--ap-menus-blur)) saturate(130%);
+  backdrop-filter: blur(var(--ap-menus-blur)) saturate(130%);
+}
+
+/* The bar in the dock: the part picked, a hairline, and what is set of it. The glass is the
+   dock's own (settings.css); the bar is only what it holds. */
+.st-ap-hero .st-mhero-dock {
+  min-height: 46px;
+  padding: 6px 10px 6px 16px;
+}
+.st-ap-bar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: var(--st-text);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.st-ap-bar .st-partbar-rule {
+  flex: none;
+  height: 20px;
+}
+.st-ap-bar .st-partbar-label,
+.st-ap-bar .st-partbar-note {
+  font-size: 13px;
+}
+.st-ap-bar .st-partbar-note {
+  padding-right: 6px;
+  color: var(--st-soft);
+}
+.st-ap-bar .st-partbar-slider {
+  width: 200px;
+}
+.st-ap-bar .st-partbar-slider.is-off {
+  opacity: 0.45;
+}
+.st-ap-bar .st-partbar-slider .st-slider {
+  gap: 8px;
+}
+.st-ap-bar .st-partbar-slider .st-slider input {
+  min-width: 0;
+}
+.st-ap-bar .st-partbar-slider .st-slider output {
+  width: 36px;
+  font-size: 12.5px;
+}
+.st-ap-bar .st-select {
+  min-width: 112px;
+  height: 28px;
+}
+.st-ap-bar .st-partbar-slider.st-partbar-height {
+  width: 96px;
+}
+.st-ap-bar .st-segmented button {
+  height: 26px;
+  padding-inline: 9px;
+  font-size: 12.5px;
+}
+/* A narrower modal: the slider gives way first. */
+@container st-modal (max-width: 980px) {
+  .st-ap-bar .st-partbar-slider {
+    width: 168px;
+  }
+  .st-ap-bar .st-partbar-slider.st-partbar-height {
+    width: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-ap-layer,
+  .st-pv-window[data-layer] > .st-ap-layer,
+  .st-pv-part,
+  .st-pv-chip {
+    transition: none;
+  }
+}
+
+/* ── Aspetto's rows ──────────────────────────────────────────────────────── */
+/* The row of an accent and the row of a font hold more than a switch: the control may be wide. */
+.st-row-control:has(.st-accents, .st-fonts) {
+  max-width: none;
+}
+.st-row-main:has(.st-accents) {
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.st-row-main:has(.st-accents) .st-row-copy {
+  flex: 1 0 180px;
+}

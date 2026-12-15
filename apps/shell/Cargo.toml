@@ -1,0 +1,71 @@
+[package]
+name = "cadrega-shell"
+version = "3.5.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Vitali115/Cadrega"
+description = "Cadrega's window, drawn natively; web content shown by its layers (docs/shell.md)"
+publish = false
+
+[[bin]]
+name = "cadrega-shell"
+path = "src/main.rs"
+
+[features]
+# The atlases' tiles counted on the frame log's lines (vendor/CADREGA.md): for
+# scripts/shell/strip-scene.mjs `scene=cost` only, never in a build the owner runs.
+atlas-count = ["gpui/atlas-count"]
+frame-probe = ["gpui/frame-probe"]
+
+[dependencies]
+cadrega-i18n = { path = "../../crates/i18n" }
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+futures = "0.3"
+objc = "0.2"
+# The handler of the window's magnify monitor (pinch.rs), the version GPUI already builds.
+block = "0.1"
+cocoa = "=0.26.0"
+raw-window-handle = "0.6"
+# setsid and kill for the login shell read at start (env.rs).
+libc = "0.2"
+# The build of a resident core, to attach only to one of this shell's build (core.rs).
+sha2 = "0.10"
+base64 = "0.22"
+cadrega-bot-cubo = { path = "../../crates/bot-cubo" }
+cadrega-core-client = { path = "../../crates/core-client" }
+cadrega-sidebar = { path = "../../crates/sidebar" }
+# The timeline's rows, window and smoothed text, as the web build decides them (src/timeline/native.rs).
+cadrega-transcript = { path = "../../crates/transcript" }
+indexmap = "2"
+# Ids for what the window's operations make (a tab).
+uuid = { version = "1", features = ["v4"] }
+unicode-segmentation = "1"
+# The icons and fonts in assets/, in the binary.
+rust-embed = "8"
+# The timeline's text (src/timeline): Markdown as CommonMark and GFM, UAX #14 line breaks,
+# the bidirectional algorithm for a line's runs.
+pulldown-cmark = { version = "0.13", default-features = false }
+unicode-linebreak = "0.1.5"
+unicode-bidi = "0.3"
+# The work log's rows (src/timeline/worklog, marked): the rows and their rules (the
+# cadrega-transcript above), and the agents' marks drawn in their colours (the versions GPUI
+# already builds).
+resvg = { version = "0.45", default-features = false }
+image = { version = "0.25", default-features = false }
+smallvec = "1"
+mime_guess = "2"
+tempfile = "3"
+ring = "0.17"
+url = "2"
+zeroize = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+security-framework = "3"
+security-framework-sys = "2"
+
+[dev-dependencies]
+gpui = { version = "0.2.2", features = ["test-support", "frame-probe"] }
+

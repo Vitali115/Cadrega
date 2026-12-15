@@ -1,0 +1,160 @@
+# Windows x64 and Linux: the portable core, the portable Rust crates and the thin Electron desktop
+# (docs/cross-platform.md). The Mac app is the native shell, checked by ci.yml.
+#
+# By hand: gh workflow run cross-platform.yml --ref <branch>   (once this file is on the default
+# branch: GitHub dispatches only workflows it knows from there). Until then, and always: a push to
+# main, release/** or feat/wl-** branches, or a pull request touching what is ported.
+name: Cross-platform
+on:
+  workflow_dispatch:
+    inputs:
+      broad_tests:
+        description: Also run the whole core, terminal, connect, semantic and providers suites (informational, never fails the run)
+        type: boolean
+        default: true
+  push:
+    branches: ['main', 'release/**', 'feat/wl-**', 'feat/win-linux-**']
+    paths:
+      - 'packages/**'
+      - 'apps/desktop/**'
+      - 'apps/renderer/**'
+      - 'crates/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'Cargo.lock'
+      - '.github/workflows/cross-platform.yml'
+  pull_request:
+    paths:
+      - 'packages/**'
+      - 'apps/desktop/**'
+      - 'apps/renderer/**'
+      - 'crates/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'Cargo.lock'
+      - '.github/workflows/cross-platform.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cross-platform-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # pnpm 11 checks the install before every `pnpm <script>` and, after an --ignore-scripts install,
+  # installs again with every lifecycle script (Electron's download among them): not here.
+  pnpm_config_verify_deps_before_run: 'false'
+  # The suites that pass on Linux and macOS today (ci.yml's core job, and semantic).
+  PORTABLE_TESTS: >-
+    packages/core/src/cli.test.ts
+    packages/connect/src/computer-locks.test.ts
+    packages/connect/src/channel.test.ts
+    packages/terminal/src/output.test.ts
+    packages/workspace
+    packages/semantic
+
+jobs:
+  core-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Fixtures and snapshots compare bytes: no CRLF in the working tree.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - name: Show environment
+        run: |
+          uname -a
+          node -p '`node ${process.version} ${process.platform}-${process.arch}`'
+          pnpm -v
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild node-pty esbuild
+      - run: pnpm typecheck:core
+      - run: pnpm build:core
+      - name: Portable vitest suite
+        run: pnpm vitest run $PORTABLE_TESTS
+      - name: Broad vitest suites (informational)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.broad_tests }}
+        continue-on-error: true
+        timeout-minutes: 25
+        run: pnpm vitest run packages/core packages/terminal packages/connect packages/semantic packages/providers
+      - run: pnpm build
+      - name: Headless core smoke (HTTP, SSE, stop, no orphans)
+        timeout-minutes: 5
+        run: node scripts/ops/core-smoke.mjs
+
+  rust-portable-windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - name: Show Rust environment
+        run: |
+          rustc -vV
+          cargo --version
+      - run: cargo test --locked -p cadrega-history -p cadrega-core-client -p cadrega-sidebar -p cadrega-transcript -p cadrega-bot-cubo
+      - run: cargo build --release --locked -p cadrega-history
+      - name: cadrega-history.exe against a stand-in core
+        run: |
+          ls -l target/release/cadrega-history.exe
+          node scripts/ops/history-smoke.mjs target/release/cadrega-history.exe
+
+  thin-desktop-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild node-pty esbuild
+      - name: Download the Electron binary (--ignore-scripts skips it)
+        run: node node_modules/electron/install.js
+      - run: pnpm build
+      - name: Package the desktop app
+        run: |
+          if [ -f scripts/package-desktop.mjs ]; then
+            node scripts/package-desktop.mjs
+          else
+            echo "scripts/package-desktop.mjs is not merged yet: packaging skipped"
+          fi
+      - name: Headless core smoke (HTTP, SSE, stop, no orphans)
+        timeout-minutes: 5
+        run: node scripts/ops/core-smoke.mjs
+      - name: A display and Chromium's libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1
+      - name: Electron boot smoke (window loads the core's page, quit, no orphans)
+        timeout-minutes: 6
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node scripts/ops/electron-smoke.mjs
+          else
+            node scripts/ops/electron-smoke.mjs
+          fi

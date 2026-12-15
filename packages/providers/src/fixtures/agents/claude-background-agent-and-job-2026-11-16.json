@@ -1,0 +1,111 @@
+[
+  {
+    "type": "assistant",
+    "uuid": "frame-msg-call-bg",
+    "message": {
+      "id": "msg-call-bg",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call-bg",
+          "name": "Agent",
+          "input": {
+            "description": "Sample agent",
+            "prompt": "Review sample.",
+            "run_in_background": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "task_started",
+    "task_id": "task-bg",
+    "tool_use_id": "call-bg",
+    "task_type": "local_agent",
+    "description": "Sample agent",
+    "is_backgrounded": true
+  },
+  {
+    "type": "system",
+    "subtype": "task_progress",
+    "task_id": "task-bg",
+    "tool_use_id": "call-bg",
+    "task_type": "local_agent",
+    "description": "Checking the sample.",
+    "is_backgrounded": true
+  },
+  {
+    "type": "assistant",
+    "uuid": "frame-child-call-bg",
+    "message": {
+      "id": "child-call-bg",
+      "content": [
+        {
+          "type": "text",
+          "text": "Sample checked."
+        }
+      ]
+    },
+    "parent_tool_use_id": "call-bg"
+  },
+  {
+    "type": "assistant",
+    "uuid": "frame-msg-call-job",
+    "message": {
+      "id": "msg-call-job",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call-job",
+          "name": "Bash",
+          "input": {
+            "command": "echo sample",
+            "run_in_background": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "task_started",
+    "task_id": "task-job",
+    "tool_use_id": "call-job",
+    "task_type": "local_bash",
+    "description": "Sample command",
+    "is_backgrounded": true
+  },
+  {
+    "type": "result",
+    "subtype": "success",
+    "result": "Complete."
+  },
+  {
+    "type": "system",
+    "subtype": "task_notification",
+    "task_id": "task-bg",
+    "tool_use_id": "call-bg",
+    "status": "completed",
+    "summary": "Finished."
+  },
+  {
+    "type": "result",
+    "subtype": "success",
+    "result": "Complete."
+  },
+  {
+    "type": "system",
+    "subtype": "task_notification",
+    "task_id": "task-job",
+    "tool_use_id": "call-job",
+    "status": "completed",
+    "summary": "Finished."
+  },
+  {
+    "type": "result",
+    "subtype": "success",
+    "result": "Complete."
+  }
+]

@@ -1,0 +1,883 @@
+{
+ "rule": "packages/connect/src/control-protocol.ts and the shell's Rust mirror read these same messages: every `valid` one is accepted by both, every `invalid` one refused by both",
+ "fromShell": {
+  "valid": [
+   {
+    "type": "hello",
+    "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   {
+    "type": "directory.watch"
+   },
+   {
+    "type": "wake",
+    "why": "wake"
+   },
+   {
+    "type": "try",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ"
+   },
+   {
+    "type": "lease.open",
+    "id": "r1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "scope": "reader",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    }
+   },
+   {
+    "type": "lease.close",
+    "lease": "l1"
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "through": 4
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "unread": true
+   },
+   {
+    "type": "flag",
+    "id": "w2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "flag": "pin",
+    "value": true
+   },
+   {
+    "type": "flag",
+    "id": "w2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "flag": "archive",
+    "value": false
+   }
+  ],
+  "invalid": [
+   {
+    "type": "hello",
+    "token": "short"
+   },
+   {
+    "type": "hello",
+    "token": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+   },
+   {
+    "type": "try",
+    "computer": "here"
+   },
+   {
+    "type": "lease.open",
+    "id": "r1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "scope": "page",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    }
+   },
+   {
+    "type": "lease.open",
+    "id": "r 1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "scope": "reader",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    }
+   },
+   {
+    "type": "wake",
+    "why": "timer"
+   },
+   {
+    "type": "unknown"
+   },
+   {
+    "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   {
+    "type": "lease.open",
+    "id": "r2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "scope": "reader"
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "through": 4,
+    "unread": true
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1"
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "through": -1
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "through": 1.5
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "unread": false
+   },
+   {
+    "type": "read",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "through": 4,
+    "clientId": "x"
+   },
+   {
+    "type": "flag",
+    "id": "w2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "flag": "hide",
+    "value": true
+   },
+   {
+    "type": "flag",
+    "id": "w2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "flag": "pin",
+    "value": "yes"
+   },
+   {
+    "type": "flag",
+    "id": "w2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "flag": "pin",
+    "value": true,
+    "seq": 1
+   },
+   {
+    "type": "flag",
+    "id": "w2",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1",
+    "flag": "pin",
+    "value": true,
+    "ops": [
+     {
+      "type": "chat.pin",
+      "id": "chat-1",
+      "pinned": true
+     }
+    ]
+   },
+   {
+    "type": "write",
+    "id": "w3",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "conversationId": "chat-1"
+   }
+  ]
+ },
+ "fromBroker": {
+  "valid": [
+   {
+    "type": "welcome"
+   },
+   {
+    "type": "welcome",
+    "selfPin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ"
+   },
+   {
+    "type": "computers",
+    "list": [
+     {
+      "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac-mini",
+      "incarnation": "16777220:123456:1763550000",
+      "status": {
+       "reach": {
+        "state": "reachable",
+        "road": "bridge",
+        "lastContact": 1763550000000
+       },
+       "access": {
+        "state": "ok"
+       },
+       "version": {
+        "state": "same",
+        "here": "0.1.0",
+        "there": "0.1.0"
+       }
+      },
+      "seenAt": 1763550000000,
+      "machine": "desktop"
+     }
+    ]
+   },
+   {
+    "type": "computers",
+    "list": [
+     {
+      "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac-mini",
+      "incarnation": "16777220:123456:1763550000",
+      "status": {
+       "reach": {
+        "state": "reachable",
+        "road": "bridge",
+        "lastContact": 1763550000000
+       },
+       "access": {
+        "state": "ok"
+       },
+       "version": {
+        "state": "other",
+        "here": "0.1.0",
+        "there": "0.2.0",
+        "older": "here"
+       }
+      },
+      "seenAt": 1763550000000,
+      "machine": "desktop"
+     }
+    ]
+   },
+   {
+    "type": "catalog",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "live": true,
+    "seenAt": 1763550000000,
+    "total": 1,
+    "rows": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "Rifai il login con le passkey",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "running",
+      "updatedAt": 1763550000123,
+      "createdAt": 1763540000000,
+      "readAt": 1763549000000,
+      "waiting": false
+     }
+    ],
+    "pulses": {
+     "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11": {
+      "doing": "writing",
+      "at": 1763550000200
+     }
+    }
+   },
+   {
+    "type": "catalog",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "live": false,
+    "total": 0,
+    "rows": []
+   },
+   {
+    "type": "rows",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "upsert": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "Rifai il login con le passkey",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "completed",
+      "updatedAt": 1763550000123,
+      "createdAt": 1763540000000,
+      "readAt": 1763549000000,
+      "waiting": true
+     }
+    ],
+    "remove": [
+     "x"
+    ],
+    "total": 1
+   },
+   {
+    "type": "lease",
+    "id": "r1",
+    "lease": "l1",
+    "url": "http://127.0.0.1:53123",
+    "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "client": "lease-abababababababababababababababab",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000"
+   },
+   {
+    "type": "lease.refused",
+    "id": "r1",
+    "why": "incompatible"
+   },
+   {
+    "type": "lease.ended",
+    "lease": "l1",
+    "why": "retired"
+   },
+   {
+    "type": "lease.refused",
+    "id": "r1",
+    "why": "stale"
+   },
+   {
+    "type": "rows",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "upsert": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "Rifai il login con le passkey",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "completed",
+      "updatedAt": 1763550001000,
+      "turnEndedAt": 1763550001000,
+      "waiting": false
+     }
+    ],
+    "remove": [
+     "0b1c2d3e-0000-4000-8000-000000000001"
+    ],
+    "total": 2
+   },
+   {
+    "type": "pulse",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "chat": "b-ada",
+    "pulse": {
+     "doing": "tool",
+     "tool": "command",
+     "at": 1763550002000
+    }
+   },
+   {
+    "type": "pulse",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "chat": "b-ada",
+    "pulse": null
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "done",
+    "state": {
+     "outcome": 4,
+     "seen": 4
+    }
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "done"
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "refused",
+    "reason": "stale"
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "refused",
+    "reason": "pin_archived"
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "unknown"
+   },
+   {
+    "type": "catalog",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "live": true,
+    "seenAt": 1763550000000,
+    "total": 1,
+    "rows": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "Rifai il login con le passkey",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "running",
+      "updatedAt": 1763550000123,
+      "createdAt": 1763540000000,
+      "readAt": 1763549000000,
+      "waiting": false
+     }
+    ],
+    "pulses": {
+     "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11": {
+      "doing": "writing",
+      "at": 1763550000200
+     }
+    },
+    "bots": {
+     "total": 0
+    }
+   },
+   {
+    "type": "rows",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "upsert": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "Rifai il login con le passkey",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "completed",
+      "updatedAt": 1763550000123,
+      "createdAt": 1763540000000,
+      "readAt": 1763549000000,
+      "waiting": true
+     }
+    ],
+    "remove": [
+     "x"
+    ],
+    "total": 1,
+    "bots": {
+     "total": 2
+    }
+   }
+  ],
+  "invalid": [
+   {
+    "type": "welcome",
+    "selfPin": "here"
+   },
+   {
+    "type": "catalog",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "1:2:3",
+    "generation": { "start": "00112233aabbccdd", "n": 1 },
+    "live": true,
+    "total": 0,
+    "rows": [],
+    "bots": { "total": -1 }
+   },
+   {
+    "type": "rows",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "1:2:3",
+    "generation": { "start": "00112233aabbccdd", "n": 1 },
+    "total": 0,
+    "upsert": [],
+    "bots": {}
+   },
+   {
+    "type": "catalog",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "live": true,
+    "total": 1,
+    "rows": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "running",
+      "updatedAt": 1763550000123,
+      "createdAt": 1763540000000,
+      "readAt": 1763549000000,
+      "waiting": false
+     }
+    ]
+   },
+   {
+    "type": "catalog",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "live": true,
+    "total": 1,
+    "rows": [
+     {
+      "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+      "title": "Rifai il login con le passkey",
+      "cwd": "/Users/studio/backend",
+      "provider": "codex",
+      "state": "running",
+      "updatedAt": 1763550000123,
+      "createdAt": 1763540000000,
+      "readAt": 1763549000000
+     }
+    ]
+   },
+   {
+    "type": "lease",
+    "id": "r1",
+    "lease": "l1",
+    "url": "http://localhost:53123",
+    "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "client": "lease-abababababababababababababababab",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000"
+   },
+   {
+    "type": "lease",
+    "id": "r1",
+    "lease": "l1",
+    "url": "http://127.0.0.1:53123",
+    "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "client": "page-1",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000"
+   },
+   {
+    "type": "rows",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "1:2",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "upsert": [],
+    "total": 0
+   },
+   {
+    "type": "computers",
+    "list": [
+     {
+      "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac-mini",
+      "incarnation": "16777220:123456:1763550000",
+      "status": {
+       "reach": {
+        "state": "asleep"
+       },
+       "access": {
+        "state": "ok"
+       },
+       "version": {
+        "state": "same",
+        "here": "x"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "rows",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "upsert": []
+   },
+   {
+    "type": "pulse",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "chat": "b-ada",
+    "pulse": {
+     "doing": "dancing",
+     "at": 1
+    }
+   },
+   {
+    "type": "pulse",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "chat": "a/b",
+    "pulse": null
+   },
+   {
+    "type": "computers",
+    "list": [
+     {
+      "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac-mini",
+      "incarnation": "16777220:123456:1763550000",
+      "status": {
+       "reach": {
+        "state": "reachable",
+        "road": "bridge",
+        "lastContact": 1763550000000
+       },
+       "access": {
+        "state": "ok"
+       },
+       "version": {
+        "state": "same",
+        "here": "0.1.0",
+        "there": "0.1.0"
+       }
+      },
+      "seenAt": 1763550000000,
+      "machine": "tablet"
+     }
+    ]
+   },
+   {
+    "type": "computers",
+    "list": [
+     {
+      "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac-mini",
+      "incarnation": "16777220:123456:1763550000",
+      "status": {
+       "reach": {
+        "state": "reachable",
+        "road": "bridge",
+        "lastContact": 1763550000000
+       },
+       "access": {
+        "state": "ok"
+       },
+       "version": {
+        "state": "other",
+        "here": "0.1.0",
+        "there": "0.2.0",
+        "older": "unknown"
+       }
+      },
+      "seenAt": 1763550000000,
+      "machine": "desktop"
+     }
+    ]
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "maybe"
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "refused",
+    "reason": "whatever"
+   },
+   {
+    "type": "written",
+    "id": "w1",
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "incarnation": "16777220:123456:1763550000",
+    "generation": {
+     "start": "00112233aabbccdd",
+     "n": 3
+    },
+    "outcome": "done",
+    "state": {
+     "outcome": -1,
+     "seen": 0
+    }
+   }
+  ]
+ }
+}

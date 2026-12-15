@@ -1,0 +1,95 @@
+diagnostic: SELECT base_id,cutoff FROM lineage WHERE conversation_id=?
+diagnostic: SELECT id AS cadrega_key,conversation_id,data FROM fork_operations
+diagnostic: SELECT id AS cadrega_key,data FROM (SELECT * FROM (SELECT id,data,start_seq,end_seq FROM turns WHERE conversation_id=? AND start_seq<? ORDER BY start_seq DESC LIMIT ?)) ORDER BY start_seq DESC LIMIT ?
+diagnostic: SELECT id AS cadrega_key,data FROM conversations
+diagnostic: SELECT id AS cadrega_key,data FROM outbox WHERE state IN ('queued','sending','uncertain')
+diagnostic: SELECT id AS cadrega_key,data FROM turns WHERE status='running'
+diagnostic: SELECT id FROM turns WHERE cadrega_archive_field('turns',id,'data',data,'$.inputQueueId')=? LIMIT 1
+diagnostic: SELECT json_extract(?…) AS value
+diagnostic: SELECT run_id AS cadrega_key,data FROM workspace_diffs
+packages/persistence/src/database.ts:1004 · SELECT ord,text,status,detail FROM items WHERE id=? AND conv
+packages/persistence/src/database.ts:1017 · UPDATE items SET status=?,seq=? WHERE id=? AND conversation_
+packages/persistence/src/database.ts:1020 · INSERT INTO item_search(rowid,text) VALUES(?…)
+packages/persistence/src/database.ts:1036 · SELECT id FROM turns WHERE id=?
+packages/persistence/src/database.ts:1161 · SELECT data FROM session_bindings WHERE id=?
+packages/persistence/src/database.ts:1167 · UPDATE session_bindings SET data=?,last_seq=? WHERE id=?
+packages/persistence/src/database.ts:1187 · INSERT INTO conversation_stats VALUES(?,1,length(?),?) ON CO
+packages/persistence/src/database.ts:1197 · UPDATE conversation_stats SET watermark=? WHERE conversation
+packages/persistence/src/database.ts:1209 · CREATE TRIGGER IF NOT EXISTS lineage_keeps_conversations BEF
+packages/persistence/src/database.ts:1226 · SELECT seq FROM items WHERE id=? AND conversation_id=?
+packages/persistence/src/database.ts:1232 · SELECT 1 FROM turns WHERE conversation_id=? AND end_seq>=? A
+packages/persistence/src/database.ts:1238 · SELECT id,kind,format,label,text,revision,ord,seq FROM item_
+packages/persistence/src/database.ts:1242 · INSERT OR IGNORE INTO item_versions SELECT id,conversation_i
+packages/persistence/src/database.ts:1289 · SELECT base_id,cutoff FROM lineage WHERE conversation_id=?
+packages/persistence/src/database.ts:1702 · SAVEPOINT startup_inventory
+packages/persistence/src/database.ts:1707 · RELEASE startup_inventory
+packages/persistence/src/database.ts:1755 · SELECT json_extract(data,'$.sourceConversationId') AS source
+packages/persistence/src/database.ts:1781 · SELECT data FROM session_bindings WHERE conversation_id=? AN
+packages/persistence/src/database.ts:1832 · SELECT data FROM (SELECT * FROM (SELECT data,start_seq,end_s
+packages/persistence/src/database.ts:1918 · SELECT data FROM workspace_diffs WHERE run_id=? AND conversa
+packages/persistence/src/database.ts:2336 · INSERT INTO turns VALUES(?…) ON CONFLICT(id) DO UPDATE SET s
+packages/persistence/src/database.ts:2349 · SELECT data FROM turns WHERE id=? AND conversation_id=?
+packages/persistence/src/database.ts:2356 · SELECT conversation_id,run_id,provider,min(ord) AS first,max
+packages/persistence/src/database.ts:2361 · SELECT data FROM conversations WHERE id=?
+packages/persistence/src/database.ts:2367 · SELECT id FROM turns WHERE conversation_id=? AND run_id=?
+packages/persistence/src/database.ts:2403 · UPDATE items SET turn_id=? WHERE conversation_id=? AND run_i
+packages/persistence/src/database.ts:2406 · SELECT * FROM sessions
+packages/persistence/src/database.ts:332 · PRAGMA user_version
+packages/persistence/src/database.ts:3422 · SELECT id,title,length,head,tail FROM (SELECT * FROM (SELECT
+packages/persistence/src/database.ts:344 · PRAGMA auto_vacuum=INCREMENTAL
+packages/persistence/src/database.ts:3442 · SAVEPOINT bridge_digest
+packages/persistence/src/database.ts:346 · PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA for
+packages/persistence/src/database.ts:3475 · RELEASE bridge_digest
+packages/persistence/src/database.ts:3514 · SELECT conversation_id,data FROM fork_operations
+packages/persistence/src/database.ts:3523 · SELECT data FROM workspace_diffs
+packages/persistence/src/database.ts:3548 · SELECT data FROM turns WHERE json_extract(data,'$.inputQueue
+packages/persistence/src/database.ts:356 · CREATE TABLE IF NOT EXISTS workspace_diffs(run_id TEXT PRIMA
+packages/persistence/src/database.ts:3576 · SELECT data FROM turns WHERE status='running'
+packages/persistence/src/database.ts:3586 · SELECT data FROM conversations
+packages/persistence/src/database.ts:3595 · SELECT id,detail FROM items WHERE conversation_id=? AND stat
+packages/persistence/src/database.ts:3694 · SELECT 1 FROM sqlite_schema WHERE type='table' AND name='orc
+packages/persistence/src/database.ts:467 · CREATE INDEX IF NOT EXISTS fork_operations_chat ON fork_oper
+packages/persistence/src/database.ts:468 · CREATE INDEX IF NOT EXISTS items_ord ON items(ord)
+packages/persistence/src/database.ts:473 · CREATE INDEX IF NOT EXISTS items_run ON items(conversation_i
+packages/persistence/src/database.ts:476 · CREATE TABLE IF NOT EXISTS journal_folds(turn_id TEXT PRIMAR
+packages/persistence/src/database.ts:479 · CREATE INDEX IF NOT EXISTS turns_running ON turns(status) WH
+packages/persistence/src/database.ts:487 · PRAGMA user_version=15
+packages/persistence/src/database.ts:496 · CREATE UNIQUE INDEX IF NOT EXISTS conversations_chat_launch
+packages/persistence/src/database.ts:576 · SELECT data FROM outbox WHERE id=?
+packages/persistence/src/database.ts:576 · SELECT data FROM outbox WHERE state IN ('queued','sending','
+packages/persistence/src/database.ts:579 · SELECT data FROM pending_questions
+packages/persistence/src/database.ts:594 · BEGIN IMMEDIATE
+packages/persistence/src/database.ts:600 · SELECT data FROM event_ingress WHERE event_id=?
+packages/persistence/src/database.ts:606 · INSERT OR IGNORE INTO event_ingress(event_id,data) VALUES(?…
+packages/persistence/src/database.ts:608 · COMMIT
+packages/persistence/src/database.ts:618 · SELECT sequence,data FROM event_ingress ORDER BY sequence LI
+packages/persistence/src/database.ts:628 · DELETE FROM event_ingress WHERE sequence<=?
+packages/persistence/src/database.ts:652 · SELECT seq,data FROM events WHERE event_id=?
+packages/persistence/src/database.ts:670 · INSERT INTO events(conversation_id,data,event_id) VALUES(?…)
+packages/persistence/src/database.ts:676 · BEGIN IMMEDIATE
+packages/persistence/src/database.ts:680 · COMMIT
+packages/persistence/src/database.ts:682 · ROLLBACK
+packages/persistence/src/database.ts:698 · SELECT run_id,status FROM turns WHERE id=? AND conversation_
+packages/persistence/src/database.ts:794 · SELECT 1 FROM items WHERE id=? AND conversation_id=?
+packages/persistence/src/database.ts:809 · INSERT INTO workspace_diffs VALUES(?…) ON CONFLICT(run_id) D
+packages/persistence/src/database.ts:845 · INSERT INTO outbox VALUES(?…) ON CONFLICT(id) DO UPDATE SET
+packages/persistence/src/database.ts:903 · /* cadrega:launch */ SELECT 1 FROM conversations WHERE json_
+packages/persistence/src/database.ts:909 · INSERT INTO conversations VALUES(?…) ON CONFLICT(id) DO UPDA
+packages/persistence/src/database.ts:930 · INSERT INTO items VALUES(?…)
+packages/persistence/src/database.ts:967 · INSERT INTO item_search(rowid,text) VALUES(?…)
+packages/persistence/src/executions.ts:252 · SELECT data FROM executions WHERE conversation_id=? AND id=?
+packages/persistence/src/executions.ts:315 · INSERT INTO executions VALUES(?…,NULL,?…,NULL,?)
+packages/persistence/src/executions.ts:332 · INSERT OR IGNORE INTO activations VALUES(?…,NULL,?,NULL,?)
+packages/persistence/src/executions.ts:358 · SELECT id FROM activations WHERE conversation_id=? AND execu
+packages/persistence/src/executions.ts:419 · UPDATE activations SET status=? WHERE id=?
+packages/persistence/src/executions.ts:426 · SELECT status FROM items WHERE id=?
+packages/persistence/src/executions.ts:433 · UPDATE activations SET end_seq=COALESCE(end_seq,?),ended_at=
+packages/persistence/src/executions.ts:451 · UPDATE executions SET end_seq=COALESCE(end_seq,?),ended_at=C
+packages/persistence/src/executions.ts:489 · UPDATE executions SET name=?,status=?,last_seq=?,data=? WHER
+packages/persistence/src/executions.ts:526 · UPDATE activations SET status=?,end_seq=?,ended_at=? WHERE i
+packages/persistence/src/executions.ts:532 · UPDATE executions SET status=?,end_seq=?,ended_at=?,last_seq
+packages/persistence/src/executions.ts:669 · SELECT e.*, CASE WHEN e.kind<>'agent' THEN substr(json_extra
+packages/persistence/src/executions.ts:685 · SELECT id,run_id,status,start_seq,end_seq,started_at,ended_a
+packages/persistence/src/parts.ts:110 · SELECT detail,native,title FROM items WHERE id=? AND convers
+packages/persistence/src/parts.ts:120 · UPDATE items SET detail=?,native=?,title=?,seq=? WHERE id=?
+packages/persistence/src/parts.ts:138 · SELECT 1 FROM item_parts WHERE item_id=? LIMIT 1

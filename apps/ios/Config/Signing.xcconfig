@@ -1,0 +1,4 @@
+CADREGA_BUNDLE_ID = app.cadrega.ios
+// Set production in the distribution lane, including TestFlight.
+CADREGA_APNS_ENVIRONMENT = development
+#include? "Local.xcconfig"

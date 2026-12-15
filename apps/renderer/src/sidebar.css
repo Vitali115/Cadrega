@@ -1,0 +1,1847 @@
+/* Sidebar rows and cards use 16px text in 37px rows, 10px from the edge, labels at 47px.
+   docs/audit-sidebar-2026-09-21.md records the measurements. */
+#sidebar {
+  --sb-bg: #111111;
+  --sb-fg: #fcfcfc;
+  --sb-fg-label: rgba(252, 252, 252, 0.95);
+  --sb-fg-idle: rgba(252, 252, 252, 0.89);
+  --sb-muted: rgba(252, 252, 252, 0.58);
+  --sb-section: rgba(252, 252, 252, 0.336);
+  --sb-hover: rgba(252, 252, 252, 0.039);
+  --sb-selected: rgba(252, 252, 252, 0.026);
+  --sb-border: rgba(252, 252, 252, 0.072);
+  --sb-ring: rgba(51, 134, 214, 0.63);
+  /* What waits for the person: Richiede input's count and time. */
+  --sb-amber: rgba(252, 211, 77, 0.9);
+  --sb-row: 37px;
+  background: var(--sb-bg);
+  color: var(--sb-fg);
+  font: 400 16px/1.4 var(--font);
+  letter-spacing: normal;
+}
+/* The deck's tones: each one is the sidebar's ink mixed into its ground at a fixed share,
+   opaque, so the hierarchy follows the light theme, the colour themes and the styles: the
+   original lies farthest from the ground, a fork one step under it, a selected fork never
+   above the original, the seam is the ground itself. The ground is what truly lies under
+   the rows (--sb-ground): the sidebar's card where the window has one (chrome.css, #161616
+   on Flat dark, the style's own colour otherwise), the light theme's sidebar, --sb-bg where
+   the sidebar stands alone. What stays the guideline's is each tone's step from its ground:
+   on #111111 under #fcfcfc the shares give exactly r9-sidebar/toni.css's greys, each near
+   step at least 3 L*. sidebarTones.test.ts holds both, and the native shell reads this same
+   table (apps/shell/src/kit/theme.rs). The inks are the sidebar's ink at an alpha, like
+   --sb-muted. Change this block only together with the shell. Settings › Stili's preview of
+   the sidebar (.st-preview-side) has the same tones on the style's own sidebar ground. */
+#sidebar {
+  --sb-ground: var(--sb-bg);
+}
+.st-preview-side {
+  --sb-ground: var(--s-sidebar-solid, var(--s-frame-solid, var(--sidebar)));
+}
+.cc-card #sidebar {
+  --sb-ground: var(--card);
+}
+body.synara-light #sidebar {
+  --sb-ground: var(--sidebar);
+}
+/* Over glass there is no one ground: mixed into transparent, each tone is a veil of the ink at
+   its share, the same step over whatever shows through (the shell's DeckInk veils). */
+body.glass-sidebar #sidebar {
+  --sb-ground: transparent;
+}
+#sidebar,
+.st-preview-side {
+  /* The original, the top of a deck: the lightest card at rest. */
+  --sb-deck-top: color-mix(in srgb, var(--sb-fg) 7.234%, var(--sb-ground));
+  --sb-deck-top-hover: color-mix(in srgb, var(--sb-fg) 9.362%, var(--sb-ground));
+  --sb-deck-top-sel: color-mix(in srgb, var(--sb-fg) 11.064%, var(--sb-ground));
+  /* Its 1px line of light along the top edge. */
+  --sb-deck-top-light: color-mix(in srgb, var(--sb-fg) 12.34%, var(--sb-ground));
+  --sb-deck-top-light-hover: color-mix(in srgb, var(--sb-fg) 14.468%, var(--sb-ground));
+  /* A fork: one card lower, one step under; selected it stays under the original. */
+  --sb-deck-fork: color-mix(in srgb, var(--sb-fg) 3.83%, var(--sb-ground));
+  --sb-deck-fork-hover: color-mix(in srgb, var(--sb-fg) 5.532%, var(--sb-ground));
+  --sb-deck-fork-sel: color-mix(in srgb, var(--sb-fg) 6.809%, var(--sb-ground));
+  /* The seam where a card comes out from under another: the ground. */
+  --sb-deck-seam: var(--sb-ground);
+  /* A closed deck's edges: a fill just over the ground, and a 1px lip of light under
+     each seam that carries the step (brighter under the pointer). */
+  --sb-deck-edge-1: color-mix(in srgb, var(--sb-fg) 3.404%, var(--sb-ground));
+  --sb-deck-edge-2: color-mix(in srgb, var(--sb-fg) 2.128%, var(--sb-ground));
+  --sb-deck-edge-3: color-mix(in srgb, var(--sb-fg) 1.277%, var(--sb-ground));
+  --sb-deck-lip-1: color-mix(in srgb, var(--sb-fg) 10.638%, var(--sb-ground));
+  --sb-deck-lip-2: color-mix(in srgb, var(--sb-fg) 7.66%, var(--sb-ground));
+  --sb-deck-lip-3: color-mix(in srgb, var(--sb-fg) 5.106%, var(--sb-ground));
+  --sb-deck-lip-1-hover: color-mix(in srgb, var(--sb-fg) 14.894%, var(--sb-ground));
+  --sb-deck-lip-2-hover: color-mix(in srgb, var(--sb-fg) 11.489%, var(--sb-ground));
+  --sb-deck-lip-3-hover: color-mix(in srgb, var(--sb-fg) 8.511%, var(--sb-ground));
+  /* Inks: the original speaks as a lone chat; a fork one step under, full when chosen;
+     the ages of forks stay legible, they tell two forks of one title apart. */
+  --sb-deck-ink-top: color-mix(in srgb, var(--sb-fg) 95%, transparent);
+  --sb-deck-ink-fork: color-mix(in srgb, var(--sb-fg) 72%, transparent);
+  --sb-deck-ink-fork-hover: color-mix(in srgb, var(--sb-fg) 86%, transparent);
+  --sb-deck-ink-fork-sel: color-mix(in srgb, var(--sb-fg) 97%, transparent);
+  --sb-deck-ink-fork-end: color-mix(in srgb, var(--sb-fg) 48%, transparent);
+  --sb-deck-ink-fork-age: color-mix(in srgb, var(--sb-fg) 42%, transparent);
+  --sb-deck-ink-count: color-mix(in srgb, var(--sb-fg) 42%, transparent);
+  /* Activity's second line: the project's name, and the time (amber in Richiede input). */
+  --sb-act-ink-project: color-mix(in srgb, var(--sb-fg) 46%, transparent);
+  --sb-act-ink-time: color-mix(in srgb, var(--sb-fg) 58%, transparent);
+}
+#sidebar .sb-icon {
+  display: block;
+  flex: none;
+}
+
+/* Rows */
+.sb-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  height: var(--sb-row);
+  min-height: var(--sb-row);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sb-fg-idle);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    padding 0.15s ease-out;
+}
+.sb-row:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+.sb-row.is-active,
+.sb-row.is-active:hover {
+  background: var(--s-selected-bg,var(--sb-selected));
+  color: var(--sb-fg);
+  box-shadow: var(--s-selected-shadow,none);
+}
+.sb-row:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--sb-ring);
+}
+.sb-leading {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+.sb-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Top navigation */
+.sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 10px;
+  flex: none;
+}
+/* New Chat's row. */
+.sb-new-chat {
+  position: relative;
+}
+
+/* Immagini, a square in the footer between Settings and Connect (the native sidebar's `footer`). */
+.sb-new-images {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sb-muted);
+  cursor: pointer;
+}
+.sb-new-images:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+.sb-new-images.is-on {
+  background: var(--s-selected-bg,var(--sb-selected));
+  color: var(--sb-fg);
+}
+.sb-new-images:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--sb-ring);
+}
+.sb-kbd-group {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.sb-primary:hover .sb-kbd-group,
+.sb-primary:focus-visible .sb-kbd-group {
+  opacity: 1;
+}
+.sb-kbd-group kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(252, 252, 252, 0.04);
+  color: var(--sb-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.375;
+}
+
+/* The list scrolls without a scrollbar; each edge fades only while it hides rows, with the
+   chat's top fade's curve (apps/shell/src/poses.rs `VISIBILITY`, `edge`): as long as the list
+   is scrolled from the edge, 36px at most, down to 7 % at the edge, where the footer begins
+   with no rule of its own. */
+.sb-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  --sb-fade-top: 0px;
+  --sb-fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.07) 0,
+    rgb(0 0 0 / 0.15) calc(var(--sb-fade-top) * 0.1),
+    rgb(0 0 0 / 0.2) calc(var(--sb-fade-top) * 0.2),
+    rgb(0 0 0 / 0.27) calc(var(--sb-fade-top) * 0.3),
+    rgb(0 0 0 / 0.33) calc(var(--sb-fade-top) * 0.4),
+    rgb(0 0 0 / 0.44) calc(var(--sb-fade-top) * 0.5),
+    rgb(0 0 0 / 0.54) calc(var(--sb-fade-top) * 0.6),
+    rgb(0 0 0 / 0.68) calc(var(--sb-fade-top) * 0.7),
+    rgb(0 0 0 / 0.81) calc(var(--sb-fade-top) * 0.8),
+    rgb(0 0 0 / 0.96) calc(var(--sb-fade-top) * 0.9),
+    #000 var(--sb-fade-top),
+    #000 calc(100% - var(--sb-fade-bottom)),
+    rgb(0 0 0 / 0.96) calc(100% - var(--sb-fade-bottom) * 0.9),
+    rgb(0 0 0 / 0.81) calc(100% - var(--sb-fade-bottom) * 0.8),
+    rgb(0 0 0 / 0.68) calc(100% - var(--sb-fade-bottom) * 0.7),
+    rgb(0 0 0 / 0.54) calc(100% - var(--sb-fade-bottom) * 0.6),
+    rgb(0 0 0 / 0.44) calc(100% - var(--sb-fade-bottom) * 0.5),
+    rgb(0 0 0 / 0.33) calc(100% - var(--sb-fade-bottom) * 0.4),
+    rgb(0 0 0 / 0.27) calc(100% - var(--sb-fade-bottom) * 0.3),
+    rgb(0 0 0 / 0.2) calc(100% - var(--sb-fade-bottom) * 0.2),
+    rgb(0 0 0 / 0.15) calc(100% - var(--sb-fade-bottom) * 0.1),
+    rgb(0 0 0 / 0.07) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.07) 0,
+    rgb(0 0 0 / 0.15) calc(var(--sb-fade-top) * 0.1),
+    rgb(0 0 0 / 0.2) calc(var(--sb-fade-top) * 0.2),
+    rgb(0 0 0 / 0.27) calc(var(--sb-fade-top) * 0.3),
+    rgb(0 0 0 / 0.33) calc(var(--sb-fade-top) * 0.4),
+    rgb(0 0 0 / 0.44) calc(var(--sb-fade-top) * 0.5),
+    rgb(0 0 0 / 0.54) calc(var(--sb-fade-top) * 0.6),
+    rgb(0 0 0 / 0.68) calc(var(--sb-fade-top) * 0.7),
+    rgb(0 0 0 / 0.81) calc(var(--sb-fade-top) * 0.8),
+    rgb(0 0 0 / 0.96) calc(var(--sb-fade-top) * 0.9),
+    #000 var(--sb-fade-top),
+    #000 calc(100% - var(--sb-fade-bottom)),
+    rgb(0 0 0 / 0.96) calc(100% - var(--sb-fade-bottom) * 0.9),
+    rgb(0 0 0 / 0.81) calc(100% - var(--sb-fade-bottom) * 0.8),
+    rgb(0 0 0 / 0.68) calc(100% - var(--sb-fade-bottom) * 0.7),
+    rgb(0 0 0 / 0.54) calc(100% - var(--sb-fade-bottom) * 0.6),
+    rgb(0 0 0 / 0.44) calc(100% - var(--sb-fade-bottom) * 0.5),
+    rgb(0 0 0 / 0.33) calc(100% - var(--sb-fade-bottom) * 0.4),
+    rgb(0 0 0 / 0.27) calc(100% - var(--sb-fade-bottom) * 0.3),
+    rgb(0 0 0 / 0.2) calc(100% - var(--sb-fade-bottom) * 0.2),
+    rgb(0 0 0 / 0.15) calc(100% - var(--sb-fade-bottom) * 0.1),
+    rgb(0 0 0 / 0.07) 100%
+  );
+}
+.sb-scroll::-webkit-scrollbar {
+  display: none;
+}
+.sb-scroll-content {
+  position: relative;
+  padding: 15px 10px 12px;
+  animation: sb-surface-enter 160ms ease-out both;
+}
+@keyframes sb-surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Section labels and their hover toolbars */
+.sb-pinned {
+  margin-bottom: 14px;
+}
+.sb-section-header {
+  position: relative;
+}
+.sb-section-label {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  min-width: 0;
+  /* The right side is kept clear for the two toolbar buttons that appear on hover. */
+  padding: 0 80px 0 7px;
+  color: var(--sb-section);
+  font-size: 15px;
+}
+.sb-section-label.is-plain {
+  height: 42px;
+  padding: 0 7px;
+}
+/* Trailing controls ride the middle of their row: a section label is 42px tall and
+   a folder row 37px, so a fixed offset from the top no longer centres both. */
+.sb-toolbar {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.15s;
+}
+.sb-section-header .sb-toolbar {
+  right: 2px;
+}
+.sb-section-header:hover .sb-toolbar,
+.sb-section-header:has(:focus-visible) .sb-toolbar,
+.sb-project-header:hover .sb-toolbar,
+.sb-project-header:has(:focus-visible) .sb-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sb-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(252, 252, 252, 0.348);
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.sb-icon-button:hover {
+  background: var(--sb-hover);
+  color: rgba(252, 252, 252, 0.82);
+}
+.sb-icon-button:focus-visible {
+  box-shadow: 0 0 0 1px var(--sb-ring);
+}
+.sb-icon-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.sb-icon-button[aria-pressed="true"] {
+  color: var(--sb-fg);
+}
+.sb-section-header .sb-icon-button {
+  width: 32px;
+  height: 30px;
+}
+
+/* Projects */
+.sb-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* A closed Inattivo rests at the foot of the available list. Opening it returns
+   it to normal document flow, using the existing disclosure animation. */
+.sb-scroll-content:has(> .sb-projects > .sb-chat-group.is-docked) {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+.sb-projects:has(> .is-docked) {
+  flex: 1;
+}
+.sb-chat-group.is-docked {
+  margin-top: auto;
+}
+/* The list that leaves when the view changes: a still copy, laid out as it was,
+   over the incoming one until it has slid out of the sidebar. */
+.sb-view-ghost {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sb-project {
+  position: relative;
+  border-radius: 0.5rem;
+}
+.sb-project.is-dragging {
+  z-index: 20;
+  opacity: 0.8;
+}
+/* The landing slot: a hairline with a hollow cap on its leading end, as in
+   Cadrega 2. It sits in the gap between two folders and never paints a box. */
+.sb-drop-line {
+  position: absolute;
+  left: 0.25rem;
+  right: 0.25rem;
+  z-index: 6;
+  height: 2px;
+  border-radius: 999px;
+  background: #fcfcfc;
+  box-shadow: 0 0 0 3px rgba(252, 252, 252, 0.14);
+  pointer-events: none;
+}
+.sb-drop-line::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  border: 1.5px solid #fcfcfc;
+  border-radius: 999px;
+  background: var(--sb-bg);
+  transform: translate(-1px, -50%);
+}
+.sb-drop-line[data-edge="before"] {
+  top: -8px;
+}
+.sb-drop-line[data-edge="after"] {
+  bottom: -8px;
+}
+.sb-project-header {
+  position: relative;
+}
+.sb-project-row {
+  color: var(--sb-fg-label);
+  cursor: grab;
+}
+.sb-project-row:active {
+  cursor: grabbing;
+}
+.sb-project-header:hover .sb-project-row {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+  padding-right: 40px;
+}
+.sb-project-name {
+  flex: 1;
+  min-width: 0;
+}
+.sb-folder {
+  color: var(--sb-fg-label);
+}
+.sb-reveal-hide {
+  transition: opacity 0.15s;
+}
+.sb-project-header:hover .sb-reveal-hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Folder disclosure: grid rows open the height, the content drifts in. */
+.sb-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  padding-top: 1px;
+  transition:
+    grid-template-rows var(--sb-t-group) var(--sb-ease),
+    opacity var(--sb-t-group) var(--sb-ease);
+}
+.sb-disclosure.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* It clips while it opens, but wide enough for the top cards' overhang (--sb-s). */
+.sb-disclosure-inner {
+  min-height: 0;
+  margin: 0 calc(-1 * var(--sb-s));
+  padding: 0 var(--sb-s);
+  overflow: hidden;
+}
+.sb-disclosure-content {
+  transform: translateY(-0.25rem);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--sb-t-group) var(--sb-ease),
+    transform var(--sb-t-group) var(--sb-ease);
+}
+.sb-disclosure.is-open .sb-disclosure-content {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.sb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sb-virtual-list {
+  position: relative;
+  width: 100%;
+}
+.sb-virtual-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* Thread rows */
+.sb-thread-row {
+  position: relative;
+  width: 100%;
+}
+
+/* A chat's row, in both views: the guideline «Il mazzo · misura finale» and Activity
+   (.test-data/sidebar-rami/r9-sidebar: mazzo.css, fine-riga.css, activity.css), measured
+   from the list's own box, the sidebar's 10 of side air off. Projects and Activity share
+   their columns: the state's axis at 17, titles at 37, the right thread of the end's last
+   ink at 11; the cards on top (Projects' original, Activity's open chat) overhang 4 per
+   side and keep those columns by padding 4 more. */
+#sidebar,
+.st-preview-side {
+  /* The overhang: the top card is 4 wider than the list on both sides, the widest thing in it. */
+  --sb-s: 4px;
+  /* Left padding to the state column: its axis at 8 + 18 / 2 = 17, the title at 8 + 18 + 3 + 8 = 37. */
+  --sb-pad: 8px;
+  /* From the card's edge to the ink of the end's last sign, whatever it is: with the glyphs cut
+     to their ink it matches the left margin the eye sees (17 − 6.25 = 10.75). */
+  --sb-fr-margin: 11px;
+  /* Between two signs ink to ink, and from the title to the first: one value, the margin's air. */
+  --sb-fr-gap: 10px;
+  /* Inside one sign (a pull request's number and glyph, «+3 ›»): under half the gap. */
+  --sb-fr-gap-in: 4px;
+  /* Orchestra's square at work turns inside its 12 and reaches about 1 past it: room for it. */
+  --sb-beat-room: 2px;
+  /* The row's «⋯»: a 28 button round a 17 glyph; its air (28 − 17) / 2 falls in the gaps. */
+  --sb-fr-act-air: 5.5px;
+  /* A fork's card starts 8 behind the card above it. */
+  --sb-tuck: 8px;
+  /* A closed deck's edge: 1 of seam, 1 of light, 3 of card. */
+  --sb-step: 5px;
+  /* The state column. */
+  --sb-lead: 18px;
+  /* Activity: a row (37) and the second line's leading (19); the first line's top as in a 37 row,
+     so switching views moves nothing on the title's line; the second line 22 under it; the
+     provider 20.5 under the square, on the second line's axis (39). */
+  --sb-act-row: 56px;
+  --sb-act-top: 7.5px;
+  --sb-act-two: 29.5px;
+  --sb-act-drop: 20.5px;
+  /* «Per dopo»: the bookmark, drawn on its ink (9 × 12), as tall as Orchestra's square, at a row's
+     end and in the switch's third button; the switch's dot when a reminder has come, and its air
+     after the count (under the gap inside a sign: it belongs to the count). */
+  --sb-later-h: 12px;
+  --sb-later-dot: 5px;
+  --sb-later-dot-gap: 3px;
+}
+.sb-chat {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--sb-row);
+  padding: 0 var(--sb-fr-margin) 0 var(--sb-pad);
+  border-radius: 8px;
+  corner-shape: var(--s-corners, round);
+  color: var(--sb-fg-idle);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.sb-chat:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+/* A chat alone in front: the app's selection, the style's (Fumé's veil, a line, a fill). The
+   same element and radius as the hover, so both round alike. */
+.sb-chat.is-active,
+.sb-chat.is-active:hover {
+  background: var(--s-selected-bg, var(--sb-selected));
+  color: var(--sb-fg);
+  box-shadow: var(--s-selected-shadow, none);
+}
+.sb-chat:has(> .sb-thread:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--sb-ring);
+}
+/* The row's button: the state column and the title, what a keyboard and a screen reader reach. */
+.sb-chat > .sb-thread {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: inherit;
+  outline: none;
+}
+.sb-chat.is-active .sb-title {
+  color: var(--sb-fg);
+}
+
+/* The row's end: pull request · [pin · archive under the pointer] · tail, after the title by one
+   gap, on the right thread. Nothing to show at rest: no gap, the title runs to the margin. */
+.fr {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sb-fr-gap);
+  margin-left: var(--sb-fr-gap);
+  color: var(--sb-muted);
+  font-size: 13px;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fr > * {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.fr[data-void] {
+  margin-left: 0;
+}
+.sb-chat:is(:hover, :has(:focus-visible)) > .fr[data-void] {
+  margin-left: var(--sb-fr-gap);
+}
+:is(.fr, .sb-act-two) .sb-pr {
+  gap: var(--sb-fr-gap-in);
+  height: auto;
+  margin: 0;
+}
+:is(.fr, .sb-act-two) .sb-pr .pr-glyph {
+  width: auto;
+  height: 13px;
+  margin: 0;
+}
+:is(.fr, .sb-act-two) .sb-pr-number {
+  line-height: 19px;
+}
+/* Under the pointer (and while its menu is open) the pull request gives its place to «⋯»; what
+   follows stays where it is. */
+/* At rest «⋯» is out of the row's flow and out of sight, but still there for the keyboard: a
+   button that is not laid out cannot take the focus that would show it. */
+.fr-actions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  margin: 0 calc(-1 * var(--sb-fr-act-air));
+}
+.sb-chat:is(:hover, :has(:focus-visible), :has(.is-open)) > .fr .fr-actions {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+.sb-chat:is(:hover, :has(:focus-visible), :has(.is-open)) > .fr .fr-pr {
+  display: none;
+}
+.fr .sb-hover-actions {
+  position: static;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+/* When the title would be cut under its minimum (SidebarEnd.tsx): the pull request's number,
+   then the whole pull request. */
+[data-give~="pull-request-number"] .fr-pr-n {
+  display: none;
+}
+[data-give~="pull-request"] .fr-pr {
+  display: none;
+}
+[data-give~="orchestra-number"] .fr-orch-n {
+  display: none;
+}
+/* A chat saved «Per dopo»: the bookmark, the first sign from the left, in the signs' ink; amber
+   once its reminder has come. The first to give way when there is no room (`later`). */
+.fr-later .sb-icon {
+  display: block;
+  width: auto;
+  height: var(--sb-later-h);
+}
+.fr-later[data-due] {
+  color: var(--sb-amber);
+}
+[data-give~="later"] .fr-later {
+  display: none;
+}
+/* Orchestra: its square 12 to its ink, its number 4 after; amber while something waits for the
+   person. Always the last sign before the tail. */
+.fr-orch {
+  display: flex;
+  align-items: center;
+  gap: var(--sb-fr-gap-in);
+}
+.fr-orch .orchestra-ring {
+  overflow: visible;
+}
+.fr-orch[data-wants] {
+  color: var(--sb-amber);
+}
+/* The tail: a fork's age, an original's «+N». The original's shows at rest only while its deck
+   holds forks; else it comes with the pointer, as the family's control, with its chevron. */
+.fr-tail {
+  color: var(--sb-muted);
+}
+.fr[data-level="originale"] .fr-tail:not([data-rest]) {
+  display: none;
+}
+.sb-chat:is(:hover, :has(:focus-visible)) > .fr[data-level="originale"] .fr-tail {
+  display: flex;
+  color: var(--sb-muted);
+}
+.fr-count {
+  display: flex;
+  align-items: center;
+  gap: var(--sb-fr-gap-in);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.fr-count:hover {
+  color: var(--sb-fg);
+}
+#sidebar .fr-count .fr-chev {
+  display: none;
+  width: auto;
+  height: 10px;
+  transition: transform var(--sb-t-group) var(--sb-ease);
+}
+.fr-count[aria-expanded="true"] .fr-chev {
+  transform: rotate(90deg);
+}
+#sidebar .sb-chat:is(:hover, :has(:focus-visible)) > .fr .fr-chev {
+  display: block;
+}
+
+/* A fork family, a deck: the original on top, its forks as cards of the same deck under it,
+   the rest of the deck as edges. Every card is opaque: overlapping cards never add up. */
+.sb-deck {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 3px;
+}
+.sb-card.is-top {
+  z-index: 50;
+  width: calc(100% + 2 * var(--sb-s));
+  margin: 0 calc(-1 * var(--sb-s));
+  padding: 0 calc(var(--sb-fr-margin) + var(--sb-s)) 0 calc(var(--sb-pad) + var(--sb-s));
+  background: var(--sb-deck-top);
+  color: var(--sb-deck-ink-top);
+}
+/* Its line of light: 1px on the top edge, stopping 8 from each corner, before the curve. */
+.sb-card.is-top::after,
+.sb-act-row.is-active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  height: 1px;
+  background: var(--sb-deck-top-light);
+  pointer-events: none;
+}
+/* A closed family rests one step lower. Keep its title and count at full contrast. */
+.sb-deck:not([data-open]) > .sb-card.is-top:not(:hover, .is-active) {
+  background: var(--sb-deck-fork-hover);
+}
+.sb-deck:not([data-open]) > .sb-card.is-top:not(:hover, .is-active)::after {
+  background: var(--sb-deck-lip-1);
+}
+.sb-card.is-top:hover {
+  background: var(--sb-deck-top-hover);
+}
+.sb-card.is-top:hover::after,
+.sb-act-row.is-active:hover::after {
+  background: var(--sb-deck-top-light-hover);
+}
+.sb-deck:not([data-open]):has(> .sb-slot .is-active) > .sb-card.is-top,
+.sb-card.is-top.is-active,
+.sb-card.is-top.is-active:hover {
+  background: var(--sb-deck-top-sel);
+  box-shadow: none;
+}
+.sb-card.is-top .sb-title {
+  color: inherit;
+}
+/* A fork's place: out, one row tall and pulled up by the tuck; in the deck, 0 tall. */
+.sb-slot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 0;
+  overflow: hidden;
+  transition:
+    height var(--sb-t-group) var(--sb-ease),
+    margin-top var(--sb-t-group) var(--sb-ease);
+}
+.sb-slot[data-out] {
+  height: calc(var(--sb-row) + var(--sb-tuck));
+  margin-top: calc(-1 * var(--sb-tuck));
+}
+/* A fork's card: the list's width and padding, its tuck under the card above. Its ground is
+   painted in two pieces: the tucked part always at rest, so a lit card (pointer, selection)
+   never shows at the corners of the one above. */
+.sb-card.is-fork {
+  --sb-fill: var(--sb-deck-fork);
+  /* The tucked part: at rest on an opaque ground; over glass not painted, or the veils under the
+     card above would add up. */
+  --sb-tuck-fill: var(--sb-deck-fork);
+  flex: none;
+  height: calc(var(--sb-row) + var(--sb-tuck));
+  padding-top: var(--sb-tuck);
+  background: linear-gradient(var(--sb-tuck-fill) var(--sb-tuck), var(--sb-fill) var(--sb-tuck));
+  color: var(--sb-deck-ink-fork);
+  opacity: 0;
+  transition:
+    opacity var(--sb-t-group) var(--sb-ease),
+    color 0.15s;
+}
+.sb-slot[data-out] > .sb-card.is-fork {
+  opacity: 1;
+}
+body.glass-sidebar .sb-card.is-fork {
+  --sb-tuck-fill: transparent;
+}
+.sb-card.is-fork:hover {
+  --sb-fill: var(--sb-deck-fork-hover);
+  background: linear-gradient(var(--sb-tuck-fill) var(--sb-tuck), var(--sb-fill) var(--sb-tuck));
+  color: var(--sb-deck-ink-fork-hover);
+}
+.sb-card.is-fork.is-active,
+.sb-card.is-fork.is-active:hover {
+  --sb-fill: var(--sb-deck-fork-sel);
+  background: linear-gradient(var(--sb-tuck-fill) var(--sb-tuck), var(--sb-fill) var(--sb-tuck));
+  color: var(--sb-deck-ink-fork-sel);
+  box-shadow: none;
+}
+.sb-card.is-fork .sb-title,
+.sb-card.is-fork.is-active .sb-title {
+  color: inherit;
+}
+.sb-card.is-fork > .fr {
+  color: var(--sb-deck-ink-fork-end);
+}
+.sb-card.is-fork > .fr .fr-tail {
+  color: var(--sb-deck-ink-fork-age);
+}
+.sb-card.is-fork.is-active > .fr,
+.sb-card.is-fork.is-active > .fr .fr-tail {
+  color: var(--sb-muted);
+}
+.sb-card.is-fork .pr-glyph[data-tone="status"]:not([data-visual="merged"], [data-visual="closed"]) {
+  color: var(--sb-deck-ink-fork-end);
+}
+/* The seam, where a card comes out from under the one above. */
+.sb-card.is-fork::before {
+  content: "";
+  position: absolute;
+  top: var(--sb-tuck);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--sb-deck-seam);
+}
+.sb-card.is-top > .fr .fr-tail[data-rest] {
+  color: var(--sb-deck-ink-count);
+}
+/* The rest of the deck: edges behind the last card in sight, each 4 narrower per side, 4 of
+   card and 1 of seam; under the original the first edge is a fork's width. */
+.sb-deck-edges {
+  position: relative;
+  z-index: 0;
+  height: calc(var(--m, 0) * var(--sb-step));
+  --sb-base: calc(-1 * var(--sb-s));
+  transition: height var(--sb-t-group) var(--sb-ease);
+}
+.sb-deck-edges[data-under-fork] {
+  --sb-base: 0px;
+}
+.sb-deck-edge {
+  position: absolute;
+  top: calc(-1 * var(--sb-row));
+  height: var(--sb-row);
+  overflow: hidden;
+  border-radius: 8px;
+  corner-shape: var(--s-corners, round);
+  transition:
+    height var(--sb-t-group) var(--sb-ease),
+    left var(--sb-t-group) var(--sb-ease),
+    right var(--sb-t-group) var(--sb-ease),
+    background-color 0.12s;
+}
+/* Its seam, and 1 under it its lip of light, the top edge of the card that catches it. */
+.sb-deck-edge::after,
+.sb-deck-edge::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+.sb-deck-edge::after {
+  top: var(--sb-row);
+  background: var(--sb-deck-seam);
+}
+.sb-deck-edge::before {
+  top: calc(var(--sb-row) + 1px);
+}
+.sb-deck-edge.e1 {
+  right: calc(var(--sb-base) + var(--sb-s));
+  left: calc(var(--sb-base) + var(--sb-s));
+  background: var(--sb-deck-edge-1);
+}
+.sb-deck-edge.e2 {
+  right: calc(var(--sb-base) + var(--sb-s) * 2);
+  left: calc(var(--sb-base) + var(--sb-s) * 2);
+  background: var(--sb-deck-edge-2);
+}
+.sb-deck-edge.e3 {
+  right: calc(var(--sb-base) + var(--sb-s) * 3);
+  left: calc(var(--sb-base) + var(--sb-s) * 3);
+  background: var(--sb-deck-edge-3);
+}
+/* Over glass each edge paints only the strip it shows under the one above (the rest lies behind
+   it), or the veils would add up. */
+body.glass-sidebar .sb-deck-edge.e1 {
+  background: linear-gradient(transparent var(--sb-row), var(--sb-deck-edge-1) var(--sb-row));
+}
+body.glass-sidebar .sb-deck-edge.e2 {
+  background: linear-gradient(transparent calc(var(--sb-row) + var(--sb-step)), var(--sb-deck-edge-2) calc(var(--sb-row) + var(--sb-step)));
+}
+body.glass-sidebar .sb-deck-edge.e3 {
+  background: linear-gradient(transparent calc(var(--sb-row) + var(--sb-step) * 2), var(--sb-deck-edge-3) calc(var(--sb-row) + var(--sb-step) * 2));
+}
+.sb-deck-edge.e2::after {
+  top: calc(var(--sb-row) + var(--sb-step));
+}
+.sb-deck-edge.e3::after {
+  top: calc(var(--sb-row) + var(--sb-step) * 2);
+}
+.sb-deck-edge.e2::before {
+  top: calc(var(--sb-row) + var(--sb-step) + 1px);
+}
+.sb-deck-edge.e3::before {
+  top: calc(var(--sb-row) + var(--sb-step) * 2 + 1px);
+}
+.sb-deck-edge.e1::before {
+  background: var(--sb-deck-lip-1);
+}
+.sb-deck-edge.e2::before {
+  background: var(--sb-deck-lip-2);
+}
+.sb-deck-edge.e3::before {
+  background: var(--sb-deck-lip-3);
+}
+.sb-deck-edge.e1[data-on] {
+  height: calc(var(--sb-row) + var(--sb-step));
+}
+.sb-deck-edge.e2[data-on] {
+  height: calc(var(--sb-row) + var(--sb-step) * 2);
+}
+.sb-deck-edge.e3[data-on] {
+  height: calc(var(--sb-row) + var(--sb-step) * 3);
+}
+/* Under the pointer the deck lights up by ~4 L* on its lips. */
+.sb-deck-edges:has(.sb-deck-hit:hover) .e1::before {
+  background: var(--sb-deck-lip-1-hover);
+}
+.sb-deck-edges:has(.sb-deck-hit:hover) .e2::before {
+  background: var(--sb-deck-lip-2-hover);
+}
+.sb-deck-edges:has(.sb-deck-hit:hover) .e3::before {
+  background: var(--sb-deck-lip-3-hover);
+}
+/* Where the deck is pressed: its edges, a little taller than they look. */
+.sb-deck-hit {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  z-index: 2;
+  height: calc(var(--m, 0) * var(--sb-step) + 6px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sb-deck-hit:focus-visible {
+  outline: 1px solid var(--sb-ring);
+}
+
+/* Activity's row: 56, two lines. */
+.sb-act-row {
+  align-items: flex-start;
+  height: var(--sb-act-row);
+  padding-top: var(--sb-act-top);
+  --sb-act-in: 0px;
+}
+.sb-act-row > .sb-thread,
+.sb-act-row > .fr {
+  height: 22px;
+}
+/* The open chat: the list's only card, the original's card of Projects. */
+.sb-act-row.is-active,
+.sb-act-row.is-active:hover {
+  --sb-act-in: var(--sb-s);
+  width: calc(100% + 2 * var(--sb-s));
+  margin: 0 calc(-1 * var(--sb-s));
+  padding-right: calc(var(--sb-fr-margin) + var(--sb-s));
+  padding-left: calc(var(--sb-pad) + var(--sb-s));
+  background: var(--sb-deck-top);
+  color: var(--sb-deck-ink-top);
+  box-shadow: none;
+}
+.sb-act-row.is-active:hover {
+  background: var(--sb-deck-top-hover);
+}
+/* A card in flight, opaque, above the rows it passes. */
+.sb-act-row.is-flying {
+  z-index: 5;
+}
+/* The provider's mark: under the square, on the second line's axis, neutral, 13 to its ink. */
+.sb-act-provider {
+  position: absolute;
+  top: var(--sb-act-top);
+  left: calc(var(--sb-act-in) + var(--sb-pad));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sb-lead);
+  height: 22px;
+  color: var(--sb-act-ink-time);
+  pointer-events: none;
+  transform: translateY(var(--sb-act-drop));
+}
+.sb-act-provider .provider-mark,
+.sb-act-provider svg {
+  display: block;
+  /* The marks keep 1 of air in their 24 box: 13 of ink. */
+  width: calc(13px * 24 / 22);
+  height: calc(13px * 24 / 22);
+}
+/* The second line, on the titles' column: the project's name, the time, and at the end the pull request. */
+.sb-act-two {
+  position: absolute;
+  top: var(--sb-act-two);
+  /* The line ends on the thread; its clip reaches --sb-beat-room past it, so Orchestra's square,
+     turning as it beats, is never cut by its own row. */
+  right: calc(var(--sb-fr-margin) + var(--sb-act-in) - var(--sb-beat-room));
+  padding-right: var(--sb-beat-room);
+  left: calc(var(--sb-act-in) + var(--sb-pad) + var(--sb-lead) + 3px + 8px);
+  display: flex;
+  align-items: center;
+  gap: var(--sb-fr-gap);
+  height: 19px;
+  overflow: hidden;
+  color: var(--sb-act-ink-time);
+  font-size: 13px;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sb-act-two > * {
+  flex: none;
+}
+.sb-act-project {
+  flex: 0 1 auto;
+  min-width: 0;
+  /* SidebarEnd.tsx PROJECT_SHARE, written on the sidebar. */
+  max-width: var(--sb-project-share);
+  overflow: hidden;
+  color: var(--sb-act-ink-project);
+  /* Figures align only where they count: a name keeps the font's own spacing. */
+  font-variant-numeric: normal;
+  text-overflow: ellipsis;
+}
+/* «Per dopo»: the person's note in the name's place takes what room the line has; the signs give
+   way while it would be cut below the name's share, as they do for a name. */
+.sb-act-project.is-note {
+  max-width: none;
+}
+.sb-act-time.is-amber {
+  color: var(--sb-amber);
+}
+/* The last step of giving way: the time without its framing words («approval · 3m»). The whole
+   phrase is still there for a screen reader, out of the layout. */
+.sb-act-time-short {
+  display: none;
+}
+[data-give~="time-words"] .sb-act-time-short {
+  display: inline;
+}
+/* Only where a short form exists: elsewhere the phrase is already its shortest. */
+[data-give~="time-words"] .sb-act-time-full:has(+ .sb-act-time-short) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sb-act-grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The state's square: born where it lives, leaving with a fade. */
+.sb-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-mark.is-born {
+  animation: sb-born var(--sb-t-born) var(--sb-ease) calc(var(--sb-mark-delay, 0ms) + var(--sb-t-born-delay)) backwards;
+}
+.sb-mark.is-leaving {
+  animation: sb-leave var(--sb-t-leave) var(--sb-ease) var(--sb-mark-delay, 0ms) forwards;
+}
+@keyframes sb-born {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes sb-leave {
+  to {
+    opacity: 0;
+  }
+}
+/* A group's header: its name on the titles' column; how many, on the thread, only while it is
+   closed (amber for Richiede input); the chevron in the state column, under the pointer or while closed. */
+.sb-act-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--sb-row);
+  padding: 0 var(--sb-fr-margin) 0 calc(var(--sb-pad) + var(--sb-lead) + 3px + 8px);
+  border: 0;
+  border-radius: 8px;
+  corner-shape: var(--s-corners, round);
+  background: none;
+  color: var(--sb-muted);
+  font: inherit;
+  font-size: 15px;
+  line-height: 21px;
+  text-align: left;
+  cursor: pointer;
+}
+.sb-act-head:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+.sb-act-head:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--sb-ring);
+}
+.sb-act-head-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sb-act-head-n {
+  color: var(--sb-section);
+  font-size: 13px;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity var(--sb-t-count) var(--sb-ease);
+}
+.sb-act-head[aria-expanded="false"] .sb-act-head-n {
+  opacity: 1;
+}
+:is([data-group="status:attention"], [data-group="later:due"]) .sb-act-head-n {
+  color: var(--sb-amber);
+}
+.sb-act-chev {
+  position: absolute;
+  top: 0;
+  left: var(--sb-pad);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--sb-lead);
+  height: var(--sb-row);
+}
+.sb-act-chev svg {
+  width: auto;
+  height: 10px;
+  transform: rotate(90deg);
+  transition: transform var(--sb-t-group) var(--sb-ease);
+}
+.sb-act-head[aria-expanded="false"] .sb-act-chev svg {
+  transform: none;
+}
+.sb-act-head:is(:hover, :focus-visible, [aria-expanded="false"]) .sb-act-chev {
+  display: flex;
+}
+/* «Show more» on the titles' column, how many are left on the thread. */
+.sb-act-group .sb-more-button.is-wide {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sb-fr-margin) 0 calc(var(--sb-pad) + var(--sb-lead) + 3px + 8px);
+  font-size: 13px;
+  line-height: 19px;
+}
+.sb-more-n {
+  margin-left: auto;
+  color: var(--sb-section);
+  font-variant-numeric: tabular-nums;
+}
+.sb-virtual-row {
+  padding-bottom: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-slot,
+  .sb-card.is-fork,
+  .sb-deck-edges,
+  .sb-deck-edge,
+  .fr-count .fr-chev,
+  .sb-act-chev svg {
+    transition: none;
+  }
+  .sb-mark.is-born {
+    animation-name: sb-quiet;
+  }
+  .sb-mark.is-born,
+  .sb-mark.is-leaving {
+    animation-duration: var(--sb-t-quiet);
+    animation-delay: 0ms;
+  }
+  .sb-act-head-n {
+    transition-duration: var(--sb-t-quiet);
+  }
+}
+@keyframes sb-quiet {
+  from {
+    opacity: 0;
+  }
+}
+/* Between project, harness, pull request and time: a short upright hairline. */
+.sb-meta-sep {
+  width: 1px;
+  height: 9px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+.sb-harness,
+.sb-harness .provider-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+.sb-harness .provider-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sb-view-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  container-type: inline-size;
+}
+.sb-view-header .sb-section-label {
+  flex: 1;
+  padding: 0 0 0 2px;
+}
+/* A narrow sidebar: the hover's tools fit beside the titles. */
+@container (max-width: 270px) {
+  .sb-view-header .sb-icon-button {
+    width: 26px;
+  }
+}
+/* The search stays at the row's end; the hover's tools come out to its left, over free space. */
+.sb-view-end {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.sb-view-header .sb-toolbar {
+  right: 100%;
+  gap: 2px;
+  margin-right: 2px;
+}
+.sb-view-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  background: var(--s-field-bg,none);
+  box-shadow: var(--s-field-shadow,none);
+  border-radius: var(--s-field-radius,0);
+}
+/* The pressed view's background, one piece that slides between the two. */
+.sb-view-pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--sb-pill-w, 0);
+  border-radius: 6px;
+  background: var(--s-button-bg,var(--sb-hover));
+  transform: translate3d(var(--sb-pill-x, 0), 0, 0);
+  transition:
+    transform var(--sb-t-slide) var(--sb-ease),
+    width var(--sb-t-slide) var(--sb-ease),
+    opacity 0.15s;
+  pointer-events: none;
+  box-shadow: var(--s-button-shadow,none);
+}
+.sb-view-switch[data-pill="off"] .sb-view-pill {
+  opacity: 0;
+}
+.sb-view-switch button {
+  position: relative;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sb-muted);
+  font: inherit;
+  line-height: 20px;
+  cursor: pointer;
+}
+.sb-view-switch button:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+.sb-view-switch button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--sb-fg-label);
+}
+.sb-view-switch button:focus-visible {
+  outline: 1px solid var(--sb-ring);
+  outline-offset: 1px;
+}
+/* «Later» by default (word alone, no count); compact bookmark + count when space is tight;
+   the amber dot shows while a reminder has come. */
+.sb-view-switch .sb-view-later {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sb-fr-gap-in);
+  font-variant-numeric: tabular-nums;
+}
+.sb-view-later-compact {
+  display: none;
+  align-items: center;
+  gap: var(--sb-fr-gap-in);
+}
+@container (max-width: 236px) {
+  .sb-view-later-label {
+    display: none;
+  }
+  .sb-view-later-compact {
+    display: inline-flex;
+  }
+}
+.sb-view-later .sb-icon {
+  display: block;
+  width: auto;
+  height: var(--sb-later-h);
+}
+.sb-view-later-dot {
+  width: var(--sb-later-dot);
+  height: var(--sb-later-dot);
+  margin-left: calc(var(--sb-later-dot-gap) - var(--sb-fr-gap-in));
+  border-radius: 50%;
+  background: var(--sb-amber);
+}
+.sb-view-header .sb-toolbar:has(.is-open) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sb-view-header .sb-view-button {
+  opacity: 1;
+}
+.sb-group-toggle {
+  justify-content: flex-start;
+  gap: 6px;
+  color: var(--sb-muted);
+  font-size: 15px;
+}
+.sb-group-toggle .sb-project-name {
+  flex: 0 1 auto;
+}
+.sb-group-chevron {
+  display: flex;
+  margin-inline-start: 4px;
+  transition: transform var(--sb-t-group) var(--sb-ease);
+}
+.sb-group-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-group-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+.sb-group-count {
+  margin-left: auto;
+  color: var(--sb-section);
+  font-size: 13px;
+}
+.sb-project-header:hover .sb-group-count {
+  opacity: 0;
+}
+.sb-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin: 0 7px 8px;
+  padding: 3px 8px;
+  border: 1px solid var(--sb-border);
+  border-radius: 6px;
+  background: var(--sb-hover);
+  color: var(--sb-muted);
+  font: 13px/20px var(--font);
+  cursor: pointer;
+}
+.sb-filter-chip:hover {
+  color: var(--sb-fg);
+}
+.sb-filter-chip:focus-visible {
+  outline: 1px solid var(--sb-ring);
+}
+.sb-filter-chip span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-group-chevron {
+    transition: none;
+  }
+}
+/* The state's column: a folder icon's 18px and the 11px after it, so a nested
+   title still starts 37px into the row. */
+.sb-status-lead {
+  margin-right: 3px;
+}
+.sb-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 22px;
+  color: var(--sb-fg-label);
+}
+/* One-line titles: a trailing fade at rest; on hover a long title scrolls to its
+   tail at a steady pace and gains a leading fade once it starts moving. Hover
+   only: a clicked row keeps focus, and the selected chat must sit still. */
+@property --sb-title-lead {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.sb-marquee {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  --sb-title-lead: 0px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--sb-title-lead),
+    #000 calc(100% - 1.5rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--sb-title-lead),
+    #000 calc(100% - 1.5rem),
+    transparent 100%
+  );
+  transition: --sb-title-lead 90ms linear;
+}
+.sb-marquee-inner {
+  display: inline-block;
+  min-width: max-content;
+  transform: translate3d(0, 0, 0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(.sb-thread-row, .sb-project-header):hover .sb-marquee[data-overflow] {
+  --sb-title-lead: 1rem;
+  transition-delay: 350ms;
+}
+:is(.sb-thread-row, .sb-project-header):hover
+  .sb-marquee[data-overflow]
+  .sb-marquee-inner {
+  transform: translate3d(var(--sb-title-travel), 0, 0);
+  transition-duration: var(--sb-title-duration);
+  transition-timing-function: linear;
+  transition-delay: 350ms;
+  will-change: transform;
+}
+.sb-project.is-dragging .sb-marquee-inner {
+  transform: none !important;
+  transition: none !important;
+}
+.sb-project-suffix {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 13px;
+  color: rgba(252, 252, 252, 0.22);
+}
+.sb-trailing {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.sb-status-slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  transition: opacity 0.15s;
+}
+.sb-hover-actions {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin: auto 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.sb-thread-row:hover .sb-hover-actions,
+.sb-thread-row:has(:focus-visible) .sb-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sb-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(252, 252, 252, 0.3);
+}
+.sb-status-dot.tone-amber {
+  background: rgba(252, 211, 77, 0.9);
+}
+.sb-status-dot.tone-red {
+  background: rgba(248, 113, 113, 0.9);
+}
+/* The run indicator: nine dots in a square, each lit by the run's pattern from
+   runPatterns.ts, which writes their opacity (and a scale for Respiro) every
+   frame. Everything derives from the dot and the step between dots, so the
+   square is exactly as large as its dots and sits centred where it is put: the
+   design drew it in a 16px box, off to the top left. */
+.sb-run {
+  --dot: 2.5px;
+  --step: 5px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--step) * 2 + var(--dot));
+  height: calc(var(--step) * 2 + var(--dot));
+}
+.sb-run i {
+  position: absolute;
+  left: calc(var(--c) * var(--step));
+  top: calc(var(--r) * var(--step));
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: #ddd;
+  opacity: 0.17;
+  will-change: opacity, transform;
+}
+/* Nothing moves: the old ring, dimmed, with an empty centre. */
+@media (prefers-reduced-motion: reduce) {
+  .sb-run i {
+    opacity: 0.6;
+  }
+  .sb-run i:nth-child(5) {
+    opacity: 0;
+  }
+}
+/* How a run ended, on the same square standing still: a failure's X in red, a
+   chat among Completate its middle row in grey. */
+.sb-run.sb-still i {
+  opacity: 1;
+  background: rgba(252, 252, 252, 0.42);
+  will-change: auto;
+}
+.sb-run.sb-still.tone-red i {
+  background: rgba(248, 113, 113, 0.95);
+}
+/* A stopped run: the whole square, dim, as the stop button. */
+.sb-run.sb-still.is-stopped i {
+  background: rgba(252, 252, 252, 0.26);
+}
+body.synara-light .sb-run.sb-still.is-stopped i {
+  background: rgb(3 3 3 / 0.26);
+}
+body.synara-light .sb-run.sb-still i {
+  background: rgb(3 3 3 / 0.4);
+}
+body.synara-light .sb-run.sb-still.tone-red i {
+  background: rgb(190 40 40 / 0.95);
+}
+.sb-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.sb-more-button {
+  height: var(--sb-row);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(252, 252, 252, 0.458);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sb-more-button.is-wide {
+  flex: 1;
+  padding-left: 37px;
+}
+.sb-more-button:hover {
+  color: var(--sb-fg);
+}
+.sb-empty-row {
+  padding: 0 8px 0 37px;
+  line-height: var(--sb-row);
+  color: var(--sb-section);
+}
+.sb-empty {
+  margin: 0;
+  padding: 7px;
+  color: var(--sb-section);
+}
+/* «Per dopo» with nothing saved: one quiet line on the titles' column, and how to save, smaller. */
+.sb-later-empty {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 8px var(--sb-fr-margin) 0 calc(var(--sb-pad) + var(--sb-lead) + 3px + 8px);
+  color: var(--sb-section);
+  font-size: 15px;
+  line-height: 21px;
+}
+.sb-later-empty small {
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* Release notice above Settings, only when a new release is available. */
+.sb-update {
+  position: relative;
+  display: flex;
+  flex: none;
+  margin: 6px 10px 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-accent, #339cff) 10%, transparent);
+}
+.sb-update button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  width: 28px;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--sb-muted);
+  font: 500 12.5px/1.4 var(--font);
+  cursor: pointer;
+}
+.sb-update button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 0 10px;
+  color: var(--sb-fg-idle);
+}
+.sb-update span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-update .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.sb-update [data-icon="download"] {
+  color: var(--st-accent, #339cff);
+}
+.sb-update button:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+.sb-update button:focus-visible {
+  outline: 2px solid var(--sb-ring);
+}
+
+/* Footer */
+.sb-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  /* 9 over: the 8 of its padding and the line that was its rule, which the list's fade replaces. */
+  padding: 9px 10px 8px;
+}
+.sb-footer .sb-row {
+  flex: 1;
+  width: auto;
+  color: var(--sb-fg-idle);
+}
+.sb-connect {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--sb-border, rgba(255, 255, 255, 0.12));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sb-fg-idle);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sb-connect:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  color: var(--sb-fg, currentColor);
+}
+.sb-connect:focus-visible {
+  outline: 2px solid var(--st-accent, #339cff);
+  outline-offset: 1px;
+}
+/* Narrower than 244 (the sidebar's width; 224 inside the footer's padding), as the native footer:
+   Immagini a little narrower and Connect without its glyph, so Settings keeps its word. */
+.sb-footer {
+  container: sb-footer / inline-size;
+}
+@container sb-footer (max-width: 224px) {
+  .sb-new-images {
+    width: 28px;
+  }
+  .sb-connect {
+    padding-right: 8px;
+  }
+  .sb-connect > svg {
+    display: none;
+  }
+}
+.sb-footer-note {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--sb-section);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-view-pill,
+  .sb-scroll-content,
+  .sb-disclosure,
+  .sb-disclosure-content,
+  .sb-marquee-inner,
+  .sb-project {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Recents: chats without a project, below Projects, flat rows like Pinned. */
+.sb-recents {
+  margin-top: 14px;
+}
+.sb-empty-row.is-flat {
+  padding-left: 7px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-icon="sidebar"] .ico-pane {
+    transform-origin: 3px 12px;
+    --ico-pose: scaleX(1.16);
+    animation: var(--ico-run, none) 410ms;
+  }
+  [data-icon="sidebar"] .ico-div { --ico-pose: translateX(.95px); animation-duration: 410ms; }
+}

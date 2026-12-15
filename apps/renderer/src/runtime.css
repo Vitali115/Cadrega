@@ -1,0 +1,1937 @@
+/* Runtime bindings and accessible controls layered over the supplied visual design. */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+#root {
+  overflow: hidden;
+}
+.pane-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+/* A chat's title (RenameDialog.tsx `ChatTitle`): a pill as wide as its text and its chevron, which
+   opens the chat's menu under its left edge. The row beside it stays the window's to drag. Its
+   own 10 px of padding are taken back on the left, so the text stays 20 px in while the pill
+   opens round it; nothing of it is cut by the title's box. */
+.pane-title.is-chat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: visible;
+}
+.pane-title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  max-width: calc(100% + 10px);
+  min-width: 0;
+  height: 30px;
+  margin: 0 0 0 -10px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: default;
+  app-region: no-drag;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+/* At rest the text and the chevron alone, over the fade the rows go under; under the pointer a
+   veil with a hairline, which blurs what scrolls behind it; lit while its menu is open. */
+.pane-title-pill:hover,
+.pane-title-pill:focus-visible,
+.pane-title-pill.is-open {
+  border-color: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-strong, #f2f2f2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.pane-title-pill:focus-visible {
+  outline: none;
+}
+.pane-title-pill.is-open {
+  background: rgba(255, 255, 255, 0.11);
+}
+.pane-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pane-title-pill .pane-title-chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--ink-muted, #9b9b9b);
+  transition: color 0.14s ease;
+}
+.pane-title-pill:hover .pane-title-chevron,
+.pane-title-pill:focus-visible .pane-title-chevron,
+.pane-title-pill.is-open .pane-title-chevron {
+  color: currentColor;
+}
+/* On a light theme, veils of black. Named through the header so they outrank the mirrored rules
+   of theme-light.generated.css, which comes after this sheet and would say 0.08 and 0.11 again. */
+body.synara-light .pane-header .pane-title-pill:hover,
+body.synara-light .pane-header .pane-title-pill:focus-visible,
+body.synara-light .pane-header .pane-title-pill.is-open {
+  border-color: rgba(0, 0, 0, 0.06);
+  background: rgba(0, 0, 0, 0.055);
+}
+body.synara-light .pane-header .pane-title-pill.is-open {
+  background: rgba(0, 0, 0, 0.08);
+}
+body.synara-light .pane-header .pane-title-pill .pane-title-chevron {
+  color: #707070;
+}
+body.synara-light .pane-header .pane-title-pill:hover .pane-title-chevron,
+body.synara-light .pane-header .pane-title-pill:focus-visible .pane-title-chevron,
+body.synara-light .pane-header .pane-title-pill.is-open .pane-title-chevron {
+  color: currentColor;
+}
+/* The title renamed in place («Rinomina», ⌥⌘R), in the pill's place and at its height: a nearly
+   solid ground, the accent's ring, the text selected whole. As wide as what it says and room to
+   type more (its width is set inline), between 240 and 640 px and never past the column. */
+.pane-title-rename {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: min(240px, calc(100% + 10px));
+  max-width: min(640px, calc(100% + 10px));
+  height: 30px;
+  margin: 0 0 0 -10px;
+  padding: 0 8.5px;
+  border: 1.5px solid var(--accent, #339cff);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(24, 26, 30, 0.94);
+  color: var(--ink-strong, #f2f2f2);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  app-region: no-drag;
+  user-select: text;
+  transition: width 0.12s ease-out;
+}
+.pane-title-rename::selection {
+  background: color-mix(in srgb, var(--accent, #339cff) 38%, transparent);
+  color: inherit;
+}
+body.synara-light .pane-header .pane-title-rename {
+  background: rgba(255, 255, 255, 0.96);
+}
+/* No chat open: New Chat and Immagini, two titles in the title's place. */
+.pane-title-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.pane-title-choice button {
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--ink-strong, #f2f2f2) 42%, transparent);
+  font: inherit;
+  cursor: pointer;
+  app-region: no-drag;
+}
+.pane-title-choice button:hover {
+  color: color-mix(in srgb, var(--ink-strong, #f2f2f2) 66%, transparent);
+}
+.pane-title-choice button[aria-pressed="true"] {
+  color: var(--ink-strong, #f2f2f2);
+}
+.sidebar-top {
+  justify-content: space-between;
+}
+.native-titlebar {
+  app-region: drag;
+}
+.native-titlebar button {
+  app-region: no-drag;
+}
+.native-titlebar .traffic-lights {
+  visibility: hidden;
+}
+.traffic-lights span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #858585;
+  font-size: 12px;
+  padding: 14px 14px 5px;
+}
+.chats-heading {
+  margin-top: 17px;
+}
+.sidebar-empty {
+  padding: 7px 17px;
+  color: #696969;
+  font-size: 12px;
+}
+.subtle {
+  color: #626262;
+}
+.chat-provider {
+  font-size: 10px;
+  color: #666;
+  padding-right: 3px;
+}
+.side-dot.working,
+.stream-dot {
+  background: #a5b6a0;
+  box-shadow: 0 0 8px #a5b6a030;
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.side-dot.failed-dot {
+  background: #c58576;
+}
+.runtime-footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 16px;
+}
+.runtime-footer .profile-circle {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #302e28;
+  color: #d7cbb0;
+  width: 32px;
+  height: 32px;
+}
+.runtime-footer > div:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+.runtime-footer strong {
+  font-weight: 500;
+}
+.runtime-footer span {
+  color: #747474;
+  font-size: 11px;
+}
+.side-search {
+  padding: 5px 14px;
+}
+.side-search input,
+.runtime-dialog input,
+.runtime-panel input,
+.provider-menu input,
+.approval-card input,
+.approval-card select {
+  background: var(--s-field-bg,#171717);
+  border: var(--s-field-border,1px solid #343434);
+  border-radius: var(--s-field-radius,7px);
+  color: #ddd;
+  outline: none;
+  padding: 9px 11px;
+  width: 100%;
+  min-width: 0;
+}
+.side-search input:focus,
+.runtime-dialog input:focus,
+.runtime-panel input:focus,
+.provider-menu input:focus {
+  border-color: #626262;
+}
+.runtime-dialog input {
+  width: 100%;
+}
+.runtime-dialog {
+  width: 500px;
+  max-width: calc(100vw - 40px);
+  padding: 25px;
+  background: var(--s-dialog-bg,var(--s-panel-bg,#1d1d1d));
+  border: var(--s-dialog-border,var(--s-panel-border,1px solid #393939));
+  border-radius: var(--s-dialog-radius,var(--s-panel-radius,14px));
+  box-shadow: var(--s-dialog-shadow,var(--s-panel-shadow,none));
+}
+.runtime-dialog h2 {
+  font-size: 18px;
+}
+.runtime-dialog p {
+  color: #999;
+  font-size: 13px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.dialog-actions button,
+.approval-card button,
+.primary-button {
+  background: #dfddd6 !important;
+  color: #202020 !important;
+  border: 0 !important;
+  border-radius: 7px;
+  padding: 8px 13px;
+}
+.context-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  color: #969696;
+  font-size: 14px;
+}
+.context-separator {
+  color: #454545;
+}
+.composer-form {
+  width: 100%;
+  position: relative;
+}
+.provider-control {
+  position: relative;
+  min-width: 0;
+}
+.provider-symbol {
+  font-size: 20px;
+}
+.provider-symbol.claude {
+  color: #cc967c;
+}
+.model-button {
+  max-width: 100%;
+}
+.model-override {
+  color: #919191;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.provider-menu {
+  position: absolute;
+  bottom: 45px;
+  left: 0;
+  width: 290px;
+  background: var(--s-menu-bg,var(--s-panel-bg,#232323));
+  border: var(--s-menu-border,var(--s-panel-border,1px solid #3d3d3d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 15px 40px #0006));
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,12px));
+  padding: 8px;
+  z-index: 40;
+}
+.provider-menu > button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: 0;
+  color: #d4d4d4;
+  text-align: left;
+  border-radius: 6px;
+}
+.provider-menu > button:hover,
+.provider-menu > button.active {
+  background: #333;
+}
+.menu-caption {
+  font-size: 11px;
+  color: #919191;
+  padding: 8px 10px;
+}
+.provider-menu label {
+  font-size: 12px;
+  display: block;
+  padding: 10px;
+}
+.provider-menu label span {
+  color: #888;
+}
+.provider-menu input {
+  margin-top: 8px;
+}
+.provider-menu p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #888;
+  padding: 0 10px;
+}
+.send-button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: #dddcd5;
+  color: #202020;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+}
+.send-button .icon {
+  width: 19px;
+  height: 19px;
+}
+.stop-button > span {
+  width: 10px;
+  height: 10px;
+  background: #252525;
+  border-radius: 2px;
+}
+.error-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 18px;
+  background: #392a25;
+  color: #edc3b6;
+  font-size: 12px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.error-banner button {
+  flex: none;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.chat-body {
+  position: relative;
+  min-height: 0;
+}
+.runtime-timeline {
+  display: block !important;
+  padding-top: 26px;
+  padding-bottom: 18px;
+}
+.runtime-message {
+  padding: 12px 0 22px;
+}
+/* Sent messages: a bubble on the right, as in Cadrega 2. Only the one being
+   edited pins to the top; its track then spans the turn so native sticky works
+   inside the virtual list. */
+.user-turn-track {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+.user-turn-pin {
+  pointer-events: auto;
+  /* Keep the gap to the work below inside the measured row. */
+  display: flow-root;
+}
+/* Above the messages that scroll beneath it. */
+.user-turn-track[data-editing] {
+  z-index: 4;
+}
+.user-turn-track[data-editing] .user-turn-pin {
+  position: sticky;
+  top: 0;
+}
+.user-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 0 0;
+  margin-bottom: 22px;
+}
+.user-turn.is-editing {
+  display: block;
+  /* The opaque top strip hides the activity that scrolls above the pinned editor. */
+  background: linear-gradient(var(--bg), var(--bg)) top / 100% 30px no-repeat;
+}
+.user-turn .user-message.runtime-message {
+  position: relative;
+  top: auto;
+  display: block;
+  min-width: 0;
+  max-width: min(85%, 720px);
+  margin: 0;
+  padding: 9px 16px;
+  line-height: 26px;
+  box-shadow: none;
+  overflow: hidden;
+}
+.user-turn .user-message.runtime-message[role="button"] {
+  cursor: pointer;
+}
+.user-turn .user-message.runtime-message[role="button"]:hover {
+  border-color: #333;
+}
+.user-turn .user-message.runtime-message:focus-visible {
+  outline: 1px solid #5a5a5a;
+  outline-offset: 1px;
+}
+.user-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Long messages: up to four lines in full; beyond that the fourth dissolves and
+   is cut by the bubble's own edge. */
+.user-turn .user-text {
+  max-height: 104px;
+  overflow: hidden;
+}
+.user-turn .user-message.runtime-message:has(.user-text.is-clamped) {
+  padding-bottom: 0;
+}
+.user-turn .user-text.is-clamped {
+  /* Most of the fourth line stays legible; it fades instead of vanishing. */
+  max-height: 99px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 44px),
+    rgba(0, 0, 0, 0.18) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 44px),
+    rgba(0, 0, 0, 0.18) 100%
+  );
+}
+/* Photos and files sit above the bubble, on the same right edge. As in
+   Cadrega 2, photos share a row height and keep their own proportions. */
+.user-turn-media {
+  max-width: 100%;
+}
+.user-turn-media:not(:has(.attachment-card)) {
+  display: none;
+}
+.user-turn-media .attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0;
+}
+.user-turn-media .attachment-preview {
+  width: auto;
+  height: clamp(116px, 16vh, 168px);
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.user-turn-media .attachment-preview img {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.user-turn-media .attachment-file {
+  height: 44px;
+  width: 220px;
+  font-size: 13px;
+}
+.user-turn-media .attachment-file small {
+  font-size: 11px;
+}
+/* Under the person's message, after Claude's: "✓✓ Ora ·", copy, fork; a
+   message still in the agent's queue adds ✕ and "Invia ora". The row shows
+   while the turn is pointed at, and always while the message waits. */
+.user-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 30px;
+  margin: -4px -4px -8px 0;
+  color: var(--muted);
+  font-size: 15px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.user-turn:hover .user-actions,
+.user-actions:focus-within,
+.user-actions[data-pending] {
+  opacity: 1;
+}
+.user-actions .turn-action .icon {
+  width: 17px;
+  height: 17px;
+}
+.user-actions__receipt,
+.user-actions__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.user-actions__receipt::after {
+  content: "·";
+  margin-left: 4px;
+}
+.user-actions__receipt .icon {
+  width: 17px;
+  height: 17px;
+}
+.user-actions__now {
+  height: 30px;
+  margin-left: 4px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 7%);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.user-actions__now:hover:not(:disabled),
+.user-actions__now:focus-visible {
+  background: rgb(255 255 255 / 11%);
+  outline: none;
+}
+.user-actions__now:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+/* Editing: the same bubble becomes the composer, in place and at a bounded height. */
+.user-turn.is-editing .composer-form {
+  margin: 0;
+}
+.chat-composer.message-editor {
+  border-radius: 18px;
+  border-color: #363636;
+}
+.response-block.runtime-message {
+  margin: 0 !important;
+}
+.message-provider {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8f8f8f;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.stream-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.streaming-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.markdown {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.markdown pre {
+  overflow: auto;
+  max-height: 480px;
+}
+.markdown p:first-child {
+  margin-top: 0;
+}
+.runtime-tool {
+  border: var(--s-card-border,1px solid #2b2b2b);
+  border-radius: var(--s-card-radius,9px);
+  overflow: hidden;
+  background: var(--s-card-bg,#171717);
+}
+.runtime-tool-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  background: var(--s-code-bg,var(--s-field-bg,#1b1b1b));
+  border: 0;
+  text-align: left;
+  color: #9b9b9b;
+  font-size: 12px;
+}
+.runtime-tool-heading .icon {
+  width: 15px;
+  height: 15px;
+}
+.tool-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tool-status {
+  font-size: 10px;
+  color: #676767;
+}
+.tool-status.running {
+  color: #bdc7ae;
+}
+.tool-status.failed {
+  color: #c98c80;
+}
+.tool-output {
+  max-height: 230px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    11px/1.65 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #a5a5a5;
+  margin: 0;
+  padding: 12px 15px;
+  contain: content;
+}
+.kind-reasoning .runtime-tool {
+  border: 0;
+  background: none;
+}
+.kind-reasoning .runtime-tool-heading {
+  background: none;
+  padding-left: 0;
+}
+.kind-reasoning .tool-output {
+  color: #858585;
+}
+.runtime-notice {
+  font-size: 12px;
+  color: #aaa;
+  padding: 12px 15px;
+  border-left: 2px solid #575757;
+  background: var(--s-code-bg,var(--s-field-bg,#1b1b1b));
+  border-radius: 5px;
+}
+.runtime-notice.failed {
+  border-color: #c78b76;
+  color: #d4a896;
+}
+.runtime-notice pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.runtime-notice-reset {
+  margin-top: 6px;
+  color: #aaa;
+}
+.truncation {
+  color: #8b8274;
+  font-size: 10px;
+  margin-top: 8px;
+}
+.truncation code {
+  word-break: break-all;
+}
+.followup-wrap {
+  flex-shrink: 0;
+  padding-top: 8px !important;
+}
+/* The chat's composer, as the floating chat's: the context ring alone before the
+   model (no provider, no report, no percent) and no row under the composer, which
+   takes that room down to the floating chat's 18 px from the bottom. The row is
+   flex, like the floating one, so the ring has its place in it. */
+.chat-composer .context-right,
+.chat-composer .context-usage-percent {
+  display: none;
+}
+.leaf:not(.bot-chat) > .chat-body > .followup-wrap {
+  padding-bottom: 18px;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) {
+  display: flex;
+  align-items: center;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .attachment-button {
+  order: 1;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .composer-input {
+  order: 2;
+  flex: 1;
+  min-width: 0;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .context-usage-trigger {
+  order: 3;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .model-button {
+  order: 4;
+  flex: none;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .permission-picker {
+  order: 5;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .dictation-button {
+  order: 6;
+}
+:is(.leaf:not(.bot-chat), .side-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .submit-button {
+  order: 7;
+}
+.context-right {
+  margin-left: auto;
+  color: #6a6a6a;
+  font-size: 13px;
+}
+/* The top of a timeline whose earlier records are still arriving: always the
+   same height, so the words that come and go never move a row. */
+.history-edge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  font-size: 13px;
+  line-height: 1;
+}
+/* The end of the visible timeline: a zero-height sticky foot carries the fade into
+   the composer and the way back to the latest message, centred on the column. */
+.timeline-foot {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.timeline-foot[data-at-end] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0s 0.15s;
+}
+.timeline-fade {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 0;
+  height: 96px;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 20, 20, 0),
+    rgba(20, 20, 20, 0.62) 55%,
+    rgba(20, 20, 20, 0.86)
+  );
+}
+.timeline-foot .jump-latest {
+  bottom: 3px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--s-chip-bg,#1a1a1a);
+  border: var(--s-chip-border,1px solid #2e2e2e);
+  box-shadow: var(--s-chip-shadow,none);
+  color: #d0d0d0;
+  pointer-events: auto;
+}
+/* The composer column sits 5px left of the message column in a single pane. */
+.only-pane .timeline-foot .jump-latest {
+  margin-left: -5px;
+}
+.timeline-foot .jump-latest:hover {
+  background: var(--s-chip-bg-hover,#222);
+  border-color: var(--s-chip-edge,#3a3a3a);
+  color: #eee;
+}
+.timeline-foot .jump-latest > .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+.timeline-empty {
+  color: #666;
+  text-align: center;
+  padding: 50px;
+  font-size: 13px;
+}
+.approval-card {
+  border: var(--s-approval-border,var(--s-card-border,1px solid #625740));
+  background: var(--s-approval-bg,var(--s-card-bg,#27241e));
+  border-radius: var(--s-approval-radius,var(--s-card-radius,12px));
+  padding: 14px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.approval-card strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.approval-card pre {
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 11px/1.5 monospace;
+  color: #bbb;
+}
+.approval-card > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.approval-card label {
+  display: block;
+  margin: 12px 0;
+}
+.approval-card label input,
+.approval-card label select {
+  display: block;
+  margin-top: 6px;
+}
+.runtime-panel {
+  width: 360px;
+  min-width: 300px;
+  flex-shrink: 0;
+  border-left: 1px solid #292929;
+  background: var(--s-frame-solid,#171717);
+  overflow: auto;
+}
+.runtime-panel > header {
+  height: 50px;
+  border-bottom: 1px solid #292929;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 17px;
+  font-size: 12px;
+}
+.panel-content {
+  padding: 26px 22px;
+}
+.eyebrow {
+  font-size: 9px !important;
+  letter-spacing: 1.5px;
+}
+.panel-content h2 {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.panel-content p {
+  font-size: 12px;
+  color: #828282;
+  line-height: 1.8;
+}
+.runtime-metric {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  border-bottom: 1px solid #282828;
+  padding: 13px 0;
+  color: #888;
+}
+.runtime-metric strong {
+  font-weight: 400;
+  color: #bbb;
+}
+.panel-content hr {
+  border: 0;
+  margin: 25px 0;
+}
+.panel-content h3 {
+  font-weight: 500;
+  font-size: 13px;
+}
+.panel-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.history-results {
+  font: 10px/1.6 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 400px;
+  overflow: auto;
+  color: #aaa;
+  padding: 12px 0;
+}
+.panel-footnote {
+  margin-top: 40px;
+}
+.runtime-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+@media (max-width: 1000px) {
+  .runtime-panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 20;
+    box-shadow: -15px 0 30px #0003;
+  }
+  .new-agent-wrap {
+    width: calc(100% - 48px) !important;
+  }
+  .context-right {
+    display: none;
+  }
+}
+
+.chat-composer .provider-control .model-button {
+  max-width: none;
+  width: auto;
+  padding: 0 4px;
+}
+.provider-control {
+  flex: 0 1 auto;
+}
+.composer-controls .send-button {
+  margin-left: auto;
+}
+.chat-composer {
+  overflow: visible !important;
+}
+
+/* Reference model/composer surfaces. The original design.css remains intact. */
+.composer-context-menu button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.selection-menu {
+  overflow: auto;
+}
+.selection-menu .menu-label {
+  flex: 1;
+}
+.selection-menu .menu-item {
+  width: 100%;
+}
+.selection-menu button:disabled {
+  opacity: 0.35;
+}
+/* Speed: a filled bolt after the name, in the name's grey (Codex's, not yellow). */
+.chat-composer .fast-indicator {
+  flex: none;
+  height: 13px;
+  width: 13px;
+  fill: currentColor;
+}
+/* The provider's mark before the name, neutral at rest: the label's own grey.
+   On hover, focus and while its picker is open it takes the account's colour
+   (ModelTrigger.tsx sets --tint-mark from Settings › Provider), so the account
+   reads at a glance without its name spelled out in the row. */
+.chat-composer .model-button .provider-mark {
+  display: inline-flex;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: currentColor;
+  transition: color 0.16s ease;
+}
+body.synara-light .chat-composer .model-button .provider-mark {
+  color: currentColor;
+}
+.chat-composer .model-button .provider-mark svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chat-composer .model-button[data-model-control]:is(:hover, :focus-visible, [aria-expanded="true"]) .provider-mark {
+  color: var(--tint-mark, currentColor);
+}
+body.synara-light .chat-composer .model-button[data-model-control]:is(:hover, :focus-visible, [aria-expanded="true"]) .provider-mark {
+  color: var(--tint-mark-light, currentColor);
+}
+.chat-composer .model-button {
+  min-width: 0;
+}
+
+/* The model button's label in parts (ModelTrigger.tsx): the model, its effort, the
+   account. They give way whole, from the end, as the row narrows (modelFit.ts):
+   the account, then the effort, then the name, down to the mark alone. The name's
+   ellipsis is only a guard for a custom name longer than any row. */
+.chat-composer .model-button {
+  flex: none;
+}
+.chat-composer .model-button .model-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.chat-composer .model-button .model-label > span {
+  flex: none;
+}
+.chat-composer .model-button .model-label > .model-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Three weights of one grey: what it is, how hard it thinks, whose it is. */
+.chat-composer .model-button .model-effort {
+  opacity: 0.74;
+  transition: opacity 0.12s;
+}
+.chat-composer .model-button .model-account {
+  opacity: 0.56;
+  transition: opacity 0.12s;
+}
+.chat-composer .model-button .model-account::before {
+  content: "·";
+  margin-right: 0.3em;
+}
+.chat-composer .model-button:is(:hover, :focus-visible, [aria-expanded="true"]) :is(.model-effort, .model-account) {
+  opacity: 0.86;
+}
+.chat-composer .model-button[data-gone] .model-effort {
+  color: #c18e82;
+  opacity: 1;
+}
+.chat-composer .model-button[data-fit="effort"] .model-account,
+.chat-composer .model-button[data-fit="model"] :is(.model-effort, .model-account),
+.chat-composer .model-button[data-fit="icon"] :is(.model-label, .fast-indicator, .model-chevron) {
+  display: none;
+}
+/* The mark alone: a round control of the row's height, like the permission's icon. */
+.chat-composer .model-button[data-model-control][data-fit="icon"] {
+  justify-content: center;
+  gap: 0;
+  width: 30px;
+  min-width: 30px;
+  padding: 0;
+}
+
+/* On one line the placeholder never wraps to a broken word («Sen»): the steps keep
+   it whole, and past the last one it fades out at the field's edge (a textarea's
+   placeholder takes no ellipsis). The fade is only there while it shows. */
+.chat-composer.is-compact textarea.composer-input::placeholder {
+  white-space: nowrap;
+}
+.chat-composer.is-compact textarea.composer-input:placeholder-shown {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 12px), transparent);
+}
+
+/* The context ring. On one line it stands just outside the model's pill: a round
+   hover of the row's rhythm, 4 px from the pill whatever the row's gap. */
+.chat-composer.is-compact .context-usage-trigger {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 14px;
+  margin-right: calc(4px - var(--cx-gap, 10px));
+}
+/* On the controls' own row it goes with the model it measures: the pill's height,
+   right before the model. With the joined pill (shapes.css) it is a segment of it. */
+.chat-composer.is-expanded .context-usage-trigger {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 15px;
+  margin-right: calc(2px - var(--cx-gap, 12px));
+}
+.chat-composer .submit-button:disabled {
+  cursor: default;
+}
+.chat-composer .dictation-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.composer-form {
+  position: relative;
+}
+/* A page serving another Computer (stage 3): a held send's card, or the store's that does not open
+   (AttemptRow.tsx), in ONE place: above the composer's whole block, a card of the queue's kind
+   (steering-queue.css) with its gap, in the card family's surface; never between the launcher's
+   project tray and the form, which stay one shape. Its hierarchy: where it goes, its text, the line
+   of its state; then its actions as the app's compact buttons, or the warning and the two buttons. */
+.composer-attempt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 10px;
+  padding: 10px 10px 10px 14px;
+  border: var(--s-card-border,1px solid #343434);
+  border-radius: var(--s-card-radius,16px);
+  background: var(--s-card-bg,#191919);
+  box-shadow: var(--s-card-shadow,none);
+  color: var(--text, #dedede);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.composer-attempt-body {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.composer-attempt-where {
+  color: var(--muted, #969696);
+  font-size: 12px;
+}
+/* What was sent, read-only: two lines at most. */
+.composer-attempt-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text, #dedede);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.composer-attempt-text:empty {
+  display: none;
+}
+.composer-attempt-line {
+  color: color-mix(in srgb, var(--text, #dedede) 78%, transparent);
+}
+.composer-attempt-choice {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+/* The step that asks: its warning, then «Conferma» and «Annulla», read as one thing on a line of its own. */
+.composer-attempt-choice.is-confirming {
+  flex: 1 1 100%;
+  gap: 8px 6px;
+  padding-top: 9px;
+  border-top: 1px solid var(--s-divider-color,#2c2c2c);
+}
+.composer-attempt-warning {
+  flex: 1 1 220px;
+  min-width: 0;
+  color: var(--text, #dedede);
+}
+/* The app's compact button: the composer's own buttons' surface (the + beside the field), the
+   confirming one in the primary family (the round send). */
+.composer-attempt-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: var(--s-button-border,1px solid transparent);
+  border-radius: var(--s-button-radius,8px);
+  background: var(--s-button-bg,#292929);
+  box-shadow: var(--s-button-shadow,none);
+  color: var(--text, #dedede);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.composer-attempt-button:hover:not(:disabled) {
+  background: var(--s-button-bg-hover,#303030);
+}
+.composer-attempt-button.is-confirm {
+  border-color: transparent;
+  background: var(--s-primary-bg,#e7e7e7);
+  box-shadow: var(--s-primary-shadow,none);
+  color: var(--s-primary-ink,#262626);
+}
+.composer-attempt-button.is-confirm:hover:not(:disabled) {
+  background: var(--s-primary-bg-hover,#ffffff);
+}
+.composer-attempt-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.composer-attempt-button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text, #dedede) 60%, transparent);
+  outline-offset: 2px;
+}
+/* The launcher's slot for the card (ChatColumn.tsx NewChatBody), first in its block, above the tray.
+   On the new chat's page, centred, the card stands above the block without taking room: the tray and
+   the field never move when it comes or goes. Where the block is anchored at its bottom (a floating
+   card), the card takes its room above it, as over a chat's field. */
+.composer-attempt-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+}
+body.surface-floating .composer-attempt-slot,
+.surface-composer .cs-box.is-floating .composer-attempt-slot {
+  position: static;
+}
+.composer-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 1px dashed #a9a9a9;
+  background: #202020eb;
+  border-radius: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #ccc;
+  pointer-events: none;
+}
+.composer-drop-overlay.is-refused {
+  border-style: solid;
+  border-color: var(--s-card-border, #3b3b3b);
+  color: #9a9a9a;
+}
+.attachment-lightbox {
+  position: fixed;
+  inset: 0;
+  /* design.css sizes an older lightbox to 1080px: the veil covers the window. */
+  width: auto;
+  z-index: 400;
+  background: #000b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+.attachment-lightbox-panel {
+  background: var(--s-panel-bg,#1d1d1d);
+  border: var(--s-panel-border,1px solid #3b3b3b);
+  border-radius: var(--s-panel-radius,16px);
+  overflow: hidden;
+  max-width: 90vw;
+  max-height: 90vh;
+  min-width: 350px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--s-panel-shadow,0 20px 90px #0008);
+}
+.attachment-lightbox header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #333;
+}
+.attachment-lightbox h2 {
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+  word-break: break-word;
+  margin: 0;
+}
+.attachment-lightbox a {
+  color: #bbb;
+  font-size: 12px;
+}
+.attachment-lightbox img {
+  display: block;
+  object-fit: contain;
+  min-height: 0;
+  max-height: 75vh;
+  max-width: 85vw;
+}
+.attachment-lightbox pre {
+  padding: 20px;
+  overflow: auto;
+  max-width: 80vw;
+  white-space: pre-wrap;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  margin: 0;
+}
+.attachment-preview-empty {
+  padding: 35px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+.user-message .attachment-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0 10px;
+}
+.user-message .attachment-list:empty {
+  display: none;
+}
+.queued-messages {
+  border: var(--s-card-border,1px solid #343434);
+  border-radius: var(--s-card-radius,15px 15px 0 0);
+  padding: 8px 14px;
+  margin: 0 12px -1px;
+  background: var(--s-card-bg,#1e1e1e);
+}
+.queued-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  min-height: 32px;
+  color: #aaa;
+}
+.queued-message > span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.queued-message .icon {
+  width: 14px;
+  height: 14px;
+}
+.queued-message small {
+  color: #777;
+}
+.selection-menu {
+  overflow: visible;
+}
+.selection-submenu {
+  position: absolute;
+  top: 4px;
+  min-width: 255px;
+  max-width: 280px;
+  padding: 5px;
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,12px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#202020));
+  border: var(--s-menu-border,var(--s-panel-border,1px solid #333));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 8px 24px #0004));
+  max-height: min(420px, calc(100dvh - 40px));
+  overflow: auto;
+}
+.selection-submenu.submenu-right {
+  left: calc(100% + 5px);
+}
+.selection-submenu.submenu-left {
+  right: calc(100% + 5px);
+}
+.selection-submenu .submenu-back {
+  display: none;
+}
+@media (max-width: 780px) {
+  .selection-submenu.submenu-right,
+  .selection-submenu.submenu-left {
+    inset: 0;
+    min-width: 0;
+    max-width: none;
+    z-index: 1;
+  }
+  .selection-submenu .submenu-back {
+    display: flex;
+  }
+}
+
+/* Normalized activities share the reference's typography, borders and disclosure geometry. */
+.activity-details {
+  border-top: 1px solid var(--border);
+}
+.activity-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.activity-facts:empty {
+  display: none;
+}
+.activity-facts code {
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.activity-file {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.activity-file small {
+  opacity: 0.6;
+}
+.activity-facts a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+/* The images an activity returned, instead of their bytes: one row height,
+   each in its own proportions, reserved from the size the file declares. */
+.activity-media {
+  padding: 4px 14px 12px;
+}
+.activity-media .attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+.activity-media .attachment-preview {
+  width: auto;
+  height: clamp(120px, 22vh, 240px);
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.activity-media .attachment-preview img {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.activity-media .attachment-preview.is-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 160px;
+  padding: 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: default;
+}
+.activity-media + .activity-part,
+.activity-part + .activity-part {
+  border-top: 1px solid var(--border);
+}
+.activity-part-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.activity-part-heading small {
+  color: var(--faint);
+  font-size: 10px;
+}
+.activity-part .tool-output {
+  margin: 0;
+  border: 0;
+  max-height: 260px;
+}
+.part-progress .tool-output {
+  max-height: 80px;
+  color: var(--muted);
+}
+.part-error .tool-output,
+.activity-read-error {
+  color: #e7a092;
+}
+.activity-provenance {
+  font-size: 10px;
+  color: var(--faint);
+  padding: 8px 14px;
+}
+.activity-provenance summary {
+  cursor: pointer;
+}
+.activity-provenance dl {
+  margin: 8px 0 0;
+}
+.activity-provenance dt {
+  color: var(--muted);
+}
+.activity-provenance dd {
+  margin: 2px 0 7px;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+.activity-page {
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 10px;
+  color: var(--muted);
+}
+.activity-page button {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+.activity-page button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.activity-plan {
+  list-style: none;
+  margin: 0;
+  padding: 8px 14px 14px;
+  font-size: 12px;
+}
+.activity-plan li {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0;
+}
+.activity-plan [data-state="completed"] {
+  color: var(--muted);
+}
+.agent-lane {
+  border-left: 2px solid var(--border);
+  padding-left: 16px;
+  margin-left: 12px;
+}
+.agent-lane-label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.activity-read-error {
+  padding: 8px 14px;
+  font-size: 11px;
+}
+
+/* The chat column sits 24px left of centre, but only while the pane has the room.
+   A fixed shift pushed it onto the sidebar's edge once the pane narrowed, for
+   example with the workspace panel open. It gives way to the gutter, where the
+   ruler of chapters is (timeline/chapters.rs). */
+.only-pane .followup-wrap {
+  left: calc(
+    -1 * clamp(0px, (100cqw - var(--timeline-width)) / 2 - var(--timeline-gutter), 24px)
+  );
+}
+.only-pane .message-list {
+  left: calc(
+    5px - clamp(0px, (100cqw - var(--timeline-width)) / 2 - var(--timeline-gutter), 24px)
+  );
+}
+
+/* ── The standalone ONE window on every paired Computer (Windows and Linux, Wave 10) ─────────────
+   unifiedWindow.ts, mergedSidebar.ts, SidebarMerged.tsx, UnifiedPane.tsx. Nothing here applies on
+   macOS, in the web build or in a window on one Computer: every selector names a class only the
+   one window's pages draw. */
+
+/* Another Computer's rows and Bots: its name as a quiet chip, muted while it cannot be shown. */
+.sb-computer-chip {
+  flex: none;
+  max-width: 96px;
+  margin-left: 6px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-background-secondary, rgba(252, 252, 252, 0.06));
+  color: var(--color-text-secondary, rgba(252, 252, 252, 0.55));
+  font-size: 11px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-bot-text small .sb-computer-chip {
+  margin-left: 0;
+  margin-right: 2px;
+}
+.sb-remote-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-remote-row.is-muted,
+.sb-remote-bot.is-muted,
+.sb-computer-head.is-muted {
+  opacity: 0.45;
+}
+.sb-remote-row.is-muted .sb-thread,
+.sb-remote-bot.is-muted .sb-row {
+  cursor: default;
+}
+.sb-remote-tone.tone-waiting {
+  background: rgba(252, 211, 77, 0.9);
+}
+.sb-remote-tone.tone-running {
+  background: rgba(96, 165, 250, 0.95);
+  animation: unified-breathe 1.6s ease-in-out infinite;
+}
+.sb-remote-tone.tone-resting {
+  background: rgba(96, 165, 250, 0.6);
+}
+.sb-remote-tone.tone-unread {
+  background: rgba(252, 252, 252, 0.85);
+}
+.sb-bot-unread.is-waiting {
+  background: rgba(252, 211, 77, 0.9);
+}
+@keyframes unified-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-remote-tone.tone-running {
+    animation: none;
+  }
+}
+
+/* «Per computer»: each Computer's head, its reachability as a dot and a word or two. */
+.sb-merged {
+  margin-top: 6px;
+}
+.sb-computer {
+  margin-top: 10px;
+}
+.sb-computer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 8px 2px 10px;
+  color: var(--color-text-secondary, rgba(252, 252, 252, 0.6));
+  font-size: 12px;
+}
+.sb-computer-head.is-shown .sb-computer-name {
+  color: var(--color-text-primary, #fcfcfc);
+}
+.sb-computer-name {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sb-computer-head.is-here .sb-computer-name {
+  cursor: default;
+}
+.sb-computer-state {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0.75;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-computer-tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.sb-computer-x {
+  font-size: 15px;
+  line-height: 1;
+}
+.sb-computer-reason {
+  flex-basis: 100%;
+  margin: 0 0 4px 14px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+.sb-computer-empty {
+  margin: 4px 0 6px 24px;
+}
+.sb-computer-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(252, 252, 252, 0.3);
+}
+.sb-computer-dot.dot-ok {
+  background: rgba(74, 222, 128, 0.9);
+}
+.sb-computer-dot.dot-connecting {
+  background: rgba(252, 211, 77, 0.9);
+  animation: unified-breathe 1.2s ease-in-out infinite;
+}
+.sb-computer-dot.dot-off {
+  background: rgba(248, 113, 113, 0.85);
+}
+
+/* While another Computer is shown, the sidebar's hover cards would slip under its native view. */
+html.unified-away .cc-hc,
+html.unified-away .cc-bc {
+  display: none !important;
+}
+
+/* The bed the embedded view lies on: the whole pane, from its top (no band of its own over the
+   Computer's page, which has its header). */
+.unified-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: var(--main, var(--color-background-primary, #141414));
+  color: var(--color-text-secondary, rgba(252, 252, 252, 0.7));
+}
+.unified-pane-button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-tertiary, rgba(252, 252, 252, 0.12));
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  app-region: no-drag;
+}
+.unified-pane-button:hover:not(:disabled) {
+  background: var(--color-background-secondary, rgba(252, 252, 252, 0.06));
+}
+.unified-pane-button.is-primary {
+  color: var(--color-text-primary, #fcfcfc);
+}
+.unified-pane-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.unified-pane-bed {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  place-items: center;
+}
+.unified-pane-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+}
+.unified-pane-note.is-quiet {
+  opacity: 0.35;
+}
+.unified-pane-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.7;
+  animation: unified-spin 0.9s linear infinite;
+}
+@keyframes unified-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.unified-pane-error {
+  max-width: 420px;
+  padding: 0 24px;
+  text-align: center;
+}
+.unified-pane-error p {
+  margin: 0 0 8px;
+}
+.unified-pane-reason {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.unified-pane-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* An embedded Computer's page: the host's sidebar is its sidebar, so its own column takes the view. */
+#shell.embedded-computer {
+  --chrome-slack: 0px !important;
+  --main-left: 0px !important;
+}
+#shell.embedded-computer .cc-main {
+  left: 0 !important;
+  right: 0 !important;
+}
+#shell.embedded-computer .cc-titletools,
+#shell.embedded-computer .cc-drag,
+#shell.embedded-computer .cc-motion-outline {
+  display: none !important;
+}
+/* Collapsed, the chat's header and the panel's tabs keep no room for the titlebar's tools (hidden here). */
+#shell.embedded-computer.collapsed .cc-main #workspace:not(.is-swapped) .only-pane > .pane-header {
+  padding-left: 16px;
+}
+#shell.embedded-computer.collapsed .cc-main #workspace.is-swapped > .workspace-panel .tools-header,
+#shell.embedded-computer.collapsed .cc-main .workspace-panel.is-maximized .tools-header {
+  padding-left: 12px;
+}
+
+/* Windows and Linux (apps/desktop/window-chrome.ts, windowChrome.ts): no traffic lights at the
+   top left, so no room is kept for them there; with the system's minimize, maximize and close
+   over the top right (Window Controls Overlay), the header that reaches that corner keeps clear
+   of them. macOS's window takes none of these classes. Last in the file: every rule from here on
+   is scoped to one of these classes (apps/desktop/window-chrome.test.ts). */
+html.window-controls-overlay .traffic-lights,
+html.window-controls-native .traffic-lights {
+  display: none;
+}
+html.window-controls-overlay,
+html.window-controls-native {
+  --iv-bar-inset: 0px;
+}
+html.window-controls-overlay {
+  --window-controls-right: max(0px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)));
+}
+html.window-controls-overlay #shell:not(:has(#tools-panel.is-open)) .pane-header {
+  padding-right: calc(12px + var(--window-controls-right));
+}
+html.window-controls-overlay #tools-panel.is-open .tools-header {
+  padding-right: calc(9px + var(--window-controls-right));
+}
+html.window-controls-overlay.embedded-under-controls {
+  /* An embedded Computer's page (unifiedWindow.ts `embeddedChromeClasses`): its view reaches the
+     window's top right, under the system's controls, which it cannot measure (env(titlebar-area-*)
+     is the host page's alone): three caption buttons of 46 kept clear by the rules above. */
+  --window-controls-right: 138px;
+}

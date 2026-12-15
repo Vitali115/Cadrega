@@ -1,0 +1,448 @@
+/* Importa chat (ImportSettings.tsx): Settings' cards and rows, a folder's header
+   over each card of threads, and the selection held at the bottom while the list
+   scrolls. Only Settings' own inks (settings.css), in light and dark alike. */
+/* As a view of «Chat e memoria», with the view's bar on top: the bar reaches the panel's edges, as
+   the section's tabs do, so the page is as wide as the panel and keeps the panel's margins inside. */
+.im-page.has-header {
+  margin-inline: calc(-1 * var(--st-pad, 28px));
+  padding-inline: var(--st-pad, 28px);
+}
+/* What importing is, under the view's bar. */
+.im-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 2px 16px;
+}
+.im-intro p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 19px;
+  text-wrap: pretty;
+}
+.im-fork {
+  align-items: flex-start;
+}
+.st .im-fork .icon {
+  margin-top: 2px;
+  color: var(--st-faint);
+}
+
+/* One thread by its link. */
+.im-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.im-ref .st-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  font-size: 14.5px;
+}
+.im-ref-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 19px;
+}
+.im-ref-result > span {
+  flex: 1;
+  min-width: 0;
+}
+.st-alert.im-ref-alert,
+.st-alert.im-job-alert {
+  margin: 10px 0 0;
+}
+.st-alert.im-list-alert {
+  margin: 0 2px 14px;
+}
+
+/* The batch, spaced as Settings' groups are. */
+.im-job-wrap,
+.im-job-wrap + .st-group {
+  margin-top: 46px;
+}
+.im-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--st-fill);
+  overflow: hidden;
+}
+.im-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--st-accent);
+  transform-origin: 0 0;
+  transition: transform 0.6s linear;
+}
+.im-job-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 10px;
+  color: var(--st-soft);
+  font-size: 14px;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.im-job-current {
+  /* On its own line when the card is narrow; a title too long for it ends in «…» (it changes as the batch goes, so it does not grow the card). */
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.im-job-list {
+  display: grid;
+  /* One column no wider than the card: a long title is cut, its «Apri la chat» stays in view. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.im-job-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.im-job-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.im-job-list .im-reason {
+  flex: 2;
+  min-width: 0;
+}
+/* A thread that failed: its whole title, then why, under it. */
+.im-job-list.im-job-errors li {
+  display: grid;
+  gap: 2px;
+  align-items: start;
+  padding: 4px 0;
+}
+.im-job-errors .im-job-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.im-job-errors .im-reason {
+  overflow-wrap: anywhere;
+}
+.im-job-halfway {
+  margin: 8px 0 0;
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 19px;
+}
+
+/* The list: its search, its filter, the folder it is narrowed to. */
+.im-toolbar {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.st-search.im-search {
+  height: 36px;
+  /* The sidebar's field has margins of its own: here it is as wide as the cards. */
+  margin: 0;
+}
+.st-segmented.im-filter {
+  flex-wrap: wrap;
+}
+.im-filter small {
+  color: var(--st-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.im-only {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 2px;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.im-only .im-folder-name {
+  color: var(--st-text);
+}
+.im-groups.is-loading {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.15s;
+}
+
+/* A folder: its header, then its threads in a card. */
+.im-group + .im-group {
+  margin-top: 22px;
+}
+.im-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 2px 6px 19px;
+}
+/* A folder: its name, then where it lives, cut at its start when there is no room. */
+.im-folder {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+.im-folder-name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.im-folder-parent {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-faint);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+.im-only-folder {
+  flex: 0 1 auto;
+}
+.im-plan-folder {
+  flex: 1;
+  min-width: 0;
+}
+.im-group-count {
+  margin-left: auto;
+  color: var(--st-faint);
+  font-size: 13.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.im-group-note {
+  margin: -2px 2px 8px 44px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.im-check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--st-accent);
+}
+.im-check-space {
+  flex: none;
+  width: 15px;
+}
+
+/* A thread. Rows far out of view are not laid out: a long list stays light. */
+.st-row.im-row {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 62px;
+}
+.im-row .st-row-main {
+  min-height: 0;
+  /* Its buttons go under the words when the row is narrow, instead of squeezing them into a column. */
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.im-row .st-row-copy {
+  flex: 1 1 320px;
+}
+.im-row .st-row-title {
+  min-width: 0;
+}
+/* A long title is read whole, on as many lines as it takes. */
+.im-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.im-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0;
+}
+.im-facts > span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--st-faint);
+}
+.im-row[data-state="new"] .im-state,
+.im-row[data-state="behind"] .im-state {
+  color: var(--st-soft);
+}
+.im-reason {
+  color: var(--st-muted);
+}
+.st-row-control.im-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-left: auto;
+}
+.st-alert.im-row-alert {
+  margin: 8px 0 0;
+}
+
+.im-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+/* What is picked, and «Importa…», held in view while the list scrolls. */
+.im-bar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 18px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  background: var(--st-bg);
+  box-shadow:
+    0 0 0 1px var(--st-line-strong),
+    0 10px 28px rgba(0, 0, 0, 0.28);
+}
+body.synara-light .im-bar {
+  box-shadow:
+    0 0 0 1px var(--st-line-strong),
+    0 10px 28px rgba(0, 0, 0, 0.1);
+}
+/* Narrow: the sentence on its line, the buttons on the next one, at the right. */
+.im-bar > button:first-of-type {
+  margin-left: auto;
+}
+.im-bar > span {
+  flex: 1 1 260px;
+  min-width: 0;
+  color: var(--st-muted);
+  font-size: 14.5px;
+  line-height: 20px;
+}
+
+/* In a narrower sheet: the sentence on its line, the two buttons together on the next. */
+@container st-modal (max-width: 980px) {
+  .im-bar > span {
+    flex-basis: 100%;
+  }
+}
+
+/* The plan, before importing: its title, its sentence and its buttons stay in view; what is
+   in between (projects, exclusions, notes) scrolls inside the dialog when it is long, with a
+   shade at the edge that has more. Every line wraps inside it; a project is its name, then
+   its path dimmed and cut at its start. */
+.st-dialog.im-plan-dialog {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.im-plan-dialog > h2,
+.im-plan-dialog > .st-dialog-description,
+.im-plan-dialog > .st-alert,
+.im-plan-dialog > .st-dialog-actions {
+  flex: none;
+}
+.im-plan-dialog > .st-dialog-description {
+  margin-bottom: 14px;
+}
+.im-plan-dialog > .st-dialog-actions {
+  margin-top: 16px;
+}
+.im-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -22px;
+  padding: 6px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(var(--st-dialog) 30%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--st-dialog) 70%) bottom / 100% 28px no-repeat local,
+    linear-gradient(rgba(0, 0, 0, 0.32), transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent, rgba(0, 0, 0, 0.32)) bottom / 100% 10px no-repeat scroll;
+}
+body.synara-light .im-plan {
+  background:
+    linear-gradient(var(--st-dialog) 30%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--st-dialog) 70%) bottom / 100% 28px no-repeat local,
+    linear-gradient(rgba(0, 0, 0, 0.1), transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent, rgba(0, 0, 0, 0.1)) bottom / 100% 10px no-repeat scroll;
+}
+.im-plan ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.im-plan li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 19px;
+}
+.im-plan li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.im-plan li > .im-folder {
+  overflow-wrap: normal;
+  font-size: 14px;
+}
+.im-plan li > b {
+  flex: none;
+  color: var(--st-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.im-plan p.im-plan-estimate {
+  margin-bottom: 10px;
+}
+.im-plan .im-plan-more {
+  justify-self: start;
+  margin: -6px 0 8px -10px;
+}
+.im-plan p {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}

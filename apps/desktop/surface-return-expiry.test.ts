@@ -1,0 +1,168 @@
+// Sol's check of d10a14f5 (review-tests-sol/guard-expiry-review.test.ts), copied next to the code.
+// ADAPTED, nothing else: the import paths; the fake page gives each key the modifiers it was sent
+// with (`given`'s third argument), as the browser does, now that an expectation names its key's
+// modifiers, and its unused `turns` helper left out (the typecheck
+// refuses an unused declaration).
+// Sol's check of 5b42e6d0 (review-tests-sol/return-host-review.test.ts), its cases copied next to
+// the code. ADAPTED, nothing else: the import paths, and its fixture is the one of
+// surface-front-last.test.ts, where the fake page has the real Return guard (return-guard.ts,
+// through composer-page-fake.ts) in place of the named call it answered (`composer.send`).
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+vi.mock("electron", () => ({ app: {}, BrowserWindow: class {}, dialog: {}, ipcMain: {}, screen: {}, systemPreferences: {} }));
+vi.mock("./app-frames", () => ({ confineAppFrames() {}, holdAppPages() {} }));
+vi.mock("./devtools", () => ({ holdDevTools() {}, releaseDevTools() {} }));
+vi.mock("./media-files", () => ({ watchViewerZoom() {} }));
+vi.mock("./remote", () => ({ loadRemote() {} }));
+vi.mock("./shell-cursor", () => ({ ShellPointer: class {} }));
+import { ShellHost } from "./shell-host";
+import { SurfaceQueue } from "./surface-queue";
+import { guardedPage, pageEdit } from "./composer-page-fake";
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+const step = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+
+/**
+ * The composer's page and the helper kept apart (Sol's fake, review of 42b70ee8,
+ * review-tests-sol/front-redo.test.ts): the helper's real receive and handle, with the messages as
+ * the shell's link writes them (each keyboard message named for the chat in front when typed:
+ * helper.rs `set_chat`, `wire`), and a page whose own chat in front (`pageFront`) changes only when
+ * a context reaches its listener. What each page command found in front is recorded.
+ *
+ * Adapted to the corrections, nothing else: the page answers the helper's question which chat it
+ * has in front with that chat (`isolated`, shell-host.ts `FRONT`; it answered `true`); the page has
+ * said it has A in front when the fixture starts (`confirmed`, as after its first context); and a
+ * page loaded again is heard as the helper hears a new document (`reload`: `newDocument`, from
+ * `did-navigate`).
+ */
+function fixture() {
+  const host = Object.create(ShellHost.prototype) as any;
+  let holdNative=false;const native:Array<()=>void>=[];
+  const sent: any[] = [],
+    reached: Array<{ chat: string; what: string }> = [];
+  let pageFront = "A",
+    deliverContext = true;
+  const deferred: string[] = [];
+  const surface: any = {
+    id: "composer#1",
+    kind: "page",
+    size: { width: 600, height: 300 },
+    seq: 0,
+    epoch: 0,
+    revision: 0,
+    context: { composer: { generation: 1, front: "A", chats: [], zoom: 1 } },
+    confirmed: "A",
+    devtools: true,
+    watching: {},
+    contents: {
+      isDestroyed: () => false,
+      isLoading: () => false,
+      getZoomFactor: () => 1,
+      invalidate() {},
+      send(topic: string, context: any) {
+        // A Return to expect (return-guard.ts), answered by the page's guard.
+        if (topic === "shell.return") return "cancel" in context ? guarded.guard.cancel(context.cancel, context.tag) : guarded.guard.expect(context);
+        const next = context?.composer?.front;
+        if (next) {
+          if (deliverContext) pageFront = next;
+          else deferred.push(next);
+        }
+      },
+      sendInputEvent: (e: any) => {const run=()=>{if(guarded.given(e.type,e.keyCode,e.modifiers))reached.push({chat:front(),what:`${e.type} ${e.keyCode}`});};if(holdNative)native.push(run);else run();},
+      undo: () => reached.push({ chat: front(), what: "undo" }),
+    },
+  };
+  const front = () => pageFront;
+  host.surfaces = new Map([[surface.id, surface]]);
+  host.overs = new Map();
+  host.choosing = new Set();
+  host.say = (m: any) => sent.push(m);
+  host.queue = new SurfaceQueue({ holdMs: 2000, held: () => {}, log: () => {} });
+  host.probe = () => {};
+  host.intercept = async () => {};
+  host.watch = async () => {};
+  host.letGo = () => {};
+  // The page's answer to which chat it has in front (shell-host.ts `FRONT`), and its Return
+  // guard (return-guard.ts, real): a Return it was told to expect, for its own chat in front.
+  const page = (_code?: string) => pageFront;
+  let expectations = 0;
+  const guarded = guardedPage(() => pageFront, (w) => host.returnWord(surface, w));
+  const expect0 = guarded.guard.expect;
+  guarded.guard.expect = (e) => (expectations++, expect0(e));
+  host.isolated = async (_s: any, code: string) => pageEdit(code, pageFront, (what) => reached.push({ chat: pageFront, what })) ?? page();
+  host.devtools = async (_s: any, method: string, p: any) => {
+    if (method === "Input.dispatchKeyEvent" && !guarded.given(p.type, p.key, p.modifiers, p.location)) return;
+    reached.push({ chat: front(), what: method === "Input.dispatchKeyEvent" ? `${p.type} ${p.key}` : `${method.replace("Input.", "")} ${p.text}` });
+  };
+  let epoch = 0,
+    typing = "A";
+  const message = (type: string, data = {}) => host.receive(JSON.stringify({ type, id: surface.id, epoch, ...data }));
+  /** The shell: the page told the chat coming, then every keyboard message named for it. */
+  const switchTo = (chat: string) => {
+    epoch += 1;
+    typing = chat;
+    message("surface.context", { context: { composer: { generation: epoch + 1, front: chat, chats: [], zoom: 1 } } });
+  };
+  const typed = (type: string, data = {}) => message(type, { chat: typing, ...data });
+  return {
+    host,
+    holdNative:()=>{holdNative=true;},
+    flushNative:()=>{while(native.length)native.shift()!();}, flushOne:()=>native.shift()!(),
+    surface,
+    sent,
+    reached,
+    switchTo,
+    typed,
+    message,
+    front,
+    page,
+    expectations: () => expectations,
+    deferContext: () => {
+      deliverContext = false;
+    },
+    applyNext: () => {
+      pageFront = deferred.shift() ?? pageFront;
+    },
+    setPageFront: (s: string) => {
+      pageFront = s;
+    },
+    /** The page loaded again with another chat in front: a new document, as the helper hears it. */
+    reload: (s: string) => {
+      pageFront = s;
+      host.newDocument(surface);
+    },
+    setTyping: (chat: string) => (typing = chat),
+  };
+}
+
+
+it("an expired in-flight B Return must not borrow C next expectation", async()=>{
+ const t=fixture(); t.switchTo("B"); await step(); t.holdNative();
+ t.typed("surface.input",{event:{type:"rawKeyDown",keyCode:"Enter"}}); await step();
+ expect(t.expectations()).toBe(1); await step(1601);
+ t.switchTo("C"); await step();
+ t.typed("surface.input",{event:{type:"rawKeyDown",keyCode:"Enter"}}); await step();
+ expect(t.expectations()).toBe(2);
+ t.flushOne(); // This is B's old native key, already sent by the real helper.
+ expect(t.reached).toEqual([]);
+ t.flushOne(); // C's own key must still have its own expectation.
+ expect(t.reached).toEqual([{chat:"C",what:"rawKeyDown Enter"}]);
+});
+
+it("a protocol C Return must not relabel the older B native Return still in flight",async()=>{
+ const t=fixture();t.switchTo("B");await step();t.holdNative();
+ t.typed("surface.input",{event:{type:"rawKeyDown",keyCode:"Enter"}});await step();
+ t.switchTo("C");await step();
+ // Cmd/Ctrl Return uses CDP rather than sendInputEvent. It may arrive first.
+ t.typed("surface.key",{key:"Enter",code:"Enter",keyCode:13,modifiers:4,commands:[]});await step();
+ expect(t.reached).toEqual([]); // C's protocol key consumed/refused B's expectation.
+ t.flushOne(); // Old native B now incorrectly consumes C's expectation.
+ expect(t.reached).toEqual([]);
+});

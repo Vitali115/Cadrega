@@ -1,0 +1,22 @@
+[
+  "cadrega-shell",
+  "package.json",
+  "versione.json",
+  "dist/build-manifest.json",
+  "dist/desktop/main.cjs",
+  "dist/desktop/preload.cjs",
+  "dist/desktop/app-page-preload.cjs",
+  "dist/desktop/check-shield.node",
+  "dist/desktop/remote.node",
+  "dist/renderer/index.html",
+  "dist/core/core.mjs",
+  "dist/core/persistence-worker.mjs",
+  "dist/core/workspace-worker.mjs",
+  "dist/connect/connect.mjs",
+  "node_modules/electron/dist/Electron.app/Contents/Info.plist",
+  "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron",
+  "node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+  "node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Helper.app/Contents/MacOS/Electron Helper",
+  "node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Helper (GPU).app/Contents/MacOS/Electron Helper (GPU)",
+  "node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Helper (Renderer).app/Contents/MacOS/Electron Helper (Renderer)"
+]

@@ -1,0 +1,4 @@
+allowBuilds:
+  # Their install scripts only check that the binaries are there: not needed.
+  esbuild: false
+  workerd: false

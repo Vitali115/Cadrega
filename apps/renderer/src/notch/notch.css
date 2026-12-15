@@ -1,0 +1,23 @@
+/* The window's island (NotchIsland.tsx). Only its own shape takes the pointer: beside it the
+   page stays clickable, and in a desktop window its drag area keeps dragging (a no-drag hole only
+   where the island shows). */
+
+/* The web window's top layer, on the body: over every overlay the window draws — the image
+   viewer (.iv, 250), the Widget panel's viewer (.wv, 950), ⌘K (1000), menus (up to 2000), a
+   Bot dialog's backdrop (3000) — as the native shell puts the notch's page over every layer
+   (notch.rs, z 60 over the overlay's). What needs the person's eye shows wherever they are. */
+.notch-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 4000;
+  pointer-events: none;
+}
+.isl.notch {
+  z-index: 4000;
+}
+.isl.notch:not([data-mode="hidden"]) .isl-row {
+  app-region: no-drag;
+}

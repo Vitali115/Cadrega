@@ -1,0 +1,396 @@
+{
+  "about": "Delivery 4 (Bot pages, T4 §2 & §3): shared shell/helper/renderer contract fixtures for «Vive su» (botHomes, bot.home.select, bot.home.close, bot.created, bot-create@<pin>/<visit>) and the remote Bot panel (tab@<pin>/<botChat>/bot).",
+  "pins": {
+    "mini": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+    "studio": "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ"
+  },
+  "botHomes": {
+    "valid": [
+      {
+        "about": "minimal T4 §3 shape (no optional on/draft/reason)",
+        "value": {
+          "visit": 1,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            },
+            {
+              "computer": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini",
+              "available": true
+            }
+          ]
+        }
+      },
+      {
+        "about": "with selected home, unavailable peer with reason, and carry-over draft",
+        "value": {
+          "visit": 2,
+          "on": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            },
+            {
+              "computer": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+              "name": "Mac mini",
+              "available": true
+            },
+            {
+              "computer": "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ",
+              "name": "Studio",
+              "available": false,
+              "reason": "Studio non è raggiungibile ora"
+            }
+          ],
+          "draft": {
+            "name": "Revisore",
+            "description": "Controlla le PR prima del merge.",
+            "shape": "hex",
+            "color": "blue"
+          }
+        }
+      },
+      {
+        "about": "explicit nulls from Rust Option::None serialization",
+        "value": {
+          "visit": 3,
+          "on": null,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true,
+              "reason": null
+            }
+          ],
+          "draft": null
+        }
+      },
+      {
+        "about": "maximum safe integer visit",
+        "value": {
+          "visit": 9007199254740991,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            }
+          ]
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "about": "visit 0",
+        "value": {
+          "visit": 0,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            }
+          ]
+        }
+      },
+      {
+        "about": "visit past MAX_SAFE_INTEGER",
+        "value": {
+          "visit": 9007199254740992,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            }
+          ]
+        }
+      },
+      {
+        "about": "empty choices",
+        "value": {
+          "visit": 1,
+          "choices": []
+        }
+      },
+      {
+        "about": "malformed computer pin",
+        "value": {
+          "visit": 1,
+          "choices": [
+            {
+              "computer": "../x",
+              "name": "Bad",
+              "available": true
+            }
+          ]
+        }
+      },
+      {
+        "about": "empty computer name",
+        "value": {
+          "visit": 1,
+          "choices": [
+            {
+              "computer": null,
+              "name": "",
+              "available": true
+            }
+          ]
+        }
+      },
+      {
+        "about": "unknown draft shape",
+        "value": {
+          "visit": 1,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            }
+          ],
+          "draft": {
+            "name": "B",
+            "shape": "triangle",
+            "color": "blue"
+          }
+        }
+      },
+      {
+        "about": "unknown draft color",
+        "value": {
+          "visit": 1,
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            }
+          ],
+          "draft": {
+            "name": "B",
+            "shape": "hex",
+            "color": "neon"
+          }
+        }
+      },
+      {
+        "about": "malformed on pin",
+        "value": {
+          "visit": 1,
+          "on": "short",
+          "choices": [
+            {
+              "computer": null,
+              "name": "Questo Mac",
+              "available": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "requests": {
+    "valid": [
+      {
+        "action": "bot.home.select",
+        "visit": 1,
+        "computer": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      },
+      {
+        "action": "bot.home.select",
+        "visit": 2,
+        "computer": null,
+        "draft": {
+          "name": "Revisore",
+          "description": "Istruzioni",
+          "shape": "blob",
+          "color": "green"
+        }
+      },
+      {
+        "action": "bot.home.close",
+        "visit": 2
+      },
+      {
+        "action": "bot.created",
+        "visit": 2,
+        "createId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "chatId": "bot-mini-1"
+      }
+    ],
+    "invalid": [
+      {
+        "action": "bot.home.select",
+        "visit": 0,
+        "computer": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      },
+      {
+        "action": "bot.home.select",
+        "visit": 1,
+        "computer": "../x"
+      },
+      {
+        "action": "bot.home.select",
+        "visit": 1,
+        "computer": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+        "draft": {
+          "name": "B",
+          "shape": "unknown",
+          "color": "blue"
+        }
+      },
+      {
+        "action": "bot.home.close",
+        "visit": 0
+      },
+      {
+        "action": "bot.home.close"
+      },
+      {
+        "action": "bot.created",
+        "visit": 0,
+        "createId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "chatId": "b1"
+      },
+      {
+        "action": "bot.created",
+        "visit": 1,
+        "createId": "",
+        "chatId": "b1"
+      },
+      {
+        "action": "bot.created",
+        "visit": 1,
+        "createId": "not-a-uuid",
+        "chatId": "b1"
+      },
+      {
+        "action": "bot.created",
+        "visit": 1,
+        "createId": "c1",
+        "chatId": "b1"
+      },
+      {
+        "action": "bot.created",
+        "visit": 1,
+        "createId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "chatId": "b/1"
+      }
+    ]
+  },
+  "queries": {
+    "valid": [
+      {
+        "surface": "bot-create",
+        "visit": "1"
+      },
+      {
+        "surface": "bot-create",
+        "visit": "9007199254740991"
+      },
+      {
+        "surface": "tab",
+        "tab": "bot",
+        "conversation": "bot-mini-1"
+      }
+    ],
+    "invalid": [
+      {
+        "surface": "bot-create",
+        "visit": "0"
+      },
+      {
+        "surface": "bot-create",
+        "visit": "01"
+      },
+      {
+        "surface": "bot-create",
+        "visit": "-1"
+      },
+      {
+        "surface": "bot-create",
+        "visit": "9007199254740992"
+      },
+      {
+        "surface": "bot-create",
+        "visit": 7
+      },
+      {
+        "surface": "bot-create"
+      }
+    ]
+  },
+  "surfaces": {
+    "botTab": {
+      "valid": [
+        {
+          "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot",
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "chat": "bot-mini-1"
+        },
+        {
+          "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot#4",
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "chat": "bot-mini-1",
+          "generation": 4
+        },
+        {
+          "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot#9007199254740991",
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "chat": "bot-mini-1",
+          "generation": 9007199254740991
+        }
+      ],
+      "invalid": [
+        "tab@short/bot-mini-1/bot",
+        "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot.mini/bot",
+        "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/Bot",
+        "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot/extra",
+        "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot#0",
+        "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot#01",
+        "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot#9007199254740992",
+        "bot:bot-mini-1"
+      ]
+    },
+    "botCreate": {
+      "valid": [
+        {
+          "name": "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/1",
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "visit": 1
+        },
+        {
+          "name": "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/7#3",
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "visit": 7,
+          "generation": 3
+        },
+        {
+          "name": "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/9007199254740991#9007199254740991",
+          "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+          "visit": 9007199254740991,
+          "generation": 9007199254740991
+        }
+      ],
+      "invalid": [
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/0",
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/01",
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/9007199254740992",
+        "bot-create@short/1",
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/1#0",
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/1#01",
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/1#9007199254740992",
+        "bot-create@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/1/extra",
+        "bot-create"
+      ]
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+ "rule": "What that Computer's helper decides before it makes a page (apps/desktop/computer-media.ts `mediaViewRefusal`), for a helper of pin K: `check` is what that Computer's core answers of the chat (one read, `media.list`, read by contracts computer-media.ts `mediaReadOutcome`: `listed`, `unlisted` only for its «no such chat» answer, `failed` for any other refusal, `unreachable`); `refused` is the `reason` of `surface.gone`, or null when the page opens.",
+ "helper": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+ "cases": [
+  {
+   "about": "a chat that Computer has: opens",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": "listed",
+   "refused": null
+  },
+  {
+   "about": "a chat that Computer does not have (or a Bot deleted)",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": "unlisted",
+   "refused": "media-view:chat"
+  },
+  {
+   "about": "that Computer refusing the read otherwise (an unreadable record of its archive): not said to be gone",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": "failed",
+   "refused": "media-view:read"
+  },
+  {
+   "about": "that Computer not answering the check",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": "unreachable",
+   "refused": "media-view:unreachable"
+  },
+  {
+   "about": "another Computer's pin: refused before any read",
+   "id": "tab@LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": null,
+   "refused": "media-view:computer"
+  },
+  {
+   "about": "a malformed name",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": null,
+   "refused": "media-view:name"
+  },
+  {
+   "about": "a Media view's name with another query (composer)",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "composer"
+   },
+   "check": null,
+   "refused": "media-view:name"
+  },
+  {
+   "about": "the name and the query naming different chats",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-2"
+   },
+   "check": null,
+   "refused": "media-view:name"
+  },
+  {
+   "about": "a tab query that is not the Media view",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d",
+    "conversation": "c-studio-1"
+   },
+   "check": null,
+   "refused": "media-view:name"
+  },
+  {
+   "about": "a tab query under another name (this Mac's form)",
+   "id": "tab:0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "c-studio-1"
+   },
+   "check": null,
+   "refused": "media-view:name"
+  },
+  {
+   "about": "the composer page: not this decision's",
+   "id": "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK#2",
+   "query": {
+    "surface": "composer"
+   },
+   "check": null,
+   "refused": null
+  }
+ ]
+}

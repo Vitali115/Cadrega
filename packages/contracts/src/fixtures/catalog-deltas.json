@@ -1,0 +1,103 @@
+[
+  {
+    "name": "disjoint upsert and remove",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"a\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n",
+      "{\"type\":\"rows\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"upsert\":[{\"id\":\"c\",\"title\":\"added\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}],\"remove\":[\"a\"],\"total\":2}\n"
+    ],
+    "verdict": "apply",
+    "rows": [
+      {
+        "id": "b",
+        "title": "b"
+      },
+      {
+        "id": "c",
+        "title": "added"
+      }
+    ]
+  },
+  {
+    "name": "same id in upsert and remove",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"a\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n",
+      "{\"type\":\"rows\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"upsert\":[{\"id\":\"a\",\"title\":\"edited\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}],\"remove\":[\"a\"],\"total\":2}\n"
+    ],
+    "verdict": "refuse"
+  },
+  {
+    "name": "duplicate id in upsert",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"a\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n",
+      "{\"type\":\"rows\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"upsert\":[{\"id\":\"a\",\"title\":\"first\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"a\",\"title\":\"second\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}],\"remove\":[],\"total\":2}\n"
+    ],
+    "verdict": "refuse"
+  },
+  {
+    "name": "duplicate id in remove",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"a\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n",
+      "{\"type\":\"rows\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"upsert\":[],\"remove\":[\"a\",\"a\"],\"total\":2}\n"
+    ],
+    "verdict": "refuse"
+  },
+  {
+    "name": "duplicate id in baseline",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"a\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n",
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"first\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"a\",\"title\":\"second\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n"
+    ],
+    "verdict": "refuse"
+  },
+  {
+    "name": "unpaired high surrogate in title",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"high \\ud800\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n"
+    ],
+    "verdict": "apply",
+    "rows": [
+      {
+        "id": "a",
+        "title": "high �"
+      },
+      {
+        "id": "b",
+        "title": "b"
+      }
+    ]
+  },
+  {
+    "name": "unpaired low surrogate in title",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"low \\udc00\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n"
+    ],
+    "verdict": "apply",
+    "rows": [
+      {
+        "id": "a",
+        "title": "low �"
+      },
+      {
+        "id": "b",
+        "title": "b"
+      }
+    ]
+  },
+  {
+    "name": "valid pair at the title limit",
+    "frames": [
+      "{\"type\":\"catalog\",\"computer\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"incarnation\":\"1:2:3\",\"generation\":{\"start\":\"abababababababab\",\"n\":1},\"live\":true,\"total\":2,\"rows\":[{\"id\":\"a\",\"title\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\ud83d\\ude42\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false},{\"id\":\"b\",\"title\":\"b\",\"cwd\":\"/fixture\",\"provider\":\"codex\",\"state\":\"idle\",\"updatedAt\":1,\"waiting\":false}]}\n"
+    ],
+    "verdict": "apply",
+    "rows": [
+      {
+        "id": "a",
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🙂"
+      },
+      {
+        "id": "b",
+        "title": "b"
+      }
+    ]
+  }
+]

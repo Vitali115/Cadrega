@@ -1,0 +1,684 @@
+/* Settings › Orchestra (OrchestraSettings.tsx, OrchestraSize.tsx, OrchestraAccounts.tsx,
+   OrchestraBudget.tsx): the banner and its dock, the Costellazione's stage, the cost's meter, the
+   money field, the providers as tiles with their accounts as chips. Every material is the style's
+   own (--s-*); a style sets only what differs from Flat, so each one falls back to Settings'
+   tokens and the page reads in Flat as in Fumé, dark and light. */
+
+/* The banner (OrchestraSize.tsx `OrchestraHero`, controls.tsx `ModalHero banner`): the scene has
+   the whole card, the Costellazione in the middle of the room over the dock or «Risonanza» with
+   its night over everything (orchestra-resonance.css). Over it: the name and the picture's legend
+   at the top left, the switch in glass at the top right, the dock along the bottom.
+   `--oc-dock` is the foot the dock has (its 64 px and the 12 under it), `--oc-room` what is left
+   over it inside the card's hairline: OrchestraSize.tsx's `HERO_DOCK` and `HERO_ROOM`. */
+.oc-hero {
+  --oc-dock: 76px;
+  --oc-room: calc(var(--st-hero-h, 344px) - 2px - var(--oc-dock));
+  container: oc-banner / inline-size;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.oc-hero h1 > svg {
+  flex: none;
+}
+.oc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--st-faint);
+  font-size: 12.5px;
+  line-height: 17px;
+  white-space: nowrap;
+  animation: oc-legend-in 0.32s ease-out;
+}
+.oc-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.oc-legend i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--st-text) 22%, transparent);
+}
+.oc-legend i.is-lit {
+  background: var(--st-text);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--st-accent) 80%, transparent);
+}
+.oc-legend i.is-core {
+  background: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--st-accent),
+    0 0 6px color-mix(in srgb, var(--st-accent) 70%, transparent);
+}
+@keyframes oc-legend-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The switch, in glass: «Accesa» or «Spenta», and Orchestra's switch after the word. */
+.oc-power {
+  gap: 10px;
+  cursor: default;
+}
+.oc-power-word {
+  min-width: 46px;
+  color: var(--st-text);
+  font-weight: 500;
+}
+.oc-hero:has(.oc-stage[data-off]) .oc-power-word {
+  color: var(--st-muted);
+}
+
+/* The dock: what the numbers are, the scale that chooses the size, how hot they run. Three parts
+   between two hairlines; each reading is a figure over its word. */
+.oc-hero .st-mhero-dock {
+  align-items: stretch;
+  gap: 0;
+  height: 64px;
+  min-height: 0;
+  padding: 0 8px 0 18px;
+  transition:
+    opacity 0.25s,
+    background-color 0.3s;
+}
+.oc-hero .st-mhero-dock > .st-dock-rule {
+  align-self: center;
+  height: 30px;
+  margin: 0 16px;
+}
+/* Orchestra off: the words stay, the size and its picture dimmed, and the dock held. */
+.oc-hero:has(.oc-stage[data-off]) .oc-legend {
+  opacity: 0.5;
+}
+.oc-hero:has(.oc-stage[data-off]) .st-mhero-dock {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.oc-cell {
+  display: grid;
+  grid-template-rows: 21px 15px;
+  row-gap: 1px;
+  align-content: center;
+  min-width: 0;
+}
+.oc-cell small {
+  display: block;
+  color: var(--st-faint);
+  font-size: 11.5px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.oc-read {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 18px;
+}
+.oc-name-cell {
+  width: 86px;
+}
+.oc-name,
+.oc-num {
+  color: var(--st-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+  white-space: nowrap;
+}
+.oc-name {
+  letter-spacing: -0.01em;
+}
+.oc-num {
+  font-variant-numeric: tabular-nums;
+}
+.oc-name-heat {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+.oc-figs {
+  display: flex;
+  gap: 16px;
+}
+/* As wide as their widest word and figure, so nothing shifts as the numbers run. */
+.oc-fig[data-number="depth"] {
+  min-width: 31px;
+}
+.oc-fig[data-number="total"] {
+  min-width: 29px;
+}
+
+/* The scale: a track with five places, the thumb on one or between two; the last stretch, to
+   «Senza limiti», is a warm dashed line. The places run from 24 px to 34 px short of the track's
+   end (OrchestraSize.tsx `SCALE_FROM`, `SCALE_SHORT`), so the first and the last name are whole.
+   `--p` is the thumb's place, 0 to 4. */
+.oc-scale {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.oc-track,
+.oc-ticks {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+.oc-track {
+  top: 50%;
+  height: 21px;
+  margin-top: -19px;
+}
+.oc-ticks {
+  top: 50%;
+  height: 15px;
+  margin-top: 3.5px;
+}
+.oc-rail {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+}
+.oc-rail-base {
+  left: 24px;
+  width: calc((100% - 58px) * 0.75);
+  background: var(--st-off);
+}
+.oc-rail-fill {
+  left: 24px;
+  width: calc((100% - 58px) * clamp(0, var(--p), 3) / 4);
+  background: var(--st-accent);
+}
+.oc-rail-far,
+.oc-rail-hot {
+  left: calc(24px + (100% - 58px) * 0.75);
+  width: calc((100% - 58px) * 0.25);
+  background: linear-gradient(90deg, var(--st-warn), var(--st-danger));
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px);
+  mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 9px);
+}
+.oc-rail-far {
+  opacity: 0.38;
+}
+.oc-rail-hot {
+  clip-path: inset(0 calc((1 - clamp(0, var(--p) - 3, 1)) * 100%) 0 0);
+}
+.oc-notch {
+  position: absolute;
+  top: 50%;
+  left: calc(24px + (100% - 58px) * var(--i) / 4);
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--st-text) 30%, transparent);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.oc-notch.is-on {
+  background: var(--st-accent);
+}
+.oc-notch.is-last {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--st-danger) 70%, transparent);
+}
+.oc-notch.is-last.is-on {
+  background: var(--st-danger);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--st-danger) 60%, transparent);
+}
+.oc-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(24px + (100% - 58px) * clamp(0, var(--p), 4) / 4);
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: var(--m-knob);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    0 1px 4px rgba(0, 0, 0, 0.38);
+  outline: none;
+}
+/* Let go, the thumb goes to its place; held, it is under the pointer at once. */
+.oc-scale:not([data-held]) .oc-thumb {
+  transition:
+    left 0.26s var(--st-ease-out),
+    transform 0.16s var(--st-ease-out),
+    box-shadow 0.16s;
+}
+.oc-scale:not([data-held]) .oc-rail-fill {
+  transition: width 0.26s var(--st-ease-out);
+}
+.oc-scale:not([data-held]) .oc-rail-hot {
+  transition: clip-path 0.26s var(--st-ease-out);
+}
+.oc-thumb:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+.oc-scale[data-held] .oc-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    0 0 0 6px color-mix(in srgb, var(--st-accent) 24%, transparent);
+}
+/* Numbers set by hand: between two places, ringed. */
+.oc-thumb.is-hand {
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    0 1px 4px rgba(0, 0, 0, 0.38),
+    0 0 0 3px var(--m-sheet-solid),
+    0 0 0 4.5px var(--st-accent);
+}
+.oc-thumb.is-hot {
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    0 1px 4px rgba(0, 0, 0, 0.38),
+    0 0 14px 2px color-mix(in srgb, var(--st-danger) 55%, transparent);
+}
+.oc-tick {
+  position: absolute;
+  top: 0;
+  left: calc(24px + (100% - 58px) * var(--i) / 4);
+  padding: 0 2px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--st-faint);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  translate: -50% 0;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.oc-tick:hover:not(:disabled) {
+  color: var(--st-muted);
+}
+/* Held with the dock while Orchestra is off: the dock is dimmed once, not each name again. */
+.oc-tick:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.oc-tick.is-on {
+  color: var(--st-text);
+  font-weight: 500;
+}
+.oc-tick.is-last.is-on {
+  color: color-mix(in srgb, var(--st-danger) 70%, var(--st-text));
+}
+
+/* How hot the numbers run: three strokes that fill with the chats at work at once (Max's
+   sixteen is all three), in the accent up to four, warm up to eight, hot past them. */
+.oc-heat {
+  flex: none;
+  width: 70px;
+}
+.oc-heat-bar {
+  --oc-heat: var(--st-accent);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 21px;
+}
+.oc-heat-bar[data-heat="warm"] {
+  --oc-heat: var(--st-warn);
+}
+.oc-heat-bar[data-heat="hot"] {
+  --oc-heat: var(--st-danger);
+}
+.oc-heat-bar i {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--st-off);
+  overflow: hidden;
+}
+.oc-heat-bar i::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--f, 0%);
+  border-radius: inherit;
+  background: var(--oc-heat);
+  transition:
+    background-color 0.25s,
+    width 0.12s;
+}
+.oc-heat-bar[data-unlimited] i {
+  overflow: visible;
+}
+.oc-heat-bar[data-unlimited] i::after {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--st-danger) 70%, transparent);
+}
+.oc-heat-bar.is-mini {
+  gap: 2px;
+  height: 15px;
+}
+.oc-heat-bar.is-mini i {
+  width: 9px;
+  height: 3px;
+}
+.oc-heat-word {
+  transition: color 0.25s;
+}
+.oc-cell .oc-heat-word[data-unlimited] {
+  color: color-mix(in srgb, var(--st-danger) 80%, var(--st-text));
+}
+/* A banner narrower than the scale's five names need: the heat goes under the size's name and
+   the scale keeps its run; the Costellazione's legend, which its outermost ring would run under,
+   is left to the picture's own words. Narrower still the dock reads three of the four numbers
+   (the risvegli stay in the numbers by hand), and at the narrowest the scale names only the
+   size chosen. */
+@container oc-banner (max-width: 789px) {
+  .oc-heat,
+  .oc-heat-rule,
+  .oc-cell .oc-name-sub,
+  .oc-legend.is-rings {
+    display: none;
+  }
+  .oc-name-heat {
+    display: flex;
+  }
+  .oc-name-cell {
+    width: 100px;
+  }
+  .oc-read,
+  .oc-figs {
+    gap: 14px;
+  }
+  .oc-hero .st-mhero-dock {
+    padding-left: 16px;
+  }
+  .oc-hero .st-mhero-dock > .st-dock-rule {
+    margin: 0 14px;
+  }
+}
+@container oc-banner (max-width: 719px) {
+  .oc-fig[data-number="wakes"] {
+    display: none;
+  }
+}
+@container oc-banner (max-width: 639px) {
+  .oc-tick:not(.is-on) {
+    visibility: hidden;
+  }
+}
+
+/* The stage: the whole card. The Costellazione sits in the middle of the room over the dock, as
+   wide as `heroWidth` says (--oc-hero), drawn live; while «Risonanza» closes into Max over it
+   (`data-exiting`) it is there but hidden, drawn still, so it takes the stage already at rest. */
+.oc-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.oc-stage-body:not([hidden]) {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  height: var(--oc-room);
+  animation: oc-legend-in 0.32s ease-out;
+}
+.oc-stage[data-off] .cst-host {
+  opacity: 0.4;
+  filter: saturate(0.3);
+}
+
+/* What the size in force allows, in words, under the tabs. */
+.oc-size .st-group-copy > p {
+  text-wrap: pretty;
+}
+
+/* What the numbers cost: a bar for the chats at work at once against Max's sixteen, cool to
+   four, warm to eight, hot past them and with no limit, and the word for it. */
+.oc-meter {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+}
+.oc-meter-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--st-off);
+  overflow: hidden;
+}
+.oc-meter-bar i {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  border-radius: 3px;
+  background: var(--st-accent);
+  transition:
+    width 0.3s cubic-bezier(0.2, 0, 0, 1),
+    background 0.3s;
+}
+.oc-meter[data-heat="warm"] .oc-meter-bar i {
+  background: var(--st-warn);
+}
+.oc-meter[data-heat="hot"] .oc-meter-bar i {
+  background: var(--st-danger);
+}
+/* No limit at once: the bar full and lit, and its word in the same red. */
+.oc-meter[data-unlimited] .oc-meter-bar {
+  overflow: visible;
+}
+.oc-meter[data-unlimited] .oc-meter-bar i {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--st-danger) 70%, transparent);
+}
+.oc-meter[data-unlimited] .oc-meter-word {
+  color: var(--st-danger);
+}
+.oc-meter-word {
+  color: var(--st-muted);
+  font-size: 13px;
+}
+
+/* The numbers by hand, folded under what the size costs: the air of a group's rows. */
+.oc-size + .st-advanced {
+  margin-top: 14px;
+}
+/* A tab's pane, as it comes in front (OrchestraSettings.tsx). */
+.oc-pane {
+  animation: oc-legend-in 0.2s ease-out;
+}
+.st-tabs + .oc-pane > :first-child {
+  margin-top: 10px;
+}
+
+/* The numbers by hand: «Personalizzato» in the fold's hint when they are none of the sizes. */
+.oc-custom {
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--st-off);
+  color: var(--st-muted);
+  font-size: 12px;
+}
+/* Drawn alone, outside the modal, the three tabs one under the other: the air between groups. */
+.oc-pane + .oc-pane {
+  margin-top: 46px;
+}
+.st-orchestra-slider.oc-number {
+  width: 280px;
+}
+.st-orchestra-slider.oc-number .st-slider output {
+  min-width: 34px;
+}
+.st-orchestra-slider.is-minutes .st-slider output {
+  min-width: 52px;
+}
+
+/* The budget: a narrow field with the dollar sign before the amount, as the usage page
+   writes money, and the usual amounts as chips beside it. */
+.st-orchestra-money {
+  position: relative;
+  display: block;
+  width: 120px;
+}
+.st-orchestra-money .st-input {
+  width: 100%;
+  height: 32px;
+  padding-left: 24px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.st-orchestra-money-sign {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  translate: 0 -50%;
+  color: var(--st-faint);
+  font-size: 15px;
+  pointer-events: none;
+}
+.st-orchestra-money[data-disabled] {
+  opacity: 0.4;
+}
+
+/* The providers: a tile each, its switch, its accounts as chips that are switches too. */
+.oc-providers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.oc-provider {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border: var(--s-card-border, 1px solid var(--st-line));
+  border-radius: 16px;
+  background: var(--s-card-bg, transparent);
+  box-shadow: var(--s-card-shadow, none);
+}
+.oc-provider-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.oc-provider-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--st-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+.oc-provider[data-off] .oc-provider-head > :not(.st-switch) {
+  opacity: 0.5;
+}
+.oc-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.oc-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: var(--s-field-border, 1px solid var(--st-line));
+  border-radius: 999px;
+  background: var(--s-field-bg, transparent);
+  box-shadow: var(--s-field-shadow, none);
+  color: var(--st-muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.oc-account[aria-checked="true"] {
+  border-color: transparent;
+  background: var(--s-button-bg, var(--st-fill-hover));
+  box-shadow: var(--s-button-shadow, inset 0 0 0 1px var(--st-line-strong));
+  color: var(--st-text);
+}
+.oc-account:hover:not(:disabled) {
+  color: var(--st-text);
+}
+.oc-account:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.oc-account:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 1px;
+}
+.oc-account-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--st-off);
+}
+.oc-account[aria-checked="true"] .oc-account-dot {
+  background: var(--st-accent);
+}
+/* The name stays whole; a long detail gives way first. */
+.oc-account-name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oc-account-detail {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-faint);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+.oc-account[data-attention] .oc-account-detail,
+.oc-paid {
+  color: var(--st-warn);
+}
+.oc-paid {
+  font-size: 13px;
+  line-height: 17px;
+}
+.oc-account-choice {
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-meter-bar i,
+  .oc-account,
+  .oc-hero .st-mhero-dock,
+  .oc-scale .oc-thumb,
+  .oc-scale .oc-rail,
+  .oc-notch,
+  .oc-tick,
+  .oc-heat-bar i::after,
+  .oc-heat-word {
+    transition: none;
+  }
+  .oc-legend,
+  .oc-stage-body,
+  .oc-pane {
+    animation: none;
+  }
+}

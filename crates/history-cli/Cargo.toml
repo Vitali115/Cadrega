@@ -1,0 +1,15 @@
+[package]
+name = "cadrega-history"
+version = "3.5.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Vitali115/Cadrega"
+publish = false
+description = "The agents' history command (docs/cronologia.md): the command line to the core, its text back"
+
+# Nothing but std: it starts in a few milliseconds on Mac, Windows and Linux, and has nothing to update.
+[dependencies]
+
+[[bin]]
+name = "cadrega-history"
+path = "src/main.rs"

@@ -1,0 +1,485 @@
+[
+  {
+    "materials": {
+      "sheet": {
+        "fill": {
+          "top": "#1d1d1d"
+        },
+        "edge": {
+          "top": "#303030"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      },
+      "well": {
+        "fill": {
+          "top": "#292929"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      },
+      "raised": {
+        "fill": {
+          "top": "#292929"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      },
+      "pearl": {
+        "fill": {
+          "top": "#e7e7e7"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0,
+        "ink": "#262626"
+      },
+      "line": {
+        "fill": {
+          "top": "#303030"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      },
+      "frame": {
+        "fill": {
+          "top": "#161616"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      },
+      "page": {
+        "fill": {
+          "top": "#141414"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      }
+    },
+    "families": {
+      "panel": {
+        "material": "sheet",
+        "elevation": 5
+      },
+      "chip": {
+        "material": "sheet",
+        "elevation": 3
+      },
+      "card": {
+        "material": "sheet",
+        "elevation": 2
+      },
+      "tab": {
+        "material": "sheet",
+        "elevation": 1
+      },
+      "field": {
+        "material": "well",
+        "elevation": 0
+      },
+      "selected": {
+        "material": "well",
+        "elevation": 0
+      },
+      "button": {
+        "material": "raised",
+        "elevation": 0
+      },
+      "primary": {
+        "material": "pearl",
+        "elevation": 0
+      },
+      "divider": {
+        "material": "line",
+        "elevation": 0
+      },
+      "frame": {
+        "material": "frame",
+        "elevation": 0
+      }
+    },
+    "exceptions": {},
+    "shapes": {
+      "run": "separate",
+      "corners": "round",
+      "selection": "fill",
+      "views": "pill"
+    },
+    "botLight": {
+      "light": 0.15,
+      "blur": 30,
+      "colour": 1.45
+    },
+    "format": 1,
+    "id": "flat",
+    "name": "Flat",
+    "description": "Cadrega com'è: superfici piene e bordi netti.",
+    "kind": "certified",
+    "revision": 0,
+    "createdAt": 0,
+    "updatedAt": 0,
+    "updatedBy": {
+      "kind": "cadrega"
+    }
+  },
+  {
+    "materials": {
+      "sheet": {
+        "fill": {
+          "top": "#222222",
+          "middle": "#1d1d1d",
+          "at": 55,
+          "bottom": "#1a1a1a"
+        },
+        "edge": {
+          "top": "#3d3d3d",
+          "middle": "#2d2d2d",
+          "at": 40,
+          "bottom": "#252525"
+        },
+        "light": 0.03,
+        "shade": 0,
+        "drop": 1
+      },
+      "well": {
+        "fill": {
+          "top": "#181818",
+          "bottom": "#1e1e1e"
+        },
+        "edge": {
+          "top": "#2a2a2a"
+        },
+        "light": 0.027,
+        "shade": 0.53,
+        "drop": 0
+      },
+      "raised": {
+        "fill": {
+          "top": "#2d2d2d",
+          "bottom": "#252525"
+        },
+        "light": 0.05,
+        "shade": 0,
+        "drop": 1
+      },
+      "pearl": {
+        "fill": {
+          "top": "#ffffff",
+          "middle": "#ececec",
+          "at": 45,
+          "bottom": "#cdcdcd"
+        },
+        "light": 0,
+        "shade": 0.18,
+        "drop": 1,
+        "ink": "#262626"
+      },
+      "line": {
+        "fill": {
+          "top": "#0000004d"
+        },
+        "light": 0.03,
+        "shade": 0,
+        "drop": 0
+      },
+      "frame": {
+        "fill": {
+          "top": "#1b1b1b",
+          "middle": "#171717",
+          "at": 30,
+          "bottom": "#141414"
+        },
+        "edge": {
+          "top": "#2e2e2e"
+        },
+        "light": 0.024,
+        "shade": 0,
+        "drop": 0
+      },
+      "page": {
+        "fill": {
+          "top": "#141414"
+        },
+        "light": 0,
+        "shade": 0,
+        "drop": 0
+      }
+    },
+    "light": {
+      "sheet": {
+        "fill": {
+          "top": "#fcfcfc",
+          "middle": "#f5f5f5",
+          "at": 55,
+          "bottom": "#efefef"
+        },
+        "edge": {
+          "top": "#d2d2d2",
+          "middle": "#dcdcdc",
+          "at": 40,
+          "bottom": "#e4e4e4"
+        },
+        "light": 0.5,
+        "shade": 0,
+        "drop": 0.3
+      },
+      "well": {
+        "fill": {
+          "top": "#e6e6e6",
+          "bottom": "#eeeeee"
+        },
+        "edge": {
+          "top": "#d6d6d6"
+        },
+        "light": 0.5,
+        "shade": 0.14,
+        "drop": 0
+      },
+      "raised": {
+        "fill": {
+          "top": "#fafafa",
+          "bottom": "#ececec"
+        },
+        "light": 0.5,
+        "shade": 0,
+        "drop": 0.3
+      },
+      "pearl": {
+        "fill": {
+          "top": "#3a3a3a",
+          "middle": "#262626",
+          "at": 45,
+          "bottom": "#141414"
+        },
+        "light": 0,
+        "shade": 0.3,
+        "drop": 0.5,
+        "ink": "#f5f5f5"
+      },
+      "line": {
+        "fill": {
+          "top": "#0000001f"
+        },
+        "light": 0.5,
+        "shade": 0,
+        "drop": 0
+      },
+      "frame": {
+        "fill": {
+          "top": "#fafafa",
+          "middle": "#f5f5f5",
+          "at": 30,
+          "bottom": "#f1f1f1"
+        },
+        "edge": {
+          "top": "#dddddd"
+        },
+        "light": 0.5,
+        "shade": 0,
+        "drop": 0
+      }
+    },
+    "families": {
+      "panel": {
+        "material": "sheet",
+        "elevation": 5
+      },
+      "chip": {
+        "material": "sheet",
+        "elevation": 3
+      },
+      "card": {
+        "material": "sheet",
+        "elevation": 2
+      },
+      "tab": {
+        "material": "sheet",
+        "elevation": 1
+      },
+      "field": {
+        "material": "well",
+        "elevation": 0
+      },
+      "selected": {
+        "material": "well",
+        "elevation": 0
+      },
+      "button": {
+        "material": "raised",
+        "elevation": 0
+      },
+      "primary": {
+        "material": "pearl",
+        "elevation": 0
+      },
+      "divider": {
+        "material": "line",
+        "elevation": 0
+      },
+      "frame": {
+        "material": "frame",
+        "elevation": 0
+      }
+    },
+    "exceptions": {
+      "composer": {
+        "elevation": 4
+      },
+      "floating": {
+        "elevation": 4
+      },
+      "sidebar": {
+        "fill": {
+          "top": "#161616"
+        },
+        "light": {
+          "fill": {
+            "top": "#f7f7f7"
+          }
+        }
+      },
+      "toolbar": {
+        "fill": {
+          "top": "#262626",
+          "bottom": "#1e1e1e"
+        },
+        "edge": {
+          "top": "#2c2c2c"
+        }
+      },
+      "message": {
+        "elevation": 1,
+        "fill": {
+          "top": "#202020",
+          "middle": "#1c1c1c",
+          "at": 55,
+          "bottom": "#191919"
+        },
+        "edge": {
+          "top": "#383838",
+          "middle": "#2b2b2b",
+          "at": 40,
+          "bottom": "#242424"
+        },
+        "light": {
+          "fill": {
+            "top": "#fbfbfb",
+            "middle": "#f6f6f6",
+            "at": 55,
+            "bottom": "#f1f1f1"
+          },
+          "edge": {
+            "top": "#d8d8d8",
+            "middle": "#e0e0e0",
+            "at": 40,
+            "bottom": "#e7e7e7"
+          }
+        }
+      },
+      "events": {
+        "elevation": 1,
+        "fill": {
+          "top": "#202020",
+          "middle": "#1c1c1c",
+          "at": 55,
+          "bottom": "#191919"
+        },
+        "edge": {
+          "top": "#383838",
+          "middle": "#2b2b2b",
+          "at": 40,
+          "bottom": "#242424"
+        },
+        "light": {
+          "fill": {
+            "top": "#fbfbfb",
+            "middle": "#f6f6f6",
+            "at": 55,
+            "bottom": "#f1f1f1"
+          },
+          "edge": {
+            "top": "#d8d8d8",
+            "middle": "#e0e0e0",
+            "at": 40,
+            "bottom": "#e7e7e7"
+          }
+        }
+      },
+      "turn": {
+        "elevation": 1,
+        "fill": {
+          "top": "#202020",
+          "middle": "#1c1c1c",
+          "at": 55,
+          "bottom": "#191919"
+        },
+        "edge": {
+          "top": "#383838",
+          "middle": "#2b2b2b",
+          "at": 40,
+          "bottom": "#242424"
+        },
+        "light": {
+          "fill": {
+            "top": "#fbfbfb",
+            "middle": "#f6f6f6",
+            "at": 55,
+            "bottom": "#f1f1f1"
+          },
+          "edge": {
+            "top": "#d8d8d8",
+            "middle": "#e0e0e0",
+            "at": 40,
+            "bottom": "#e7e7e7"
+          }
+        }
+      },
+      "code": {
+        "fill": {
+          "top": "#181818",
+          "bottom": "#1c1c1c"
+        },
+        "edge": {
+          "top": "#282828"
+        },
+        "light": {
+          "fill": {
+            "top": "#e9e9e9",
+            "bottom": "#efefef"
+          },
+          "edge": {
+            "top": "#dadada"
+          }
+        }
+      }
+    },
+    "shapes": {
+      "run": "joined",
+      "corners": "round",
+      "selection": "veil",
+      "views": "titles"
+    },
+    "botLight": {
+      "light": 0.15,
+      "blur": 30,
+      "colour": 1.45
+    },
+    "format": 1,
+    "id": "fume",
+    "name": "Fumé",
+    "description": "Un foglio illuminato dall'alto, i controlli scavati, una perla per inviare.",
+    "kind": "certified",
+    "revision": 0,
+    "createdAt": 0,
+    "updatedAt": 0,
+    "updatedBy": {
+      "kind": "cadrega"
+    }
+  }
+]

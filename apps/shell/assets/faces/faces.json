@@ -1,0 +1,358 @@
+{
+ "size": 96,
+ "ink": "#010203",
+ "rest": {
+  "18": 27,
+  "22": 33,
+  "24": 36,
+  "36": 54,
+  "60": 90
+ },
+ "faces": {
+  "blob": "pillole",
+  "pebble": "pillole",
+  "bean": "pillole",
+  "egg": "pillole",
+  "squircle": "pillole",
+  "tablet": "rettangoli",
+  "capsule": "terminale",
+  "cylinder": "rettangoli",
+  "hex": "rettangoli",
+  "gem": "pillole",
+  "crystal": "pillole",
+  "wedge": "terminale",
+  "shield": "pillole",
+  "dome": "pillole",
+  "arch": "pillole",
+  "cloud": "pillole",
+  "teardrop": "pillole",
+  "leaf": "pillole",
+  "square": "rettangoli",
+  "sparkle": "pillole",
+  "clover": "pillole",
+  "flower": "pillole",
+  "heart": "pillole",
+  "house": "rettangoli",
+  "star": "pillole",
+  "pumpkin": "pillole",
+  "claude-code": "rettangoli",
+  "codex": "terminale",
+  "spark": "pillole",
+  "nova": "pillole",
+  "squint": "pillole",
+  "doze": "pillole",
+  "orbital-pebble": "pillole"
+ },
+ "colors": {
+  "black": {
+   "light": "#233039",
+   "dark": "#dce6ea"
+  },
+  "brown": {
+   "light": "#8f654b",
+   "dark": "#bb9475"
+  },
+  "red": {
+   "light": "#bc4754",
+   "dark": "#e27179"
+  },
+  "orange": {
+   "light": "#bd6132",
+   "dark": "#e9915e"
+  },
+  "yellow": {
+   "light": "#a07c20",
+   "dark": "#e6bf60"
+  },
+  "green": {
+   "light": "#398162",
+   "dark": "#72b18c"
+  },
+  "cyan": {
+   "light": "#25868c",
+   "dark": "#67bcc5"
+  },
+  "blue": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "violet": {
+   "light": "#795da2",
+   "dark": "#ae91d6"
+  },
+  "magenta": {
+   "light": "#ac537e",
+   "dark": "#d18cad"
+  },
+  "gray": {
+   "light": "#727d83",
+   "dark": "#acb6bd"
+  }
+ },
+ "original": {
+  "blob": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "pebble": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "bean": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "egg": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "squircle": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "tablet": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "capsule": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "cylinder": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "hex": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "gem": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "crystal": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "wedge": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "shield": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "dome": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "arch": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "cloud": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "teardrop": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "leaf": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "square": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "sparkle": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "clover": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "flower": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "heart": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "house": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "star": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "pumpkin": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "claude-code": {
+   "light": "#bd6132",
+   "dark": "#e9915e"
+  },
+  "codex": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "spark": {
+   "light": "#398162",
+   "dark": "#72b18c"
+  },
+  "nova": {
+   "light": "#727d83",
+   "dark": "#acb6bd"
+  },
+  "squint": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  },
+  "doze": {
+   "light": "#bd6132",
+   "dark": "#e9915e"
+  },
+  "orbital-pebble": {
+   "light": "#397ba9",
+   "dark": "#75acd2"
+  }
+ },
+ "tones": [
+  "#018603",
+  "#018f03",
+  "#01ce03"
+ ],
+ "shades": {
+  "#233039": [
+   "#2a373f",
+   "#344149",
+   "#737c82"
+  ],
+  "#25868c": [
+   "#318a90",
+   "#419196",
+   "#85b6b9"
+  ],
+  "#397ba9": [
+   "#4180ac",
+   "#4d87b1",
+   "#89afcc"
+  ],
+  "#398162": [
+   "#418667",
+   "#4d8c70",
+   "#8ab29e"
+  ],
+  "#67bcc5": [
+   "#6ebfc7",
+   "#77c2ca",
+   "#a7d7dc"
+  ],
+  "#727d83": [
+   "#778287",
+   "#7e888e",
+   "#a8afb3"
+  ],
+  "#72b18c": [
+   "#77b490",
+   "#80b896",
+   "#abd0b9"
+  ],
+  "#75acd2": [
+   "#7aafd4",
+   "#82b4d6",
+   "#accde5"
+  ],
+  "#795da2": [
+   "#7e63a6",
+   "#856cab",
+   "#ac9cc8"
+  ],
+  "#8f654b": [
+   "#936a51",
+   "#99725b",
+   "#bca090"
+  ],
+  "#a07c20": [
+   "#a3812c",
+   "#a9883c",
+   "#c6b081"
+  ],
+  "#ac537e": [
+   "#b05983",
+   "#b56389",
+   "#d197b0"
+  ],
+  "#acb6bd": [
+   "#afb9bf",
+   "#b3bdc3",
+   "#cdd3d7"
+  ],
+  "#ae91d6": [
+   "#b195d8",
+   "#b59bda",
+   "#cebde7"
+  ],
+  "#bb9475": [
+   "#be987a",
+   "#c19e81",
+   "#d6beab"
+  ],
+  "#bc4754": [
+   "#bf4f5a",
+   "#c45a63",
+   "#dd9295"
+  ],
+  "#bd6132": [
+   "#c0673b",
+   "#c47047",
+   "#dba085"
+  ],
+  "#d18cad": [
+   "#d390b0",
+   "#d697b4",
+   "#e5b9cd"
+  ],
+  "#dce6ea": [
+   "#dde7eb",
+   "#dfe8ec",
+   "#eaf0f2"
+  ],
+  "#e27179": [
+   "#e4777e",
+   "#e67f85",
+   "#f2abad"
+  ],
+  "#e6bf60": [
+   "#e7c167",
+   "#e8c571",
+   "#f0d9a4"
+  ],
+  "#e9915e": [
+   "#ea9564",
+   "#ec9c6e",
+   "#f5bea0"
+  ]
+ },
+ "eyes": {
+  "cut": "#0204f0",
+  "paint": "#0204f1",
+  "light": {
+   "cut": "#fff",
+   "paint": "#111111"
+  },
+  "dark": {
+   "cut": "#000",
+   "paint": "transparent"
+  },
+  "pale": {
+   "#233039": "#f2f2f2"
+  }
+ }
+}

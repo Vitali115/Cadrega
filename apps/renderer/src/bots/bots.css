@@ -1,0 +1,1322 @@
+
+/* Sidebar section. A Bot row is the sidebar's own row, one line taller: the body
+   of its 36 px face (Grok Bot's rows; the body fills 92 % of it) starts on the
+   icons' left edge, its name is the sidebar's 16px and the line under it the 13px
+   every secondary label here has. */
+.sb-bots {
+  position: relative;
+  margin-bottom: 14px;
+}
+.sb-bot {
+  height: 48px;
+  min-height: 48px;
+  gap: 10px;
+  padding: 0 8px 0 6px;
+}
+.sb-bot-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+.sb-bot-text > span,
+.sb-bot-text small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-bot-text > span {
+  line-height: 20px;
+  color: var(--sb-fg-label);
+}
+.sb-bot-text small {
+  color: var(--sb-muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+.sb-bot-row:hover .sb-bot,
+.sb-bot-row:has(:focus-visible) .sb-bot {
+  padding-right: 40px;
+}
+/* The reference recording (2026-09-23 03.06.20): a green dot on the avatar while
+   the Bot works, cut out of the row's own background, and a blue dot at the end
+   of the row for what it said since it was last read. At the sidebar's scale
+   (48 px rows for the recording's 81) both are 7–8 px. */
+.sb-bot-avatar {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+.sb-bot-live {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #05c166;
+  box-shadow: 0 0 0 2px var(--sb-bg);
+  animation: sb-bot-live-in 0.15s ease-out;
+}
+.sb-bot:hover .sb-bot-live {
+  box-shadow: 0 0 0 2px var(--sb-hover);
+}
+.sb-bot.is-active .sb-bot-live {
+  box-shadow: 0 0 0 2px var(--sb-selected);
+}
+@keyframes sb-bot-live-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.sb-bot-unread {
+  flex: none;
+  align-self: flex-start;
+  width: 7px;
+  height: 7px;
+  margin-top: 11px;
+  border-radius: 50%;
+  background: #3c94fc;
+}
+.sb-bot-row:hover .sb-bot > .sb-bot-unread {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-bot-live {
+    animation: none;
+  }
+}
+/* Pinned Bots, as Grok Bot's grid: tiles at most 95 px wide, centred, 4 px
+   apart and 12 px between rows; a 60 px face over the name. */
+.sb-bot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 95px));
+  justify-content: center;
+  column-gap: 4px;
+  row-gap: 12px;
+  padding: 6px 0 12px;
+}
+.sb-bot-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px 4px;
+  border-radius: 10px;
+  color: var(--sb-fg-idle);
+  outline: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.sb-bot-tile:hover {
+  background: var(--sb-hover);
+  color: var(--sb-fg);
+}
+.sb-bot-tile.is-active,
+.sb-bot-tile.is-active:hover {
+  background: var(--sb-selected);
+  color: var(--sb-fg);
+}
+.sb-bot-tile:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--sb-ring);
+}
+.sb-bot-tile-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+}
+.sb-bot-tile {
+  position: relative;
+}
+.sb-bot-tile-avatar .sb-bot-live {
+  right: 2px;
+  bottom: 2px;
+  width: 9px;
+  height: 9px;
+}
+.sb-bot-tile:hover .sb-bot-live {
+  box-shadow: 0 0 0 2px var(--sb-hover);
+}
+.sb-bot-tile.is-active .sb-bot-live {
+  box-shadow: 0 0 0 2px var(--sb-selected);
+}
+.sb-bot-tile .sb-bot-unread {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  margin: 0;
+}
+.sb-bot-tile-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+}
+.bot-pin-menu .menu-item {
+  gap: 10px;
+}
+.bot-pin-menu .sb-icon {
+  flex: none;
+  color: #a1a1a1;
+}
+.bot-create-empty {
+  width: 100%;
+  text-align: left;
+}
+.bot-optional,
+.bot-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bot-hint {
+  margin: 10px 0;
+}
+.bot-chat .pane-header {
+  gap: 4px;
+}
+.bot-chat.only-pane .followup-wrap,
+.bot-chat.only-pane .message-list {
+  left: 0;
+}
+.bot-chat .followup-wrap {
+  max-width: 850px;
+  padding: 12px 0 22px;
+}
+.bot-chat .followup-wrap .permission-footer:empty {
+  display: none;
+}
+.bot-working {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 76px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bot-working .bot-mark {
+  margin-left: -3px;
+}
+/* One line that follows the activity; words arrive from below and leave above. */
+.bot-status {
+  position: relative;
+  display: inline-block;
+  min-height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: calc(100% - 100px);
+  text-overflow: ellipsis;
+}
+.bot-status .status-word {
+  vertical-align: top;
+}
+.bot-status .status-word.shimmer {
+  background-image: linear-gradient(100deg, #8a8a8a 0%, #8a8a8a 32%, #e0e0e0 46%, #939393 58%, #8a8a8a 70%, #8a8a8a 100%);
+}
+.bot-messages .bot-working {
+  margin: -8px 0 4px;
+}
+/* The chat of the reference recording (2026-09-23 03.06.20), at Cadrega's scale
+   (its 19.5 px bubbles are 16 px here, so every measure is 0.82 of it).
+   Between bubbles, a centred line says who the Bot talked to; a date comes back
+   after a pause; a blue line marks what arrived since it was last read. */
+.bot-notice,
+.bot-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 18px;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  cursor: default;
+}
+.bot-date {
+  margin: 9px 0 26px;
+}
+/* Before a line about other Bots the date keeps the recording's wider gap. */
+.bot-date.before-notice {
+  margin-bottom: 34px;
+}
+.bot-notice-avatars {
+  display: inline-flex;
+  align-items: center;
+  margin: -4px -4px;
+}
+/* 17 px faces around 16 px bodies: stacked, each one covers a fifth of the last. */
+.bot-notice-avatars .bot-mark + .bot-mark {
+  margin-left: -4px;
+}
+/* A chat that is not a Bot has no face: a small glyph in a disc of the same size. */
+.bot-notice-chat {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 4.5px;
+}
+.bot-notice-avatars .bot-notice-chat + *,
+.bot-notice-avatars * + .bot-notice-chat {
+  margin-left: -3px;
+}
+/* In an ordinary chat the same line, left-aligned with the timeline, and the words
+   under it: there the agent acts on them. */
+.bot-line {
+  margin: 4px 0 20px;
+}
+/* A message from a Bot stands where the person's would, aligned with the
+   agent's words (a work item's inset) instead of the bubble column. */
+.user-turn-pin > .bot-line {
+  margin: 0 0 22px;
+  padding: 12px 16px 0;
+}
+.bot-line .bot-notice {
+  justify-content: flex-start;
+  margin: 0 0 6px;
+}
+.bot-line-text {
+  margin: 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bot-notice-gone {
+  width: 16px;
+  height: 16px;
+  margin: 4.5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.bot-new {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 30px;
+  color: #3c94fc;
+  font-size: 13px;
+  line-height: 18px;
+}
+.bot-new::before,
+.bot-new::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  /* #142130 over the recording's #070707: the same blue, whatever the background */
+  background: rgb(60 148 252 / 0.16);
+}
+body.synara-light .bot-new {
+  color: #1f72d6;
+}
+body.synara-light .bot-new::before,
+body.synara-light .bot-new::after {
+  background: rgb(31 114 214 / 0.22);
+}
+/* Group chats (reference photo of 2026-09-26): the author's name in its colour
+   over the first bubble of a run, its face at the foot of the last one, every
+   bubble one face column in. */
+.bot-post {
+  margin: 0 0 8px;
+}
+.bot-post.is-last {
+  margin-bottom: 20px;
+}
+.bot-post .bot-message {
+  margin-bottom: 0;
+}
+.bot-post-name {
+  margin: 0 0 5px 47px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.bot-post-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 11px;
+}
+.bot-post-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+}
+.bot-post-face > * {
+  position: absolute;
+}
+.bot-group-header {
+  margin-top: 0;
+}
+.bot-group-indicator {
+  gap: 0;
+}
+.bot-group-indicator .bot-mark + .bot-mark {
+  margin-left: -4px;
+}
+/* The person: a disc a shade above the background, a hairline edge, initials. */
+.bot-person {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #232323;
+  box-shadow: inset 0 0 0 0.5px #3a3a3a;
+  color: #a5a5a5;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+body.synara-light .bot-person {
+  background: #e6e6e6;
+  box-shadow: inset 0 0 0 0.5px #d0d0d0;
+  color: #666;
+}
+/* A chat that is not a Bot: its provider's mark on a disc, a Bot body's size. */
+.bot-chat-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #0d0d0d;
+}
+.bot-chat-face .provider-mark,
+.bot-chat-face .provider-mark.claude,
+.bot-chat-face .provider-mark.codex {
+  display: block;
+  width: 62%;
+  height: 62%;
+  color: inherit;
+}
+.bot-chat-face .provider-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bot-chat-face.provider-claude {
+  background: #d97757;
+  color: #fff;
+}
+.bot-chat-face.provider-grok {
+  background: #0d0d0d;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #3a3a3a;
+}
+.bot-chat-face.provider-demo {
+  background: #3a3a3a;
+  color: #e6e6e6;
+}
+/* The avatar at work: under the last bubble, its body where the bubbles' text begins. */
+.bot-indicator {
+  display: flex;
+  height: 50px;
+  margin: -6px 0 0 3px;
+}
+/* Its entrance, frame by frame from the reference (2026-09-26 01.30.00, 60 fps):
+   it pops from three quarters of its size and a third of its ink, is whole in
+   80 ms, swells 4 % past itself and settles at 250 ms; a blink follows. */
+.bot-indicator > .bot-mark {
+  transform-origin: 50% 50%;
+  animation: bot-indicator-in 0.25s linear both;
+}
+.bot-indicator.is-leaving {
+  opacity: 0;
+  transition: opacity 0.1s ease-in;
+}
+@keyframes bot-indicator-in {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+  7% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  20% {
+    opacity: 0.85;
+    transform: scale(0.935);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(0.99);
+  }
+  53% {
+    transform: scale(1.04);
+  }
+  72% {
+    transform: scale(1.035);
+  }
+  86% {
+    transform: scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* A bubble arrives whole: 100 ms, from a little lower and transparent. */
+.bot-arriving {
+  animation: bot-arrive 0.1s ease-out;
+}
+@keyframes bot-arrive {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-indicator > .bot-mark,
+  .bot-arriving {
+    animation: none;
+  }
+  .bot-indicator.is-leaving {
+    transition: none;
+  }
+}
+.bot-messages {
+  width: calc(100% - 48px);
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 0 12px;
+}
+/* Bubbles as in the reference recording (2026-09-23 03.06.20): pills 2.5 times
+   their text, the same size for both sides, the person's a clearly lighter grey. */
+.bot-chat {
+  --bot-bubble: #212221;
+  --bot-bubble-own: #4f4f4f;
+  --bot-bubble-text: #fafbfa;
+}
+body.synara-light .bot-chat {
+  --bot-bubble: #efefef;
+  --bot-bubble-own: #dcdcdc;
+  --bot-bubble-text: var(--text);
+}
+.bot-message {
+  width: fit-content;
+  max-width: 100%;
+  padding: 9.5px 14px;
+  margin: 0 0 20px;
+  border: var(--s-message-border, var(--s-card-border, 0 solid transparent));
+  border-radius: 20.5px;
+  background: var(--s-message-bg, var(--s-card-bg, var(--bot-bubble, var(--raised))));
+  color: var(--bot-bubble-text, var(--text));
+  font-size: 16px;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+.bot-message .markdown {
+  font-size: 16px;
+  line-height: 1.38;
+  color: inherit;
+}
+.bot-message .markdown p {
+  margin: 0 0 11px;
+}
+.bot-message-user {
+  margin-left: auto;
+  background: var(--bot-bubble-own, var(--hover));
+  color: var(--bot-bubble-own-text, var(--bot-bubble-text, var(--text)));
+}
+.bot-message-notice {
+  color: var(--muted);
+  background: transparent;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.bot-user-text {
+  white-space: pre-wrap;
+}
+.bot-message .markdown > :first-child {
+  margin-top: 0;
+}
+.bot-message .markdown > :last-child {
+  margin-bottom: 0;
+}
+/* Questions in the chat. Geometry from the reference recording (2026-09-22 02.10.09):
+   a full-width bubble with 16px padding, option rows of 75px (49px without a
+   description) inside a lighter well, a 40px reply field. */
+.bot-message-question {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+.bot-question {
+  border-radius: 20px;
+  background: var(--raised);
+  padding: 16px;
+  font-size: 16px;
+  line-height: 1.4;
+  animation: bot-question-in 160ms ease-out;
+}
+@keyframes bot-question-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-question {
+    animation: none;
+  }
+}
+.bot-question:focus {
+  outline: none;
+}
+.bot-question:focus-visible {
+  box-shadow: 0 0 0 2px var(--border-strong);
+}
+.bot-question header {
+  position: relative;
+  padding-right: 32px;
+  margin-bottom: 12px;
+}
+.bot-question h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text);
+}
+.bot-question header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.bot-question-close {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.bot-question-close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.bot-question-close .icon {
+  width: 16px;
+  height: 16px;
+}
+.bot-question-options {
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.bot-question-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 49px;
+  padding: 14px 12px;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  line-height: 1.45;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bot-question-option:first-child {
+  border-top: 0;
+}
+button.bot-question-option:hover,
+button.bot-question-option:focus-visible {
+  background: var(--border-strong);
+  outline: none;
+}
+button.bot-question-option:disabled {
+  cursor: default;
+}
+.bot-question-option kbd {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #3e3e3e;
+  color: #a1a1a1;
+  font: 500 12px/1 var(--font);
+}
+.bot-question-option > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bot-question-option strong {
+  font-weight: 400;
+}
+.bot-question-option small {
+  font-size: 15px;
+  color: var(--muted);
+}
+.bot-question-option .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.bot-question-reply {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.bot-question-reply input {
+  flex: 1;
+  height: 40px;
+  padding: 0 14px;
+  border: var(--s-field-border,0);
+  border-radius: var(--s-field-radius,10px);
+  background: var(--s-field-bg,var(--bg));
+  color: var(--text);
+  font: inherit;
+}
+.bot-question-reply input::placeholder {
+  color: var(--faint);
+}
+.bot-question-reply input:focus {
+  outline: 1px solid var(--border-strong);
+}
+.bot-question-reply button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  cursor: pointer;
+}
+.bot-question-reply button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bot-question-step,
+.bot-question-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bot-question-error {
+  color: #e57373;
+}
+/* Answered: the same bubble, reduced to the title and the chosen rows. */
+.bot-question-done {
+  animation: none;
+}
+.bot-question-answer + .bot-question-answer {
+  margin-top: 14px;
+}
+.bot-question-done h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.bot-question-answer[data-skipped="true"] h3 {
+  margin-bottom: 0;
+}
+.bot-question-done .bot-question-option {
+  color: var(--faint);
+  cursor: default;
+}
+.bot-question-done .bot-question-option kbd {
+  opacity: 0.5;
+}
+.bot-question-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--hover);
+  font-size: 14px;
+  color: var(--muted);
+}
+.bot-question-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.bot-question-details {
+  margin: 10px 0 0;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.bot-message .attachment-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.bot-welcome {
+  margin: 10vh auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.bot-welcome h2 {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+.bot-welcome p {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0;
+}
+.bot-chat .chat-composer.is-compact {
+  grid-template-columns: 30px minmax(0, 1fr) auto 30px;
+}
+.bot-chat .chat-composer.is-compact .dictation-button {
+  grid-area: 1/3;
+}
+.bot-chat .chat-composer.is-compact .submit-button {
+  grid-area: 1/4;
+}
+.bot-chat .chat-composer.is-compact:not(.has-secondary-mic) {
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+}
+.bot-chat .chat-composer.is-compact:not(.has-secondary-mic) .submit-button {
+  grid-area: 1/3;
+}
+.bot-chat .question-interaction {
+  max-height: min(64vh, 660px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.bot-chat .question-mic[aria-pressed="true"] {
+  color: #e8483f;
+}
+
+.sb-bots .sb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 6px;
+}
+/* Settings › Deleted Bots: a face, the name and when, and Restore. */
+.deleted-bots-intro {
+  margin: 0 0 6px;
+}
+.deleted-bot-row {
+  min-height: 74px;
+  padding: 12px 0;
+  gap: 16px;
+}
+.deleted-bot-face {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+}
+.bot-location {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 10px;
+  white-space: nowrap;
+}
+@container (max-width: 420px) {
+  .bot-location {
+    display: none;
+  }
+}
+/* A group in a row: its square where a Bot's face sits (Grok Bot's 36 px). */
+.sb-bot-group {
+  display: grid;
+  place-items: center;
+}
+/* The people in a line between bubbles open what was said (reference 2026-09-26
+   01.30.00): on hover a pill lifts them out of the grey, the name turns white. */
+.bot-notice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin: 0 -8px 0 -5px;
+  padding: 0 8px 0 5px;
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.bot-notice-chip:hover,
+.bot-notice-chip:focus-visible {
+  background: #1b1b1b;
+  color: #fcfcfc;
+  outline: none;
+}
+body.synara-light .bot-notice-chip:hover,
+body.synara-light .bot-notice-chip:focus-visible {
+  background: #ececec;
+  color: var(--text);
+}
+/* The exchange, read only: its header names both sides, its foot closes it. */
+.bot-thread-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.bot-thread-title > span:not(.bot-thread-swap) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bot-thread-swap {
+  display: grid;
+  place-items: center;
+  margin: 0 2px;
+  color: var(--muted);
+}
+.bot-thread-swap .icon {
+  width: 15px;
+  height: 15px;
+}
+.bot-thread-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.bot-thread-footer .icon {
+  width: 15px;
+  height: 15px;
+}
+.bot-thread-footer button {
+  height: 28px;
+  margin-left: 4px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: #1b1b1b;
+  color: var(--text);
+  font-size: 14px;
+}
+.bot-thread-footer button:hover {
+  background: #262626;
+}
+body.synara-light .bot-thread-footer button {
+  background: #ececec;
+}
+body.synara-light .bot-thread-footer button:hover {
+  background: #e2e2e2;
+}
+.bot-thread,
+.bot-reveal {
+  animation: bot-fade-in 0.15s ease-out;
+}
+@keyframes bot-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-thread,
+  .bot-reveal {
+    animation: none;
+  }
+}
+/* Reactions and answers (reference 2026-09-26 01.30.00 and its photos, at the
+   chat's 0.82). A message is its quote, its bubble with the actions beside it,
+   and its reactions over its foot. */
+.bot-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 20px;
+}
+.bot-item-user {
+  align-items: flex-end;
+}
+.bot-item .bot-message {
+  margin: 0;
+  max-width: 100%;
+}
+.bot-post .bot-item {
+  margin: 0;
+}
+.bot-bubble-row {
+  position: relative;
+  display: flex;
+  max-width: calc(100% - 96px);
+}
+.bot-item-user .bot-message {
+  margin-left: 0;
+}
+.bot-actions {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 9px);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+.bot-item-user .bot-actions {
+  left: auto;
+  right: calc(100% + 9px);
+}
+.bot-item:hover .bot-actions,
+.bot-actions:focus-within,
+.bot-actions.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.bot-action {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #9a9a9a;
+}
+.bot-action .icon {
+  width: 17px;
+  height: 17px;
+}
+.bot-action:hover,
+.bot-action[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--hover);
+}
+/* Under the bubble: pills 21 px tall, cut out of the chat by a ring of its own
+   background, the person's in blue, the others' dark. */
+.bot-reactions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -3px 11px 0;
+}
+.bot-item-user .bot-reactions {
+  justify-content: flex-end;
+}
+.bot-reaction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 29px;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 11px;
+  background: var(--s-page-solid,#141414);
+  box-shadow: 0 0 0 2px var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.bot-reaction.is-mine {
+  background: #182f54;
+  color: #c9dcff;
+}
+.bot-reaction:hover {
+  filter: brightness(1.18);
+}
+.bot-reaction-emoji {
+  font-size: 13px;
+  line-height: 1;
+}
+body.synara-light .bot-reaction {
+  background: var(--s-page-solid,#ececec);
+}
+body.synara-light .bot-reaction.is-mine {
+  background: #d8e6ff;
+  color: #1f4f9c;
+}
+/* Above a bubble, the message it answers: one grey line, the answer's mark first. */
+.bot-reply-quote {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(100%, 560px);
+  margin: 0 4px 7px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+.bot-reply-quote span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bot-reply-quote .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.bot-reply-quote:hover {
+  color: var(--text);
+}
+/* The message an answer points to, found. */
+.bot-item.is-found .bot-message {
+  animation: bot-found 1.2s ease-out;
+}
+@keyframes bot-found {
+  0%,
+  35% {
+    box-shadow: 0 0 0 2px #3c94fc;
+  }
+}
+/* Floating panels: the six emoji, the whole set, the message menu. */
+.bot-floating {
+  z-index: 60;
+  border: var(--s-panel-border, 1px solid #333);
+  background: var(--s-panel-bg, #181818);
+  box-shadow: var(--s-panel-shadow, 0 10px 30px rgb(0 0 0 / 0.35));
+  color: var(--text);
+}
+body.synara-light .bot-floating {
+  border-color: var(--s-panel-edge, #dedede);
+  background: var(--s-panel-bg, #fff);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+.bot-quick {
+  display: flex;
+  align-items: center;
+  gap: 2.6px;
+  height: 44px;
+  padding: 0 6px;
+  border-radius: 11px;
+}
+.bot-quick-emoji {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 19px;
+  line-height: 1;
+}
+.bot-quick-emoji:hover {
+  background: #292929;
+}
+.bot-quick-emoji.is-mine {
+  background: #363636;
+}
+.bot-quick-more {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 30px;
+  border-radius: 8px;
+  color: #8e8e8e;
+}
+.bot-quick-more .icon {
+  width: 19px;
+  height: 19px;
+}
+.bot-quick-more:hover {
+  background: #292929;
+  color: var(--text);
+}
+body.synara-light .bot-quick-emoji:hover,
+body.synara-light .bot-quick-more:hover {
+  background: #f0f0f0;
+}
+body.synara-light .bot-quick-emoji.is-mine {
+  background: #e4e4e4;
+}
+.bot-picker {
+  width: 289px;
+  height: 314px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.bot-picker-body {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.bot-picker-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid #2c2c2c;
+  color: #8e8e8e;
+}
+body.synara-light .bot-picker-search {
+  border-color: #ececec;
+}
+.bot-picker-search .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.bot-picker-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+}
+.bot-picker-search input::placeholder {
+  color: #7a7a7a;
+}
+.bot-picker-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px 8px;
+  scrollbar-width: thin;
+}
+.bot-picker-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+}
+.bot-picker-section h3 {
+  margin: 8px 4px 6px;
+  color: #8e8e8e;
+  font-size: 13px;
+  font-weight: 400;
+}
+.bot-picker-cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px 0;
+}
+.bot-picker-emoji {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 7px;
+  font-size: 19px;
+  line-height: 1;
+}
+.bot-picker-emoji.is-active {
+  background: #333;
+}
+.bot-picker-emoji.is-mine {
+  box-shadow: inset 0 0 0 1px #3c94fc;
+}
+body.synara-light .bot-picker-emoji.is-active {
+  background: #ececec;
+}
+.bot-picker-note {
+  margin: 20px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bot-more-menu {
+  min-width: 160px;
+  padding: 4px;
+  border-radius: 10px;
+}
+/* The composer answering a message: the quote on its own row inside it. */
+.composer-reply {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  margin: 8px 8px 0;
+  padding: 0 6px 0 10px;
+  border-radius: 9px;
+  background: #292929;
+  color: #9a9a9a;
+  font-size: 15px;
+}
+body.synara-light .composer-reply {
+  background: #ececec;
+  color: #6b6b6b;
+}
+.composer-reply > .icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.composer-reply span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-reply-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+  color: #9a9a9a;
+}
+.composer-reply-close .icon {
+  width: 14px;
+  height: 14px;
+}
+.composer-reply-close:hover {
+  color: var(--text);
+  background: rgb(255 255 255 / 0.06);
+}
+.chat-composer.is-replying textarea.composer-input {
+  height: 44px;
+  padding-top: 10px;
+}
+/* A question card keeps the chat's whole width. */
+.bot-item.is-question {
+  align-items: stretch;
+}
+.bot-item.is-question .bot-bubble-row {
+  max-width: 100%;
+}
+/* In a group post the message takes the row beside the face. */
+.bot-post-row > .bot-item {
+  flex: 1;
+  min-width: 0;
+}

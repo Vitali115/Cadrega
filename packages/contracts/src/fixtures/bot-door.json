@@ -1,0 +1,600 @@
+{
+ "rule": "packages/contracts/src/bot-door.ts, chat-references.ts, peer-history.ts (delivery 4): every `admitted` command passes its door schema and the core's command union; every `refused` one fails its door schema (the core may still take it from this Mac's own pages); references old and new read the same by both sides.",
+ "door": {
+  "admitted": {
+   "create": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a10",
+    "profile": {
+     "name": "Marcatore",
+     "shape": "cloud",
+     "color": "green"
+    },
+    "selection": {
+     "provider": "demo",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "create with instructions and account": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a11",
+    "profile": {
+     "name": "Revisore",
+     "shape": "hex",
+     "color": "blue",
+     "description": "Rileggi e rispondi in breve."
+    },
+    "selection": {
+     "provider": "claude",
+     "providerInstanceId": "claude:default",
+     "model": "claude-opus-5-5",
+     "effort": "high",
+     "fast": false
+    }
+   },
+   "update name": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 0,
+    "patch": {
+     "name": "Nuovo nome"
+    }
+   },
+   "update face and instructions": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 3,
+    "patch": {
+     "shape": "pumpkin",
+     "color": "orange",
+     "description": ""
+    }
+   },
+   "update model only": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 7,
+    "patch": {},
+    "selection": {
+     "provider": "codex",
+     "model": "gpt-6.2-sol",
+     "effort": "medium"
+    }
+   },
+   "create with a label and a view": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a16",
+    "profile": {
+     "name": "X",
+     "label": "l",
+     "shape": "hex",
+     "color": "blue",
+     "display": "final"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "update the label": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "label": "x"
+    }
+   },
+   "update the view": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "display": "full"
+    }
+   },
+   "update name, label and view in one save": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 2,
+    "patch": {
+     "name": "Insieme",
+     "label": "Ricerca",
+     "display": "full"
+    }
+   },
+   "create with a photo of that Computer": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a12",
+    "profile": {
+     "name": "X",
+     "shape": "hex",
+     "color": "blue",
+     "photo": "0f0e"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "update the photo (back to the character)": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "photo": ""
+    }
+   },
+   "update the photo to an upload": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "photo": "4f9c1a52-0c1e-4d6b-9b9a-5e8b9c1d2e3f"
+    }
+   }
+  },
+  "refused": {
+   "create without its attempt": {
+    "method": "bot.create",
+    "profile": {
+     "name": "X",
+     "shape": "hex",
+     "color": "blue"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "create reading chats": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a13",
+    "profile": {
+     "name": "X",
+     "shape": "hex",
+     "color": "blue",
+     "readsChats": true
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "create with permissions": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a14",
+    "profile": {
+     "name": "X",
+     "shape": "hex",
+     "color": "blue"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    },
+    "permissions": {
+     "codex": "readOnly"
+    }
+   },
+   "create with a folder": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a15",
+    "profile": {
+     "name": "X",
+     "shape": "hex",
+     "color": "blue"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    },
+    "cwd": "/tmp"
+   },
+   "create with an empty name": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a17",
+    "profile": {
+     "name": "  ",
+     "shape": "hex",
+     "color": "blue"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "create with a shape of another engine": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a18",
+    "profile": {
+     "name": "X",
+     "shape": "hexagone",
+     "color": "blue"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": ""
+    }
+   },
+   "create with a selection field more": {
+    "method": "bot.create",
+    "createId": "3b0b7f2e-6a0e-4c41-9d6c-5d4b0e1c2a19",
+    "profile": {
+     "name": "X",
+     "shape": "hex",
+     "color": "blue"
+    },
+    "selection": {
+     "provider": "codex",
+     "model": "",
+     "effort": "",
+     "permissions": "fullAccess"
+    }
+   },
+   "update without its revision": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "patch": {
+     "name": "n"
+    }
+   },
+   "update what it reads": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "readsChats": true
+    }
+   },
+   "update nothing": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {}
+   },
+   "update a chat of another Computer": {
+    "method": "bot.update",
+    "conversationId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "name": "n"
+    }
+   },
+   "update with a field more": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "name": "n"
+    },
+    "cwd": "/tmp"
+   },
+   "update a label past its bound": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   },
+   "update a view of another kind": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "display": "everything"
+    }
+   },
+   "update a photo past its bound": {
+    "method": "bot.update",
+    "conversationId": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "expectedRevision": 1,
+    "patch": {
+     "photo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   }
+  }
+ },
+ "references": {
+  "old": {
+   "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   "title": "Una chat di questo Computer"
+  },
+  "new": {
+   "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   "title": "La stessa id sul mini",
+   "computer": {
+    "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "name": "Mac mini"
+   }
+  },
+  "other pin": {
+   "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   "title": "La stessa id su un terzo",
+   "computer": {
+    "pin": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ0123-_x",
+    "name": "MacBook"
+   }
+  },
+  "command forms": [
+   "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   {
+    "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "title": "La stessa id sul mini",
+    "computer": {
+     "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+     "name": "Mac mini"
+    }
+   },
+   {
+    "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "title": "Un id importato lungo",
+    "computer": {
+     "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+     "name": "Mac mini"
+    }
+   }
+  ],
+  "refused in a command": [
+   {
+    "why": "a pin of another form",
+    "chat": {
+     "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "title": "t",
+     "computer": {
+      "pin": "mini",
+      "name": "Mac mini"
+     }
+    }
+   },
+   {
+    "why": "a Computer without its pin",
+    "chat": {
+     "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "title": "t",
+     "computer": {
+      "name": "Mac mini"
+     }
+    }
+   },
+   {
+    "why": "no title",
+    "chat": {
+     "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "computer": {
+      "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac mini"
+     }
+    }
+   },
+   {
+    "why": "an id that is a key",
+    "chat": {
+     "id": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "title": "t",
+     "computer": {
+      "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac mini"
+     }
+    }
+   },
+   {
+    "why": "a field more",
+    "chat": {
+     "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "title": "t",
+     "computer": {
+      "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac mini"
+     },
+     "scope": "all"
+    }
+   },
+   {
+    "why": "a Computer with a field more",
+    "chat": {
+     "id": "c1",
+     "title": "t",
+     "computer": {
+      "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac mini",
+      "host": "mini.local"
+     }
+    }
+   },
+   {
+    "why": "an id past CHAT_ID",
+    "chat": {
+     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "title": "t",
+     "computer": {
+      "pin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+      "name": "Mac mini"
+     }
+    }
+   }
+  ],
+  "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+  "long token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ },
+ "history": {
+  "admitted": [
+   {
+    "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "action": "show",
+    "after": 0,
+    "offset": 0,
+    "limit": 10,
+    "dialog": true,
+    "oldest": false,
+    "match": "all"
+   },
+   {
+    "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "action": "search",
+    "query": "MARCATORE-T4",
+    "after": 0,
+    "offset": 0,
+    "limit": 5,
+    "dialog": false,
+    "oldest": false,
+    "match": "phrase",
+    "kinds": [
+     "user",
+     "assistant"
+    ]
+   },
+   {
+    "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "action": "show",
+    "itemId": "it-1",
+    "partId": "p-1",
+    "after": 0,
+    "offset": 4000,
+    "limit": 1,
+    "dialog": false,
+    "oldest": false,
+    "match": "all",
+    "around": 3
+   },
+   {
+    "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "action": "turns",
+    "after": 0,
+    "offset": 0,
+    "limit": 50,
+    "dialog": false,
+    "oldest": true,
+    "match": "all"
+   },
+   {
+    "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+    "action": "stats",
+    "after": 0,
+    "offset": 0,
+    "limit": 10,
+    "dialog": false,
+    "oldest": false,
+    "match": "all"
+   },
+   {
+    "chat": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "action": "stats",
+    "after": 0,
+    "offset": 0,
+    "limit": 10,
+    "dialog": false,
+    "oldest": false,
+    "match": "all"
+   }
+  ],
+  "refused": [
+   {
+    "why": "the list of that Computer's chats",
+    "read": {
+     "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "chats",
+     "after": 0,
+     "offset": 0,
+     "limit": 10,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   },
+   {
+    "why": "a search across it",
+    "read": {
+     "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "search",
+     "query": "x",
+     "all": true,
+     "after": 0,
+     "offset": 0,
+     "limit": 10,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   },
+   {
+    "why": "its index of meaning",
+    "read": {
+     "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "search",
+     "query": "x",
+     "meaning": true,
+     "after": 0,
+     "offset": 0,
+     "limit": 10,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   },
+   {
+    "why": "the asking conversation",
+    "read": {
+     "conversationId": "c-1",
+     "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "show",
+     "after": 0,
+     "offset": 0,
+     "limit": 10,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   },
+   {
+    "why": "masking asked off",
+    "read": {
+     "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "show",
+     "scrub": false,
+     "after": 0,
+     "offset": 0,
+     "limit": 10,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   },
+   {
+    "why": "a chat named with its Computer",
+    "read": {
+     "chat": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "show",
+     "after": 0,
+     "offset": 0,
+     "limit": 10,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   },
+   {
+    "why": "more than 50 rows",
+    "read": {
+     "chat": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+     "action": "show",
+     "after": 0,
+     "offset": 0,
+     "limit": 51,
+     "dialog": false,
+     "oldest": false,
+     "match": "all"
+    }
+   }
+  ]
+ }
+}

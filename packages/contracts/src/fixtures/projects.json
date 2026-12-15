@@ -1,0 +1,337 @@
+{
+  "about": "Delivery 2: a Computer's projects beside its catalog rows, and its folders for a paired Computer (catalog.ts `catalogProjectsSchema`, folders.ts). Old↔new frames, a delta of order only, the cut with its total, two rows with the same cut prefix; the folder commands' requests (admitted at the door, or refused there), answers and refusals.",
+  "frames": {
+    "old": {
+      "type": "catalog",
+      "rows": [
+        {
+          "id": "chat-a",
+          "title": "Chat",
+          "cwd": "/Users/owner/progetti/app",
+          "provider": "codex",
+          "state": "idle",
+          "updatedAt": 1,
+          "waiting": false
+        }
+      ],
+      "pulses": {},
+      "total": 1
+    },
+    "new": {
+      "type": "catalog",
+      "rows": [
+        {
+          "id": "chat-a",
+          "title": "Chat",
+          "cwd": "/Users/owner/progetti/app",
+          "provider": "codex",
+          "state": "idle",
+          "updatedAt": 1,
+          "waiting": false
+        }
+      ],
+      "pulses": {},
+      "total": 1,
+      "projects": {
+        "items": [
+          {
+            "cwd": "/Users/owner/progetti/app",
+            "pinned": true,
+            "hidden": false,
+            "chats": 1,
+            "origin": "github.com/owner/app",
+            "upstream": null,
+            "branch": "main"
+          },
+          {
+            "cwd": "/Users/owner/progetti/fork",
+            "pinned": false,
+            "hidden": false,
+            "chats": 0,
+            "origin": "github.com/owner/app-fork",
+            "upstream": "github.com/owner/app",
+            "branch": "feature"
+          },
+          {
+            "cwd": "/Users/owner/vecchio",
+            "pinned": false,
+            "hidden": true,
+            "chats": 3,
+            "origin": null,
+            "upstream": null,
+            "branch": null
+          }
+        ],
+        "total": 3,
+        "defaultCwd": "/Users/owner/progetti/app",
+        "folders": 1
+      },
+      "activity": {
+        "working": 1,
+        "waiting": 0
+      }
+    },
+    "orderOnly": {
+      "type": "catalog.rows",
+      "upsert": [],
+      "remove": [],
+      "total": 1,
+      "projects": {
+        "items": [
+          {
+            "cwd": "/Users/owner/progetti/app",
+            "pinned": true,
+            "hidden": false,
+            "chats": 1,
+            "origin": "github.com/owner/app",
+            "upstream": null,
+            "branch": "main"
+          },
+          {
+            "cwd": "/Users/owner/vecchio",
+            "pinned": false,
+            "hidden": true,
+            "chats": 3,
+            "origin": null,
+            "upstream": null,
+            "branch": null
+          },
+          {
+            "cwd": "/Users/owner/progetti/fork",
+            "pinned": false,
+            "hidden": false,
+            "chats": 0,
+            "origin": "github.com/owner/app-fork",
+            "upstream": "github.com/owner/app",
+            "branch": "feature"
+          }
+        ],
+        "total": 3,
+        "defaultCwd": "/Users/owner/progetti/app",
+        "folders": 1
+      }
+    },
+    "keeps": {
+      "type": "catalog.rows",
+      "upsert": [
+        {
+          "id": "chat-a",
+          "title": "Rinominata",
+          "cwd": "/Users/owner/progetti/app",
+          "provider": "codex",
+          "state": "idle",
+          "updatedAt": 2,
+          "waiting": false
+        }
+      ],
+      "remove": [],
+      "total": 1
+    },
+    "cut": {
+      "type": "catalog",
+      "rows": [],
+      "pulses": {},
+      "total": 0,
+      "projects": {
+        "items": [
+          {
+            "cwd": "/Users/owner/a",
+            "pinned": true,
+            "hidden": false,
+            "chats": 0,
+            "origin": null,
+            "upstream": null,
+            "branch": null
+          }
+        ],
+        "total": 2001,
+        "defaultCwd": null
+      }
+    },
+    "samePrefix": {
+      "type": "catalog",
+      "rows": [
+        {
+          "id": "chat-l1",
+          "title": "Lunga 1",
+          "cwd": "/Users/owner/ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+          "provider": "codex",
+          "state": "idle",
+          "updatedAt": 1,
+          "waiting": false,
+          "projectCwd": "/Users/owner/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/uno"
+        },
+        {
+          "id": "chat-l2",
+          "title": "Lunga 2",
+          "cwd": "/Users/owner/ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+          "provider": "codex",
+          "state": "idle",
+          "updatedAt": 1,
+          "waiting": false,
+          "projectCwd": "/Users/owner/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/due"
+        },
+        {
+          "id": "chat-l3",
+          "title": "Troppo lunga",
+          "cwd": "/Users/owner/ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+          "provider": "codex",
+          "state": "idle",
+          "updatedAt": 1,
+          "waiting": false,
+          "projectCwd": null
+        }
+      ],
+      "pulses": {},
+      "total": 3
+    }
+  },
+  "folders": {
+    "requests": [
+      {
+        "name": "roots",
+        "door": "admitted",
+        "request": {
+          "method": "folders.roots"
+        }
+      },
+      {
+        "name": "roots.extra_field",
+        "door": "refused",
+        "request": {
+          "method": "folders.roots",
+          "path": "/Users/owner"
+        }
+      },
+      {
+        "name": "list",
+        "door": "admitted",
+        "request": {
+          "method": "folders.list",
+          "path": "/Users/owner/Cadrega projects"
+        }
+      },
+      {
+        "name": "list.relative",
+        "door": "refused",
+        "request": {
+          "method": "folders.list",
+          "path": "Cadrega projects"
+        }
+      },
+      {
+        "name": "list.extra_field",
+        "door": "refused",
+        "request": {
+          "method": "folders.list",
+          "path": "/Users/owner/progetti",
+          "files": true
+        }
+      },
+      {
+        "name": "create",
+        "door": "admitted",
+        "request": {
+          "method": "folders.create",
+          "parent": "/Users/owner/Cadrega projects",
+          "name": "nuovo"
+        }
+      },
+      {
+        "name": "create.no_name",
+        "door": "refused",
+        "request": {
+          "method": "folders.create",
+          "parent": "/Users/owner/Cadrega projects"
+        }
+      },
+      {
+        "name": "create.extra_field",
+        "door": "refused",
+        "request": {
+          "method": "folders.create",
+          "parent": "/Users/owner/Cadrega projects",
+          "name": "nuovo",
+          "recursive": true
+        }
+      }
+    ],
+    "answers": {
+      "roots": {
+        "roots": [
+          {
+            "path": "/Users/owner/progetti/app",
+            "name": "app",
+            "kind": "project"
+          },
+          {
+            "path": "/Users/owner/Library/Application Support/Cadrega/Cadrega projects",
+            "name": "Cadrega projects",
+            "kind": "cadrega",
+            "made": false
+          },
+          {
+            "path": "/Users/owner/Lavoro",
+            "name": "Lavoro",
+            "kind": "added"
+          }
+        ],
+        "addedOn": "Su Mac mini: Impostazioni › Computer › Cartelle per gli altri computer"
+      },
+      "list": {
+        "path": "/Users/owner/Lavoro",
+        "root": "/Users/owner/Lavoro",
+        "parent": null,
+        "folders": [
+          "clienti",
+          "interni"
+        ],
+        "cut": false
+      },
+      "listDeeper": {
+        "path": "/Users/owner/Lavoro/clienti",
+        "root": "/Users/owner/Lavoro",
+        "parent": "/Users/owner/Lavoro",
+        "folders": [],
+        "cut": false
+      },
+      "create": {
+        "path": "/Users/owner/Lavoro/nuovo"
+      }
+    },
+    "refusals": [
+      {
+        "code": "outside",
+        "error": "Da un altro computer si raggiungono solo le cartelle che questo Computer permette."
+      },
+      {
+        "code": "reserved",
+        "error": "Da un altro computer questa cartella non si raggiunge: tiene i dati di Cadrega."
+      },
+      {
+        "code": "link",
+        "error": "Questa cartella è un collegamento: da un altro computer non si segue."
+      },
+      {
+        "code": "hidden",
+        "error": "Le cartelle nascoste non si raggiungono da un altro computer."
+      },
+      {
+        "code": "missing",
+        "error": "Questa cartella non c'è più."
+      },
+      {
+        "code": "replaced",
+        "error": "Questa cartella non è più quella aggiunta su questo Computer."
+      },
+      {
+        "code": "exists",
+        "error": "C'è già qualcosa con questo nome."
+      },
+      {
+        "code": "name",
+        "error": "Il nome non va bene per una cartella."
+      }
+    ]
+  }
+}

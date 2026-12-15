@@ -1,0 +1,63 @@
+{
+  "main_module": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "no_web_socket_compression"
+  ],
+  "bindings": [
+    {
+      "type": "durable_object_namespace",
+      "name": "PLACES",
+      "class_name": "Place"
+    },
+    {
+      "type": "durable_object_namespace",
+      "name": "PUSH",
+      "class_name": "PushGateway"
+    },
+    {
+      "type": "plain_text",
+      "name": "JURISDICTION",
+      "text": "eu"
+    },
+    {
+      "type": "plain_text",
+      "name": "PUSH_ENABLED",
+      "text": "0"
+    },
+    {
+      "type": "plain_text",
+      "name": "APNS_TOPIC",
+      "text": ""
+    }
+  ],
+  "migrations": {
+    "new_tag": "v2",
+    "steps": [
+      {
+        "new_sqlite_classes": [
+          "Place"
+        ]
+      },
+      {
+        "new_sqlite_classes": [
+          "PushGateway"
+        ]
+      }
+    ]
+  },
+  "keep_bindings": [
+    "secret_text"
+  ],
+  "observability": {
+    "enabled": false,
+    "logs": {
+      "enabled": false,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
+  "logpush": false
+}

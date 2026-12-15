@@ -1,0 +1,364 @@
+/* Connect: the cards on top, then what can become one. */
+.wl-deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.wl-card {
+  --wl-color: #3a3a3a;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr auto auto;
+  column-gap: 10px;
+  height: 142px;
+  padding: 14px 16px 13px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--wl-color) 100%, #fff 6%), color-mix(in srgb, var(--wl-color) 62%, #000));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 22px rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.wl-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 28px rgba(0, 0, 0, 0.28);
+}
+.wl-card:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+.wl-card.is-paused {
+  filter: saturate(0.25) brightness(0.72);
+}
+.wl-card.is-empty {
+  grid-template-rows: 1fr auto;
+  grid-template-columns: 1fr;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+  color: var(--st-text);
+  cursor: default;
+}
+.wl-card.is-empty:hover {
+  transform: none;
+}
+.wl-card.is-empty .wl-card-name {
+  grid-row: 1;
+  align-self: end;
+}
+.wl-card.is-empty .wl-card-meta {
+  grid-row: 2;
+  color: var(--st-muted);
+  white-space: normal;
+}
+.wl-card-mark {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 15px;
+  font-weight: 600;
+}
+.wl-card-state {
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12.5px;
+}
+.wl-card-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.wl-card.is-ready .wl-card-state i {
+  background: #66e39a;
+}
+.wl-card.is-needs-login .wl-card-state i,
+.wl-card.is-needs-secret .wl-card-state i {
+  background: #ffc15e;
+}
+.wl-card.is-signing-in .wl-card-state i {
+  background: #ffe08a;
+  animation: st-pulse 1.1s ease-in-out infinite alternate;
+}
+.wl-card-name {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-card-name em {
+  margin-left: 7px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.72;
+}
+.wl-card-meta {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-note {
+  margin: 0 0 14px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.wl-note.is-warn {
+  color: #e0904f;
+}
+.wl-search {
+  width: 180px;
+}
+.wl-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 8px;
+}
+.wl-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  min-width: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--st-fill);
+  color: var(--st-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wl-tile:hover {
+  background: var(--st-fill-hover);
+}
+.wl-tile-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wl-tile-copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.wl-tile-copy span,
+.wl-tile-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-tile-copy small {
+  color: var(--st-faint);
+  font-size: 12px;
+}
+.wl-check {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--st-accent);
+}
+.wl-candidate {
+  display: block;
+  overflow: hidden;
+  max-width: 520px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-byhand {
+  display: grid;
+  gap: 2px;
+}
+.wl-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wl-inline .st-input {
+  flex: 1;
+  min-width: 0;
+}
+.wl-area {
+  height: auto;
+  padding-block: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  resize: vertical;
+}
+.st-dialog:has(.wl-sheet) {
+  width: min(600px, calc(100vw - 32px));
+}
+.wl-sheet {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+.wl-address {
+  margin: -8px 0 0;
+  overflow: hidden;
+  color: var(--st-faint);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+}
+.wl-line-actions {
+  display: flex;
+  gap: 6px;
+}
+.wl-sheet .wl-note {
+  margin: 0;
+}
+.wl-secrets {
+  display: grid;
+  gap: 6px;
+}
+.wl-secret-name {
+  flex: none;
+  width: 170px;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-secret-name.is-missing {
+  color: #e0904f;
+}
+.wl-rules {
+  margin: 2px 0;
+}
+.wl-identity {
+  width: 170px;
+}
+.wl-sheet .st-advanced {
+  margin: 0;
+}
+.wl-roots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  max-height: 110px;
+  overflow-y: auto;
+  font-size: 13.5px;
+}
+.wl-roots label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.wl-tool-actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.wl-read {
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--st-fill);
+  color: var(--st-muted);
+  font-size: 11.5px;
+}
+.wl-tool-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wl-activity {
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.wl-activity > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+}
+.wl-activity span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-activity small {
+  color: #e0904f;
+}
+.wl-activity time {
+  color: var(--st-faint);
+  font-size: 12.5px;
+}
+.wl-remove {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+}
+.wl-remove span {
+  margin-right: auto;
+}
+.wl-providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.wl-providers button {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--st-line);
+  color: var(--st-faint);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.wl-providers button.is-on {
+  background: var(--st-fill);
+  color: var(--st-text);
+}

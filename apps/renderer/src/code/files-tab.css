@@ -1,0 +1,573 @@
+/* The File tab (FilesTab.tsx), measured on Codex's 14.26.05 recording at
+   Cadrega's scale (docs/review-files.md).
+   Dark values here; scripts/generate-light-theme.mjs derives the light ones. */
+
+.files-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--code-bg);
+  color: #fbfcfb;
+  font: 15px/20px var(--font);
+}
+
+/* ── Header: 45.7 px, hairline below ── */
+.files-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 45.7px;
+  padding: 0 9.5px 0 17.6px;
+  border-bottom: 1px solid #262626;
+}
+.files-crumbs {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.files-crumb {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: #a1a1a1;
+}
+/* Folders give way first; the file name keeps its width. */
+.files-crumb-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.files-crumb.is-last {
+  flex: none;
+  color: #fbfcfb;
+}
+.files-crumb-sep {
+  flex: none;
+  width: 6px;
+  height: 10px;
+  margin: 0 10.5px 0 11.4px;
+  color: #919191;
+}
+.files-head-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.files-view-switch {
+  height: 31.4px;
+  margin-right: 9px;
+  padding: 0 8.5px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fbfcfb;
+  font: inherit;
+  white-space: nowrap;
+}
+.files-view-switch:hover {
+  background: var(--tool-fill-hover);
+}
+.files-tree-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 7.6px;
+  padding: 0;
+  border: 0;
+  border-radius: 9.5px;
+  background: none;
+  color: #919191;
+}
+/* On: the rail's open square, the tools' fill in its 1 px edge. */
+.files-tree-toggle.is-on {
+  background: var(--tool-fill);
+  box-shadow: inset 0 0 0 1px var(--tool-edge);
+  color: #fbfcfb;
+}
+.files-tree-toggle:hover {
+  background: var(--tool-fill-hover);
+  color: #fbfcfb;
+}
+.files-tab .files-tree-toggle .icon {
+  width: 18px;
+  height: 18px;
+}
+.files-tree-toggle:last-child {
+  margin-right: 0;
+}
+
+/* ── «Apri ⌄»: 99 × 32, the app's icon in a slot of its own from the start ── */
+.files-open {
+  display: flex;
+  height: 32px;
+  border: var(--s-card-border,1px solid #2e2e2e);
+  border-radius: var(--s-card-radius,10px);
+  background: var(--s-card-bg,#191a19);
+  overflow: hidden;
+}
+.files-open:has(.files-open-main:hover) {
+  border-color: #393938;
+}
+.files-open-main,
+.files-open-more {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: #fbfcfb;
+  font: inherit;
+}
+.files-open-main {
+  gap: 10.5px;
+  width: 69px;
+  padding: 0 0 0 10.4px;
+}
+.files-open-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.files-open-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.files-open-more {
+  justify-content: center;
+  width: 28px;
+  color: #808180;
+}
+.files-tab .files-open-more .icon {
+  width: 14px;
+  height: 14px;
+}
+.files-open-main:hover:not(:disabled),
+.files-open-more:hover:not(:disabled),
+.files-open.is-open .files-open-more {
+  background: var(--tool-fill-hover);
+}
+.files-open-more:hover:not(:disabled) {
+  color: #838383;
+}
+.files-open button:disabled {
+  opacity: 0.5;
+}
+/* Its menu: 193 wide, 35 px pitch, app icons at 17, in the menus' own colours. */
+.cx-menu.files-open-menu {
+  padding: 9.5px 5px 5px;
+}
+.cx-menu.files-open-menu .cx-item {
+  height: 32.4px;
+  margin-bottom: 2.6px;
+  padding-left: 10px;
+  gap: 8px;
+}
+.cx-menu.files-open-menu .cx-item:hover {
+  background: #292929;
+}
+.cx-menu.files-open-menu .cx-item-image {
+  width: 17px;
+  height: 17px;
+}
+
+/* ── Body and tree side by side ── */
+.files-main {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+.files-body {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  outline: none;
+}
+
+.files-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  padding-bottom: 46px;
+  text-align: center;
+}
+.files-tab .files-empty-icon {
+  width: 31px;
+  height: 28px;
+  color: #a1a1a1;
+}
+.files-tab .files-empty-icon * {
+  stroke-width: 1.7;
+}
+.files-empty-title {
+  margin-top: 21px;
+  font-size: 17.5px;
+  line-height: 24px;
+  color: #fbfcfb;
+}
+.files-empty-text {
+  margin-top: 12px;
+  color: #a1a1a1;
+}
+
+.files-notice-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  color: #a1a1a1;
+}
+.files-notice-page p {
+  margin: 0;
+}
+
+/* A line above the document: conflict, failed save, read-only reason. */
+.files-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 5px 9.5px 5px 17.6px;
+  border-bottom: 1px solid #262626;
+  background: var(--s-frame-solid,#161616);
+  color: #a1a1a1;
+}
+.files-bar.is-conflict {
+  background: #1d1a14;
+  color: #e8c27a;
+}
+.files-bar-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.files-bar-button {
+  flex: none;
+  height: 30px;
+  padding: 0 11px;
+  border: var(--s-button-border,1px solid var(--tool-edge));
+  border-radius: var(--s-button-radius,9px);
+  background: var(--s-button-bg,var(--tool-fill));
+  color: #fbfcfb;
+  font: inherit;
+}
+.files-bar-button:hover {
+  background: var(--s-button-bg-hover,var(--tool-fill-hover));
+  border-color: var(--tool-edge);
+}
+.files-bar-button.is-primary {
+  border-color: #0f5cb8;
+  background: #0f5cb8;
+}
+.files-bar-button.is-primary:hover {
+  background: #1767c6;
+}
+
+/* ── Editor ── */
+.files-editor {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* The undo/redo pill: 76 × 43, bottom right, riding the column's edge, on
+   Cadrega's surface (the tools' fill in its 1 px edge). */
+.files-history {
+  position: absolute;
+  right: 18.5px;
+  bottom: 23px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: 76px;
+  height: 43px;
+  padding: 0 6.5px;
+  border: var(--s-button-border,1px solid var(--tool-edge));
+  border-radius: var(--s-button-radius,9.5px);
+  background: var(--s-button-bg,var(--tool-fill));
+}
+/* In the full view the floating chat rests on the same corner (18 px margin, a
+   51 px pill that grows its 52 px title row under the pointer): the pill waits
+   12 px above the grown chat, so reaching it never opens the row over it. */
+.workspace-panel.has-floating-chat .files-history {
+  bottom: 133px;
+}
+.files-history-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #9c9d9c;
+}
+.files-tab .files-history-button .icon {
+  width: 17px;
+  height: 17px;
+}
+.files-history-button:hover:not([aria-disabled="true"]) {
+  background: var(--tool-fill-hover);
+  color: #fefefe;
+}
+.files-history-button[aria-disabled="true"] {
+  color: #525252;
+  cursor: default;
+}
+
+/* ── Markdown page ── */
+.files-md-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.files-md {
+  padding: 4px 18.5px 120px 17.6px;
+  color: #fbfcfb;
+  font: 16px/27px var(--font);
+  overflow-wrap: break-word;
+}
+.files-md > :first-child {
+  margin-top: 0;
+}
+.files-md h1,
+.files-md h2,
+.files-md h3,
+.files-md h4 {
+  font-weight: 400;
+  color: #fbfcfb;
+}
+.files-md h1 {
+  margin: 4px 0 22px;
+  font-size: 28px;
+  line-height: 36px;
+}
+.files-md h2 {
+  margin: 34px 0 26px;
+  font-size: 23px;
+  line-height: 31px;
+}
+.files-md h3 {
+  margin: 33px 0 24px;
+  font-size: 21px;
+  line-height: 29px;
+}
+.files-md h4 {
+  margin: 28px 0 20px;
+  font-size: 18px;
+  line-height: 26px;
+}
+.files-md p {
+  margin: 0 0 26px;
+}
+.files-md strong {
+  font-weight: 600;
+  color: #fbfcfb;
+}
+.files-md a {
+  color: #8cbbfb;
+  text-underline-offset: 3px;
+}
+/* Lists with a grey dash, no bullets. */
+.files-md ul,
+.files-md ol {
+  margin: 0 0 26px;
+  padding-left: 25px;
+}
+.files-md ul {
+  list-style: none;
+}
+.files-md ul > li {
+  position: relative;
+}
+.files-md ul > li::before {
+  content: "-";
+  position: absolute;
+  left: -11px;
+  color: #919191;
+}
+.files-md li > ul,
+.files-md li > ol {
+  margin-bottom: 0;
+}
+.files-md li > p {
+  margin: 0;
+}
+.files-md input[type="checkbox"] {
+  margin: 0 6px 0 0;
+  vertical-align: -1px;
+}
+.files-md code {
+  padding: 0;
+  border-radius: 3px;
+  background: var(--s-code-bg,var(--s-field-bg,#191a19));
+  color: #fbfcfb;
+  font: 16px/1 var(--code-font);
+}
+/* Code blocks: plain text flush with the box, language top right. */
+.files-md pre {
+  position: relative;
+  margin: 0 0 26px;
+  padding: 24px 0 26px;
+  border-radius: 14px;
+  background: var(--s-code-bg,var(--s-field-bg,#131413));
+  overflow-x: auto;
+}
+.files-md pre code {
+  display: block;
+  background: none;
+  font: 15px/25px var(--code-font);
+  white-space: pre;
+}
+.files-md-lang {
+  position: absolute;
+  top: 9px;
+  right: 14px;
+  color: #a1a1a1;
+  font: 14px/20px var(--code-font);
+  user-select: none;
+}
+.files-md blockquote {
+  margin: 0 0 26px;
+  padding: 0 0 0 16px;
+  border-left: 2px solid #3b3b3b;
+  color: #a1a1a1;
+}
+.files-md hr {
+  margin: 28px 0;
+  border: 0;
+  border-top: 1px solid #262626;
+}
+.files-md table {
+  margin: 0 0 26px;
+  border-collapse: collapse;
+}
+.files-md th,
+.files-md td {
+  padding: 6px 12px;
+  border: 1px solid #2e2e2e;
+  text-align: left;
+}
+.files-md img {
+  max-width: 100%;
+}
+/* Pinned to the document's top right while it scrolls. */
+.files-copy {
+  position: absolute;
+  top: 9px;
+  right: 18px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #919191;
+}
+/* Below a notice bar (a read-only Markdown file), not over its «Apri con». */
+.files-bar ~ .files-copy {
+  top: 52px;
+}
+.files-copy:hover {
+  background: var(--tool-fill-hover);
+  color: #fbfcfb;
+}
+.files-tab .files-copy .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ── Tree column: 285 px, left border that resizes it ── */
+.files-tree-col {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-left: 1px solid #262626;
+  opacity: 0;
+  /* Hiding: Codex's width curve and a quick fade. */
+  transition:
+    width 330ms ease,
+    opacity 180ms linear,
+    border-color 0s linear 330ms;
+  border-left-color: transparent;
+}
+.files-tree-col.is-shown {
+  opacity: 1;
+  border-left-color: #262626;
+  /* Showing: a steep start, the fade trailing the width. */
+  transition:
+    width 280ms cubic-bezier(0, 0.55, 0.45, 1),
+    opacity 300ms linear,
+    border-color 0s;
+}
+.files-main.is-resizing .files-tree-col {
+  transition: none;
+}
+.files-main.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+.files-tree-inner {
+  height: 100%;
+}
+.files-tree-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  z-index: 2;
+  width: 6px;
+  cursor: col-resize;
+}
+/* Codex's File tree: names white, the pressed row ringed while the tree has focus. */
+.files-tree {
+  height: 100%;
+  --code-tree-file: #fbfcfb;
+  --code-tree-pointer-ring: #0094fe;
+}
+/* While the button is down the ring is Codex's muted blue; the bright one
+   after the click (video-files.md §2.4). :active reaches the host through
+   the shadow tree, and the variable crosses into it. */
+.files-tree:active {
+  --code-tree-pointer-ring: #6792c1;
+}
+.files-tree .code-tree-filter {
+  margin: 9px 5px 2px;
+}
+.files-tree .code-tree-filter input {
+  height: 32px;
+  border-color: #2e2e2e;
+  background: #191a19;
+}
+.files-tree .code-tree-filter input:focus {
+  border-color: #2e2e2e;
+  caret-color: #efefef;
+}
+/* The path under the pointer: below the row, aligned with its left edge. */
+.tip.files-tree-tip {
+  padding: 6px 15px;
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: none;
+}

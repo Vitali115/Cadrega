@@ -1,0 +1,97 @@
+/* An attached chat inside a message's line: its mark and title, in the line's own type. */
+.chat-mention {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(100%, 460px);
+  margin: 0 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8fb1dd;
+  font: inherit;
+  line-height: inherit;
+  vertical-align: bottom;
+}
+button.chat-mention {
+  cursor: pointer;
+}
+button.chat-mention:hover .chat-mention-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chat-mention-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-mention .icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+body.synara-light .chat-mention {
+  color: #2c66b8;
+}
+
+/* In the composer: laid over the text field, whose first line starts after them. */
+.composer-mentions {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.composer-mentions-line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.composer-mentions .chat-mention {
+  flex: none;
+  max-width: min(72%, 460px);
+  margin: 0;
+}
+/* In a draft the mark takes the chat off: the only part that answers the pointer. */
+.chat-mention-remove {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.chat-mention-remove .icon {
+  position: absolute;
+  inset: 0;
+}
+.chat-mention-remove .icon:last-child {
+  opacity: 0;
+}
+.chat-mention-remove:hover .icon:first-child,
+.chat-mention-remove:focus-visible .icon:first-child {
+  opacity: 0;
+}
+.chat-mention-remove:hover .icon:last-child,
+.chat-mention-remove:focus-visible .icon:last-child {
+  opacity: 1;
+}
+
+.chat-mention-status {
+  flex: none;
+  font-size: 0.88em;
+  opacity: 0.82;
+  color: var(--text-muted, #9aa4b2);
+  white-space: nowrap;
+}
+.chat-mention-status::before {
+  content: "· ";
+}

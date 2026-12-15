@@ -1,0 +1,9 @@
+{
+  "name": "coda-lavori",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.ts"
+  }
+}

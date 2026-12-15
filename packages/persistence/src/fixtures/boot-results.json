@@ -1,0 +1,124 @@
+{
+  "json5Timestamp": {
+    "status": "completed",
+    "chats": [
+      [
+        "chat",
+        {
+          "id": "chat",
+          "cwd": "/fixture",
+          "title": "fixture",
+          "provider": "demo",
+          "model": "fixture",
+          "updatedAt": 1,
+          "state": "idle",
+          "runId": null,
+          "createdAt": 23,
+          "canSteer": false
+        }
+      ]
+    ]
+  },
+  "storedConversation": {
+    "status": "completed",
+    "chats": [
+      [
+        "chat",
+        {
+          "id": "chat",
+          "cwd": "/fixture",
+          "title": "fixture",
+          "provider": "demo",
+          "model": "fixture",
+          "updatedAt": 1,
+          "state": "idle",
+          "runId": null,
+          "createdAt": 1,
+          "group": {
+            "members": [],
+            "provider": "demo"
+          },
+          "bot": {
+            "instructions": "synthetic"
+          },
+          "canSteer": false
+        }
+      ]
+    ]
+  },
+  "storedReads": {
+    "page": [
+      {
+        "id": "chat",
+        "cwd": "/fixture",
+        "title": "fixture",
+        "provider": "demo",
+        "model": "fixture",
+        "updatedAt": 1,
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1,
+        "group": {
+          "members": [],
+          "provider": "demo"
+        },
+        "bot": {
+          "instructions": "synthetic"
+        }
+      }
+    ],
+    "turns": [
+      {
+        "id": "turn",
+        "conversationId": "chat",
+        "runId": "run",
+        "status": "completed",
+        "selection": {
+          "provider": "demo"
+        },
+        "workspace": "/fixture",
+        "native": {}
+      }
+    ]
+  },
+  "wideKey": {
+    "status": "completed",
+    "chats": [
+      [
+        "big",
+        {
+          "id": "big",
+          "cwd": "/fixture",
+          "title": "fixture",
+          "provider": "demo",
+          "model": "fixture",
+          "updatedAt": 1000,
+          "state": "interrupted",
+          "runId": null,
+          "createdAt": 1,
+          "canSteer": false
+        }
+      ]
+    ]
+  },
+  "duplicateTimestamp": {
+    "status": "completed",
+    "chats": [
+      [
+        "chat",
+        {
+          "id": "chat",
+          "cwd": "/fixture",
+          "title": "fixture",
+          "provider": "demo",
+          "model": "fixture",
+          "updatedAt": 1,
+          "state": "idle",
+          "runId": null,
+          "createdAt": 11,
+          "canSteer": false
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,491 @@
+/* Permission surfaces intentionally do not reuse the generic approval/question
+   styles. Dimensions follow the supplied native macOS references at 1x. */
+.permission-card,
+.permission-menu {
+  --permission-surface: #1a1a18;
+  --permission-code: #252523;
+  --permission-button: #30302e;
+  --permission-border: #323230;
+  --permission-text: #ececea;
+  --permission-muted: #bdbdb2;
+  color: var(--permission-text);
+  font-family: inherit;
+}
+.permission-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 18px 14px 14px;
+  margin: 10px 0 14px;
+  border: var(--s-approval-border,var(--s-card-border,1px solid var(--permission-border)));
+  border-radius: var(--s-approval-radius,var(--s-card-radius,12px));
+  background: var(--s-approval-bg,var(--s-card-bg,var(--permission-surface)));
+  box-shadow: var(--s-approval-shadow,var(--s-card-shadow,0 3px 10px #00000012));
+  container-type: inline-size;
+}
+.permission-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.permission-card .permission-resource,
+.permission-card .permission-reason {
+  color: var(--permission-muted);
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.permission-card .permission-code {
+  box-sizing: border-box;
+  width: 100%;
+  /* Five lines, then the rest on request: the buttons never leave the screen. */
+  max-height: calc(1.6em * 5 + 20px);
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    15px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--permission-muted);
+  background: var(--s-code-bg,var(--s-field-bg,var(--permission-code)));
+  border: var(--s-code-border,var(--s-field-border,0));
+  border-radius: var(--s-code-radius,var(--s-field-radius,6px));
+  padding: 10px 16px;
+  margin: 16px 0 0;
+}
+.permission-card .permission-code[data-open] {
+  max-height: min(280px, 36vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.permission-card .permission-clamp[data-cut] .permission-code:not([data-open]) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+}
+.permission-card .permission-clamp:has(.permission-code) {
+  margin-bottom: 28px;
+}
+.permission-card .permission-resource:not([data-open]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.permission-card .permission-resource[data-open] {
+  max-height: min(200px, 28vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.permission-card .permission-more {
+  min-height: 0;
+  margin: 6px 0 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--permission-muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.permission-card .permission-more:hover:not(:disabled) {
+  background: none;
+  color: var(--permission-text);
+}
+.permission-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.permission-allow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+.permission-card button,
+.permission-warning button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 4px 9px;
+  border: var(--s-button-border,1px solid transparent);
+  border-radius: var(--s-button-radius,7px);
+  background: var(--s-button-bg,var(--permission-button));
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.permission-card button:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+.permission-card .permission-primary {
+  background: #fff;
+  color: #151514;
+}
+.permission-card kbd {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 5px;
+  min-width: 18px;
+  padding: 1px 3px;
+  box-sizing: border-box;
+  text-align: center;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--permission-muted);
+}
+.permission-card .permission-primary kbd {
+  color: #343433;
+}
+.permission-scope {
+  color: var(--permission-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: -16px 0 16px;
+}
+.permission-chord {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+.permission-card button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The card takes the keyboard when it appears; that alone must not draw a ring
+   around it. A slightly firmer edge says where the keys go; controls reached
+   with Tab keep the app's quiet focus line. */
+.permission-card:focus,
+.permission-card:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--permission-text) 26%, var(--permission-border));
+}
+.permission-card :focus-visible,
+.permission-picker :focus-visible,
+.permission-menu :focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--permission-text) 45%, transparent);
+  outline-offset: 2px;
+}
+.permission-card .permission-error,
+.permission-menu .permission-error {
+  color: #ffb4a5;
+  font-size: 13px;
+  margin: 10px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.permission-confirmation {
+  border: var(--s-code-border,var(--s-field-border,1px solid var(--permission-border)));
+  border-radius: var(--s-code-radius,var(--s-field-radius,7px));
+  padding: 12px;
+  margin-bottom: 16px;
+  background: var(--s-code-bg,var(--s-field-bg,var(--permission-code)));
+}
+.permission-confirmation p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.permission-confirmation > div {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+/* Below a question card, where the composer gives way. */
+.permission-footer {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 0 0;
+}
+.permission-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.permission-mode-button {
+  position: relative;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #ffffff0b;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 30px;
+}
+.permission-mode-button:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+.permission-mode-button:hover:not(:disabled) {
+  background: #ffffff16;
+}
+.permission-mode-button[data-mode="fullAccess"],
+.permission-menu-row[data-mode="fullAccess"] {
+  color: #ff873c;
+}
+/* A mode chosen for the next turn: the button's title names the one running. */
+.permission-mode-button[data-pending]::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e0a44b;
+  box-shadow: 0 0 0 2px #1d1d1d;
+}
+.permission-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+.permission-mode-button .permission-chevron {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: #8a8a8a;
+}
+.permission-pending {
+  font-size: 11px;
+  color: #aaa;
+  overflow-wrap: anywhere;
+}
+
+/* In the composer. While it has rows the picker follows the +, labelled like the
+   model button beside it on the +'s own fill; on one line it is an icon, which
+   the composer's grid puts between the model and the microphone. */
+.chat-composer .permission-picker {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.chat-composer .permission-mode-button {
+  max-width: 100%;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 11px 0 9px;
+  border-radius: 15px;
+  background: var(--s-run-bg,var(--s-field-bg,#292929));
+  color: #b6b6b6;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--s-run-shadow,var(--s-field-shadow,none));
+}
+.chat-composer .permission-mode-button:hover:not(:disabled) {
+  background: var(--s-run-bg-hover,var(--s-field-bg-hover,#313131));
+  color: #eee;
+}
+.chat-composer .permission-mode-button[data-mode="fullAccess"] {
+  color: #ff873c;
+}
+.chat-composer .permission-mode-button .permission-icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+.chat-composer .permission-mode-button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-composer .permission-pending {
+  display: none;
+}
+.chat-composer.is-compact .permission-mode-button {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.chat-composer.is-compact .permission-mode-button > :not(.permission-icon) {
+  display: none;
+}
+.chat-composer.is-compact.has-permissions {
+  grid-template-columns: 30px minmax(0, 1fr) auto 30px auto 30px;
+}
+.chat-composer.is-compact.has-permissions .permission-picker {
+  grid-area: 1 / 4;
+}
+.chat-composer.is-compact.has-permissions .dictation-button {
+  grid-area: 1 / 5;
+}
+.chat-composer.is-compact.has-permissions .submit-button {
+  grid-area: 1 / 6;
+}
+.chat-composer.is-compact.has-permissions:not(.has-secondary-mic) {
+  grid-template-columns: 30px minmax(0, 1fr) auto 30px 30px;
+}
+.chat-composer.is-compact.has-permissions:not(.has-secondary-mic)
+  .submit-button {
+  grid-area: 1 / 5;
+}
+/* On the controls' own row the label is a step of the row's room (modelFit.ts):
+   it goes after the model's account and before its effort, and the permission
+   keeps its icon, as on one line. */
+.chat-composer.is-expanded[data-permission="icon"] .permission-mode-button {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.chat-composer.is-expanded[data-permission="icon"] .permission-mode-button > :not(.permission-icon) {
+  display: none;
+}
+
+/* The menu: the Search palette's glass inside the composer's 1px #303030
+   border, as the stash panel has it. Measures from the supplied reference at
+   this app's scale: 600px wide, 20px corners, a question for a heading 18px
+   in, rows 55px apart with the icon 19px and the text 50px from the edge. */
+.menu.permission-menu {
+  box-sizing: border-box;
+  padding: 8px;
+  border: var(--s-menu-border,var(--s-panel-border,1px solid #303030));
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,20px));
+  background: var(--s-menu-bg,var(--s-panel-bg,rgb(22 22 22 / 84%)));
+  -webkit-backdrop-filter: blur(24px) saturate(1.05);
+  backdrop-filter: blur(24px) saturate(1.05);
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,inset 0 0 0 1px #ffffff02,
+    0 20px 60px rgb(0 0 0 / 40%),
+    0 4px 12px rgb(0 0 0 / 24%)));
+  overflow: auto;
+  max-width: calc(100vw - 16px);
+}
+.permission-menu-heading {
+  color: #919191;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 4px 10px 8px;
+}
+.permission-menu-row {
+  display: flex;
+  width: 100%;
+  min-height: 55px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--permission-text);
+  text-align: left;
+  border-radius: 12px;
+  padding: 6px 11px;
+  cursor: pointer;
+  font: inherit;
+}
+.permission-menu-row:hover:not(:disabled),
+.permission-menu .permission-menu-row:focus-visible {
+  background: rgb(255 255 255 / 6%);
+  outline: none;
+}
+.permission-menu-row:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.permission-menu .permission-icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+.permission-menu-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.permission-menu-copy small {
+  color: #919191;
+  font-size: 14px;
+  line-height: 1.35;
+}
+/* A literal, not inherit: the light theme restates the grey above and would
+   otherwise outrank the row's orange. */
+.permission-menu-row[data-mode="fullAccess"] small {
+  color: #ff873c;
+}
+.permission-check {
+  width: 18px;
+  flex: none;
+  color: var(--permission-text);
+  font-size: 17px;
+  text-align: right;
+}
+.permission-menu-row[data-mode="fullAccess"] .permission-check {
+  color: inherit;
+}
+.permission-menu-note {
+  margin: 6px 10px 2px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  color: #919191;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.permission-warning {
+  padding: 6px 10px 4px;
+}
+.permission-warning strong {
+  display: block;
+  font-size: 16px;
+}
+.permission-warning p {
+  color: var(--permission-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.permission-warning > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.permission-menu .permission-warning button {
+  background: rgb(255 255 255 / 8%);
+}
+.permission-warning [data-danger] {
+  color: #ff873c;
+}
+@container (max-width: 700px) {
+  .permission-chord {
+    display: none;
+  }
+  .permission-card button {
+    font-size: 13px;
+  }
+}
+@container (max-width: 420px) {
+  .permission-allow-actions {
+    width: 100%;
+  }
+  .permission-allow-actions button {
+    flex: 1 1 auto;
+  }
+}

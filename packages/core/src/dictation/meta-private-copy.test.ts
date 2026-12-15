@@ -1,0 +1,33 @@
+import { EventEmitter } from 'node:events';
+import { stat } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { afterEach, expect, it, vi } from 'vitest';
+import { readClip, wavOf } from './audio';
+const fake=vi.hoisted(()=>({spawn:vi.fn()}));
+vi.mock('node:child_process',()=>({spawn:fake.spawn}));
+import { transcribeMeta } from './meta';
+const clip=readClip(wavOf(Buffer.alloc(480),24000));
+const stream=()=>Object.assign(new EventEmitter(),{setEncoding(){return this;}});
+afterEach(()=>{fake.spawn.mockReset();vi.restoreAllMocks();});
+for(const path of ['success','failure','spawn-error','cancel','timeout'])it(`control: Meta copy is private and removed on ${path}`,async()=>{
+  const cancel=new AbortController(), timeout=new AbortController();
+  vi.spyOn(AbortSignal,'timeout').mockReturnValue(timeout.signal);
+  const child=Object.assign(new EventEmitter(),{stdout:stream(),stderr:stream(),exitCode:null as number|null,kill:vi.fn(()=>{child.exitCode=0;return true;})});
+  let seen!:()=>void;
+  const spawned=new Promise<void>(r=>seen=r);
+  fake.spawn.mockImplementation(()=>{seen();return child;});
+  const result=transcribeMeta({clip,binary:'/fake/muse',env:{},signal:cancel.signal}).catch(e=>e);
+  await spawned;
+  const file=fake.spawn.mock.calls[0]![1][2];
+  const fileMode=(await stat(file)).mode&0o777, dirMode=(await stat(dirname(file))).mode&0o777;
+  if(path==='success'){child.stdout.emit('data','testo');child.emit('close',0);}
+  else if(path==='failure')child.emit('close',1);
+  else if(path==='spawn-error')child.emit('error',Object.assign(new Error('fake ENOENT'),{code:'ENOENT'}));
+  else if(path==='cancel')cancel.abort();
+  else timeout.abort(new DOMException('expired','TimeoutError'));
+  const outcome=await result;
+  expect(fileMode).toBe(0o600);expect(dirMode).toBe(0o700);
+  expect(await stat(dirname(file)).catch(()=>null)).toBeNull();
+  if(path==='success')expect(outcome).toBe('testo');else expect(outcome).toBeInstanceOf(Error);
+  if(path==='cancel'||path==='timeout')expect(child.kill).toHaveBeenCalledWith('SIGTERM');
+});

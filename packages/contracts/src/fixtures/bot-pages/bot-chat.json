@@ -1,0 +1,82 @@
+{
+  "about": "bot-remoto (30 Nov 2026, rule 4): the page of a paired Computer's helper that draws a Bot's chat in this Mac's window, tab@<pin>/<chat>/bot-chat with {surface: \"tab\", tab: \"bot-chat\", conversation: <chat>}. Pin by COMPUTER_ID, chat by CHAT_ID, the shell's generation #<n> a positive safe integer with no leading zero; the same rules as the Bot's panel tab@<pin>/<chat>/bot (shell-contract.json). Shared by packages/contracts (shell.ts), apps/desktop (computer-media.ts) and the shell (remote_tab.rs).",
+  "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+  "valid": [
+    {
+      "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chat",
+      "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+      "chat": "bot-mini-1"
+    },
+    {
+      "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chat#4",
+      "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+      "chat": "bot-mini-1",
+      "generation": 4
+    },
+    {
+      "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/group_mini-2/bot-chat#9007199254740991",
+      "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+      "chat": "group_mini-2",
+      "generation": 9007199254740991
+    }
+  ],
+  "invalid": [
+    "tab@short/bot-mini-1/bot-chat",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot.mini/bot-chat",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/Bot-chat",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chats",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chat/extra",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chat#0",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chat#01",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot-chat#9007199254740992",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/bot",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/bot-mini-1/chat/bot-chat",
+    "bot-chat:bot-mini-1"
+  ],
+  "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "bot-mini-1"
+  },
+  "presented": {
+    "about": "REVISION 3: the page's word that it has drawn its chat up to an outcome (shellRequestSchema `chat.presented`); the id is that Computer's.",
+    "valid": [
+      {
+        "action": "chat.presented",
+        "conversationId": "bot-mini-1",
+        "outcome": 3
+      },
+      {
+        "action": "chat.presented",
+        "conversationId": "group_mini-2",
+        "outcome": 0
+      }
+    ],
+    "invalid": [
+      {
+        "action": "chat.presented",
+        "conversationId": "a/b",
+        "outcome": 1
+      },
+      {
+        "action": "chat.presented",
+        "conversationId": "bot-mini-1",
+        "outcome": -1
+      },
+      {
+        "action": "chat.presented",
+        "conversationId": "bot-mini-1",
+        "outcome": 1.5
+      },
+      {
+        "action": "chat.presented",
+        "conversationId": "bot-mini-1"
+      },
+      {
+        "action": "chat.presented",
+        "conversationId": "",
+        "outcome": 1
+      }
+    ]
+  }
+}

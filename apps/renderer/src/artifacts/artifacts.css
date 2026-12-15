@@ -1,0 +1,564 @@
+/*
+ * Artefatti (ArtifactsView.tsx): the gallery's tiles for canvases (a deck of boards), Spazio pages
+ * (a sheet) and a canvas's boards, and a page read in the detail. Neutral on the theme's ground:
+ * every tone is the gallery's own ink and ground mixed, so dark, light, Flat and Fumé read alike.
+ */
+
+.ar-view {
+  --ar-ink: var(--gl-text, var(--text, #dedede));
+  --ar-paper: color-mix(in srgb, var(--ar-ink) 5%, var(--tool-surface, var(--bg, #141414)));
+  --ar-card: color-mix(in srgb, var(--ar-ink) 7%, var(--tool-surface, var(--bg, #141414)));
+  --ar-edge: color-mix(in srgb, var(--ar-ink) 16%, transparent);
+  /* The cards' hairline: its top edge, its bottom (a gradient ring). */
+  --ar-rim-top: color-mix(in srgb, var(--ar-ink) 26%, transparent);
+  --ar-rim-bottom: color-mix(in srgb, var(--ar-ink) 3%, transparent);
+  --ar-shade: rgb(0 0 0 / 0.55);
+}
+body.synara-light .ar-view {
+  --ar-paper: #ffffff;
+  --ar-card: color-mix(in srgb, var(--ar-ink) 4%, #ffffff);
+  --ar-edge: color-mix(in srgb, var(--ar-ink) 14%, transparent);
+  --ar-rim-top: color-mix(in srgb, var(--ar-ink) 20%, transparent);
+  --ar-rim-bottom: color-mix(in srgb, var(--ar-ink) 4%, transparent);
+  --ar-shade: rgb(0 0 0 / 0.16);
+}
+/* Leave room for four-digit counts. Give up the counts before shortening the
+ * four kind names when selection actions take space in the same toolbar. */
+.ar-view .gl-segmented {
+  width: calc(var(--n) * 112px + 6px);
+}
+.ar-view .gl-segment {
+  container: ar-option / inline-size;
+  padding: 0 5px;
+  text-align: center;
+}
+.ar-view .gl-segment-count {
+  font-size: 12px;
+}
+@container ar-option (max-width: 94px) {
+  .gl-segment-count {
+    display: none;
+  }
+}
+
+/* The global view takes the chat's column, as Immagini does (.ig-page): the gallery fills it below the header. */
+.artifacts-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.ar-view.is-global {
+  color: var(--gl-text, var(--text, #dedede));
+}
+
+/* ---- A canvas: the deck is the tile. No backing panel (the gallery's grey picture box steps
+   aside for it); the front card fills the width, the cards behind set back above it, smaller. */
+.gl-pic:has(> .gl-thumb > .ar-stack) {
+  background: transparent;
+  overflow: visible;
+}
+.ar-stack {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+}
+.ar-card {
+  position: absolute;
+  inset: 11% 0 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--ar-card);
+  box-shadow: 0 12px 28px -14px var(--ar-shade);
+  transform-origin: 50% 0;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease;
+}
+/* The hairline: stronger along the top edge, fading toward the bottom (a gradient ring). */
+.ar-card::after,
+.ar-view .gl-pic:not(:has(> .gl-thumb > .ar-stack))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, var(--ar-rim-top), var(--ar-rim-bottom) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.ar-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.ar-card.is-front {
+  z-index: 3;
+}
+.ar-card.is-back-1 {
+  z-index: 2;
+  transform: translateY(-5.5%) scale(0.94);
+  opacity: 0.82;
+}
+.ar-card.is-back-2 {
+  z-index: 1;
+  transform: translateY(-10.5%) scale(0.88);
+  opacity: 0.58;
+}
+/* One board: a single card with one edge set back behind it. */
+.ar-card.is-edge {
+  z-index: 1;
+  transform: translateY(-5.5%) scale(0.94);
+  opacity: 0.55;
+}
+.gl-tile:hover .ar-card.is-back-1 {
+  transform: translateY(-7.5%) scale(0.94);
+}
+.gl-tile:hover .ar-card.is-back-2 {
+  transform: translateY(-14%) scale(0.88);
+}
+.gl-tile:hover .ar-card.is-edge {
+  transform: translateY(-7.5%) scale(0.94);
+}
+.ar-stack.is-empty .ar-card {
+  background: transparent;
+  box-shadow: none;
+}
+.ar-empty-canvas {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--gl-faint, #656565);
+}
+.ar-empty-canvas .icon {
+  width: clamp(16px, 14cqmin, 30px);
+  height: clamp(16px, 14cqmin, 30px);
+}
+
+/* A board with no preview yet: a frame at its proportions, its title and size. */
+.ar-sketch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+.ar-sketch-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 88%;
+  max-height: 84%;
+  padding: 4px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--ar-edge);
+  color: var(--gl-muted, #969696);
+  text-align: center;
+}
+.ar-sketch-title {
+  max-width: 100%;
+  overflow: hidden;
+  font: 500 clamp(8px, 7cqmin, 13px) / 1.25 var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ar-ink);
+  opacity: 0.8;
+}
+.ar-sketch-size {
+  font: 400 clamp(7px, 5.5cqmin, 11px) / 1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--gl-faint, #656565);
+}
+
+/* ---- A Spazio page: a sheet, its title and opening lines, fading out at the bottom. */
+.ar-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+  background: var(--ar-paper);
+}
+.ar-sheet-paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4cqh;
+  padding: 9cqw 9cqw 0;
+  overflow: hidden;
+  color: var(--ar-ink);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+}
+.ar-sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  min-width: 0;
+  font: 650 clamp(7px, 8cqw, 17px) / 1.25 var(--font);
+}
+.ar-sheet-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-sheet-dot {
+  flex: none;
+  width: clamp(4px, 3.6cqw, 8px);
+  height: clamp(4px, 3.6cqw, 8px);
+  border-radius: 50%;
+  background: var(--ar-dot, var(--gl-muted, #969696));
+}
+.ar-sheet-dot.is-brown { --ar-dot: #a4825f; }
+.ar-sheet-dot.is-red { --ar-dot: #e5675d; }
+.ar-sheet-dot.is-orange { --ar-dot: #e39350; }
+.ar-sheet-dot.is-yellow { --ar-dot: #d8b840; }
+.ar-sheet-dot.is-green { --ar-dot: #5fb27a; }
+.ar-sheet-dot.is-cyan { --ar-dot: #4fb1bd; }
+.ar-sheet-dot.is-blue { --ar-dot: #5a8fe0; }
+.ar-sheet-dot.is-violet { --ar-dot: #9a7be0; }
+.ar-sheet-dot.is-magenta { --ar-dot: #d26bb5; }
+.ar-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqh;
+  min-width: 0;
+  font: 400 clamp(5px, 5.4cqw, 12px) / 1.4 var(--font);
+  color: color-mix(in srgb, var(--ar-ink) 72%, transparent);
+}
+.ar-line {
+  display: flex;
+  align-items: baseline;
+  gap: 2.5cqw;
+  min-width: 0;
+}
+.ar-line-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.ar-line.is-heading {
+  font-weight: 650;
+  font-size: 1.12em;
+  color: var(--ar-ink);
+}
+.ar-line.is-subheading {
+  font-weight: 600;
+  color: var(--ar-ink);
+}
+.ar-line.is-quote,
+.ar-line.is-highlight {
+  padding-left: 2.5cqw;
+  box-shadow: inset 1.5px 0 0 var(--ar-edge);
+}
+.ar-line.is-code .ar-line-text {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.92em;
+}
+.ar-line.is-divider {
+  height: 1px;
+  background: var(--ar-edge);
+}
+.ar-mark {
+  flex: none;
+  color: var(--gl-muted, #969696);
+  font-variant-numeric: tabular-nums;
+}
+.ar-tick {
+  flex: none;
+  align-self: center;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 0.2em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ar-ink) 40%, transparent);
+}
+.ar-tick.is-checked {
+  background: color-mix(in srgb, var(--ar-ink) 45%, transparent);
+  box-shadow: none;
+}
+
+/* ---- A canvas's boards in its album. */
+.ar-original,
+.ar-board-img {
+  background: var(--ar-paper);
+}
+.ar-original > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ar-original > img[hidden] {
+  display: none;
+}
+.ar-board-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ar-paper);
+}
+.ar-board-frame .ar-sketch-frame {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto !important;
+  border-radius: 0;
+}
+.gl-stage .ar-board-frame.is-large .ar-sketch-title,
+.gl-detail .ar-board-frame.is-large .ar-sketch-title {
+  font-size: 15px;
+}
+
+/* ---- A page read in the detail: a calm column that scrolls. */
+.ar-page-read {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--ar-paper);
+  box-shadow: 0 0 0 1px var(--ar-edge);
+  color: var(--ar-ink);
+}
+.ar-page-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 44px 52px 64px;
+  font: 400 15px/1.6 var(--font);
+}
+.ar-page-title {
+  margin: 0 0 10px;
+  font: 700 28px/1.2 var(--font);
+  overflow-wrap: anywhere;
+}
+.ar-page-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.ar-chip {
+  padding: 1px 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--ar-edge);
+  color: var(--gl-muted, #969696);
+  font-size: 12px;
+  line-height: 20px;
+}
+.ar-page-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ar-b {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ar-b.is-h1 {
+  margin-top: 14px;
+  font: 700 22px/1.3 var(--font);
+}
+.ar-b.is-h2 {
+  margin-top: 10px;
+  font: 650 18px/1.35 var(--font);
+}
+.ar-b.is-h3 {
+  margin-top: 6px;
+  font: 600 15.5px/1.4 var(--font);
+}
+.ar-b.is-item {
+  display: flex;
+  gap: 8px;
+}
+.ar-b.is-item .ar-mark {
+  min-width: 1em;
+}
+.ar-b.is-todo .ar-tick {
+  margin-top: 0.38em;
+}
+.ar-b.is-todo.is-checked > span:last-child {
+  color: var(--gl-muted, #969696);
+  text-decoration: line-through;
+}
+.ar-b.is-quote {
+  padding-left: 14px;
+  box-shadow: inset 2px 0 0 var(--ar-edge);
+  color: color-mix(in srgb, var(--ar-ink) 80%, transparent);
+}
+.ar-b.is-highlight {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ar-ink) 6%, transparent);
+}
+.ar-b-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--gl-muted, #969696);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ar-b.is-code {
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ar-ink) 6%, transparent);
+  font: 400 13px/1.5 var(--mono, ui-monospace, monospace);
+  white-space: pre;
+}
+.ar-b.is-divider {
+  width: 100%;
+  height: 1px;
+  margin: 8px 0;
+  border: 0;
+  background: var(--ar-edge);
+}
+.ar-b.is-table {
+  overflow-x: auto;
+}
+.ar-b.is-table table {
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.ar-b.is-table th,
+.ar-b.is-table td {
+  padding: 5px 10px;
+  border: 1px solid var(--ar-edge);
+  text-align: left;
+  vertical-align: top;
+}
+.ar-b.is-table th {
+  font-weight: 600;
+}
+.ar-b.is-quiet {
+  color: var(--gl-muted, #969696);
+  font-size: 13.5px;
+}
+.ar-b.is-empty {
+  min-height: 0.8em;
+}
+.ar-page-note {
+  margin: 0;
+  color: var(--gl-muted, #969696);
+}
+
+/* ---- One family: every tile of the view is a card with the same fading hairline and radius; a
+   tile under the pointer lights its hairline a little, and the captions read in one voice. */
+.ar-view .gl-pic {
+  transition: box-shadow 160ms ease;
+}
+.ar-view .gl-tile:hover {
+  --ar-rim-top: color-mix(in srgb, var(--ar-ink) 40%, transparent);
+  --ar-rim-bottom: color-mix(in srgb, var(--ar-ink) 8%, transparent);
+}
+.ar-view .gl-caption {
+  padding-top: 8px;
+}
+.ar-view .gl-caption-primary {
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.ar-view .gl-caption-secondary {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A pinned media whose file is gone, or any picture that cannot be read: said, quietly. */
+.ar-unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10%;
+  container-type: size;
+  background: var(--ar-paper);
+  color: var(--gl-muted, #969696);
+  text-align: center;
+}
+.ar-unavailable-title {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ar-ink);
+  font: 500 clamp(9px, 7cqmin, 13px) / 1.3 var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-unavailable-note {
+  font: 400 clamp(8px, 6cqmin, 12px) / 1.3 var(--font);
+}
+.ar-media-large {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ar-video-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ar-media-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gl-sizer.is-square .ar-video-tile .ar-media-video,
+.gl-thumb.is-shaped .ar-video-tile .ar-media-video {
+  object-fit: cover;
+}
+.ar-video-play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.ar-video-play::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-view .gl-pic {
+    transition: none;
+  }
+  .ar-card {
+    transition: none;
+  }
+  .gl-tile:hover .ar-card.is-back-1,
+  .gl-tile:hover .ar-card.is-edge {
+    transform: translateY(-5.5%) scale(0.94);
+  }
+  .gl-tile:hover .ar-card.is-back-2 {
+    transform: translateY(-10.5%) scale(0.88);
+  }
+}

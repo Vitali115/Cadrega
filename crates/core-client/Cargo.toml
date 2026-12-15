@@ -1,0 +1,23 @@
+[package]
+name = "cadrega-core-client"
+version = "3.5.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/Vitali115/Cadrega"
+publish = false
+description = "The core from Rust: its commands, its live events and their types, for the native shell (docs/shell.md)"
+
+[dependencies]
+futures = "0.3"
+# Objects whose order means something (the chats' transcript views, oldest first), as JavaScript keeps them.
+indexmap = { version = "2", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The read capabilities of a window on another Computer (capability.rs), the page's HMAC-SHA256.
+sha2 = "0.10"
+# Plain HTTP to 127.0.0.1: no TLS, no compression.
+ureq = { version = "3", default-features = false }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

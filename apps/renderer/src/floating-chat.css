@@ -1,0 +1,863 @@
+/* The chat over a tool of the full view, as Codex floats it: the 2026-09-27 12.31.24
+   recording, Codex at 120 %, Cadrega px = the 2× frame × 0.476
+   (docs/workspace.md). One card on the bottom edge: the composer,
+   the title over it under the pointer, the chat once it is clicked. Where it stands,
+   its size and all its motion are written here as variables by FloatingChat.tsx. */
+.floating-chat {
+  position: absolute;
+  z-index: 30;
+  width: var(--fc-w);
+  display: flex;
+  flex-direction: column;
+  /* The box is as wide as the card; only what is drawn takes the pointer, so the
+     tool under the empty part of the box keeps its clicks. */
+  pointer-events: none;
+}
+.floating-chat.is-unmeasured {
+  visibility: hidden;
+}
+/* Over a native page the view itself moves: the chat sits in its corner. */
+.floating-chat.is-overlay {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+}
+.floating-chat > *,
+.floating-chat .fc-card-wrap {
+  pointer-events: auto;
+}
+.floating-chat.is-dragging,
+.floating-chat.is-resizing {
+  user-select: none;
+}
+.floating-chat .approval-card,
+.floating-chat .question-composer {
+  margin-bottom: 10px;
+}
+/* The app's error over the chat (FloatingChat.tsx): the banner of the chat
+   column, as a card of its own. */
+.floating-chat .fc-error {
+  margin-bottom: 10px;
+  border-radius: 19px;
+}
+
+/* The bar of a new chat (ContextBar.tsx): Codex's tray, tucked 24 px behind the
+   composer, 15 px in from its sides (31 in the frames), 43 px showing, with white
+   chips lit under the pointer, floating over a tool and on the new-chat page alike
+   (canvas Cadrega-3, "Barra progetto · Locale · ramo", E). The stashed prompts are
+   its last chip, at its right end. Its colours are Cadrega's:
+   the sidebar's #161616 inside the composer's #303030 hairline. */
+.new-agent-wrap .composer {
+  z-index: 1;
+}
+/* When each project was last used, on the right of its row in the project menu. */
+.ctx-last-used {
+  flex: none;
+  margin-left: 9.5px;
+  color: #7c7c7c;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+/* «Lavora in»: each Computer's state on the right of its row (workWhere.ts); a reason when it cannot open. */
+.ctx-where {
+  flex: none;
+  margin-left: 9.5px;
+  color: #7c7c7c;
+  font-size: 13px;
+}
+.ctx-where.is-off {
+  color: color-mix(in srgb, var(--warn, #b26b00) 80%, #7c7c7c);
+}
+/* A window on another Computer, on its new chat's page: where it is, and what can be done there. */
+.ctx-remote-note {
+  margin: 12px 18px 0;
+  color: var(--color-text-secondary, #7c7c7c);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Delivery 2: the shell refused a change of the new chat's place (launcherPlace.ts), said in its words. */
+.ctx-place-refused {
+  color: var(--warn, #b26b00);
+}
+/* First-run with 0 CLI providers installed/connected: calm guidance toward Settings › Provider. */
+.ctx-first-run-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.ctx-first-run-action {
+  appearance: none;
+  border: 1px solid var(--color-border-tertiary, rgb(128 128 128 / 0.3));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary, inherit);
+  font: 500 12.5px / 1.3 var(--font, inherit);
+  padding: 4px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ctx-first-run-action:hover {
+  background: rgb(128 128 128 / 0.12);
+}
+/* A chip waiting for the shell's answer about the place. */
+.cb-chip[data-place-asking] {
+  opacity: 0.7;
+}
+/* «Scegli cartella…» on another Computer (FolderBrowser.tsx): its path line, a refusal, its foot. */
+.folder-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 9px 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary, #7c7c7c);
+}
+.folder-crumb-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.folder-crumb {
+  padding: 1px 3px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+button.folder-crumb:not(:disabled) {
+  cursor: pointer;
+}
+button.folder-crumb:not(:disabled):hover {
+  text-decoration: underline;
+}
+.folder-crumb.is-here {
+  color: var(--color-text-primary, inherit);
+}
+.folder-crumb-sep {
+  width: 10px;
+  height: 10px;
+  opacity: 0.6;
+}
+.folder-line {
+  padding: 6px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--warn, #b26b00);
+}
+.folder-create input {
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  margin: 4px 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-border-secondary, rgba(127, 127, 127, 0.4));
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.fc-menu-empty.folder-note {
+  height: auto;
+  min-height: 33px;
+  padding: 6px 11px;
+  line-height: 1.4;
+}
+.folder-foot {
+  padding: 6px 11px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-secondary, #7c7c7c);
+}
+
+/* The glyphs (contextGlyphs.tsx): in a menu, centred in the 20 px icon column. */
+.ctx-glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+.ctx-glyph svg {
+  display: block;
+}
+.ctx-glyph.is-menu {
+  width: 20px;
+  height: 20px;
+}
+.fc-tray {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 43px;
+  box-sizing: content-box;
+  margin: 0 15px -24px;
+  padding: 0 6px 24px;
+  border-radius: 19px 19px 0 0;
+  background: var(--s-frame-bg,#161616);
+  box-shadow: var(--s-frame-ringed,0 0 0 1px #303030);
+}
+.cb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9.5px;
+  min-width: 0;
+  max-width: 300px;
+  height: 31px;
+  padding: 0 10px 0 10.5px;
+  border-radius: 15.5px;
+  color: #fcfcfc;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.cb-chip:hover,
+.cb-chip[aria-expanded="true"] {
+  background: #292929;
+}
+.cb-chip .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.cb-chip .cb-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* No project yet: «Scegli progetto» in the muted ink of a choice still to make. */
+.cb-chip.is-muted {
+  color: #9b9b9b;
+}
+.cb-chip.is-muted:hover,
+.cb-chip.is-muted[aria-expanded="true"] {
+  color: #d0d0d0;
+}
+/* The project chip and its «×», one chip: the «×» comes over the chip's right end under the
+   pointer or the keys, on the chip's own lit ground, so nothing beside it moves. */
+.cb-chip-host {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.cb-chip-clear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #292929;
+  box-shadow: -10px 0 8px -2px #292929;
+  color: #b4b4b4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.12s;
+}
+.cb-chip-host:hover .cb-chip-clear,
+.cb-chip-host:focus-within .cb-chip-clear {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cb-chip-host:hover > .cb-chip,
+.cb-chip-host:focus-within > .cb-chip {
+  background: #292929;
+}
+.cb-chip-clear:hover,
+.cb-chip-clear:focus-visible {
+  background: #363636;
+  box-shadow: -10px 0 8px -2px #292929;
+  color: #fcfcfc;
+  outline: none;
+}
+.cb-chip-clear .icon {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2;
+}
+/* «•••» «Impostazioni aggiuntive»: a round button of the chip's height; armed, the worktree's pill,
+   lit so the worktree to come is seen before the Return. */
+.cb-chip.cb-more {
+  justify-content: center;
+  min-width: 31px;
+  padding: 0;
+  color: #b4b4b4;
+}
+.cb-chip.cb-more .icon {
+  width: 16px;
+  height: 16px;
+}
+.cb-chip.cb-more.is-armed {
+  padding: 0 11px 0 10px;
+  background: rgba(69, 156, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(69, 156, 255, 0.32);
+  color: #cfe4ff;
+}
+.cb-chip.cb-more.is-armed:hover,
+.cb-chip.cb-more.is-armed[aria-expanded="true"] {
+  background: rgba(69, 156, 255, 0.22);
+}
+.fc-tray-end {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+.cb-chip.stash-chip {
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cb-chip.stash-chip .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* The card, in the tokens of the chat under it (design.css .chat-composer): the
+   composer's #1d1d1d inside its 1 px #303030 edge and 0.8 % white inset, the
+   card's own ground wherever a part of the chat paints the page (--bg). */
+.fc-card-wrap {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+.fc-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--s-floating-radius,var(--s-panel-radius,25px));
+  --bg: #1d1d1d;
+  background: var(--s-floating-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow:
+    var(--s-floating-shadow,var(--s-panel-shadow,0 0 0 1px #303030,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.008),
+    0 3px 10px rgba(0, 0, 0, 0.22)));
+  container: fc / inline-size;
+  border: var(--s-floating-border,var(--s-panel-border,0));
+}
+/* A new chat's composer sits over its tray. */
+.floating-chat.is-new .fc-card {
+  z-index: 1;
+}
+.fc-card-content {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The title row: 52 px (110 in the frames), opening from the top edge. Its content
+   is pinned to that edge and cut by the composer while it opens. */
+.fc-head {
+  flex: none;
+  height: calc(var(--fc-head, 0) * 52px);
+  overflow: hidden;
+}
+.fc-head-row {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 9.5px 0 10px;
+  opacity: clamp(0, calc((var(--fc-head, 0) - 0.35) * 2.2), 1);
+  cursor: default;
+}
+/* Open on the chat, the row sits 2.4 px nearer the sides (5 px in the frames). */
+.floating-chat.is-expanded .fc-head-row {
+  padding: 0 7.1px 0 7.6px;
+}
+.fc-head-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #b4b4b4;
+}
+.fc-head-button:hover,
+.fc-head-button[aria-expanded="true"] {
+  background: #292929;
+}
+.fc-minimize .icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.2;
+}
+.fc-more .icon {
+  width: 16px;
+  height: 16px;
+}
+.fc-title {
+  display: flex;
+  align-items: center;
+  gap: 8.6px;
+  min-width: 0;
+  height: 31px;
+  margin-left: 6px;
+  padding: 0 11px 0 8.6px;
+  border-radius: 10px;
+  color: #b4b4b4;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.fc-title:hover,
+.fc-title[aria-expanded="true"] {
+  background: #292929;
+}
+.fc-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-title .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.fc-head-space {
+  flex: 1;
+  min-width: 12px;
+  align-self: stretch;
+}
+
+/* The chat, opening from the top edge with the latest message on the composer. */
+.fc-body {
+  position: relative;
+  flex: none;
+  height: var(--fc-body, 0);
+  overflow: hidden;
+}
+.fc-body-inner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fc-body-full, 0);
+  display: flex;
+  flex-direction: column;
+}
+/* Closing, the chat goes at once and the card follows. */
+.floating-chat:not(.is-expanded) .fc-body-inner {
+  opacity: 0;
+  transition: opacity 60ms linear;
+}
+.fc-body .chat-body {
+  flex: 1;
+  min-height: 0;
+}
+.fc-body .message-list,
+.only-pane .fc-body .message-list {
+  left: 0;
+  width: calc(100% - 38px);
+  max-width: none;
+}
+.fc-body .runtime-timeline {
+  padding-top: 6px;
+  padding-bottom: 14px;
+}
+/* Text and bubbles on the same 19 px as Codex's, from both sides. */
+.fc-body .work-turn {
+  --work-inset: 0px;
+}
+.fc-body .response-block {
+  margin-left: 0;
+  margin-right: 0;
+}
+.fc-body .user-turn .user-message.runtime-message {
+  border-color: transparent;
+  background: var(--s-button-bg, #292929);
+}
+.fc-body .timeline-fade {
+  background: linear-gradient(
+    to bottom,
+    rgba(29, 29, 29, 0),
+    rgba(29, 29, 29, 0.62) 55%,
+    rgba(29, 29, 29, 0.86)
+  );
+}
+.fc-body .chat-scroll {
+  scrollbar-color: #303030 transparent;
+}
+
+/* The composer: the card is its ground. A line over it once something shows
+   above, the composer's own #303030. */
+.fc-foot {
+  position: relative;
+  flex: none;
+}
+.fc-foot::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--s-divider-color,#303030);
+  opacity: var(--fc-sep, 0);
+  pointer-events: none;
+  box-shadow: var(--s-divider-light,none);
+}
+/* "+", the permission and the placeholder are the chat composer's own. On the native
+   shell's card (floating.rs) the shell paints the card and the line, under the page's
+   footer box (ComposerSurface.tsx): its composer is the card's as here. */
+:is(.fc-card, .surface-composer .cs-box.is-floating) .composer-form {
+  width: 100%;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer,
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer:focus-within {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-compact {
+  min-height: 51px;
+  border-radius: 0;
+}
+/* One row: the context ring sits before the model, as Codex's does. The gap is the
+   row's variable, so the joined pill's segments meet on it (styles/shapes.css). */
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact {
+  --cx-gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: var(--cx-gap);
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .attachment-button {
+  order: 1;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .composer-input {
+  order: 2;
+  flex: 1;
+  min-width: 0;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .context-usage-trigger {
+  order: 3;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .model-button {
+  order: 4;
+  flex: none;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .permission-picker {
+  order: 5;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .dictation-button {
+  order: 6;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .chat-composer.is-floating.is-compact .submit-button {
+  order: 7;
+}
+:is(.fc-card, .surface-composer .cs-box.is-floating) .context-usage-percent,
+:is(.fc-card, .surface-composer .cs-box.is-floating) .context-right {
+  display: none;
+}
+/* Narrower, the model's button gives way part by part as the main composer's does
+   (modelFit.ts), down to the provider's mark: never all at once. */
+
+/* Reducing: the card shrinks into its bottom-right corner, its content fading
+   where it stays, and the round button's bubble comes up in the middle. */
+.fc-card[data-morph] {
+  border-radius: calc(25px - 4px * var(--fc-mini, 0));
+}
+.fc-card[data-morph] .fc-card-content {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fc-w);
+  height: var(--fc-full-h);
+  opacity: clamp(0, calc(1 - var(--fc-mini, 0) / 0.6), 1);
+}
+.fc-bubble {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #b4b4b4;
+  opacity: clamp(0, calc((var(--fc-mini, 0) - 0.3) * 2), 1);
+  pointer-events: none;
+}
+.floating-chat.is-minimized .fc-bubble {
+  pointer-events: auto;
+}
+.floating-chat.is-minimized .fc-card:hover {
+  background: var(--s-floating-bg-hover,var(--s-panel-bg-hover,#292929));
+}
+.fc-bubble .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+}
+.floating-chat:not(.is-minimized) .fc-card:not([data-morph]) .fc-bubble {
+  visibility: hidden;
+}
+
+/* The edges that resize: 12 px straddling the card's side, a hairline lit along
+   it, brightest in the middle (white at 21 %, 2 % at the ends) while the pointer
+   is on it. The top edge only while the chat shows. */
+.fc-edge {
+  position: absolute;
+  z-index: 3;
+}
+.fc-edge.is-left,
+.fc-edge.is-right {
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  cursor: ew-resize;
+}
+.fc-edge.is-left {
+  left: -6px;
+}
+.fc-edge.is-right {
+  right: -6px;
+}
+.fc-edge.is-top {
+  top: -6px;
+  left: 18px;
+  right: 18px;
+  height: 12px;
+  cursor: ns-resize;
+}
+.fc-edge::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.12s;
+  pointer-events: none;
+}
+.fc-edge.is-left::after,
+.fc-edge.is-right::after {
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.21),
+    rgba(255, 255, 255, 0.02)
+  );
+}
+.fc-edge.is-right::after {
+  left: auto;
+  right: 6px;
+}
+.fc-edge.is-top::after {
+  left: -18px;
+  right: -18px;
+  top: 6px;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.21),
+    rgba(255, 255, 255, 0.02)
+  );
+}
+.fc-edge.is-lit::after {
+  opacity: 1;
+}
+
+/* The menus of the bar: Codex's sheet, a search field on top, a check on the right. */
+.fc-menu-search {
+  display: flex;
+  align-items: center;
+  gap: 8.5px;
+  height: 33px;
+  padding: 0 10px 0 9px;
+  color: #9b9b9b;
+}
+.fc-menu-search .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.fc-menu-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #fafbfa;
+  font: inherit;
+  caret-color: #fafbfa;
+}
+.fc-menu-search input::placeholder {
+  color: #9b9b9b;
+}
+/* The lists scroll inside their sheet, however many (200 projects, 300 branches): the search on
+   top and the actions under them stay where they are. */
+.fc-menu-list {
+  max-height: 256px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fc-branch-list {
+  max-height: 248px;
+}
+/* «Impostazioni aggiuntive»: the branch on the right of its row, cut short; a folder without Git said. */
+.fc-more-menu .cx-item .fc-more-label {
+  flex: none;
+}
+.fc-more-value {
+  flex: 1;
+  min-width: 0;
+  margin-left: 14px;
+  overflow: hidden;
+  color: #9b9b9b;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fc-more-note,
+.fc-branch-hint {
+  height: auto;
+  min-height: 33px;
+  padding: 6px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* A branch with a second line (the checkout's files not committed): the row grows to hold it. */
+.cx-item.fc-branch-row.has-note {
+  height: auto;
+  min-height: 46px;
+  padding-block: 5px;
+}
+.fc-branch-text {
+  display: flex;
+  flex-direction: column;
+}
+.fc-branch-name,
+.fc-branch-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-branch-note {
+  color: #9b9b9b;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.fc-menu-empty {
+  display: flex;
+  align-items: center;
+  height: 33px;
+  padding: 0 11px;
+  color: #9b9b9b;
+}
+.cx-item .cx-item-check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-left: 9.5px;
+  color: #d0d0d0;
+}
+
+/* "Crea ramo ed esegui checkout" (40 s of the recording): 458 × 241, #262626. */
+.fc-branch-backdrop {
+  background: rgba(0, 0, 0, 0.12);
+}
+.fc-branch-dialog {
+  position: relative;
+  box-sizing: border-box;
+  width: min(458px, calc(100vw - 32px));
+  padding: 25px 23px 24px;
+  border-radius: var(--s-dialog-radius,var(--s-panel-radius,24px));
+  background: var(--s-dialog-bg,var(--s-panel-bg,#2d2d2d));
+  box-shadow: var(--s-dialog-shadow,var(--s-panel-shadow,0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 18px 48px rgba(0, 0, 0, 0.4)));
+  color: #fafbfa;
+  font: 16px/22px var(--font);
+  border: var(--s-dialog-border,var(--s-panel-border,0));
+}
+.fc-branch-dialog h2 {
+  margin: 0 40px 16px 0;
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.fc-branch-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #b8b8b8;
+}
+.fc-branch-close:hover {
+  background: #333333;
+  color: #fafbfa;
+}
+.fc-branch-close .icon {
+  width: 14px;
+  height: 14px;
+}
+.fc-branch-label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 16px;
+}
+.fc-branch-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: var(--s-field-border,1px solid #444444);
+  border-radius: var(--s-field-radius,8px);
+  background: var(--s-field-bg,#2f2f2f);
+  color: #fafbfa;
+  font: inherit;
+  outline: none;
+}
+.fc-branch-dialog input:focus {
+  border-color: #729cc5;
+}
+.fc-branch-error {
+  min-height: 20px;
+  margin: 8px 0 0;
+  color: #f76260;
+  font-size: 15px;
+  line-height: 20px;
+}
+.fc-branch-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 10px;
+}
+.fc-branch-actions button {
+  height: 36px;
+  padding: 0 19px;
+  border-radius: 10px;
+  background: #363636;
+  color: #fafbfa;
+  font-size: 16px;
+}
+.fc-branch-actions button:hover:not(:disabled) {
+  background: #404040;
+}
+.fc-branch-actions button.is-primary {
+  background: #fafbfa;
+  color: #151515;
+}
+.fc-branch-actions button.is-primary:hover:not(:disabled) {
+  background: #e4e4e4;
+}
+.fc-branch-actions button.is-primary:disabled {
+  background: #7d7d7d;
+  color: #444444;
+}

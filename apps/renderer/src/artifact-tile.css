@@ -1,0 +1,179 @@
+/*
+ * An artifact attached to a message (ArtifactTile.tsx): a small picture with the shape of the thing,
+ * beside the image attachments and at their height, its kind's glyph in a corner. Neutral on the
+ * theme: the page's ink and ground mixed, no colour of its own.
+ */
+.artifact-card {
+  position: relative;
+  flex: none;
+}
+.artifact-tile {
+  --at-ink: var(--text, #dedede);
+  --at-ground: var(--bg, #141414);
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  height: 82px;
+  max-width: 220px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--at-ink) 5%, var(--at-ground));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--at-ink) 12%, transparent), var(--s-card-shadow, none);
+  color: var(--at-ink);
+  font: inherit;
+  text-align: left;
+}
+button.artifact-tile {
+  cursor: pointer;
+}
+button.artifact-tile:focus-visible {
+  outline: 2px solid var(--accent, #0a84ff);
+  outline-offset: 2px;
+}
+body.synara-light .artifact-tile {
+  --at-ground: #ffffff;
+}
+/* On a sent message: the photos' own row height (runtime.css `.user-turn-media`). */
+.user-turn-media .artifact-tile {
+  height: clamp(116px, 16vh, 168px);
+  max-width: 280px;
+}
+/* In a queued message's line: the line's height. */
+.steering-artifacts {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.steering-artifacts .artifact-tile {
+  height: 22px;
+  border-radius: 4px;
+}
+.steering-artifacts .artifact-tile-badge,
+.steering-artifacts .artifact-tile-sketch-title,
+.steering-artifacts .artifact-tile-sheet-title {
+  display: none;
+}
+
+.artifact-tile-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+/* A whole canvas: a small deck of its cover boards, the front one straight. */
+.artifact-tile-deck {
+  position: absolute;
+  inset: 0;
+}
+.artifact-tile-card {
+  position: absolute;
+  inset: 14% 6% 0;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--at-ink) 18%, transparent), 0 4px 10px -6px rgb(0 0 0 / 0.5);
+}
+.artifact-tile-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.artifact-tile-card.is-1 {
+  transform: translateY(-7%) scale(0.92);
+  opacity: 0.8;
+}
+.artifact-tile-card.is-2 {
+  transform: translateY(-13%) scale(0.84);
+  opacity: 0.55;
+}
+.artifact-tile-deck.is-1 .artifact-tile-card {
+  inset: 8% 6% 0;
+}
+/* A page: a sheet with its title and a few faint lines. */
+.artifact-tile-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10% 12% 0;
+  overflow: hidden;
+}
+.artifact-tile-sheet-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 600 11px/1.25 var(--font);
+  overflow-wrap: anywhere;
+}
+.artifact-tile-sheet-lines {
+  flex: 1;
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--at-ink) 16%, transparent) 0 2px, transparent 2px 8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+.user-turn-media .artifact-tile-sheet-title {
+  font-size: 13px;
+}
+/* No picture yet (being made) or none: a quiet frame with the title. */
+.artifact-tile-sketch {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px 8px 26px;
+  color: color-mix(in srgb, var(--at-ink) 70%, transparent);
+}
+.artifact-tile[data-pending] .artifact-tile-sketch {
+  animation: artifact-tile-waiting 1.4s ease-in-out infinite alternate;
+}
+@keyframes artifact-tile-waiting {
+  to {
+    opacity: 0.55;
+  }
+}
+.artifact-tile-sketch-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font: 500 11px/1.3 var(--font);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* Its kind, in the bottom left corner: never a plain image. */
+.artifact-tile-badge {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--at-ground) 74%, transparent);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--at-ink) 22%, transparent);
+  color: var(--at-ink);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.artifact-tile-badge .icon {
+  width: 12px;
+  height: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artifact-tile[data-pending] .artifact-tile-sketch {
+    animation: none;
+  }
+}

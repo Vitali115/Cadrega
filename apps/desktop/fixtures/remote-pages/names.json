@@ -1,0 +1,101 @@
+{
+ "rule": "apps/desktop/computer-media.ts `parseRemotePage` (contract T1) reads these names of the registry's kinds other than Media (Media's own are packages/contracts/src/fixtures/computer-media/names.json): `tab@<pin>/<owner>/agents` and `activity@<pin>/<owner>`, then the shell's generation `#<n>`. Pin by COMPUTER_ID, owner by the catalog's CHAT_ID (1 to 128 letters, digits, - or _), generation a positive safe integer with no leading zero. `tab@<pin>/<owner>/chat/<child>` is the shell's own id for a chat beside its mother, never a page. Delivery 3: `tab@<pin>/<owner>/browser/<row>` is the viewer of a browser tab of that Computer, `row` the id of its row on that Computer's workspace (36 of 0-9, a-f and -). bot-remoto: `tab@<pin>/<chat>/bot-chat` is the page that draws a Bot's chat of that Computer, by the Bot panel's rules (`tab@<pin>/<chat>/bot`).",
+ "valid": [
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents",
+   "kind": "agents",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1"
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "kind": "agents",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1",
+   "generation": 4
+  },
+  {
+   "name": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1",
+   "kind": "activity",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1"
+  },
+  {
+   "name": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#9007199254740991",
+   "kind": "activity",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1",
+   "generation": 9007199254740991
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm/agents#2",
+   "kind": "agents",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+   "generation": 2
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+   "kind": "browser",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1",
+   "row": "3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69"
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#7",
+   "kind": "browser",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1",
+   "row": "3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+   "generation": 7
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat",
+   "kind": "bot-chat",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1"
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#12",
+   "kind": "bot-chat",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1",
+   "generation": 12
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot",
+   "kind": "bot",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "owner": "m-studio-1"
+  }
+ ],
+ "invalid": [
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/chat/c-studio-1",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/chat/c-studio-1#4",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser#4",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/Agents#4",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents/x#4",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m.studio/agents#4",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm/agents#4",
+  "tab@KKK/m-studio-1/agents#4",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#0",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#9007199254740992",
+  "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+  "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents",
+  "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#01",
+  "activity",
+  "tab:0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d#3",
+  "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK#2",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3F2C1E9A-0B4D-4C8E-9F7A-1D2E3C4B5A69",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69x",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69/more",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#0",
+  "tab@short/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m studio/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#0",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat/x",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m.studio/bot-chat",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/botchat"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "note": "Delivery 4 (peer.ts): the road between two cores; old and new sides.",
+  "call": { "verb": "peer.catalog", "callId": "0b7e2f1a-3c4d-4e5f-8a9b-0c1d2e3f4a5b", "body": {} },
+  "refused": {
+    "extraField": { "verb": "peer.catalog", "callId": "0b7e2f1a-3c4d-4e5f-8a9b-0c1d2e3f4a5b", "body": {}, "as": "x" },
+    "badVerb": { "verb": "rpc.run", "callId": "0b7e2f1a-3c4d-4e5f-8a9b-0c1d2e3f4a5b", "body": {} },
+    "noId": { "verb": "peer.catalog", "body": {} }
+  },
+  "answers": {
+    "ok": { "ok": true, "body": { "anything": 1 } },
+    "jobsOff": { "ok": false, "refusal": { "code": "jobs-off", "words": "Mac mini non accetta lavori da altri Computer: va acceso lì in Impostazioni › Computer › Lavori da altri Computer." } },
+    "unreachable": { "ok": false, "refusal": { "code": "unreachable", "words": "Mac mini non è raggiungibile ora.", "since": 1732800000000 } },
+    "busy": { "ok": false, "refusal": { "code": "busy", "words": "Troppe richieste in corso.", "bound": 8 } },
+    "old": { "ok": false, "refusal": { "code": "old", "words": "Mac mini non ha ancora questa funzione: aggiornalo." } },
+    "notPairedThere": { "ok": false, "refusal": { "code": "not-paired-there", "words": "Mac mini non riconosce questo Mac: abbinalo anche da lì." } },
+    "verbsOwn": { "ok": false, "refusal": { "code": "refused", "words": "Quel modello non c'è su Mac mini.", "reason": "selection", "detail": { "offers": [{ "provider": "codex", "model": "gpt-6.2-sol" }] } } }
+  },
+  "push": { "topic": "peer.job.state", "seq": 3, "body": { "delegationId": "d1" } },
+  "pushAfterDrops": { "topic": "peer.job.state", "seq": 300, "body": null, "dropped": 2 },
+  "reach": { "state": "reachable", "since": 1732800000000, "heard": 1732800005000 },
+  "address": { "computerPin": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "chatId": "c1" },
+  "catalog": {
+    "you": { "name": "MacBook" },
+    "me": { "name": "Mac mini", "release": "28 nov", "wire": 4 },
+    "verbs": ["peer.catalog", "peer.history.read", "peer.job.start"],
+    "jobs": { "accepted": false, "setOn": "Su Mac mini: Impostazioni › Computer › Lavori da altri Computer" },
+    "providers": [{ "provider": "codex", "label": "Codex", "models": [{ "model": "gpt-6.2-sol", "label": "GPT-6.2 Sol", "efforts": ["low", "medium", "high"] }] }],
+    "defaultSelection": { "provider": "codex", "model": "gpt-6.2-sol", "effort": "high" },
+    "folders": { "defaultCwd": "/Users/someone/progetti/app", "projects": [{ "cwd": "/Users/someone/progetti/app", "name": "app" }] }
+  }
+}

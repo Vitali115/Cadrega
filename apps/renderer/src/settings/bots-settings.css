@@ -1,0 +1,92 @@
+/* Settings › Bot (bots/BotsSettings.tsx, bots/DeletedBotsSettings.tsx). A page of plain settings:
+   its head (controls.tsx `PageHead`) with how many Bots there are, and three groups. What the
+   light is made of is a fold inside the light's own card (controls.tsx: Advanced's `variant="row"`). */
+
+/* ── The head ────────────────────────────────────────────────────────────── */
+/* How many Bots, on the title's line. */
+.st-bt-count {
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 30px;
+  white-space: nowrap;
+}
+.st-bt-count b {
+  color: var(--st-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The groups ──────────────────────────────────────────────────────────── */
+/* The page's sentences break evenly. */
+.st-pane[data-panel="bots"] .st-row-description,
+.st-pane[data-panel="bots"] .st-group-head p {
+  text-wrap: balance;
+}
+.st-bt-slider {
+  display: flex;
+  width: 232px;
+}
+.st-bt-adv .st-advanced-hint {
+  font-variant-numeric: tabular-nums;
+}
+/* The style the light belongs to: a row that goes there. */
+.st-row.st-bt-style .st-row-control {
+  color: var(--st-faint);
+}
+
+/* ── Bot eliminati ───────────────────────────────────────────────────────── */
+/* «Bot eliminati» as a search result: the whole list lights. */
+.st-bt-deleted.is-found {
+  animation: st-found 1.6s ease-out;
+}
+/* A Bot just restored: its row closes before the list is read again. */
+.st-bt-deleted > .st-row.is-gone {
+  overflow: hidden;
+  pointer-events: none;
+  interpolate-size: allow-keywords;
+  animation: st-bt-gone 0.32s var(--st-ease-out) forwards;
+}
+@keyframes st-bt-gone {
+  to {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+  }
+}
+/* None deleted: two lines, no drawing. */
+.st-bt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 26px 24px 27px;
+  text-align: center;
+  animation: st-pane-in 0.3s var(--st-ease-out);
+}
+.st-bt-empty b {
+  color: var(--st-soft);
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.st-bt-empty span {
+  max-width: 46ch;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 19px;
+  text-wrap: balance;
+}
+
+/* ── The sheet as it narrows ─────────────────────────────────────────────── */
+@container st-modal (max-width: 820px) {
+  .st-bt-slider {
+    width: 196px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-bt-deleted > .st-row.is-gone,
+  .st-bt-empty {
+    animation: none;
+  }
+}

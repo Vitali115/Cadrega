@@ -1,0 +1,1002 @@
+[
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ],
+   [
+    "hash",
+    "current"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.e5a0c0ed298ac9fcc5205638603e630d5a52a7542c88238db9641b120166a1cb"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ],
+   [
+    "hash",
+    "current"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.b28a89d265c8876949e72a2d8a83ecbddb7ede35238c1f661e70b5eb4e988785"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ],
+   [
+    "hash",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.e5e1fd24c48167dd7a797113368d086996d862ee8970f04143009d0b02c3d66e"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ],
+   [
+    "hash",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.d6d3cdfc29d5cf420beb57f0d912ed58dfd9530347aa4980083385b5d34aa7ce"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ],
+   [
+    "hash",
+    "current"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.2e34f4641169d1fe69ea2cbb43f3484c1aa8a108153257460a31e54db38f5bd1"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ],
+   [
+    "hash",
+    "current"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.70c84c4671652a50cff5e852fb2c03e7a14d8672035772ee9ba664bcaefd46f8"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ],
+   [
+    "hash",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.e7dfdc3e8dbee9c32779baeb9309c62718e9d8b5f997fb41f17d3f8e32ea0648"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.assets",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ],
+   [
+    "hash",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ]
+  ],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.8faadcb62e601308ea5e8e1ebe2212215e75acfea581d14cad1cfc78b8b0b571"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.139ec583bd904e4ebe6c2971dfd922a86669c9dec6ead6f734f90c84d8c10a6a"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.139ec583bd904e4ebe6c2971dfd922a86669c9dec6ead6f734f90c84d8c10a6a"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.139ec583bd904e4ebe6c2971dfd922a86669c9dec6ead6f734f90c84d8c10a6a"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.139ec583bd904e4ebe6c2971dfd922a86669c9dec6ead6f734f90c84d8c10a6a"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.d77b951cc1ae8373cacfdf5da3396640584d601e64367dab001fa3699f4b3c06"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.d77b951cc1ae8373cacfdf5da3396640584d601e64367dab001fa3699f4b3c06"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.d77b951cc1ae8373cacfdf5da3396640584d601e64367dab001fa3699f4b3c06"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.previews",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.d77b951cc1ae8373cacfdf5da3396640584d601e64367dab001fa3699f4b3c06"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.2e589036d4eb3c3791b2db845fc107fed2400360130b59ff3992fe7b2aa28fab"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.2e589036d4eb3c3791b2db845fc107fed2400360130b59ff3992fe7b2aa28fab"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.2e589036d4eb3c3791b2db845fc107fed2400360130b59ff3992fe7b2aa28fab"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "One.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "One.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOk9uZS5kYy5odG1s.2e589036d4eb3c3791b2db845fc107fed2400360130b59ff3992fe7b2aa28fab"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.365f078a46f5790464d62f3c8d1a9fa98bef0875e82f337f328060451e0abebc"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.365f078a46f5790464d62f3c8d1a9fa98bef0875e82f337f328060451e0abebc"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.365f078a46f5790464d62f3c8d1a9fa98bef0875e82f337f328060451e0abebc"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "board",
+   "canvas": "00000000-0000-0000-0000-000000000001",
+   "board": "A : % = / è 🖋\n.dc.html"
+  },
+  "route": "canvas.posters",
+  "params": [
+   [
+    "id",
+    "00000000-0000-0000-0000-000000000001"
+   ],
+   [
+    "name",
+    "A : % = / è 🖋\n.dc.html"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.Ym9hcmQ6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxOkElMjAlM0ElMjAlMjUlMjAlM0QlMjAlMkYlMjAlQzMlQTglMjAlRjAlOUYlOTYlOEIlMEEuZGMuaHRtbA.365f078a46f5790464d62f3c8d1a9fa98bef0875e82f337f328060451e0abebc"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.5a466413867aece5a74a0ff92df689c3c7be09b65269c608767b9c2dbfbe1688"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.2084288ce920a75b5ad718f02e97fbbdfe528ede31eb00931a51099141317b55"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.5a466413867aece5a74a0ff92df689c3c7be09b65269c608767b9c2dbfbe1688"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.2084288ce920a75b5ad718f02e97fbbdfe528ede31eb00931a51099141317b55"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.5a466413867aece5a74a0ff92df689c3c7be09b65269c608767b9c2dbfbe1688"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.2084288ce920a75b5ad718f02e97fbbdfe528ede31eb00931a51099141317b55"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "0"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.5a466413867aece5a74a0ff92df689c3c7be09b65269c608767b9c2dbfbe1688"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.page",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1.html"
+   ]
+  ],
+  "selectors": [
+   [
+    "bridge",
+    "1"
+   ]
+  ],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.2084288ce920a75b5ad718f02e97fbbdfe528ede31eb00931a51099141317b55"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "widget",
+   "sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "route": "widgets.poster",
+  "params": [
+   [
+    "name",
+    "a1a1a1a1a1a1a1a1a1a1-a.png"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.d2lkZ2V0OmExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTFhMWExYTE.152f863f26a609f247d2b589f1a689f7be7d13b67c9acb11c1474aac68f6afa9"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ },
+ {
+  "secret": "0000000000000000000000000000000000000000000000000000000000000000",
+  "element": {
+   "kind": "stream",
+   "item": "note:è/節"
+  },
+  "route": "widgets.stream",
+  "params": [
+   [
+    "name",
+    "note:è/節"
+   ]
+  ],
+  "selectors": [],
+  "expected": "r2.c3RyZWFtOm5vdGUlM0ElQzMlQTglMkYlRTclQUYlODA.7e1a23986c14947f91bcb7cee82f62b5a3cc5ecc4eba3e35dfa81d532e06983d"
+ }
+]

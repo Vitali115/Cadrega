@@ -1,0 +1,30 @@
+# Preserve existing blobs. New release tooling uses LF on every platform.
+/.gitattributes text eol=lf
+/scripts/export-oss-snapshot*.mjs text eol=lf
+/design export-ignore
+/t3code export-ignore
+
+# Preserve historical blobs in a root diff. Relax only the observed rule per file.
+/apps/desktop/arbiter.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/desktop/browser-stream.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/desktop/gate.review.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/renderer/src/activityWindow.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/renderer/src/orchestraChats.tsx whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/renderer/src/orchestraSpend.tsx whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/renderer/src/settings/ComputerSettings.tsx whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/renderer/src/surfaces/TabSurface.tsx whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/shell/Cargo.toml whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/shell/src/shell/idle_test.rs whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/shell/src/side_pictures.rs whitespace=trailing-space,space-before-tab,-blank-at-eof
+/apps/shell/src/sidebar/computer_mark.rs whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/connect/src/direct-knock.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/core/src/apps/views.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/core/src/igiene-live-review.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/core/src/orchestra-refresh-closing.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/core/src/stray-rejections-review.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/providers/src/claude-session-held-review.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/packages/workspace/src/quiet-review.test.ts whitespace=trailing-space,space-before-tab,-blank-at-eof
+/scripts/shell/instancer.mjs whitespace=trailing-space,space-before-tab,-blank-at-eof
+/scripts/shell/timeline-corpus/markdown.md whitespace=trailing-space,space-before-tab,-blank-at-eol
+/scripts/shell/timeline-proto/samples/prose.md whitespace=trailing-space,space-before-tab,-blank-at-eol
+/vendor/gpui/src/platform/mac/shaders.metal whitespace=trailing-space,-space-before-tab

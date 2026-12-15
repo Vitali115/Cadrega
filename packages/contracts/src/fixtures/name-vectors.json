@@ -1,0 +1,216 @@
+{
+ "rule": "packages/contracts/src/computers.ts (computerName, shownName) and apps/shell/src/core.rs (computer_name_of, shown_name): the same verdicts",
+ "fallback": "un altro Computer",
+ "vectors": [
+  {
+   "why": "an ordinary name",
+   "name": "Mac mini",
+   "valid": "Mac mini",
+   "shown": "Mac mini"
+  },
+  {
+   "why": "trimmed",
+   "name": "  Mac mini  ",
+   "valid": "Mac mini",
+   "shown": "Mac mini"
+  },
+  {
+   "why": "64 characters: the most",
+   "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "valid": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "shown": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "why": "her 65-character alias (eighth-door.rs:29): refused, shown cut to 64",
+   "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "valid": null,
+   "shown": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "why": "100 ASCII characters: the installed version's maximum",
+   "name": "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+   "valid": null,
+   "shown": "0123456789012345678901234567890123456789012345678901234567890123"
+  },
+  {
+   "why": "64 code points with an emoji (two UTF-16 units)",
+   "name": "\ud83d\udda5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "valid": "\ud83d\udda5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "shown": "\ud83d\udda5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "why": "65 code points with an emoji: cut at 64 code points",
+   "name": "\ud83d\udda5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "valid": null,
+   "shown": "\ud83d\udda5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "why": "a newline",
+   "name": "Mac\nmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "a tab (a control)",
+   "name": "Mac\tmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "NEL (a control)",
+   "name": "Mac\u0085mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "NEL at the start: a control, not trimmed",
+   "name": "\u0085Mac",
+   "valid": null,
+   "shown": "Mac"
+  },
+  {
+   "why": "the line separator",
+   "name": "Mac\u2028mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the paragraph separator",
+   "name": "Mac\u2029mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark LRM",
+   "name": "Mac\u200emini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark RLM",
+   "name": "Mac\u200fmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark ALM",
+   "name": "Mac\u061cmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark LRE",
+   "name": "Mac\u202amini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark RLE",
+   "name": "Mac\u202bmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark PDF",
+   "name": "Mac\u202cmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark LRO",
+   "name": "Mac\u202dmini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark RLO",
+   "name": "Mac\u202emini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark LRI",
+   "name": "Mac\u2066mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark RLI",
+   "name": "Mac\u2067mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark FSI",
+   "name": "Mac\u2068mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the bidirectional mark PDI",
+   "name": "Mac\u2069mini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "the soft hyphen (a format character)",
+   "name": "Mac\u00admini",
+   "valid": null,
+   "shown": "Mac mini"
+  },
+  {
+   "why": "a zero-width joiner inside an emoji (a format character)",
+   "name": "\ud83d\udc69\u200d\ud83d\udcbb Studio",
+   "valid": null,
+   "shown": "\ud83d\udc69 \ud83d\udcbb Studio"
+  },
+  {
+   "why": "a language tag (an astral format character)",
+   "name": "Mac\udb40\udc01",
+   "valid": null,
+   "shown": "Mac"
+  },
+  {
+   "why": "a byte order mark at the start: trimmed as a space is",
+   "name": "\ufeffMac",
+   "valid": "Mac",
+   "shown": "Mac"
+  },
+  {
+   "why": "a no-break space and an ideographic space at the ends: trimmed",
+   "name": "\u00a0Mac\u3000",
+   "valid": "Mac",
+   "shown": "Mac"
+  },
+  {
+   "why": "a no-break space inside: a name keeps it, a shown name makes it one space",
+   "name": "Mac\u00a0mini",
+   "valid": "Mac\u00a0mini",
+   "shown": "Mac mini"
+  },
+  {
+   "why": "empty",
+   "name": "",
+   "valid": null,
+   "shown": "un altro Computer"
+  },
+  {
+   "why": "spaces only",
+   "name": "   ",
+   "valid": null,
+   "shown": "un altro Computer"
+  },
+  {
+   "why": "a bidirectional mark alone",
+   "name": "\u202e",
+   "valid": null,
+   "shown": "un altro Computer"
+  },
+  {
+   "why": "letters of many scripts and punctuation",
+   "name": "Caff\u00e8 \u00abStudio\u00bb \u6771\u4eac",
+   "valid": "Caff\u00e8 \u00abStudio\u00bb \u6771\u4eac",
+   "shown": "Caff\u00e8 \u00abStudio\u00bb \u6771\u4eac"
+  }
+ ]
+}

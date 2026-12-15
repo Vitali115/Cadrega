@@ -1,0 +1,22 @@
+{
+  "about": "What a press on a listed execution opens on a chat of another Computer: its lane (a tab of its own) or, for background work that opens on its command, the list. ONE rule on both sides: the page's `opensAsProcess` (apps/renderer/src/agentsWindow.ts) and the window's `lists_process` (apps/shell/src/timeline/native.rs). `process: true` means: the window opens no tab named after it, and the page draws the list for it.",
+  "cases": [
+    { "about": "a subagent with records", "execution": { "id": "a1", "kind": "agent", "name": "Ricerca", "status": "running", "items": 3 }, "process": false },
+    { "about": "a subagent with no record yet", "execution": { "id": "a2", "kind": "agent", "name": "Ricerca", "status": "running", "items": 0 }, "process": false },
+    { "about": "a subagent whose summary says no count", "execution": { "id": "a3", "kind": "agent", "name": "Ricerca", "status": "completed" }, "process": false },
+    { "about": "a subagent typed as one", "execution": { "id": "a4", "kind": "agent", "name": "Ricerca", "status": "completed", "taskType": "local_agent", "items": 0 }, "process": false },
+    { "about": "a subagent whose task id is no process's", "execution": { "id": "a5", "kind": "agent", "name": "Ricerca", "status": "completed", "taskId": "b2c4e32b-36c4-4782-8de2-34427bc8fd9a", "items": 0 }, "process": false },
+    { "about": "a workflow no agent ran inside: a process", "execution": { "id": "w0", "kind": "agent", "name": "Flusso", "status": "running", "taskType": "local_workflow", "items": 0 }, "process": true },
+    { "about": "a workflow whose summary says no count: a process", "execution": { "id": "w1", "kind": "agent", "name": "Flusso", "status": "running", "taskType": "local_workflow" }, "process": true },
+    { "about": "a workflow whose agents ran inside it keeps its lane", "execution": { "id": "w2", "kind": "agent", "name": "Flusso", "status": "running", "taskType": "local_workflow", "items": 2 }, "process": false },
+    { "about": "a workflow known by its task id, empty", "execution": { "id": "w3", "kind": "agent", "name": "Flusso", "status": "completed", "taskId": "w12345678", "items": 0 }, "process": true },
+    { "about": "a workflow known by its task id, with records", "execution": { "id": "w4", "kind": "agent", "name": "Flusso", "status": "completed", "taskId": "w12345678", "items": 1 }, "process": false },
+    { "about": "a background command", "execution": { "id": "s1", "kind": "background-command", "name": "pnpm test", "status": "running", "taskType": "local_bash", "items": 0 }, "process": true },
+    { "about": "a background command is a process whatever it counts", "execution": { "id": "s2", "kind": "background-command", "name": "pnpm test", "status": "running", "items": 5 }, "process": true },
+    { "about": "a shell once taken for an agent, known by its id", "execution": { "id": "s3", "kind": "agent", "name": "Agent", "status": "stopped", "taskId": "bes1n3rer", "items": 0 }, "process": true },
+    { "about": "a monitor", "execution": { "id": "m1", "kind": "background-task", "name": "Monitor", "status": "running", "tool": "Monitor", "items": 0 }, "process": true },
+    { "about": "a monitor by its type, reported as an agent's, empty", "execution": { "id": "m2", "kind": "agent", "name": "Monitor", "status": "running", "taskType": "monitor_ws", "items": 0 }, "process": true },
+    { "about": "an MCP task, empty", "execution": { "id": "k1", "kind": "agent", "name": "Task", "status": "running", "taskType": "mcp_task", "items": 0 }, "process": true },
+    { "about": "an MCP task by its id, as a background task", "execution": { "id": "k2", "kind": "background-task", "name": "Task", "status": "running", "taskId": "kq1w2e3r4", "items": 4 }, "process": true }
+  ]
+}

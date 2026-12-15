@@ -1,0 +1,23 @@
+{
+  "common.cancel": "Annulla",
+  "common.save": "Salva",
+  "common.close": "Chiudi",
+  "common.open": "Apri",
+  "common.delete": "Elimina",
+  "common.edit": "Modifica",
+  "common.copy": "Copia",
+  "common.done": "Fine",
+  "common.search": "Cerca",
+  "common.retry": "Riprova",
+  "common.loading": "Caricamento…",
+  "common.back": "Indietro",
+  "common.settings": "Impostazioni",
+  "common.update.button": "Aggiorna · {version}",
+  "common.update.tooltip": "È disponibile Cadrega {version} — apri la release",
+  "common.update.dismiss": "Nascondi avviso aggiornamento",
+  "common.language.system": "Automatica (sistema)",
+  "common.language.it": "Italiano",
+  "common.language.en": "English",
+  "common.items.one": "{count} elemento",
+  "common.items.other": "{count} elementi"
+}

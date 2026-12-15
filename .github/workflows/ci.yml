@@ -1,0 +1,120 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - name: Show Node environment
+        run: |
+          uname -m
+          node -v
+          pnpm -v
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild node-pty esbuild
+      - run: pnpm typecheck:core
+      - run: pnpm build:core
+      - run: pnpm vitest run packages/core/src/cli.test.ts packages/connect/src/computer-locks.test.ts packages/connect/src/channel.test.ts packages/terminal/src/output.test.ts packages/workspace
+      - run: pnpm test:browser-fixtures
+      - name: Verify native Bot Cubo references against the web engine
+        run: |
+          node --experimental-transform-types crates/bot-cubo/tests/reference.mjs
+          git diff --exit-code -- crates/bot-cubo/tests
+
+  package-smoke:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - name: Show Node environment
+        run: |
+          uname -m
+          node -v
+          pnpm -v
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm rebuild node-pty esbuild
+      - run: pnpm package:core --node-bin "$(node -p process.execPath)"
+      - run: node --test scripts/package-core.test.mjs
+
+  rust-portable:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # Fixtures compare bytes: no CRLF in a Windows working tree.
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Show Rust environment
+        shell: bash
+        run: |
+          uname -m
+          rustc --version
+      - run: cargo test --locked -p cadrega-history -p cadrega-core-client -p cadrega-sidebar -p cadrega-transcript -p cadrega-bot-cubo
+
+  shell-check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            base=$(git merge-base "$BASE" HEAD)
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base=$BEFORE
+          else
+            base=$(git hash-object -t tree /dev/null)
+          fi
+          if git diff --quiet "$base" HEAD -- '*.rs' '*.sh' 'rust-toolchain.toml' 'Cargo.*' '**/Cargo.*' 'apps/shell' 'apps/native' 'scripts/shell' 'vendor' '.github/workflows/ci.yml'; then
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.rust == 'true'
+        name: Show native toolchain
+        run: |
+          uname -m
+          rustc --version
+          xcodebuild -version
+      - if: steps.changes.outputs.rust == 'true'
+        run: cargo check --locked -p cadrega-shell --tests
+
+  oss-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: OSS snapshot export and audit tests
+        run: node --test scripts/export-oss-snapshot.test.mjs
+      - name: Shell launch guard tests
+        run: node --test scripts/check-shell.test.mjs
+      - name: Check repository whitespace and EOF newlines
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD

@@ -1,0 +1,60 @@
+{
+  "about": "The native window's contracts. The two Computers both have a chat called same. The RHS reader and composer follow the attested job, even when its chat id equals the asker's.",
+  "localPin": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "pairedPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+  "tabs": [
+    {
+      "owner": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/chat/same",
+      "key": "bot",
+      "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/same/bot",
+      "query": { "surface": "tab", "tab": "bot", "conversation": "same" }
+    },
+    {
+      "owner": "same",
+      "key": "job/00112233-4455-4677-8899-aabbccddeeff",
+      "name": "tab@here/same/job/00112233-4455-4677-8899-aabbccddeeff",
+      "query": null
+    },
+    {
+      "owner": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/chat/same",
+      "key": "job/00112233-4455-4677-8899-aabbccddeeff",
+      "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/same/job/00112233-4455-4677-8899-aabbccddeeff",
+      "query": null
+    }
+  ],
+  "invalidNames": [
+    "tab@here/same/bot",
+    "tab@here/same/chat/same",
+    "tab@here/same/agents",
+    "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/same/job/",
+    "tab@here/same/job/00112233-4455-4677-8899-aabbccddeeff/extra",
+    "tab@here/same/job/00112233-4455-4677-8899-aabbccddeeff#0"
+  ],
+  "directions": [
+    {
+      "asker": { "computerPin": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "chatId": "same" },
+      "job": { "computerPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "chatId": "same" },
+      "delegationId": "00112233-4455-4677-8899-aabbccddeeff",
+      "askerComposer": "composer",
+      "jobComposer": "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+      "jobReader": "lease"
+    },
+    {
+      "asker": { "computerPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "chatId": "same" },
+      "job": { "computerPin": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "chatId": "same" },
+      "delegationId": "00112233-4455-4677-8899-aabbccddeeff",
+      "askerComposer": "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+      "jobComposer": "composer:side",
+      "jobReader": "local"
+    }
+  ],
+  "originChecks": [
+    { "about": "the job was read on its own Computer and confirms its asker and delegation", "change": {}, "canOpen": true },
+    { "about": "no origin from the job's own Computer yet", "change": { "origin": null }, "canOpen": false },
+    { "about": "a job of the same chat id on a different Computer", "change": { "readOn": "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH" }, "canOpen": false },
+    { "about": "a different local job attests the right origin", "change": { "readChat": "different" }, "canOpen": false },
+    { "about": "the other Computer also has an asker called same", "change": { "askingPin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK" }, "canOpen": false },
+    { "about": "another asking chat on the correct Computer", "change": { "askingChatId": "different" }, "canOpen": false },
+    { "about": "another assignment from the same chat", "change": { "delegationId": "10213243-5465-4768-899a-abbccddeeff0" }, "canOpen": false }
+  ]
+}

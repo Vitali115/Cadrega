@@ -1,0 +1,14 @@
+# Native shell, shared UI and client crates, and the history CLI.
+[workspace]
+members = ["apps/shell", "crates/bot-cubo", "crates/core-client", "crates/history-cli", "crates/i18n", "crates/sidebar", "crates/transcript"]
+resolver = "2"
+
+# Profiles are the workspace's: a member's own are ignored.
+[profile.release]
+debug = 1
+
+# GPUI with a window zoom, so the native chrome is drawn at the pages' zoom, and taffy with
+# its flex gaps kept beside auto margins (vendor/CADREGA.md).
+[patch.crates-io]
+gpui = { path = "vendor/gpui" }
+taffy = { path = "vendor/taffy" }

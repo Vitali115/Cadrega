@@ -1,0 +1,9 @@
+module CadregaConnectFFI {
+  header "cadrega_connect_ffi.h"
+  link "resolv"
+  link framework "Security"
+  link framework "SystemConfiguration"
+  link framework "Network"
+  link framework "CoreFoundation"
+  export *
+}

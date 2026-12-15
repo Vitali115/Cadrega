@@ -1,0 +1,861 @@
+{
+  "apps/desktop/computer-door.test.ts": [
+    "openComputerWindow(actor()) 7cbe8175e75aed5aad28f905eb22ec0098c269662c2d6f16847342cebed1c5fd",
+    "openComputerWindow(actor()) 7a6623618362e048b96d532a4471739e5061e8d6a35bd15170c8171e6a3978c1"
+  ],
+  "apps/desktop/computers-projects.test.ts": [
+    "execFileSync(\"git\") 7a9b94bdfa021a52bae9090ca365b39210b983df7d1d4a09ee325dd0f131cf89",
+    "execFileSync(\"git\") a29167144287ef7d10ee9f6b29a8d88054b77e01951660e058169655463cae36"
+  ],
+  "apps/desktop/computers.review.test.ts": [
+    "spawn(process.execPath) 48afe640e9e2c1a72f0bd4f4df5c1ea04c3c7426499279e7a892fd7d2c3402e0"
+  ],
+  "apps/desktop/eighth-launch.review.test.ts": [
+    "openComputerWindow(actor()) 36e6e2851cf2e5e80ec270f792e66c970248a2ed5dd80cc1a1db7139db325bfb"
+  ],
+  "apps/desktop/main.ts": [
+    "fork(join(__dirname, \"../core/core.mjs\")) 645011f9f3b8fd0ed1c1a34bd29831c36d0a66ea914ef17535f5ba4be0b9a01e",
+    "openComputerWindow(actor()) 4d914d3fc7fe78c6d9dcc36ab0b849beb9dee9d4070b97925043d140bbedf9fd"
+  ],
+  "apps/desktop/powers.ts": [
+    "execFile(\"open\") 7bf6dc9a2afb6bde63de83e866ae59dc166040b3cbd8676054018c9c266254c9",
+    "spawn(plan.command) a7f59b8d35733a58e300906ddc937284d4b695dd4e52be61bd0aa2ec5b21febe",
+    "spawn(shell) 28a6224520d10b39ac0ae92dbfe93b229cca5ae6097fde884368594c3afc8a2c",
+    "spawn(launch.command) 3346387b9191dba3499b0cd10f61033374cd8db46c80ed3ddb8f60ab46f06c9a",
+    "spawn(process.execPath) ce22ce690ab80cf363a19662f37cedd40e5ad8911dccadc02f942335fee92da9",
+    "spawn(process.execPath) b1f83a1dc031d8dd622f40f5924d93bb053ba87046c183658941e761c0ef0d9f"
+  ],
+  "apps/desktop/screen-log.test.ts": [
+    "spawn(process.execPath) f5a1606177fb9d0cea937c367875f6a95c69e686e35f8bb6c5f7b0bcbe1b5132"
+  ],
+  "apps/desktop/seventh-pilot.review.test.ts": [
+    "spawn(process.execPath) c9c5036d8a5d03bb5cbe8580cdb2949b140746f5e411e22c9696a41922f01aa5"
+  ],
+  "apps/desktop/side-draft-operations.test.ts": [
+    "execFileSync(\"git\") b2761f5f459fbfee92e829c0ee048f2b18d8a54b0ce2e974749e5f63750a8769"
+  ],
+  "apps/desktop/sixth-bridge.review.test.ts": [
+    "spawn(process.execPath) 0ed533d9ceb410fcac8f22763597a9e380a943a07c167170e33eb848dce5ddf3"
+  ],
+  "apps/desktop/standalone-powers.test.ts": [
+    "openComputerWindow(actor()) c10bdf29c96d5f56e2d27485c55d3427724245d73ae23559372e757f8d324f36",
+    "openComputerWindow(actor()) c10bdf29c96d5f56e2d27485c55d3427724245d73ae23559372e757f8d324f36",
+    "openComputerWindow(actor()) f48878d4abb7fcd125b7c973f41c4f2423428dc0fb760e1d968d4909d45ca1db"
+  ],
+  "apps/ios/scripts/build-rust-xcframework.sh": [
+    "bc3fbb6ade8f773df7bfcf9e847a4e5195f1b9b0e7076405ef9b968da94f30a4"
+  ],
+  "apps/ios/scripts/deploy-iphone.sh": [
+    "a0d2238f0fe60c2b2b0b8b25fab2d921bbdb13cb07a5dc92ec5b371e1393ae49"
+  ],
+  "apps/ios/scripts/sync-app-icon.sh": [
+    "b7469848afde5aacab72dacdd3c12c62fb0503b6537e5a948c1a80772dd16943"
+  ],
+  "apps/renderer/src/test/headless-chromium.test.ts": [
+    "spawn(headless.binary!) b17615ee64a5f7199268703ecac064ebcc36a73d3be37aefaea403734b69c066",
+    "spawnSync(\"/usr/sbin/lsof\") d1689b13dd29034ee930ad9b7182c4ea516c0ed7a4933e3f21af12d84d139358",
+    "spawn(process.execPath) 6824bb69b81db7adfa4537d1b8673c97234be9343f2c2286af4e5f60c5976e22"
+  ],
+  "apps/renderer/src/test/headless-chromium.ts": [
+    "spawn(headless.binary) 7207cde371a9342d6aaf45940a7f18f196895a9fd55eb6e004cde96104439162"
+  ],
+  "package.json": [
+    "package:core: node scripts/package-core.mjs",
+    "package:desktop: node scripts/package-desktop.mjs",
+    "package:installers: node scripts/package-installers.mjs",
+    "dev:desktop:standalone: node scripts/dev-desktop.mjs",
+    "test:package-desktop: node --test scripts/package-desktop.test.mjs",
+    "test:package-installers: node --test scripts/package-installers.test.mjs",
+    "build:core: node scripts/build-core.mjs",
+    "build: node scripts/build.mjs",
+    "prepare:electron: node scripts/electron-app.mjs",
+    "postinstall: node scripts/electron-app.mjs",
+    "dev: node scripts/dev.mjs",
+    "dev:web: node scripts/dev.mjs --web",
+    "start: node scripts/dev.mjs",
+    "typecheck:core: node --max-old-space-size=4096 ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.core.json",
+    "typecheck: node --max-old-space-size=4096 ./node_modules/typescript/bin/tsc --noEmit",
+    "test: vitest run",
+    "check: pnpm typecheck && pnpm test && pnpm test:browser-fixtures && pnpm test:native-build && pnpm build && node scripts/smoke-runtime.mjs",
+    "benchmark: node scripts/benchmark.mjs",
+    "smoke:accounts-native: node scripts/smoke-codex-accounts-native.mjs",
+    "smoke:accounts: node scripts/smoke-codex-accounts.mjs",
+    "smoke:meta: node scripts/smoke-meta-native.mjs",
+    "smoke:grok: node scripts/smoke-grok-native.mjs",
+    "smoke:antigravity: node scripts/smoke-antigravity.mjs",
+    "smoke:native: node scripts/smoke-native.mjs",
+    "smoke:terminal: node scripts/smoke-terminal.mjs",
+    "smoke:terminal-native: node scripts/smoke-terminal-native.mjs",
+    "format: prettier --write \"apps/**/*.{ts,tsx}\" \"packages/**/*.ts\" \"scripts/*.{ts,mjs}\"",
+    "format:check: prettier --check \"apps/**/*.{ts,tsx}\" \"packages/**/*.ts\" \"scripts/*.{ts,mjs}\"",
+    "benchmark:workspace: node scripts/benchmark-workspace.mjs",
+    "smoke:fork: node scripts/smoke-fork-native.mjs",
+    "test:native-build: node --test scripts/native-build.test.mjs",
+    "test:browser-fixtures: node --test scripts/browser-fixtures/server.test.mjs",
+    "check:long-timeline: node scripts/long-timeline/run.mjs",
+    "check:css-order: node scripts/check-css-order.mjs",
+    "check:i18n: node scripts/check-i18n.mjs",
+    "stress:switch: node scripts/stress-switch/run.mjs",
+    "smoke:browser: node scripts/smoke-browser.mjs"
+  ],
+  "packages/connect/src/cli.test.ts": [
+    "spawn(runtime) a195de5dd724a2ab51f07948717678367b2a663cb84d79ec20996d4cecf3e223",
+    "spawn(process.execPath) 9e7b0c2637562330be75ca14016211769aacd03bd65998ba4aac85a85c484adc",
+    "spawn(runtime) 5b425a9a8f2da7808355a4e98520763049819eaee0d2af3898246207a2133156"
+  ],
+  "packages/connect/src/fifth-files.review.test.ts": [
+    "execFileSync(process.execPath) b029273c71b7677dec262d055bd23799ba050117baa08987c8a03256c2a1a7de"
+  ],
+  "packages/connect/src/forget.test.ts": [
+    "spawn(process.execPath) f94a5fc709066ffe0cbbb302f045ae5b70162885bf384cfa16a37049300c7f33",
+    "spawnSync(\"/usr/bin/flock\") 6cdc2a76df34a54e164758a0bfa97822f9e6d1d9daa9dcb4d5c81f2a7f2ab8f4"
+  ],
+  "packages/connect/src/lock-rig.ts": [
+    "spawn(process.execPath) 549d498ed4a78ccd6b0d73c475af663b60b3fea175267412ae18c499e110d765"
+  ],
+  "packages/connect/src/relay-second.test.ts": [
+    "spawn(process.execPath) 9aa057a674e2213199138c3de63f5c25643d146d31464ffa9151b7af75377613"
+  ],
+  "packages/connect/src/relay-third.test.ts": [
+    "spawn(process.execPath) 0a9c8153ac9f4d6a1d85f2a8a1e0759d7a4c1f0888c8bf99fcf3994847d72481",
+    "spawn(process.execPath) 2b64a13e1959e9f85683c2c6ee8e559857b1c1abab2a7210f40ec4c974c6afdf",
+    "spawn(process.execPath) 0628e2205c449d0b1a56fc3cb78fd8b859679ce2f6d872c8385d6884315f008d",
+    "spawn(process.execPath) bed34197e9800713d6f04a2236ce13e5179899c5456fbc3356d25c6c609fd571"
+  ],
+  "packages/connect/src/screen-identity.test.ts": [
+    "spawn(\"/usr/bin/nc\") ca14895216dc370d905230f1b7908ae63ba28b3362ba698295f60cdc5aa6f946",
+    "spawn(\"/usr/bin/nc\") ab27d2d74938a15db2b52154b37f30c2b822219c3410bcca3dd76631caed2744",
+    "spawn(\"/usr/bin/nc\") 4f522ca086f4155b4ec6c12fec0e135783ea793e47f7a37336368871d3482979",
+    "spawn(\"/usr/bin/true\") 42da64c9a7360a70628475be7d748830e1cecf2b9cdf818e0142d8d2dfa37da4",
+    "spawn(\"/usr/bin/nc\") ab27d2d74938a15db2b52154b37f30c2b822219c3410bcca3dd76631caed2744"
+  ],
+  "packages/connect/src/screen-probe.test.ts": [
+    "spawn(process.execPath) f2e8a2a496cb0e5cd365b183e8ec8b7baad6f32fd12eb455d3c6f5b63ec02222",
+    "spawn(\"/usr/bin/nc\") 9cb3a826de932767b60f34445eae4d305c9f8af66bcb6291e9c1141d4b738c56"
+  ],
+  "packages/connect/src/security.test.ts": [
+    "spawnSync(process.execPath) b9b87f20442a160a9be686dfdf2d043258bf7d82b45f183060c607b2f79e66c6",
+    "spawn(process.execPath) 77a17f81135aa94c58bd2f57a415aed1c2138d2fe24929a77204aa5aeca4cb16",
+    "spawn(process.execPath) 24cc61021add9b4a70f6008259f2e0610cb11f655ce5f873086d323b8c3a9de8"
+  ],
+  "packages/connect/src/this-mac-name.test.ts": [
+    "spawn(process.execPath) 14c2f7173f78f4aaba24cf0fb4347c1fc3404bf8ac815784d64a2a80e8cb86d4"
+  ],
+  "packages/connect/src/trust-snapshot.test.ts": [
+    "spawnSync(process.execPath) 78fd0acca9e33297c131bdfe92cb37a8f99440449ae2eda0ee85ceee8f1e7093"
+  ],
+  "packages/connect/src/trust.test.ts": [
+    "spawn(process.execPath) 491d19b9980b63bcd38fc362d3dbd9aa957d2e5d3d68f25f5e3f3116beb3e254"
+  ],
+  "packages/contracts/src/wire.test.ts": [
+    "execFileSync(\"git\") b44c79f3570ae20f17697a08589e2de7625ef8c890952ab7b5652cb90132375d",
+    "execFileSync(\"git\") 35e326fe73c800f934eadb1e9f282c7b28fc3356b37065583fafea51108f2013",
+    "execFileSync(\"git\") 20c438ed0530095a892e7915c0feb95ae0aa229f860b1685aec238798a2894c8",
+    "execFileSync(\"git\") 883088331d2dd3feb7263043811cad0fb9d2aba6666f8e00f422fc8d57675012",
+    "execFileSync(\"git\") be76ca76f4881635d90dba5e3e336d75507300c87de5e4e34551b85acef7526a"
+  ],
+  "packages/core/src/artifact-export.test.ts": [
+    "execFileSync(\"/usr/bin/unzip\") 652ae260b77881aabc38cc489b9c2e8fb72fdab4c1329022276a8f3dc1220c09"
+  ],
+  "packages/core/src/attachments.test.ts": [
+    "execFileSync(\"mkfifo\") cbf24d3c97c70d6a798ded57d2a0d75cb77b91e0f2522e89ac525dad6e0eafe6"
+  ],
+  "packages/core/src/check-core.cjs": [
+    "execFileSync(command) df4d0932f2f54ef6499ea8fb1fe5a520c3bcb248541dcb637576f0b803aa1ddc",
+    "spawn(command) ddf17602693070558f16515fb32d127a63aec10750e5f1f234e9d35829aeda85",
+    "spawn(command) 54686afb163fe7542553a11a6fb9e4c21de7b7f45951d86aa4755cb4348a5e20"
+  ],
+  "packages/core/src/checkout-candidates.test.ts": [
+    "execFileSync(\"git\") 001c8d8e9fd0e25031e0417f9fa160247db8f079752cca22f700d94aa2d56555"
+  ],
+  "packages/core/src/cli.test.ts": [
+    "spawn(process.execPath) bfeaaebfea92da3d2789c3998a4e44437e29060fef9db39be2aef3dfcce5ef56",
+    "spawn(process.execPath) f2e7fe6afb5455d6c5d77ddad6327b17e9930c41bd3891ce5b26fac65ceedf8a"
+  ],
+  "packages/core/src/device/AgentDeviceShim.test.ts": [
+    "execFile(launcherPath) f656bee69e613ff61be8b9f36d0691ce02030fea95f8050e879fe906c63abeac"
+  ],
+  "packages/core/src/dictation/cleaner-crash.test.ts": [
+    "spawnSync(process.execPath) 1e375c571d86bbe2f7f933e4e4baaac79484be2bc929a35a1208cebfbf1fdeb2"
+  ],
+  "packages/core/src/dictation/third-performance.test.ts": [
+    "spawnSync(process.execPath) 633e78947f480d7173a3144d5c4a03cbc1bd9cbe643357cb8778061126ec7f31"
+  ],
+  "packages/core/src/git-branch.test.ts": [
+    "execFileSync(\"git\") eecfe93be451bd4250ea00ad46c32143fe90b7706e315070de8f398e730b86d1",
+    "execFileSync(\"git\") 54dfb810dcdd0bc5d4cfcf3a6b0b5025dcdc655e1fdad1f10f9fc3db4fb040f3",
+    "execFileSync(\"git\") d73074f7134b350cf5581ff926f3366037c3d771a51edbdd292474212485c3c0"
+  ],
+  "packages/core/src/keeper.test.ts": [
+    "spawn(process.execPath) ba0ce0ff319acfff833146ced872502042a827156f16052d2a7e55b760d57782"
+  ],
+  "packages/core/src/orchestra-igiene.test.ts": [
+    "spawn(\"sleep\") 5d952f0f07b3cd248f9ee354d4c978bce01bf4e70dab117b490fcf98b01bc3d7"
+  ],
+  "packages/core/src/orchestra-worktree.test.ts": [
+    "execFileSync(\"git\") e2738c78ec9f02f6cc4bcaa6da2047391a24376dcbbcbd51d8ea33c66bcf3e3a",
+    "execFileSync(\"git\") 26261e3daf78d4370a319b1d32bef9e7a155b6ba0984377126e4bc2796944284"
+  ],
+  "packages/core/src/resident.test.ts": [
+    "spawn(process.execPath) c07bc8a666004729871adce76142058a81114daf425c114191e7a292ed605cf3",
+    "spawnSync(process.execPath) 61c7a89513301ebfab7dbc5893bfdc4e9193b40589b3de51bbad03d8eb847a6b",
+    "spawnSync(process.execPath) 61c7a89513301ebfab7dbc5893bfdc4e9193b40589b3de51bbad03d8eb847a6b",
+    "spawnSync(process.execPath) 61c7a89513301ebfab7dbc5893bfdc4e9193b40589b3de51bbad03d8eb847a6b",
+    "spawnSync(process.execPath) 61c7a89513301ebfab7dbc5893bfdc4e9193b40589b3de51bbad03d8eb847a6b"
+  ],
+  "packages/core/src/stray-rejections-review.test.ts": [
+    "spawnSync(process.execPath) c279b6a5a550b4014a2c01777bd11d5ab40d95277e2a50b75f033d2805ff3d11"
+  ],
+  "packages/core/src/stray-rejections.test.ts": [
+    "spawnSync(process.execPath) 11107128e06aa5a1df14833fffa4e2cef20ad152be7e42b43e4c171402ebba12"
+  ],
+  "packages/core/src/worker-admission.test.ts": [
+    "fork(admission) 0359357ffa321f9b4d41106f9f6839bee7dae5d6a96fdd1c1637ce5abdb44a33"
+  ],
+  "packages/history-cli/src/args.test.ts": [
+    "execFile(binary) 3322155a824487f38196eaf912474b18e59e593067963f22dc62fa77c66b5c53"
+  ],
+  "packages/persistence/src/archive-check-lifecycle.test.ts": [
+    "spawn(process.execPath) 6b2677a2108a0839fe3dfffc8b2cd18825e0c60dc89f2b654f855af79cd10932",
+    "spawnSync(process.execPath) 184b23369ea756638e784268c1fd63d2b297b41ce1f3f32ae37b37bb4bcb5212",
+    "spawnSync(process.execPath) 882a572b1087971e6b33695c4050dc7188e94c24e208923e727881e21b1a3e0d",
+    "spawnSync(process.execPath) b5df5699b1cd52bd3bed64b19ece956a612de0b62fbc61ed9ca5555dbf6d6fd7",
+    "spawnSync(process.execPath) c10db742726172e6cd4016ee6fb46fa3df7c1deac18ef1918a30df1e9984c732",
+    "spawnSync(process.execPath) 802973be7a6a3938fde6c2da45c40f6b4fb1a05b2b0fd7cdfc5e766aefe71094",
+    "spawnSync(process.execPath) 184b23369ea756638e784268c1fd63d2b297b41ce1f3f32ae37b37bb4bcb5212",
+    "spawnSync(process.execPath) 1311d8c5f70cfc316a54d843e7c6529184d52fd94aae068a785d1c977d398190",
+    "spawnSync(process.execPath) c10db742726172e6cd4016ee6fb46fa3df7c1deac18ef1918a30df1e9984c732",
+    "spawnSync(process.execPath) 2ffd27fb51757c03d87fe367ff9cf3149ea0f18403c32c311b04008bac87d367",
+    "spawnSync(process.execPath) cb0b43dab4882f54284529549e58d007801e0833e3080084d61e73bfc7866ac3"
+  ],
+  "packages/persistence/src/archive-check.test.ts": [
+    "spawnSync(process.execPath) f7b8ab2e484263fd55057b488dc25171d4267b09a12791f0718019f6aae54815",
+    "spawnSync(process.execPath) bbff7b1f79dc9bc5f3e35617e13a66f817383f884bac49e641422741e4c7b3e4",
+    "spawnSync(process.execPath) 0de2f7516de16ae395f94acc8998cb620831b1b0d9f0c26553f746ab0937c42d",
+    "spawnSync(process.execPath) 1166857a9d77e1b40445f5bbf693f1925774d1fa767b0dda37421b0223e3eaa4",
+    "spawnSync(process.execPath) bbff7b1f79dc9bc5f3e35617e13a66f817383f884bac49e641422741e4c7b3e4",
+    "spawnSync(process.execPath) bbff7b1f79dc9bc5f3e35617e13a66f817383f884bac49e641422741e4c7b3e4"
+  ],
+  "packages/persistence/src/archive-differential.test.ts": [
+    "spawnSync(process.execPath) 781691d8d2f99668e1b6661975376fd522942ca2bd2595f9bc2cd6a34bb94f4a"
+  ],
+  "packages/persistence/src/archive-eighth.test.ts": [
+    "spawnSync(process.execPath) 8e5a7f105da6a7b980602c65a73bd5f2d4c1bb6b9aa92c03c3a3f9b16f41225b"
+  ],
+  "packages/persistence/src/archive-fifth.test.ts": [
+    "spawnSync(process.execPath) f60d24be54b76eed3ad67c8ef919f6bbb5d412b515fd985b062c5065f9499e16"
+  ],
+  "packages/persistence/src/archive-ninth.test.ts": [
+    "spawnSync(process.execPath) 8e5a7f105da6a7b980602c65a73bd5f2d4c1bb6b9aa92c03c3a3f9b16f41225b",
+    "spawnSync(\"ln\") 703561e11057bf1afa012f76e8f69d906dd96d25f7adc64a9c18d9c70586fae9"
+  ],
+  "packages/persistence/src/archive-private-output.test.ts": [
+    "spawnSync(process.execPath) 13388d4a48ca247a5e4eaa7dae742f1891f24bfcb9490e44918e3c939c754a15"
+  ],
+  "packages/persistence/src/archive-runtime.test.ts": [
+    "spawnSync(process.execPath) 09bcd83f962edae10807f67b014384a769611088a09d2ad4278c9e367b81c5c5"
+  ],
+  "packages/persistence/src/archive-seventh.test.ts": [
+    "spawnSync(process.execPath) 1ec2e17155b365691f154201d9a4a4a4ab43dee7efaa72900e2fe1e3cc2cf197",
+    "spawnSync(process.execPath) 184b23369ea756638e784268c1fd63d2b297b41ce1f3f32ae37b37bb4bcb5212",
+    "spawnSync(process.execPath) 19b821c0dd62c90219bb6e9c4c1991ee4145643b109ca8a1c6e8ccbea4c6a8fa",
+    "spawnSync(process.execPath) c167b568000acdda8608c78fff8d5d6d596f5c44d70cbd4628de44da9680cac6"
+  ],
+  "packages/persistence/src/archive-sixth.test.ts": [
+    "spawnSync(process.execPath) efd029f9410ee6dbdc705a0c1f6c98737e5746ad6ab3391c32fe33ea2f840e45"
+  ],
+  "packages/persistence/src/archive-start-parity.test.ts": [
+    "spawnSync(process.execPath) c5e6fa2d0a90cbff118fb6f68a66c8a5159329c90ae60277f69e2ede4b71ecd5",
+    "spawnSync(clean) 3ccecf973534f68179a16795a4cb4932e36e1eaeb2af1ab4fad39f56b7f5384a",
+    "spawn(clean) 28051a191934bcc6718ab1f102751cd000ebe7868a6918f8799b3b42d579c54d",
+    "spawnSync(process.execPath) 494af4187f7b0d6e52829594d742ae1602403e394e7afb02901995d6f60edba0"
+  ],
+  "packages/persistence/src/archive-tenth.test.ts": [
+    "spawnSync(process.execPath) 09a5acec76fd21f03278216220b709d2aec0ddd05995ee99395ecf29da7b45b1"
+  ],
+  "packages/providers/src/json-rpc-held.test.ts": [
+    "spawnSync(\"/bin/sh\") 182c03dab5c94269e44da80b76487ef0f85a296e544ffec5e0b7abcd15eb63ee"
+  ],
+  "packages/shared/src/fixtures/person-pipe.ts": [
+    "execFileSync(\"/usr/bin/mkfifo\") e6177347afc7d3f493318b7c6ffe15de68466e1d1b2294dff42c9d8c9ce233e0"
+  ],
+  "packages/shared/src/processes.ts": [
+    "childProcess.spawn(command) cec9f795684638745c391a9dabe1e84806a34726f7fca075e2fbf701f41d1b70",
+    "childProcess.execFile(file) 0e4c0bb498f18d17d6f94ef5b01bcdbc0540745e31e1f7a5c8ab84a6f51ed794"
+  ],
+  "packages/terminal/src/held-wrapper-review.test.ts": [
+    "spawn(process.execPath) 9f522d4fe7285021f542966b85ff0f4f904e9290f908a459922376749d05a32c"
+  ],
+  "packages/terminal/src/leftovers.test.ts": [
+    "spawn(process.execPath) 7c8e204922daccb750bc958638e7d0c3dc933aa5d9d1f67e8c63232cf53b301a",
+    "spawn(process.execPath) 7c8e204922daccb750bc958638e7d0c3dc933aa5d9d1f67e8c63232cf53b301a",
+    "spawn(process.execPath) ecc6662eb6c0df67162093e594a9227e65660cb21a255ac80f0b7e7b0a9cfbfe",
+    "spawnSync(\"/bin/sh\") 0f9abab7bf7cf40a2e69e77d70ba91d9a02af12a7e0eee73cc6cc666db1a65ff",
+    "spawn(process.execPath) 2e3ca22582718eeb83d80547ad78a9a3c5d41e4061775b662f81ce4bde5c1895"
+  ],
+  "packages/terminal/src/service.test.ts": [
+    "spawn(process.execPath) 9741bef34da4176c56c84a2f566e948b167db32ea83c42c5d073e9dbbf1e358a"
+  ],
+  "scripts/archive-check-runner.ts": [
+    "spawnSync(\"/usr/bin/python3\") 98bb34479b64f41913f6e0dd18a4f6556df7530d995183b4408fe1155bd7fe75",
+    "spawnSync(\"/usr/bin/python3\") ace05b7e733ae2dff776f3f9996221156751b41a74bf11042c9c7fb196431b6e",
+    "spawnSync(path) 271a60895d65e45f9b859004375dc72967bf546038220d8b7db7e3d17c1953fc",
+    "runChild(room) 12800fc5073a03fef66fabd5f03b0849d3e80b2fff98a15736358c54219abe89",
+    "runChild(room) 721ecbc0118d2935d3a24ff8f62464d3af4196c6f36176f6fb39e501f337d329",
+    "runChild(room) 5cdad2fab7e24c0e71e8462a6bae304ce0b5eb88bb5b0b677238959c39122d3e",
+    "spawnSync(process.execPath) 748252be0e690f489db56413bb5a013f0d205fc855fa1f270775ffc248e4209a",
+    "spawn(runtime) 40ef8ef6388528a138dc4b07e4de8e6186b48ba7667bad9610a459d3601093ef"
+  ],
+  "scripts/archive-check.mjs": [
+    "spawn(process.execPath) 03ab0d16f949dc20db87a54284701d664d6ec3bed1ed7fdc1a76610edb9c0c61"
+  ],
+  "scripts/build.mjs": [
+    "execFileSync(\"cargo\") 91315c125219f577a2d4690b69ad9cc4008d47e994937c344a8462e433aee511",
+    "execFileSync(\"clang++\") 1679eb701c6590b63e0803407056c7155a5404db6cfdc513bba6ed3036d901e3"
+  ],
+  "scripts/check-agents-live.mjs": [
+    "fork(corePath) 78ef34fb54910c22858392d3969b911e86b4947c35b5b73e614e9052bd95014e"
+  ],
+  "scripts/check-anchor.mjs": [
+    "spawnSync(\"/bin/ps\") ee95bcbb8b2dfd5a6aa1c78fac64ce7d644100fedc62c1aca0dbbc8b785a0d23",
+    "spawnSync(\"/bin/ps\") 45b92248790eb2478ce22d835d11b3ed8a7c28ea85c0831717ee7e634759fb54",
+    "spawn(executable) 75d47c51e46197471c46c9331f5329ca2c9005a9f349cfcc49862b53663d3b36"
+  ],
+  "scripts/check-audit.mjs": [
+    "execFileSync(\"/usr/bin/git\") 49bc06099d0b1bfa37ecb1c97100370a780cdf45c2ac95a9108e8135749a6354",
+    "execFileSync(\"/usr/bin/xcrun\") 003d9cd732647cce7711430397404a97e1c1bf0d6eeab2c985662a50fe030f13",
+    "spawn(observer) f46c2b46bca112a9736492117609ec2a3b1084b0a2f9974534ebd1cf7f6dab64",
+    "execFileSync(\"/bin/ps\") 5797e2abdf3164f092753d42b242a6bb6497121ffbba1428f20d514935ec0ade",
+    "spawn(process.execPath) cb101e6da3ec8fd52ccabf0ab5f0918282f7fcebde38c58dcf33f6275f01e78b"
+  ],
+  "scripts/check-processes.mjs": [
+    "spawnSync(\"/bin/ps\") 33ac5d6844f6d52082a1b7754b6e1ec8f98b71e31cbb9eb933a842a011bf561a"
+  ],
+  "scripts/check-processes.test.mjs": [
+    "spawnSync(process.execPath) 9ca01716f9cc4e72f04595846cdee763c928f59d5b332765f48c92461551170e",
+    "spawnSync(process.execPath) 1ae0505771ec46630d1b8774a4f8a10bf22debc8830de347505bd7e1a37ddae3",
+    "spawn(process.execPath) 3e221fd3e0a0f12d2f98c214744d45d6f34498d365637f5a1373cdd50ee98974",
+    "spawnSync(process.execPath) 5eef035df161a7b517ce9d391d68e24c4cb956e740714559d15a84a4bae64146"
+  ],
+  "scripts/check-prompts.mjs": [
+    "execFileSync(\"/usr/bin/xcode-select\") 1eca54470c9e3a1cf6a72a1b770f01f1ff2d1b7e7333fb66c5ef624c5b821aae",
+    "execFileSync(compiler) 4cbafb46aab5106d5229e951aa980be74851852a12574d3fac91e250c2918a8f"
+  ],
+  "scripts/check-scope.test.mjs": [
+    "spawnSync(process.execPath) 5f5c57ee4b8452ebf703c5746cfe5724e613ed7954256bdb1c2165bd59eb6676",
+    "spawnSync(process.execPath) c1e761059caa5d650dc268b5de9f73530ba612eefa0b815be9a8c287dec3047e",
+    "spawnSync(process.execPath) 045d7e82f9e9232218cfe9ac3760aad7e2459ba96f9cf005337fb7d824c5cc0c",
+    "spawnSync(process.execPath) 97cfb630124530983042ac9d2f474b5e66c576a61f036718e209b55d7861038f",
+    "spawnSync(process.execPath) cf236bb929bc40d0f52e101bb003f5a3e18a4a505bdd41a1af418707d0d514d3",
+    "spawn(process.execPath) 0029256a0be40ca0bea60a85e02b59aa0d1daee2299669c7e6b6e5a436a1fa08",
+    "spawn(process.execPath) fb900e676f28e773e6e1079b54c1867d7b125122e5f81ce01d60a623bb70a63f"
+  ],
+  "scripts/check-shell-guard.mjs": [
+    "execFileSync(\"git\") c3d40ccf9105aa3b78a5dd0886868492c8a21261b9b4faedf4f7dbf088bc25a1"
+  ],
+  "scripts/check-shell.mjs": [
+    "spawnSync(process.execPath) 7b34b077ef545beaf12a25db96d64d53b882b500f1f487d623bfe0b589ff61a3",
+    "launchInSession(\"shell\") 63503b8dd405f6b0a477f7a4ff1f098827623aed9a0dbdf154a064f6f3bdb0a7",
+    "spawn(process.execPath) b3b02ed564035657342abc7d81689cd596a8d3a861da87300af9807016e34fe9",
+    "launchInSession(\"node\") 4488bf73ac06fefdb70a26e6c758b841aa96f903419053e3f26bc540d866a805",
+    "launchInSession(\"electron\") 07fa51af46014fbb778e1cc1812960ede8ce54bb63aa816afcfb0c15ef13e1d0",
+    "spawn(executable) aa7b1c3240f89f73eb4bbf7fb3be07ae4edcd91ab61c00bcdbebad82c704e7ad"
+  ],
+  "scripts/check-supervisor-fixture.mjs": [
+    "spawn(process.execPath) ec714799a5176e9898a2fd74242af9b3437176ff2658e9b4672855231f1b361a"
+  ],
+  "scripts/check-target.mjs": [
+    "execFileSync(\"/bin/ps\") 9698c8e2d3af77d7d41dffb9b86d8c853dff55bb3daed9c027580b2c3ca58ebf"
+  ],
+  "scripts/connect/app-check.mjs": [
+    "execFileSync(\"lsof\") 34f9e288a664713dd00685fa69d01815d32518e69cde4d727db62b6adadfa204",
+    "spawnSync(\"ps\") cf0b15067e3c2ee6b962ecb5995a0e75eec7d6bf8aa7cde23b87308ed56f6833",
+    "spawnSync(\"ps\") 5ad5a144cdad49986376e26546ac9e8ad2fd89878da503df815a2f301e2f04d2",
+    "spawnSync(\"lsof\") 5bcff93202125d0ec05ceb531bed06722f4d72a4547ac30314aebd0a9dd8a7a3"
+  ],
+  "scripts/connect/relay-check.mjs": [
+    "execFileSync(electron) 16d8283a9cba4c26c876dc443e68e0cea3563ae9f07c2a4ce6d5c01ac955f990",
+    "spawn(electron) 5a98dfb6209a3840c978a357ebe753b66c06906733ec7eb04b63fbe8dbc21556",
+    "spawn(electron) 7f2be45582d8bc5b7b4ae74673b35b0fc14cf35527c69ab6ff27591116090bfb",
+    "spawn(electron) 92656d1e637bae336217032cbf5bdfcea893a675d2198ce8f045440202fddd32",
+    "execFileSync(\"lsof\") 60992f471f8f24ec2b4084ff659934a749a7ffc12a921ebf59bcd1555ec76e76",
+    "execFileSync(\"ps\") 8b7ac8097a2e3b750aef605aa9caa27b5912f659eeafcc7d8ebc1cee60e3d9b8",
+    "spawnSync(\"lsof\") de41d7d9023929a23a225fc4cb9ad02d792bd576a6f97f7c4ec0a9cefac664f7",
+    "spawn(electron) f2d5026154bbb53881df8f98ab76facba19a7ec24a1e58b7f520b0d97a31ca03",
+    "spawn(electron) b0b1a940ab977fdb18536f7d85c3c7e07944c93a33c0162aaef1bbd9af2c23bb",
+    "spawn(electron) 91ab7c39f4627c352f96bb14382577a95e11d2d5a7d985ef01e44cf2dbf6f967"
+  ],
+  "scripts/connect/remote-check.mjs": [
+    "execFileSync(electron) 16d8283a9cba4c26c876dc443e68e0cea3563ae9f07c2a4ce6d5c01ac955f990",
+    "execFileSync(\"lsof\") 60992f471f8f24ec2b4084ff659934a749a7ffc12a921ebf59bcd1555ec76e76",
+    "spawn(electron) 0100cad468ace560a6f4facf457a748eef188234caa250358390b02e7a13bb5f",
+    "spawn(electron) 29c7adb999c2a1f68681f5ec359a908d80be9b704736b4d238b5a7c79b3f8e82",
+    "spawn(electron) d69dc7099626cd8bdb271cbfccfac9dd2deaade5d1f4c651ba48a4738cc35ec7",
+    "execFileSync(\"nc\") 8b2e6c7ee2773716ba4da8dd9b53d17fe535c9ef8b5524e1bb9bfad4444d12af"
+  ],
+  "scripts/connect/resident-check.mjs": [
+    "execFileSync(\"ps\") af460f9ebf1c45eef362143cac8dde66844fe43f18ff48b986578bc12d95ef75",
+    "execFileSync(\"cp\") 300510e28b4c1c03bb23aadaced910f740d30be9bee2656582741888ba32004e",
+    "execFileSync(\"pgrep\") 4cae5973672f1416d8aa3eb0b3679bd2f0e571cb86f773c745cb2703b27e683a"
+  ],
+  "scripts/connect/screen-check.mjs": [
+    "execFileSync(\"/bin/ps\") 675b10e21adb663c66867fb0b9af7d23671b5cb5a0f933e15670743fb09cb45a",
+    "execFileSync(\"/bin/ps\") 2ef527375ee99905e2a58acdea6e82e6fec8f49a21ee1ae6eceb89020fcf1dda",
+    "execFileSync(\"/usr/sbin/lsof\") 62d7b330f7e7979153b4c4b6c43d1173828d245b3a50c852a16d3fb3e4af9c24",
+    "spawn(node) 94fb6d2aca1952b9bf019bd6996b5b2673bfaa7a9e33f70009fd4a8e29cd7979",
+    "spawn(node) bfe93fbcbddf42e5e439d24e1990057863743d15610923444e0312b94cdf4269"
+  ],
+  "scripts/dev-desktop.mjs": [
+    "spawn(plan.command) 349b028f855757b936d7b758313cca2ac1b4ae91736f4320094d0815f592b21d"
+  ],
+  "scripts/dev.mjs": [
+    "spawn(process.execPath) 6e79f2917841dbe008f2381ff34161f6f1c257fc5254f6b2fa1c8330af414c0c"
+  ],
+  "scripts/electron-app.mjs": [
+    "execFileSync(\"/usr/libexec/PlistBuddy\") 60b48405c2a3b3b2bffc0b37af3b124b1eae15bd4c0fb61f52bf58d4a35b7fae",
+    "execFileSync(\"cp\") 7a4a04a4a6365b7a8ffed4b65a233c752dca2e25bb8c01cdb852f3047a746366",
+    "execFileSync(\"/usr/libexec/PlistBuddy\") d0852021846f8ccc7772247f9ca87dec16cfa18e3d260a65cdaf3b382e2b42a2",
+    "execFileSync(\"codesign\") e3bbd19f103fd35699537294ecf0f021ba36356c59d7fee22f079a45b22f5dc4",
+    "execFileSync(\"codesign\") 58753a2bbbcd024e3d6bfa88a7dfccc22407e260572e61af1b03d9be5d85ea5a"
+  ],
+  "scripts/export-oss-snapshot.mjs": [
+    "execFileSync(\"git\") e5156dd1e484ad1c53e843e00c823f13b93e33a23bda38f5af205c3749aba41e",
+    "execFileSync(\"tar\") f119bb5ea5660a617028f1b93eac8a5a09b08dadbbe31cd00ba2a754cebd8280"
+  ],
+  "scripts/export-oss-snapshot.test.mjs": [
+    "execFileSync(\"git\") 154ab392c9027280811f26be4bc0691b3048998c349303177cd82d5e1d8480a7",
+    "spawnSync(process.execPath) c0b17a1c73bc7e750a1ce8997ffd9fdbfa5d7719b37b3ee2d4807a387184d067"
+  ],
+  "scripts/helper-admission.test.mjs": [
+    "spawn(process.execPath) b0452d5777df05c8b649d32e57c6f242f0c55dc625707fd7b93c9e90a58dc754",
+    "spawn(process.execPath) a88f187f9c30b2bbb9c6964f1e6592521dfdb14fd6f05f806aec3f61c7eb1917",
+    "spawn(process.execPath) 5a197cc5e0edf76ddec469cfce9e14f7d0ebbceab00bc03939e433634f955974"
+  ],
+  "scripts/install-core.sh": [
+    "ebf976e54f17af9b8e583f612755186aa8d83efa9f4fe56e3f14d223a42b6661"
+  ],
+  "scripts/native-build.test.mjs": [
+    "spawnSync(\"/usr/bin/clang\") 3b839eea4951e4a74f51419a30cc7c43085e806cadb1ababfd9b33850cc8cd6b",
+    "spawnSync(executable) d64291fc4c51bf1f5d61a74cd588576cf6e1884ca5b3f1723e93d7c90479ea20",
+    "spawnSync(\"/usr/bin/clang\") 4eb57ba2e07c2f37a7fad4d962c1173ab7efc0d975c0bbbb2e08c49ec85d99b8",
+    "spawnSync(executable) a64c25f1befd69203d05550ab4cd5b9549fdefa102eaf173b3e0a4ee1c0b0f1a"
+  ],
+  "scripts/ops/core-smoke.mjs": [
+    "spawn(process.execPath) 55ae82f6c6e643d76c7d3780026f79d31f42891d78b7916d011a25ddbc70b439"
+  ],
+  "scripts/ops/electron-smoke.mjs": [
+    "spawnSync(electron) 42a37023ea2e05c1be5f5c464f51d6f0360d0a905d23837022928d96c5684474",
+    "spawn(electron) 36d6387164fa0fc26025262bdbc7a3beb51a08e0d95d9d90371801598afc7af0",
+    "execFileSync(\"taskkill\") 24cb708aaec7119837de37763b94edacd1ce42785b5b008ddaef1a90a3d789e1"
+  ],
+  "scripts/ops/linux-smoke.sh": [
+    "357b83720323e8ecdbd3e99628e2689eb32d8c2f977ce50955d2ff2d7f31bb18"
+  ],
+  "scripts/ops/smoke-lib.mjs": [
+    "execFileSync(\"ps\") ba2dd247de031ac91a80b261cb1e621f030ba021dc68c228d4ef5bbc65475b3a",
+    "execFileSync(\"powershell.exe\") 02e083cfaaa91a3849464b706dd78d0fa0ee67aeab01380ac48b7cbf706ba0a2",
+    "execFileSync(\"taskkill\") 2a76fe9f195bc05b1af032c613db3e74a1841d8d8bdb4272bb0558d91bd39e33",
+    "execFileSync(\"taskkill\") ecbed1ff3a210f1b4bcd8a977692113f405c2e87c5166eb0e6b5c0db89b87242"
+  ],
+  "scripts/package-core.mjs": [
+    "execFileSync(resolve(values[\"node-bin\"])) 3d465a3617ad70bef9114105292dd2cc3370f04ec3a114242855f11f4f7d767a",
+    "execFileSync(\"tar\") 6051db2bead56a1bd67472b7d64bdea59160854927d4837f3f2f6714ca549647"
+  ],
+  "scripts/package-core.test.mjs": [
+    "execFileSync(process.execPath) d2b6f361203b00824061ce055ba5954a8d589423ab734d74d8b2ed70bc655ba2",
+    "execFileSync(\"tar\") 49a2a7186bbdfaac8460c8c00b384633e5affb1a753ad6c76605260bb403bb7b",
+    "execFileSync(bin) 7cbb5ab5976dc28d3b0fbc12b402c65abdc9adce685527cdeb0b9149501fe247",
+    "spawn(bin) 471af35a24a2bda88201ed38cba0d28995f1ec2236381d32ae6763223f523066",
+    "execFileSync(bin) 516464c9fabecb48bb5d5fb32efd4c54cb67d0bf234538fd3e2a94391d4fd632"
+  ],
+  "scripts/package-installers.mjs": [
+    "execFileSync(\"dpkg-deb\") 0b5099537d883b3fe787c79e2c6706233c291d5ced3b8905d60aa85890e9ada6",
+    "execFileSync(\"mksquashfs\") d67d3b960b5fec8f95b35b949871c0ccdd786017d34c20d588428bed2bebc260",
+    "execFileSync(\"mksquashfs\") a3fe8ca3363654dd53c07c7da31765ce84f01a2f9669969831726be1328616b8",
+    "execFileSync(candidate) 474867cf832147937a4ca1cd3ce5ec6f485ba591290de997ebac89d0cdc6eed0",
+    "execFileSync(\"powershell.exe\") cd3ee45a5e6efe2ed8c4590d854371b7e65e72a7f105b7739fd89a9c053f0ff0",
+    "execFileSync(rcedit) f69fe30dd2b7bad59f1f642d3c0d9246cd9a706d8e6031ab4790c2655ff303d5",
+    "execFileSync(makensis) 9f259797ffa36e738cfb5cf0a69b70056d34b0e743c49662e09e13bfa68f740c",
+    "execFileSync(bsdtar) 9fb8514f77a0d955c4dcb7b1a4bf23b76f41e8abfbc7f9b8eaa9f8b7f1d05985"
+  ],
+  "scripts/preview-activities.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 638ef7d782e8b01dd472c31e5504fb97e6dc8394594fe99f4cb8e5576ace32ad"
+  ],
+  "scripts/shell/avvio-check.mjs": [
+    "execFileSync(\"/bin/ps\") 22a21986a66cbb7a514b5d219e3def5c882c69e359da330f8e24b7aefbd6060f",
+    "execFileSync(\"/bin/ps\") 9964a0359fbf4885839ae64770caa7cdee143b831eae1f3e14a9fceae509b8ba"
+  ],
+  "scripts/shell/avvisi-vero.mjs": [
+    "execFileSync(\"ps\") 9ea95a813df3af3cf1dcbdcb51f64394b6f61252009fc05192400e38277c7bd5"
+  ],
+  "scripts/shell/bench.mjs": [
+    "execFileSync(\"sysctl\") bd01dbe7077caa3d9a5caaaa5a4cc1c66ddfc206302e6b33a0eacaadf5549efb",
+    "execFileSync(\"ps\") 9cb585825dd77f43b041713e198a8175abf60b734e366b15f3d86cb0e3c6d705",
+    "execFileSync(\"ps\") 69c16ad67f824bb341d50b58d3b298ae3385fddae864cf890cdd8a1069bc0659",
+    "spawn(\"top\") 27176df6b48d208df22056de0c55be90e022320342f00767749b2a37422d7d4b",
+    "execFileSync(\"cp\") fcd4ce8991a3f4e79ec2fc6e7d84c5cd890afcd83dfa4c895958934e232ec6ff",
+    "spawn(\"sample\") f61736001c91bcf6cb1a43b98851e3de9b6bac328ad0989f8da8c489a27da923",
+    "execFileSync(\"cp\") c0177c52e81ab81a50ae33628a349686d100b0bb1b50f685df23effa05515cce"
+  ],
+  "scripts/shell/bundle-check.mjs": [
+    "execFileSync(\"plutil\") f254fe2ecdbb9e799c13828eb60faa055179ab2bde591258d3e971fdf44db48c",
+    "spawnSync(\"lipo\") 901836f1e0d1bccb3189adbf64e7342d287518c3a47a9cdb06c3288e8e03aa4e",
+    "execFileSync(\"lipo\") 66026cac47bbd1b74c3afc51ac38761a7a207d57ff5418ce190d6acfa8e78138",
+    "execFileSync(\"otool\") 07982c42cf2157e8dcaceebe30e4c6c67da2e8c9495a0dd337eb5307e30786ed",
+    "execFileSync(\"ditto\") f0722ae6139dbc67247cb9551b5f8b0d43bb75131d16222bb2b748e01904bf87",
+    "spawnSync(\"sh\") 33f84c55b2957452a26324c8199c5c27735aa8c10475b6a59026c3d8aad1c4a9",
+    "spawnSync(\"codesign\") 328b4557a130130613ba6e04890447715b0047a4a560923c1160e8f82f2d6aa9",
+    "spawnSync(\"codesign\") 2a948a25bde21aa7cc1c642b57b06b972349e7f5ffe97aca13d3f0e00f197167",
+    "spawnSync(\"codesign\") 374965fc7032d1d778641fa0072664b134d9a3a233d5ea8acd9c5465adf4fbb2",
+    "spawnSync(\"codesign\") 78b3c947c65e617d3f92dcfb12eb72971a0bb71c841f68d8deb4480c7d7337ef",
+    "spawnSync(\"sh\") 1e9afb2cd6841cbdae3908d9c48f60655b00095bf87a1c15b616f34ebadfaabd",
+    "spawnSync(\"sh\") 35385774bd61823649a21e5df653425bf4a8f6fc736f07a7a5b5b63502be88c3",
+    "execFileSync(\"otool\") f7ebabbe85b5c0b402773cc23776ca2eac27363a1197ad9b724adc8118084018",
+    "spawnSync(\"vtool\") 85e24fa6311ec80e1f9f7ab0fc19678fbac36dcefb9872072e771cfc1a215656",
+    "execFileSync(\"nm\") 29f01ff01581f3858ec39840caf2cdf7f15aff5f6d5bebb112f87313c4631712",
+    "spawnSync(process.execPath) c3a853298fa3796eb5cf105f54472fdc7cd3d4641e7045a78f3ae2a1d4f6ac0e",
+    "spawnSync(process.execPath) f796eb70762feef0786952f83767876bc882479732b20f1f3a2130d7a644347d",
+    "spawnSync(\"/bin/ps\") eb3a1df049fd7b66a703431af3d95dd53a821424f0903dc998d54348ff61154b",
+    "spawnSync(\"lsof\") d19b23afcd3437cae641fab0cdeb12067e31324dd756d01d7875f4a56b51d5b3",
+    "spawnSync(\"lsof\") b81b94f3f5e410d5e90a888c01ddbd35ac1d2bbf448b95866c4e93fef8168a56",
+    "spawnSync(\"codesign\") 012150e50e31e8f34e435146fcb9118ab9146a7cf82fae21f859d2a5ee50685c",
+    "spawnSync(\"codesign\") febd1761a8ee84bcff1c4caad2031ae49b21a4b31b9e7a257dcf5801b14dcd18",
+    "spawnSync(\"codesign\") 677eaef02df81a800fef8c1c4433bf165ace4f9112ae411ce5d9479ce7e592d1",
+    "spawnSync(\"/bin/ps\") a0039684ef78319ad563bc5b96fdc64aaa022e151b5b060d9f342c3fbc5aa3bc",
+    "spawnSync(\"/bin/ps\") 4b3915a48528cbf957db0671f924c7a2ad13fdfb1ccfe435faf903fd47812a21",
+    "spawnSync(\"/bin/zsh\") 0814d86e964638476a40d4d24f773570f711799162a38ce9d181fb5b693324f2",
+    "spawnSync(\"lsof\") 9e787c726c7708dba389e0e052eca87fa33acf144b9657c81a09a5d73ed6f18d",
+    "spawnSync(\"sh\") e03ca90544d676ad24d27f9808a17e06240dec1b7a9e43b0bc0e94195742571e",
+    "execFileSync(\"getconf\") 20d8943c3fed844bce867630d2a3e2ee8be10f60eef572abaa53f89390af9845",
+    "spawnSync(\"/bin/sh\") 186fb5fbf1a45ba73e1b88886e4d1300dc1d55f18ced62352f00d03b28e034f8",
+    "spawnSync(\"find\") cc55d809e5b489b821f5737f65817ff456aa4d5658d4b76838703a7103cbc3c2",
+    "spawnSync(process.execPath) 7c215b8f9e15b28ebbcb87075bdeb1388cb2d40c11d5cc5bbc458d10566ed2cb",
+    "spawnSync(\"find\") 0b672bb20160d814dc1bccb3084d977cd1b3b5abb2be29a29ce0737777ba1f42",
+    "spawnSync(\"find\") 0b672bb20160d814dc1bccb3084d977cd1b3b5abb2be29a29ce0737777ba1f42"
+  ],
+  "scripts/shell/bundle-lib.mjs": [
+    "execFileSync(\"ln\") a17b8df060b8a66803d31ac965988ba34154d66b549167f82b6120e67ff1aaca",
+    "spawnSync(command) eaeab16b9e44a59afa753943cb93788780f6f42682ce332fa5f0c5e07e5ba9cd"
+  ],
+  "scripts/shell/bundle-probe.sh": [
+    "246458af600df68d283c548da20f850d5de16aaa6a02509749e8e6530e23b94e"
+  ],
+  "scripts/shell/bundle-shell.test.mjs": [
+    "execFileSync(\"cargo\") e76a7ab2e28ed89d73e48355e78ea12e9f816b7cf685970c62e30d43cecf3b31",
+    "execFileSync(\"rustc\") aa47205391e3760e74b02d0844b0e947809c181e2e54b6d05ff92c1d01218ae2",
+    "spawnSync(at) eddfce153d5b69cb16cb633b7ac7ded4986ec1fd0bf4654abaa070d099f1f4aa",
+    "run(alias) cf0d86d062e166be8294429514ec1377d5bcb690c6d6465cbf6214622670a21a",
+    "run(cli) b50acb47f376eac4b525be8a810baaa1c3dec8afeb26196d2b55aa095513b885",
+    "run(exe) 53b12f5cec87b89a6035733e7eb240ed49a8f8c4306680f498fcf0ff85a975c0",
+    "run(exe) 23f013c3efbedfb51e3dcca752cbe1fec2371cb4280de04820a57f81a4c2bc9f",
+    "run(exe) c34d5f366a32304a0cd501cde9dc0b89ee58cd43554970492b8bb03da9d63900",
+    "run(exe) 30089db1bf6cba11d4911ca488996a7b5ff46976eba526bf5262a0933332d7f5",
+    "run(exe) 6136f100c0dc3bdbff14cd8bee4fdd8985fa0e29c57a4a967923f338590086bb",
+    "run(exe) 35d267d6914db1566c91bb04e9a833d1960b03f51dc36a2ad31fc0171bf781a0",
+    "run(exe) b1d4cedca309d0d3693f6caa0444b0c28e8a7724b387f3ad86893c40f0123d98",
+    "run(exe) b82f907a2d3a681db46db042e720072eaeca061047499742040bdfa5d6102468",
+    "run(exe) c5f74f8a3d0f0ec723c4bf112c3a9ffffc4aef570d17d069feaa0651bc9b28cc",
+    "run(exe) 6a7b5e24dcc81e61849988ffaeae965dffde194b0cf2e20649d90928945c06d6",
+    "run(exe) 2083170ee9ce9be5117c93038061e4f7ac9bb412378241e6174041ec677a8446",
+    "run(exe) e6dbf946044cbd97f02e30a4a160ee06873491bf3349e9781c867129174c5905",
+    "run(exe) 6b6d98673a88d2cf6c710dfa8a8c59248865b904f03f058274e94ecc249c0d7f",
+    "run(exe) c0bb4b36c47b7b4a14e5711002c56ed4a64516d45233dc87a020566b10ffa521",
+    "run(exe) 295fa990e31cdc6287f25693c688ab92887d0d1c7e7c47a727fb86898d4a2ff3",
+    "run(launcher) f2d511b0470728d5f74ff94d89e8946e57e29d8928c03dc834762ca60b1230b0",
+    "run(exe) 1932e48170c75cc9fda95ffe2cf55b001877654e342edef86beeca9c7af82d55",
+    "run(exe) 5a85edc05c37e489222323e50c8faa94b5cfd4fca81d84104d7f427fffb8d6b0",
+    "run(exe) 5b7029b101bc1b0fcc903e6f2733b254b214eee4bb64143e2933fadbd40ba678",
+    "run(exe) 6b6d98673a88d2cf6c710dfa8a8c59248865b904f03f058274e94ecc249c0d7f",
+    "run(launch) 71b45ec18ecfe8103616af8c354c96b5c373607d5f59df36604282537857c161",
+    "run(launch) b2118bebe8e45375052cb7e32af7bd4ed9b849aa1d055d56623d1c71bbeb4a94",
+    "run(exe) ec84ff22ea909056eebceb5659d67194a7bd360f07997184293718e66eea38f1",
+    "run(exe) 5e001d907ca643553583b123bd0da81583ca9f6b0c685d44cfeea52d329ce067",
+    "run(exe) 0bdd09afcf9b52e6e34df48e867c2accd7e420cb725a6d9d5aeb7dc73448ba3e",
+    "run(repository) d583381b1e373e5aa9fe9bb698bcd11a80410237344392894460a53450f9eb0f",
+    "run(exe) 56e55dd9f08358c9766e04ed63f3890daa8c189353a9f8bfeca0b37cc7858180",
+    "run(exe) d1cc534733118d921d2dda22d1b3c4e421b9037c6b50f9e346e38772c26b1efc",
+    "run(repository) 8e11f3cd92e640f1326fc546f6fb8fdfd8575f79a88b70ceb83f98b75b858732",
+    "run(exe) f4b936af4181a2356aa3303c0ada8379c321b1747c6d7c8c472b91cb6fafbc79",
+    "run() 02fcae88bd120f599563734dc51f95daea3e96193a44c16bcad5a646de82ac94",
+    "run(exe) 8f85a5448c29b8c9197bca3219d67ac6ec1c04aec42dfaca2caf910b2d6e0147",
+    "run(exe) fd0e5bbec27f162b62e41e364fb085cb205691d767e121e99e7e7b243c09965e",
+    "run(exe) 57c597ad6e370304527ebb10d2dda56f8c5ca79c3609a543f3c0e6bec9164412",
+    "run(exe) 530e437b870b8bcd12128b5585c8048125c76a1ee1f725b2017d76a20ce18781",
+    "run(exe) cd75a12437dbabd95dbdc5f36eafcdc7fe54c30ada4aeb7c99a32405bf3da2ae",
+    "run(exe) b1d4cedca309d0d3693f6caa0444b0c28e8a7724b387f3ad86893c40f0123d98",
+    "run(exe) 24d48a8a0abc73d01a464c9fd1c4e90f3e36203d3c53157abad5bcd62e22011f",
+    "execFileSync(\"getconf\") 20d8943c3fed844bce867630d2a3e2ee8be10f60eef572abaa53f89390af9845",
+    "run(exe) b1d4cedca309d0d3693f6caa0444b0c28e8a7724b387f3ad86893c40f0123d98",
+    "run(exe) f3b4a975026251364547e3d8c8f384927743ffa1974a44978df6618537a2ac78",
+    "run(exe) f29a17a5e5b2073681c01dd5d80702cfc6d38b754a17e45ca81bc89308c65943"
+  ],
+  "scripts/shell/bundle.mjs": [
+    "execFileSync(\"git\") ab13b596ead95bc6d43da1aecc1c2890fdcb6918139a8ac74f23126a2aed216e",
+    "execFileSync(command) 9971044ebf0da2e8365c4bc40ee2454f70f6cc84ef95aab59e7e51b008cd3e63",
+    "execFileSync(\"plutil\") f254fe2ecdbb9e799c13828eb60faa055179ab2bde591258d3e971fdf44db48c",
+    "execFileSync(\"plutil\") ef99d729bae2a64921d074edf30a279cf9f07ae598e9b0fbc54f8e2dc304135e",
+    "execFileSync(\"cp\") 102cf1eba9d001ad6b98549cf27b917ad508ac849c18b4ab1190fb8953471d07",
+    "run(\"cargo\") ea3fba720de52a10869bc4498fada4fc5e648d3ab9fc37de8753f348071bd8a2",
+    "run(\"pnpm\") 0f3131cba4d12abfec6a9e1665b0d75cf717421706292ecf810600814f06f358",
+    "run(\"dsymutil\") cecc940ba1ab284e676b599bdd81269c85455047ec1363f36a33af0cf3952f2d",
+    "run(\"strip\") fcb160c0d0afe61c2fa5b89bce4a5d6f326aa23a440cb1fbc985fc048c140b79",
+    "spawnSync(\"vtool\") eee494e3c07d4b43c582600da88f2909b49239fb2c7142a05968d0c98e7cba81",
+    "execFileSync(\"xattr\") c920532f9f54ebadfad7d6bd74eb93e69348a6b43ccce56e821e8bf7f3b02327",
+    "spawnSync(\"codesign\") ba55e18e392c1f4e9c5daaf6c93b5031e8bb36243f9b6034a6d787f5a9fa470c",
+    "spawnSync(\"codesign\") 5af575aec7dfc7a4a48231f7ab996631c355f6908d8eaf3a8c1a4b65a8ef66b7",
+    "run(\"codesign\") 76591861001a92f1f885190bd74fada30d526b9f79a440a082de19d99c80962d",
+    "spawnSync(\"spctl\") a03d41db37ff18d2a3a9203591dd9892c97a6059b38cc65e635752e66a74742b",
+    "execFileSync(\"shasum\") d876f0c611f47473ac46059c671a21feb1739c84903e59ce27854ce3eb40b062",
+    "run(\"ditto\") 6fd1262757df37ce2893c2a6f371cfb5edc2b28c0b29c96fbf79f3f3871c3bdb",
+    "execFileSync(\"stat\") 37ee1b86fa1eb8570c3e64808bd6a63ea6b6f8c601f3eb36722187ecee060d7a",
+    "execFileSync(\"du\") 279f28d8b7448459e314fd57a041b07899dff8831b2ed3fc344347e749ddd7b1",
+    "spawnSync(process.execPath) 770acabe062b9d5ee849108c4b44038f19593cfe0a2f5a5b043482688e745349",
+    "spawnSync(command) e662181d74d2c9f37d8c779a92b8e180d6a2578efd2e7b65dff5c5754c5ee565"
+  ],
+  "scripts/shell/bundle.test.mjs": [
+    "execFileSync(\"git\") d16885a384917c296ed2a0a3ffa77235f59ff73e51cb54554074e31470d8d1df",
+    "execFileSync(\"clang\") 7dbd7c3898476f2c35ce3c514be6055790ac44494413f021409091b3ff1d4204",
+    "execFileSync(\"clang\") 308c39dfb417d4d43d02a0cd095a145cbfd997a98ce051d1b4b6367fab06ef92",
+    "execFileSync(\"clang\") cbc2e8d6b4c17540f5a3fba52c7dd5a88fd4eb5178b583393c61a8291d96c29d",
+    "execFileSync(\"otool\") 0088da28800e7d6e95073e7e2282e6352cfe7fba02d01082f9db185da53a04d4",
+    "spawn(process.execPath) de0d93d8b64d2a99204318eff808cc6f58f7576c9e51ce501ae0ba55084b5bed",
+    "spawnSync(\"lsof\") fbb16b54fa6dc041d05cc0e22a2827efbcf1bf8c2f7a626dddbdca6b54b23124",
+    "spawnSync(\"/bin/zsh\") 6b9b054b88d4c261a705bb024994d3e766dcbe555fd12b6c96437fc487e9d5d4",
+    "execFileSync(\"git\") d60cf7906493e331f6d8b763ed15fc29cbcaec3f888a64b801e5d43d7d737f4c",
+    "spawnSync(process.execPath) 3b9f17a7aca2d70222d3fb0b35efae655ccd34d0163b82d8f5f8c166f43cbae7",
+    "execFileSync(\"git\") 01cfc549a15eccc15b6c91ec427dde3dd578fa0eab406349a198177646c8120c",
+    "execFileSync(\"clang\") 1b2b8e45a9139cd4e17d522264777b030f52190cebe6b1416aba99543c6f1141",
+    "execFileSync(\"clang\") 41f59d7147a6946d109f5f195d93d84c00957db149191d8c13c0f0d5c772fd4d",
+    "execFileSync(\"clang\") 3842718a648db5264e70fd5d0ce4f159b00222cc1be2f0818a53edaa7af95a38"
+  ],
+  "scripts/shell/core.mjs": [
+    "spawn(electron) aa7e0b88d4f1a915cfd517d28202f4fb9d96c1eae56dca4ce63d49db5c7bf927"
+  ],
+  "scripts/shell/cursor-check.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b",
+    "execFileSync(\"ps\") 99acaf45413c809a01e1453731eb2002441322e70ad95ce593ecf31a9d88864a"
+  ],
+  "scripts/shell/demo-panel.mjs": [
+    "spawn(\"node\") 1b15b6c67ac94d5e8886d29092f519f885c071bcdf3073dca787e71bc36f5f45"
+  ],
+  "scripts/shell/load-common.mjs": [
+    "execFileSync(binary) 01048aa108fa0475a816c4ae59b02e201d12ce26b23e3c0c43e30578f5600a09"
+  ],
+  "scripts/shell/load-projects/coda-lavori/package.json": [
+    "test: node --test",
+    "demo: node src/demo.ts"
+  ],
+  "scripts/shell/load-projects/inventario/package.json": [
+    "test: node --test",
+    "start: node src/cli.ts"
+  ],
+  "scripts/shell/load-projects/markdown-lite/package.json": [
+    "test: node --test",
+    "start: node src/cli.ts docs/esempio.md"
+  ],
+  "scripts/shell/load-projects/router-http/package.json": [
+    "test: node --test",
+    "start: node src/server.ts",
+    "demo: node src/demo.ts"
+  ],
+  "scripts/shell/load-scene.mjs": [
+    "execFileSync(\"git\") cf94990d8fa092cbd453f99de30f8a0eabcc8cc29df91f835051210c64998eb8",
+    "spawn(electron()) b09a6ea069c2f29b6f3a01480fec7f3677df10c7d89a563ee485f4bb05149c65"
+  ],
+  "scripts/shell/no-link-check.mjs": [
+    "spawnSync(\"/usr/bin/hdiutil\") e9bdd554a1221d91410225905859fe7935c5e54565f55eda6f0068c32be03ec4"
+  ],
+  "scripts/shell/omnibox-check.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b",
+    "execFileSync(\"ps\") 99acaf45413c809a01e1453731eb2002441322e70ad95ce593ecf31a9d88864a"
+  ],
+  "scripts/shell/orchestra-d-vero.mjs": [
+    "execFileSync(\"ps\") 9ea95a813df3af3cf1dcbdcb51f64394b6f61252009fc05192400e38277c7bd5"
+  ],
+  "scripts/shell/orchestra-d.mjs": [
+    "execFileSync(\"ps\") 344663e135b04062871a0f9b509c9001b2e5fe2a3fcd4beecfd438187be2234d"
+  ],
+  "scripts/shell/orchestra-pano-bench.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) 68127c013c3b771b477e5a50f354ebaf69b2187889b8300735639ef1a27f6b21",
+    "execFileSync(\"ps\") 78b41075e9a4e053169571abab243336d6814f26132858b06fe16c91f868a9da"
+  ],
+  "scripts/shell/orchestra-pip-bench.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) 68127c013c3b771b477e5a50f354ebaf69b2187889b8300735639ef1a27f6b21",
+    "execFileSync(\"ps\") 87275075e579ab6df30143a06826d559d1ede5d70f4644bc4589f4933016afd4",
+    "execFileSync(\"osascript\") 95af7aed8e415ee8cf3405fad519ec6d506ace91dcb4aad177344a08322aa584",
+    "execFileSync(\"osascript\") d8ee91d283433e24b0542a55653664f4f5066c16974a98cb93f06e59e822187e",
+    "execFileSync(\"osascript\") 9bf25e661e8143e3f0293497d6515a0c130499a05b110f2709a25ffec16a03e5",
+    "execFileSync(\"screencapture\") dba0e3fe172c34b8e980e115ac652ee79bd62ba8643f6860917de00786346227"
+  ],
+  "scripts/shell/pano-flash-check.mjs": [
+    "execFileSync(process.execPath) 9374f03b02e31e867bdc9dc3700a7d89374d0d2a4c848bb583aeaa1a1e0d046a",
+    "execFileSync(\"cp\") 86087cc7548af9687e0cbbc244b096c6e2d55415b19c341b4e35ace50edf8344"
+  ],
+  "scripts/shell/pill-cdp.mjs": [
+    "execFileSync(\"lsof\") 6090ac330ef01d4f40bc482627b9353cf9164792c71e22c0bd5198c8f21b944f",
+    "execFileSync(\"ps\") 99acaf45413c809a01e1453731eb2002441322e70ad95ce593ecf31a9d88864a"
+  ],
+  "scripts/shell/pill-check.mjs": [
+    "execFileSync(\"osascript\") cf43eb5a5d1c503d00f9728f17fdc63e59d94d6b55e18ce7e415d16c3b93f352",
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b",
+    "execFileSync(\"ps\") 99acaf45413c809a01e1453731eb2002441322e70ad95ce593ecf31a9d88864a"
+  ],
+  "scripts/shell/resilience-check.mjs": [
+    "execFileSync(\"pgrep\") 4434dd8705a8514019f92be37887a69bdb15f2b1fbe0fa7d6825f4cf7f30596d"
+  ],
+  "scripts/shell/riposo-check.mjs": [
+    "execFileSync(\"/bin/ps\") 6f884dc59d79e4b5ee419585a28f5aab19af90df9cd43a5c6f35de49f2711002",
+    "execFileSync(\"/bin/ps\") 4f6a0047ee33b821ddc871f9fe25f9d4266efd441609ad9125408d421a4ff65f"
+  ],
+  "scripts/shell/sidebar-bench.mjs": [
+    "spawn(process.execPath) 55b4e41aedc4ef564f50ac5bd6d28ef50e25937e2a3f0d766a66bd91668c788c"
+  ],
+  "scripts/shell/strip-scene.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b",
+    "execFileSync(\"ps\") 532a10a41e859e226543e29f84e82f405a76b87247790918ca1a7a3ed9bee26d",
+    "execFileSync(\"git\") 4986ff54f70f0044cc1e2b936dc4ddf7cf97034b404c9d28f30b377fdbf8380a",
+    "execFileSync(\"git\") 4986ff54f70f0044cc1e2b936dc4ddf7cf97034b404c9d28f30b377fdbf8380a",
+    "execFileSync(\"git\") 4986ff54f70f0044cc1e2b936dc4ddf7cf97034b404c9d28f30b377fdbf8380a",
+    "execFileSync(\"git\") 4986ff54f70f0044cc1e2b936dc4ddf7cf97034b404c9d28f30b377fdbf8380a"
+  ],
+  "scripts/shell/superfici-check.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b",
+    "spawn(process.execPath) 618ea0c0ef042a4e8ee65d210633c97f3d1ce33f6829b4d84607f57be4427cde"
+  ],
+  "scripts/shell/timeline-corpus/corpus.ts": [
+    "execFileSync(\"git\") 7639e0f5266267825ea1f2ab7fee321c8153165e7c078b5bd9c00c7bd07679b1"
+  ],
+  "scripts/shell/timeline-proto/corpus-transcripts.mjs": [
+    "spawn(process.execPath) 5902534858e823f16db6afa06ecaa6e1ee6bd84f9b91d1808f13d26f174e02ee"
+  ],
+  "scripts/shell/timeline-reference.mjs": [
+    "spawn(\"node\") b89a3b3abf39d5e879bd070b2825c404f921d1f21cd04e9e793294d383f13486",
+    "spawnSync(\"node\") 67370d25a364a9acdef06cea466f31a20c4a86371c219c82a70545e72c8969a7"
+  ],
+  "scripts/shell/timeline-worklog/corpus-chats.mjs": [
+    "spawn(process.execPath) 5902534858e823f16db6afa06ecaa6e1ee6bd84f9b91d1808f13d26f174e02ee"
+  ],
+  "scripts/shell/transcript-menu-check.mjs": [
+    "execFileSync(process.execPath) b97c9c560d45e2d57792906ead0f22dca78f7cc6d4c95384a22c780bb6db43e9",
+    "execFileSync(\"cp\") 0c3558c73f61cb2e29af8e6e89d03696217d74d6d00268c95cb54a8864c61210"
+  ],
+  "scripts/shell/vita-superfici.mjs": [
+    "execFileSync(\"/bin/ps\") 21d088e98ec56a9adca35d9f3947626748638e5cd57b3e13acb49d110d46e1f7",
+    "execFileSync(\"/bin/ps\") fe855e005861b7f373207378ab336135063e853dc5d0570b93ddaa11a8c2e500",
+    "execFileSync(\"footprint\") 6be10c53492077502b8c8d5acbb848d831489401b2ef9a57c3ff7e0acca93612",
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b"
+  ],
+  "scripts/shell/widget-vivi.mjs": [
+    "fork(join(root, \"dist/core/core.mjs\")) b0349ea3b5edb4809278be5b0215dc2e1f486979616fc9b2c998dbabeb3fb69b",
+    "execFileSync(\"git\") 776e19691c5ac4e9f281dca7221440ad8a11c85fa1e90e2a5caa42aaab28a428"
+  ],
+  "scripts/smoke-agents-runtime.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 44b09308cb210e8a80a59ba767335c937ed847f778c08700526fa1c3161ffe33"
+  ],
+  "scripts/smoke-bots-native.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) c4783387a02d39f5c6277cd5f82cb1c1df73bff4ae79f6dac0f1a85166aba43d"
+  ],
+  "scripts/smoke-claude-accounts-native.mjs": [
+    "execFile(binary) 00b48221381ded6e810beb288ad1418c78551089e3fc17d063fafd4d104381fc"
+  ],
+  "scripts/smoke-codex-accounts-native.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) b4d1d510c3710e7febff0f51b35718e832f9457d418c643bc3f560792a2dde5e"
+  ],
+  "scripts/smoke-codex-accounts.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) a0e4599574f2f6a6d69ae32a5f6fd27e329914e547187b0f5e6aa0c6a0f3aa81"
+  ],
+  "scripts/smoke-composer.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 97cae6ff38ca698717dd7c1b337f4d40a04683570cd732e72cb01d813af8d972"
+  ],
+  "scripts/smoke-dictation-real.mjs": [
+    "execFileSync(\"say\") 466af0c505bf5df72864c35b660fdced95a257d6205ba08cd0225997750ef05e",
+    "execFileSync(\"say\") b5bc2dfe5ffd1d4e1b0d0afcdf1fc89d22c50d51c6399c6418ea3437a685042f",
+    "execFileSync(\"afconvert\") 76fd64098dc7f6786a835ccf90f13f5415469565ee37a0f4be78262ecde23de6",
+    "fork(resolve(\"dist/core/core.mjs\")) 0aee2a87c99508898070aa6aa0bd259ec06b45921690026c0c590802de06f58d"
+  ],
+  "scripts/smoke-fork-destinations.mjs": [
+    "execFileSync(\"git\") 92ada20f39b302cd47a80193bdd88f6c6f815140cc0cee93ff9fd8fb518612eb",
+    "fork(resolve(\"dist/core/core.mjs\")) 35e7b5bb741602d6b0571ae8e24b190115a6b5e072a248b4cc6446c28bda2a91",
+    "execFileSync(\"git\") 89957229ac6d0b18b218c11c96f51909655712cca19af050653682ac494d276d"
+  ],
+  "scripts/smoke-fork-native.mjs": [
+    "execFileSync(\"git\") b84834cf56a19362b669047a6ec1cf50b4a3ee9b1ca77520f904ceb70abe36fe",
+    "fork(resolve(\"dist/core/core.mjs\")) 096a00f60f9dd9063607870731274c188e551c17dc44bcd3ab16ed7aabf3de42"
+  ],
+  "scripts/smoke-grok-native.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 73eeadc8c21aa58584e93d601625e2ed7985929af3dcbed3fd232eddf2fc9366"
+  ],
+  "scripts/smoke-import.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 0aee2a87c99508898070aa6aa0bd259ec06b45921690026c0c590802de06f58d",
+    "execFileSync(\"ps\") bd4e4babf5fdb758a5832bf3d8ab677d56f3baeadd1223242ead062ed0727c8e"
+  ],
+  "scripts/smoke-meta-native.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) a622a1b2876298102eb427c3fce26fff4b382b5b3bd72102c8646f3e99a12a27"
+  ],
+  "scripts/smoke-native.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 88dec542f62edc0fe320fd2c67b13cff921ac06b34b82f86d7964227fbc7c352"
+  ],
+  "scripts/smoke-orchestra-native.mjs": [
+    "execFileSync(\"git\") aeed301c0fd1691d182e2ec4f817bc9370dc6ffb60e39ab35d66e01873068394",
+    "fork(resolve(\"dist/core/core.mjs\")) 04792dc953cd6e6a23da26f931ea773777af3b01a539b91075baf691ea6bd25f"
+  ],
+  "scripts/smoke-orchestra-spesa.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 0aee2a87c99508898070aa6aa0bd259ec06b45921690026c0c590802de06f58d"
+  ],
+  "scripts/smoke-orchestra.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 04792dc953cd6e6a23da26f931ea773777af3b01a539b91075baf691ea6bd25f",
+    "execFileSync(\"ps\") da545cabcc0f014722fa07a8819563b10f09b1da5e2fffedbec9c1ee100313b9"
+  ],
+  "scripts/smoke-piano.mjs": [
+    "execFileSync(\"git\") cad37bbfa1e3e6064ff0c109a62c1ed038f1fbea0a1ba6d1bdb01b0e64126747",
+    "execFileSync(binary) 77223f262bef4058f79fd6324d8f4143c7b7ddcde341da6b5d57635eaf165c58",
+    "fork(resolve(\"dist/core/core.mjs\")) 0aee2a87c99508898070aa6aa0bd259ec06b45921690026c0c590802de06f58d"
+  ],
+  "scripts/smoke-restart-agents.mjs": [
+    "execFileSync(\"git\") aeed301c0fd1691d182e2ec4f817bc9370dc6ffb60e39ab35d66e01873068394",
+    "fork(resolve(\"dist/core/core.mjs\")) 04792dc953cd6e6a23da26f931ea773777af3b01a539b91075baf691ea6bd25f",
+    "execFileSync(\"pgrep\") 8d1b6d8321c1a0a00254f7b8e7dd9602e863d61411bd6675794768887fe6ccb5"
+  ],
+  "scripts/smoke-runtime.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) e74e385d865504e0421ae80d4cb3b0989be9b447cec1c3fe4e7af23f1bcff308"
+  ],
+  "scripts/smoke-sessions-lib.mjs": [
+    "execFileSync(\"git\") aeed301c0fd1691d182e2ec4f817bc9370dc6ffb60e39ab35d66e01873068394",
+    "execFileSync(\"pgrep\") 8d1b6d8321c1a0a00254f7b8e7dd9602e863d61411bd6675794768887fe6ccb5",
+    "fork(corePath) f9751b8edd5e0adb1a023a293422073adec56a4b674328ae8c4bdf3a61a8f6b7"
+  ],
+  "scripts/smoke-sessions-real.mjs": [
+    "startCore(core.path) c68e3aa72849c063aab50d3104e286985820e8d36083e23c8734b8bd3ae1f537",
+    "startCore(core.path) 14a9275b60f8ca03fb9ac59a832557a7f48a4213a8b47541035ec6048f72913b",
+    "startCore(core.path) e1fec1214e4ed6448456e5526941dbf5e62733bdeac7e126c2c394f97641bad3"
+  ],
+  "scripts/smoke-terminal-native.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) cad8b9774292f025db6ea031f640f4b5ae44011102fc5ae4ba396a1ab1d952a7"
+  ],
+  "scripts/smoke-voice-real.mjs": [
+    "execFileSync(\"say\") d14eaa5424d4c3740161c779b0d1776cb69175fb771f70a463c3391a7a51057a",
+    "execFileSync(\"afconvert\") bb61a3d344bfd7487bbc19f8c42965cbed13702cf9a8aebfe50585b4c280247e",
+    "fork(resolve(\"dist/core/core.mjs\")) 0aee2a87c99508898070aa6aa0bd259ec06b45921690026c0c590802de06f58d"
+  ],
+  "scripts/stress-agents.mjs": [
+    "fork(resolve(\"dist/core/core.mjs\")) 44b09308cb210e8a80a59ba767335c937ed847f778c08700526fa1c3161ffe33"
+  ],
+  "scripts/stress-switch/fixture.ts": [
+    "execFileSync(\"git\") f6a595623c4b5df53b601a2988a8d68c274a99f09d67de4080c851284d278b23"
+  ],
+  "scripts/stress-switch/run.mjs": [
+    "spawn(binary) 42a69ab16c47252398eaa02d6107e62ca2e008d0e67a71408ce0dde2d52e8bf4",
+    "execFileSync(\"ps\") feca650e4058850e77a6952269c58071426036862f9e5d01c7eed388d03c3bfe"
+  ],
+  "services/relay/build.mjs": [
+    "spawnSync(join(here, \"node_modules/.bin/wrangler\")) 812d320e126eb26844c76a817d617c796db82b54c0d85b72fa54d726dd6155a8"
+  ],
+  "services/relay/package.json": [
+    "dev: wrangler dev --local --ip 127.0.0.1 --var JURISDICTION:",
+    "build: node build.mjs",
+    "check: node build.mjs --check"
+  ],
+  "services/relay/test/local.mjs": [
+    "spawn(join(here, \"node_modules/.bin/wrangler\")) 0a0140d8b5147c8df92c2a49faca308a1a2d714aef382fefcda8a3ec473f471e"
+  ]
+}

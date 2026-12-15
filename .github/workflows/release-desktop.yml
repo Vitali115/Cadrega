@@ -1,0 +1,237 @@
+# Builds experimental desktop installers for Linux (.deb, .AppImage + headless cadrega-core)
+# and Windows (NSIS Setup.exe + portable .zip), with optional Azure Trusted Signing on Windows.
+#
+# Run manually from Actions ("Release Desktop (Linux & Windows)") or via:
+#   gh workflow run release-desktop.yml --ref release/3.5.0
+#   gh workflow run release-desktop.yml --ref release/3.5.0 -f sign_windows=true
+name: Release Desktop (Linux & Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sign_windows:
+        description: Sign Windows binaries and Setup.exe with Azure Trusted Signing (requires AZURE_SIGN_* repo vars/secrets)
+        type: boolean
+        default: false
+      publish_release:
+        description: Attach built artifacts and SHA256SUMS to a draft GitHub Release for tag_name
+        type: boolean
+        default: false
+      tag_name:
+        description: Release tag name (used only when publish_release is true, e.g. v3.5.0-desktop-preview)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  pnpm_config_verify_deps_before_run: 'false'
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-latest
+            deb_arch: amd64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            deb_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - name: Install Linux packaging and smoke tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            squashfs-tools xvfb xauth libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libfuse2t64
+      - name: Install dependencies and Electron runtime
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm rebuild node-pty esbuild
+          node node_modules/electron/install.js
+      - name: Build Rust cadrega-history and desktop bundles
+        run: |
+          pnpm build
+          test -x dist/bin/cadrega-history
+          node scripts/ops/history-smoke.mjs dist/bin/cadrega-history
+      - name: Package headless cadrega-core tarball
+        run: |
+          pnpm package:core --node-bin "$(node -p process.execPath)" --out out/release
+      - name: Package audited desktop payload and Linux installers (.deb, .AppImage)
+        run: |
+          pnpm package:desktop
+          pnpm package:installers --formats deb,appimage --out out/release
+          ls -lh out/release
+      - name: Smoke-test installed .deb package
+        timeout-minutes: 8
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          DEB="out/release/Cadrega-3-${VERSION}-linux-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --info "$DEB"
+          sudo dpkg -i "$DEB" || sudo apt-get install -f -y
+          test -x /opt/cadrega-3/cadrega-3
+          test -x /opt/cadrega-3/resources/app/dist/bin/cadrega-history
+          xvfb-run -a node scripts/ops/electron-smoke.mjs --packaged --electron /opt/cadrega-3/cadrega-3
+          sudo dpkg -r cadrega-3
+      - name: Smoke-test AppImage executable
+        timeout-minutes: 8
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          APPIMAGE="out/release/Cadrega-3-${VERSION}-linux-${{ matrix.arch }}.AppImage"
+          test -x "$APPIMAGE"
+          xvfb-run -a node scripts/ops/electron-smoke.mjs --packaged --electron "$APPIMAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-linux-${{ matrix.arch }}
+          path: |
+            out/release/*.deb
+            out/release/*.AppImage
+            out/release/cadrega-core-linux-*.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Windows (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v4
+      - name: Install dependencies and Electron runtime
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm rebuild node-pty esbuild
+          node node_modules/electron/install.js
+      - name: Build Rust cadrega-history.exe and desktop bundles
+        run: |
+          pnpm build
+          test -f dist/bin/cadrega-history.exe
+          node scripts/ops/history-smoke.mjs dist/bin/cadrega-history.exe
+      - name: Azure login (OIDC) for Trusted Signing
+        if: ${{ inputs.sign_windows }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Install Microsoft.Trusted.Signing.Client dlib
+        if: ${{ inputs.sign_windows }}
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "trusted-signing-client"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $nupkg = Join-Path $dir "Microsoft.Trusted.Signing.Client.nupkg"
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.Trusted.Signing.Client" -OutFile $nupkg
+          Expand-Archive -Path $nupkg -DestinationPath $dir -Force
+          $dlib = Get-ChildItem -Path $dir -Filter "Azure.CodeSigning.Dlib.dll" -Recurse |
+            Where-Object { $_.FullName -match '\\x64\\' } |
+            Select-Object -First 1
+          if (-not $dlib) { throw "Azure.CodeSigning.Dlib.dll (x64) not found in package" }
+          "AZURE_SIGN_DLIB_PATH=$($dlib.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Ensure NSIS 3 (makensis) is installed
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+          $nsis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $nsis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            $nsis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          }
+          if (-not $nsis) { throw "makensis still not found after install" }
+          "MAKENSIS_PATH=$nsis" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Package audited desktop payload and Windows installers (NSIS Setup.exe, .zip)
+        env:
+          CADREGA_WIN_SIGN: ${{ inputs.sign_windows && '1' || '0' }}
+          AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
+          AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
+          AZURE_SIGN_CERT_PROFILE: ${{ vars.AZURE_SIGN_CERT_PROFILE }}
+        run: |
+          pnpm package:desktop
+          pnpm package:installers --formats nsis,zip --out out/release
+          ls -lh out/release
+      - name: Smoke-test packaged Windows executable
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $zip = "out/release/Cadrega-3-$version-win32-${{ matrix.arch }}.zip"
+          $stage = Join-Path $env:RUNNER_TEMP "cadrega-win-smoke"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          Expand-Archive -Path $zip -DestinationPath $stage
+          $exe = Join-Path $stage "Cadrega 3\Cadrega 3.exe"
+          if (-not (Test-Path $exe)) { throw "Packaged executable missing: $exe" }
+          node scripts/ops/electron-smoke.mjs --packaged --electron "$exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-win32-${{ matrix.arch }}
+          path: |
+            out/release/*-Setup.exe
+            out/release/*.zip
+          if-no-files-found: error
+
+  checksums:
+    name: Unified SHA256SUMS & Optional Draft Release
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-bundle
+          merge-multiple: true
+      - name: Generate unified SHA256SUMS
+        run: |
+          cd release-bundle
+          sha256sum * | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cadrega-desktop-release-bundle
+          path: release-bundle/
+          if-no-files-found: error
+      - name: Create or update draft GitHub Release
+        if: ${{ inputs.publish_release && inputs.tag_name != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${{ inputs.tag_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-bundle/* --clobber
+          else
+            gh release create "$TAG" release-bundle/* \
+              --draft --prerelease \
+              --title "Cadrega ${TAG} (Desktop Preview)" \
+              --notes "Experimental Linux (.deb, .AppImage, cadrega-core) and Windows (NSIS Setup.exe, portable .zip) desktop builds with SHA256SUMS."
+          fi

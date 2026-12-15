@@ -1,0 +1,398 @@
+{
+  "version": 4,
+  "fingerprint": "a56ec6ff2c56b3528e4efe47c52d290b",
+  "compatibleWith": [
+    {
+      "fingerprint": "e0b679af45aa33ccfa873928f3ac5a3c",
+      "reason": "Wire 4 still being built and installed on no Mac: its sources after the first record (45468613), declared here, one entry replaced at each change until publication."
+    },
+    {
+      "fingerprint": "a64de1269187852b60f89cd1160f3783",
+      "reason": "Delivery 1 (t1): optional subjects on orchestra.stop and execution.stop, their answers' stop, ChatPresence.stop; a wire-4 window never sends them and a wire-4 Computer's door refuses both commands, so either side may be older."
+    },
+    {
+      "fingerprint": "011e182ea3933503eaaa1a53e6d1b485",
+      "reason": "Delivery 2 (t2): a catalog's optional projects and activity, a row's optional projectCwd, the folders.roots/list/create commands, a projects push and bootstrap field; an older Computer sends none and an older window ignores them, a folder command to an older Computer is refused at its door."
+    },
+    {
+      "fingerprint": "422cbcbe92f4a00910c0a2b52cd6a9f2",
+      "reason": "Delivery 2 (t2, pages, over the entry above): the client keeps a folder refusal's code (an error body's folder.code) on the error it throws; nothing it sends changes, and a body without it (an older Computer) reads as before."
+    },
+    {
+      "fingerprint": "c27ca8a7f5355ec01c0f4c45edfe6813",
+      "reason": "Delivery 3 (t3, the helper as a source): browser-remote.ts, new and optional: a page's state with its named holder, the target every input names, the core's commands to the helper, the stream of one tab for one viewer; an older Computer serves none of it and an older window asks none of it."
+    },
+    {
+      "fingerprint": "918e12c01030a83c7f84e1e4fe3e7f61",
+      "reason": "Delivery 3 (t3, the core's door and channel, over the entry above): browser-door.ts (the browser.* commands at the door, the pushes of a page's state, the switch, a copy and a download, the page stream's opening on its own CONNECT authority) and a server resource's optional startedBy and listening; an older Computer's door refuses the commands and its host the authority, an older window sends none and ignores the pushes and fields."
+    },
+    {
+      "fingerprint": "18590d2cc3985770024b6f82a35b60fb",
+      "reason": "Delivery 3 (t3, the core's door and channel, over the entry above): browser-door.ts (the browser.* commands at the door with who asked, the pushes of a page's state, the switch, a copy and a download, the page stream's opening on its own CONNECT authority and the window door's path), the core's browser.page upgrade route, and a server resource's optional startedBy and listening; an older Computer's door refuses the commands and its host the authority, an older window sends none and ignores the pushes and fields."
+    },
+    {
+      "fingerprint": "807a76dc173449d6e1bc4b5412bb1765",
+      "reason": "Delivery 3 (t3, the helper as a source, over the entries above, the core's t3 entries merged): a page's and a tab's optional `quiet` (opened from a window elsewhere: this Computer's panel does not come forward), the helper's `connect.browser` word after the switch is written, the stream's `chooser` notice; optional and additive, an older side has none of it."
+    },
+    {
+      "fingerprint": "eab07a64657b479bfb204eab9a567f69",
+      "reason": "Delivery 3 (t3, the reading of 24 Nov, LB-2, over the entries above): a key's commands keep only BROWSER_KEY_COMMANDS (moves, deletes, select all, new line, tab, back tab, cancel, undo, redo), the rest taken off the key; a window that sends only those is read as before, an older Computer serves no browser at all."
+    },
+    {
+      "fingerprint": "91e7cb4aeece2bdd453e7ec1556fa76a",
+      "reason": "Delivery 3 (t3, the reading of 24 Nov, over the entries above): a stream's end may say `overrun` (more of a viewer's messages waiting than the helper's bound); a window that does not know it reads an end like any other, an older Computer serves no stream."
+    },
+    {
+      "fingerprint": "dd8c8006e8e1beca19a0c5d911ec5307",
+      "reason": "Delivery 3 (t3, over the entries above): BROWSER_KEY_COMMANDS gains insertNewlineIgnoringFieldEditor and transpose (the native shell's keys::chord); a window sending them to an older helper has them taken off the key, as before."
+    },
+    {
+      "fingerprint": "5f3314c38ee1c51d7c0f3353ad148258",
+      "reason": "Delivery 3 (t3, the IME road, over the entries above): a stream's `field` and `caret` messages, the viewer's `caret` ask, compose and commit's optional replace/field/was, the refusal `field`, the chooser's optional `multiple`; additive: an older helper never sends them and ignores the ask, an older window ignores them."
+    },
+    {
+      "fingerprint": "ff968b891d080e53bc2b5724b84deb80",
+      "reason": "Delivery 3 integrated (the four branches' entries above, together, with the reading of 24 Nov): the states a window elsewhere reads and is pushed name a holder elsewhere in full only to that holder and as the bare {kind: remote} to every other window (browserSeenHolderSchema); the download and copy notices go only to the holding window; additive for an older window (it never compared a holder it was not), and an older Computer serves none of it and says so."
+    },
+    {
+      "fingerprint": "57f7c38328af0b089d3888ac0dbf18ca",
+      "reason": "Delivery 3 (t3, over the entries above): a stream's `copyTrail` message (counts of the page's copies: installed, heard, read, matched, offered; never a text); additive: an older helper never sends it, an older window ignores it."
+    },
+    {
+      "fingerprint": "243ca65812f72b78292615d3b3870112",
+      "reason": "Delivery 3 integrated, with the copy's trail (the four branches' entries above, together): a holder's stream may carry copyTrail, five counts and no text; additive: an older window ignores a message it does not know, an older Computer never sends it."
+    },
+    {
+      "fingerprint": "b8006142ee4c3963d869ec0b96e18040",
+      "reason": "Performance session (protocollo, 26 Nov): OrchestraReport's optional freshSession (a started chat went on in a fresh native session, its resume too large to read; whether it reads History); additive: the catalog copies only its named report fields, an older window ignores the field, an older Computer never writes it."
+    },
+    {
+      "fingerprint": "391a085c265ad58c34b0d4704157444b",
+      "reason": "The performance session (superfici, 26 Nov): shell.ts gains `surface.sight` (the shell to its own helper), the page context's optional `sight` and the surface policy read from surface-policy.json; none of it crosses between Macs (a shell and its helpers come from the same bundle, `surface.rest` is still read), so two Macs of wire 4 understand each other as before."
+    },
+    {
+      "fingerprint": "6557714e6210086b822e2d26089ff293",
+      "reason": "The performance session (superfici, after Sol's review, 26 Nov): the surface policy's schema gains `browserDiscard` (on/off, read by this Mac's helper); a local policy, nothing of it crosses between Macs."
+    },
+    {
+      "fingerprint": "d22471a103c42eb6ba7389e65769cd0e",
+      "reason": "The performance session (superfici, 26 Nov): the surface policy's schema gains `closeAnswer` (the helper's bound on a close's answer, read by this Mac's helper); a local policy, nothing of it crosses between Macs."
+    },
+    {
+      "fingerprint": "a33099c981b0311a419adbcb46a58157",
+      "reason": "The performance session integrated (26 Nov), the five entries above together: OrchestraReport's optional freshSession (additive: an older window ignores a report field it does not know) and the surface policy with `surface.sight`, `browserDiscard` and `closeAnswer` (the shell to its own helper and a local policy file: nothing of them crosses between Macs)."
+    },
+    {
+      "fingerprint": "99b5a7148f8ecf0d90081e6d0548c4ca",
+      "reason": "The performance session (silenzio, 27 Nov, over the entry above): a chat record's and a catalog row's optional `silent: true` (its open turn said nothing for 30 s: what draws it at work rests, live state never stored) and the optional fact that sets it; additive: an older window or broker ignores or strips the key and animates as before, an older Computer never sends it and its rows parse as before."
+    },
+    {
+      "fingerprint": "b70c8a75880178bd5276c749cac8a590",
+      "reason": "The performance session (silenzio, after Sol's reading, 27 Nov, over the entry above): the catalog's bounds no longer count the live `silent` (catalogRowBound, CATALOG_SILENT_BYTES, withoutLive: at most 14 bytes a row on the wire, never saved) and the pages' client keeps a record in place when its time is unchanged, pushed or merged into a bootstrap; nothing sent changes shape: an older reader strips the flag and counts as before, an older Computer never sends it."
+    },
+    {
+      "fingerprint": "d5a698f01f155c7623550c27332e6f25",
+      "reason": "The sidebar's live times (28 Nov, over the entry above): a chat record's optional `turnStartedAt` (its last turn's start, derived when published, never stored), an approval's optional `createdAt`, a catalog row's optional `turnStartedAt` and `asked` with the facts that set them, `askedChats`; `asked` is live state and counts in no catalog bound, as `silent` (catalogRowBound, catalogAskedBytes); additive: an older window or broker ignores or strips the keys and counts from `updatedAt` as before, an older Computer never sends them and its rows parse as before."
+    },
+    {
+      "fingerprint": "e7dc22c60b0b9d513e0785275a1024d2",
+      "reason": "The Subagenti page of another Computer (28 Nov, over the entry above): the pages' client says when a chat's summaries have been read (`executionsListed`) and keeps them while the same chat is followed again; state of the page alone: every request it sends (`executions.list`, `events.scopes`, the watch) is the one it sent before, with the same bodies, so either side may be older."
+    },
+    {
+      "fingerprint": "28a1bfd40080c706e9b9381591d88560",
+      "reason": "Delivery 4 (t4, the road between two cores, over the entry above): peer.ts, new and additive (a call's envelope and answer, the refusals with a verb's own reason and detail, pushes to one peer, reach, ChatAddress, the offer and peer.catalog, the host's name stamp, the jobs switch's notice connect.jobs and its push peer.catalog.changed), and the core's fenced routes peer.call and peer.pushes in the registry, which a window's door never forwards; nothing a window sends or reads changes, and an older Computer has no fenced route: the asking side says old."
+    },
+    {
+      "fingerprint": "f1c8f20c3d64bfa18b063938cc848c65",
+      "reason": "Delivery 4 (t4, the road between two cores, over the entry above): peer.ts, new and additive: the envelope of a call between two cores and its answer, the refusals, the pushes to one peer, the reach, ChatAddress and peer.catalog; nothing a window sends or reads changes, and an older Computer has no fenced route: the asking side says old."
+    },
+    {
+      "fingerprint": "f6d63adea1c46daad91d3d77e8ed83f4",
+      "reason": "Delivery 4, work entrusted to another Computer (28 Nov, over the entry above; delegation.ts): the optional `Conversation.delegations`, `delegationsRevision` and `jobOrigin`, a catalog row's optional `jobOrigin` (an origin that does not read is dropped, never the row), two new commands `delegation.list` and `delegation.stop`, the push `delegation.changed`, and the peer.job.* bodies of the fenced road; additive: an older window or broker strips the keys and never sends the commands, an older Computer never sends them and its rows parse as before; a page asking an older Computer for `delegation.list` gets its unknown-method refusal and says the Computer has no such function."
+    },
+    {
+      "fingerprint": "21c57adc0b8f35f2ca1d8c83804ccf11",
+      "reason": "The two delivery 4 entries above joined on t4/affida (the road's peer.ts beside delegation.ts): nothing of either changes; the conductor joins the lists at integration."
+    },
+    {
+      "fingerprint": "38bf6ea615c745171e3fd1ec7b8f0cc3",
+      "reason": "Delivery 4 jobs, second contract commit (28 Nov, over the entry above; delegation.ts): what a Computer offers is the road's peer.catalog shape, a report bounded in bytes and the state paged by bytes, the state's `sends`, a row's `reachSince` and `delivered` false while open, the keep predicate, the refusals' list; all additive and optional to an older side, which never sends or reads them."
+    },
+    {
+      "fingerprint": "1a3fed36f7c4f69e17cae27ac0db3bd9",
+      "reason": "Delivery 4 jobs, the owning side's record (28 Nov, over the entry above; delegation.ts JobRecord, JobReportMeta): an optional `Conversation.job` on a job's chat (its reports without text, sends, waiting words); additive: an older side never writes nor reads it."
+    },
+    {
+      "fingerprint": "2b5fe9b4534f428703e4a337ec1471de",
+      "reason": "Delivery 4 jobs on the road's second contract (a4dab29d) joined on t4/affida, and `refused` among what a delegation's row can say (a generic refusal of that Computer, its words say why); additive."
+    },
+    {
+      "fingerprint": "be471520fdc39e6f518530497b7118a5",
+      "reason": "Delivery 4 jobs: a report's optional `quiet` (a turn the person drove in the job's chat there, delivered without waking the asker); additive: an older side never sends it."
+    },
+    {
+      "fingerprint": "04385221babaa40dd671fa0f0cb0ff09",
+      "reason": "The road's route, link and one entry (c28ca0ac) joined with the jobs on t4/affida: nothing of either changes; the conductor joins the lists at integration."
+    },
+    {
+      "fingerprint": "754c24ddf65d4515547aaf54df245c45",
+      "reason": "Delivery 4 (t4/bot, contracts): bot-door.ts (the door's bot.create with createId and bot.update with expectedRevision, each exact, a Bot's refusal in the subject refusals' shape), a Conversation's optional botRevision and botCreate, a catalog row's Bot optional shape and color and a catalog frame's optional bots total, chat-references.ts (a reference's optional computer, a command's chats a bare id or a structured chat of another Computer, the history command's chat taking the token <pin>/chat/<id>), peer-history.ts (one verb of the core-to-core road, never on the window's wire); additive: an older window never sends createId, expectedRevision, a structured chat or a token, and ignores the new fields; an older Computer's door refuses bot.create and bot.update as before, its core ignores the two optional fields, and its rows and frames parse as before (no face: the default one)."
+    },
+    {
+      "fingerprint": "941f60f0bac25ce9f22c2ada6e1a4d76",
+      "reason": "Delivery 4 (t4/bot, contracts, after the reader, over the entry above): a reference's Computer strict ({pin, name}); a reference to a chat of another Computer takes any CHAT_ID (up to 128) and its token <pin>/chat/<id> fits the history command; a replay compares references by Computer and id (attachedChatKeys, chatReferenceKey); peer.history.read's chat up to 128; additive: an older side never sends a structured chat, and the local bare id keeps its bound."
+    },
+    {
+      "fingerprint": "4aa9b888e81ade2eda186db98ebef60b",
+      "reason": "Delivery 4 (t4, the road between two cores, over the entry above): peer.ts, new and additive: the envelope of a call between two cores and its answer, the refusals, the pushes to one peer, the reach, ChatAddress and peer.catalog; nothing a window sends or reads changes, and an older Computer has no fenced route: the asking side says old."
+    },
+    {
+      "fingerprint": "ffa0ecf1698810ffd2d70c1dbf94a290",
+      "reason": "Delivery 4 (t4/bot with the road's 1bbe91f2 merged, the two entries above together): bot-door.ts, chat-references.ts, peer-history.ts and peer.ts; additive as each says."
+    },
+    {
+      "fingerprint": "65c5e932d561cc3ca508ea1bc05e345f",
+      "reason": "Delivery 4 (t4/bot with the road's a4dab29d merged, the entries above together): bot-door.ts, chat-references.ts, peer-history.ts (its refusals as `refused` with the reasons history-off and not-offered) and peer.ts with a refusal's reason and detail and the broker welcome's selfPin; additive as each says."
+    },
+    {
+      "fingerprint": "5c81d445a3898684992cae792c6873ac",
+      "reason": "Delivery 4 (t4/bot with the road at c28ca0ac merged, the entries above together): bot-door.ts, chat-references.ts, peer-history.ts and the road's peer.ts at c28ca0ac; additive as each says."
+    },
+    {
+      "fingerprint": "de462c733bdef1d9d6d35623a01773b5",
+      "reason": "Delivery 4 being integrated (the road between two cores, work entrusted to another Computer, Bots and references joined): every addition is optional and an older Computer says so; ONE entry for the joined sources, replaced at each integration until the delivery is published."
+    },
+    {
+      "fingerprint": "20f9c7f8ac53dd155cd6d1648855789d",
+      "reason": "Delivery 4 jobs, the reader's built-code reading (29 Nov): a delegation's and its row's optional `droppedSends` (sends a confirmed stop dropped before they were confirmed); additive: an older side never sends or reads it."
+    },
+    {
+      "fingerprint": "67fcb43742796463b441742d904d8d55",
+      "reason": "Delivery 4 (t4, the road between two cores, over the entry above): peer.ts, new and additive (a call's envelope and answer, the refusals with a verb's own reason and detail, pushes to one peer, reach, ChatAddress, the offer and peer.catalog, the host's name stamp, the jobs switch's notice connect.jobs and its push peer.catalog.changed, the asking side's not-paired-there), and the core's fenced routes peer.call and peer.pushes in the registry, which a window's door never forwards; nothing a window sends or reads changes, and an older Computer has no fenced route: the asking side says old."
+    },
+    {
+      "fingerprint": "b6fd24753324576f8ab4a5dd7867e6a8",
+      "reason": "Delivery 4 (t4/bot with the road at 3ff03e13 merged, over the entries above): peer.ts's notPairedThereWords (the one sentence for the asking side's not-paired-there) and peer-history.ts saying it for an attached chat; words only, nothing that crosses changes shape."
+    },
+    {
+      "fingerprint": "9a59f0c54f5f5ed13212de14c613353a",
+      "reason": "Delivery 4 road, the bench's catalogue (29 Nov): peer.catalog's saved default has ONE representation each, a model it names none of ABSENT (that provider's own default there) and an effort it names none of null, never an empty string; the jobs' agent view (delegation.ts computerForJobs) follows it; two Macs of protocol 4 of this delivery still understand each other (it is unpublished and both sides are of it)"
+    },
+    {
+      "fingerprint": "08897d1d7a3250844294f6e9bdeb247b",
+      "reason": "Delivery 4: the road's catalogue fix (9a59f0c5) and t4/bot's one sentence of not-paired-there (b6fd2475, 6e79a871) joined on t4/strada: nothing of either changes; two Macs of this delivery's protocol 4 still understand each other"
+    },
+    {
+      "fingerprint": "12f5e6cb651eb069b5cfa1d821fb2ba6",
+      "reason": "Delivery 4 jobs: `not-paired-there` among what a delegation's row can say (a start refused so), and a row's optional `reachWhy` (an already started delegation followed as not reachable because that Computer no longer knows this Mac); additive: an older side never sends or reads them."
+    },
+    {
+      "fingerprint": "20a86d766fe0491e932542579d45672e",
+      "reason": "Delivery 4 jobs: the asking side reads another Computer's catalogue tolerantly (knownFields: additions not read, never a failure) and says an unreadable one as a state of its own (ComputerForJobs.unreadable); a default selection without a model read as that provider's default; nothing that crosses changes shape."
+    },
+    {
+      "fingerprint": "2a13951a5749bd81ef5c5adb79d19361",
+      "reason": "The Bots' one sentence for not-paired-there (6e79a871, notPairedThereWords in peer.ts) joined with the jobs on t4/affida: nothing of either changes; the conductor joins the lists at integration."
+    },
+    {
+      "fingerprint": "7f353708ff16fd939b444e30c4c3c89d",
+      "reason": "The road's catalogue fix (6e6205a5: a default naming no model has its key absent, an effort null, a verb's declared answer checked before it leaves) joined with the jobs on t4/affida: the jobs' verbs declare their answers; nothing that crosses changes shape."
+    },
+    {
+      "fingerprint": "f7edf81f0a0b1a8656391273afe21a94",
+      "reason": "Delivery 4 jobs, the security reading (F4): contracts shapeForeign, the one shaper of the other side's strings in a framing line or a title, applied by each side to what it composes; nothing that crosses changes shape (each side shapes what it shows)."
+    },
+    {
+      "fingerprint": "a4e7f448a6d41b69b2c004216c3fd0a3",
+      "reason": "Delivery 4 jobs: a report's optional `resumed` (its turn was taken up after a restart of the owning Computer; the asking side says so in its own line); additive: an older side never sends or reads it."
+    },
+    {
+      "fingerprint": "a56ec6ff2c56b3528e4efe47c52d290b",
+      "reason": "Delivery 4 jobs, point 1: the asking side's own view `ComputerForJobs` gains `defaultNotForJobs` (a saved default on a provider the other Computer does not offer for jobs); nothing that crosses changes shape, the catalogue's schema is the same."
+    },
+    {
+      "fingerprint": "3b8715b2a661eccbe278c49d888e0a5a",
+      "reason": "Delivery 4 jobs, point 2: a job chat's record gains an optional `place` (its folder's identity at birth, checked before each turn); additive and kept on the owning core, a window or an older side never needs it."
+    },
+    {
+      "fingerprint": "e8f0dec7c4fa89e82ff7caccbf80b469",
+      "reason": "Delivery 4 jobs: `jobAskerTitle`, the title the owning core gives a job's asker's words in their own record (for agents that read the chat); a user message's title already crossed, nothing changes shape."
+    },
+    {
+      "fingerprint": "6fe2833b5ea192014dd402072ba714d9",
+      "reason": "Delivery 4 jobs, point 5: the asking side's one mapping `computerForJobs` shapes every string of the other side and keeps a folder only when it is a plain path (`foreignPath`); what crosses is the same catalogue."
+    },
+    {
+      "fingerprint": "cdc6ff19172cd5ab3216507f6ad5e4a3",
+      "reason": "Delivery 4 jobs, the second reading's lesser items: shapeForeign folds look-alikes (NFKC, every script's brackets and quotes, invisible letters removed); each side shapes what it shows, nothing that crosses changes shape."
+    },
+    {
+      "fingerprint": "de0a650ccdd4859075beb03ae10a7b3b",
+      "reason": "Delivery 4, the owner's directions D1 (t4/bot, over the entries above): bot-door.ts admits a Bot's label and response view from a window (bot.create's profile and bot.update's patch, optional, the same bounds as at home) and leaves them out of BOT_HOME_ONLY; additive: an older window never sends them, an older owner refuses them home-only and the page says to update it (botHomeOnlyLine)."
+    },
+    {
+      "fingerprint": "520624156bdcddefa1531086352cd79f",
+      "reason": "Delivery 4, the owner's directions D2 (t4/bot, over the entry above): bot-door.ts admits a Bot's photo from a window (an attachment id of the owning Computer's store, or \"\"), a refusal `photo` (BOT_PHOTO_WORDS: a 256 x 256 PNG of at most 1 MiB in that store, checked by its bytes there); additive: an older window never sends it, an older owner refuses it home-only and the page says to update it."
+    },
+    {
+      "fingerprint": "8e5b2c307d8e03fa7594765f4543db1c",
+      "reason": "Delivery 4, the owner's directions D3 (t4/bot, over the entry above): bot-door.ts, bot.update's optional readsChats (off freely; on only with the command's optional consent {computerPin, scope}, refused at the door without it), BOT_READS_CHATS_SCOPES, botReadsChatsConsentWords, BOT_READS_CHATS_REFUSED and SELF_HEADER (the owning host's own pin, checked by its core); additive: an older window never sends them, an older owner refuses readsChats home-only and the page says to update it."
+    },
+    {
+      "fingerprint": "cd3ee209968e801baacc86ef30449ed8",
+      "reason": "Delivery 4 (D3, the owning side, over the entry above): SELF_HEADER moves beside PEER_HEADER in browser-door.ts (x-cadrega-self, stamped by a Computer's host with its own pin on what it forwards to its core, never a client's); nothing a window sends changes, an older host stamps none and its core refuses «Legge le chat» on from afar as before."
+    },
+    {
+      "fingerprint": "5017cae7ce0578905e042ab42da83f5d",
+      "reason": "Delivery 4 (the third security reading, M3, over the entry above): peer-history.ts shapes the other Computer's name and chat title in its words and gains peerHistoryRefusedWords (Cadrega's sentence, the owner's own words shaped in a clause of their own); words only, nothing that crosses changes shape."
+    },
+    {
+      "fingerprint": "818e9cdddc5c8ee4fd7b61459359d7be",
+      "reason": "Delivery 4 jobs, the owner's change of course (point 5): `peer.job.start` and the delegation's start record carry an optional `permissionMode` (the asking chat's level); an older owner ignores it, an older asker sends none and its job starts in «ask»."
+    },
+    {
+      "fingerprint": "5c98b69cd8561fb3a793190cda35e600",
+      "reason": "Delivery 4 jobs, the owner's change of course (point 7): the core command `jobs.offer` for this Mac's own Settings page (mode off/auto from jobsFromOthers, each chat provider: runs or why not); a window's command, nothing that crosses between cores changes."
+    },
+    {
+      "fingerprint": "a90aa6aa141795f4337c1deb9db7db19",
+      "reason": "Dispositivo (Fase A): devices.ts, new and local to this Mac: the device.* commands (refused from another Mac, remote-commands.ts NOT_YET_FROM_AFAR, and by the helper's table), an optional device push an older window ignores, and the device.proxy route kept to this Mac (remote: false, never forwarded); an older Computer serves none of it and an older window asks none of it."
+    },
+    {
+      "fingerprint": "05c15d2cecf1d055b322a92eaf78db3d",
+      "reason": "Dispositivo's tab (29 Nov, over the entry above): the `device` tab kind, saved in workspace.json as a new tab with a `device` key an older build drops (it shows a new tab) and `tool` read as any word; the pages' client keeps the `device` push in a cell and resolves the stream's paths on its own origin. Dispositivo stays on this Mac (device.* refused from afar); an older Computer's core refuses a `device` tool op, an older window never sends one."
+    },
+    {
+      "fingerprint": "79dd6533f2a22be2b247d306aa659fc5",
+      "reason": "Delivery 4 (the road, jobs, Bots and references, published as de462c73) and Dispositivo (a90aa6aa, 05c15d2c) joined on the line: nothing of either changes; Dispositivo stays on its own Mac, and two Macs of protocol 4 still understand each other."
+    },
+    {
+      "fingerprint": "1a28b50e6fa8e44859af4893f0328059",
+      "reason": "Routine (30 Nov, docs/routine.md): optional `routines` on a conversation's record and `routine` on an item, which an older window ignores (it shows the run's opening as a titled message), and a new `routine.action` command (the person's sospendi/riprendi/esegui/elimina/annulla, exactly its fields from afar) that an older Computer's core refuses as unknown; nothing that crosses between cores changes."
+    },
+    {
+      "fingerprint": "3a6c89a0b38fd2e08623cf9896db4314",
+      "reason": "Carte dei messaggi tra chat (30 Nov, docs/timeline.md): optional `kind`, `cut`, `rest`, `joined` and `call` on an item's botMessage (its required fields, `hop` included, as before) and the pure boundMessageText; an older window reads direction, peers and text as before and draws the old line, a joined send or a note as a notice; nothing it sends changes."
+    },
+    {
+      "fingerprint": "4b1bb00d18b3f620248ac7e3d89a2975",
+      "reason": "bot-remoto (30 Nov, rule 5): an optional `display` in a catalog row's bot (catalog.ts, its values named BOT_DISPLAYS in bots.ts): an older Computer sends none and its Bots' chats are drawn by their page, an older window's reader strips it as a field it does not list; nothing else crosses differently."
+    },
+    {
+      "fingerprint": "01afb41f74da2b97f3850a61e488eea1",
+      "reason": "bot-remoto (30 Nov, REVISION 3, replaced at Sol's third reading): the pages' client keeps `drawnOutcome`, the outcome of the latest timeline.page it read (its Page.state marker), moved by no event, for the Bot chat page's chat.presented; local bookkeeping of a read it already makes: nothing it sends or reads changes."
+    },
+    {
+      "fingerprint": "d765f8079a0ac91a677f5ac8a823164c",
+      "reason": "The two compatible changes of 30 Nov together (the cards' optional botMessage fields above, and bot-remoto's optional catalog `display` and client `drawnOutcome` above): their union, each already compatible on its own, adds nothing that crosses differently."
+    },
+    {
+      "fingerprint": "defd173c2461f35973502ba9eecfe933",
+      "reason": "This window's appearance told to another Computer's pages (contract T1): the glass, palette and font schemas moved from index.ts to look.ts, re-exported unchanged, so appearance.get/save and their pushes carry what they did; windowAppearanceSchema is read only by this Mac's shell, helper and pages (shell.ts) and never crosses."
+    },
+    {
+      "fingerprint": "6d867f2aba03eb29bb7f0674adc4b48e",
+      "reason": "A chat's title written by a model (docs/sidebar.md, «Il titolo»): an optional titleSource on the Conversation, optional appearance autoTitles and titleWriter (read as «Automatico» when unreadable), and new conversation.retitle and titles.engines commands (its generators with optional modelsByAccount), and the words of a chosen generator that is unavailable (TITLE_WRITER_NAMES, titleWriterUnavailable), read only on this Mac; an older window ignores the fields, an older Computer never sets them, and both commands are refused from another Mac (NOT_YET_FROM_AFAR) and by the helper's table, so they never cross."
+    },
+    {
+      "fingerprint": "26adc906b4355f61032927380c9294f5",
+      "reason": "The turn plan (1 Dec, docs/piano-di-turno.md, replaced after the second reading): an optional `plan` on a conversation's record (its open run's list as live state, its last run's as stored, derived by the core from the run's plan items, with optional `offset` and `total` when the record keeps part of a long list), the pure turn-plan.ts (the providers offered the tool, the exact match of the raw call, the steps' reader, the record's window, where a list stands) and a certified app «plan» in apps.ts; an older window ignores the key and draws no «Piano», an older Computer never sends it; no command, push or event changes shape."
+    },
+    {
+      "fingerprint": "440c9e29604b1c467317f6e59d1e6adb",
+      "reason": "«Per dopo» (1 Dec, docs/sidebar.md «Per dopo»): the sidebar document's optional `later` list and `view.later` flag, four sidebar ops (chat.later, chat.remind, chat.later.note, chat.later.take) and the refusals later_archived and later_full; none of the ops crosses (a window on another Mac sends only sidebarFlagApplySchema's one pin or archive, unchanged, and its helper refuses the rest), a window of an older build reading this Computer's document (sidebar.get, the sidebar push) keeps or ignores the two keys it does not know and shows the grouping kept under the flag, and no catalog row changes."
+    },
+    {
+      "fingerprint": "8ca96a670e3500c61d5986ef919301e6",
+      "reason": "«Per dopo» after its readings (1 Dec): one more refusal code, later_unsaveable, said by the core beside wrong_chat; the refusals' Italian words exported as one map (SIDEBAR_REFUSAL_WORDS) that the core and the pages read; canSaveLater and isHiddenStarted moved into contracts; the `later` list read leniently and a document without it read as empty (sidebarStateOf). No command, push or op that crosses changes shape: a window on another Mac still sends only its one pin or archive."
+    },
+    {
+      "fingerprint": "23bb3089cb8c2553048b3cf5751ddd2b",
+      "reason": "The three changes above together, merged on one tree (1 Dec): model-written titles, the turn plan and «Per dopo» each add only optional fields, new commands and new refusal codes of their own, none touches what another added; each is compatible for the reason its own entry gives, so their union is."
+    },
+    {
+      "fingerprint": "029092454ba95df4913ef41e34440404",
+      "reason": "The turn plan's place (2 Dec, over the entry above): Appearance gains planPlacement (\"chat\" | \"panel\", default \"chat\"), this Mac's own setting saved by its own pages and shell; a page of another Computer is told only the look (contract T1), never the appearance whole, and an older side reads a document without it as \"chat\". No command, push or op that crosses changes shape."
+    },
+    {
+      "fingerprint": "b8bfb37fb63ba58739f511befe05e741",
+      "reason": "The tab engine (3 Dec, over the entry above): a workspace tab's optional virgin mark, a layout's optional lastReal, tabs.hide's optional keep, all additive. An older core strips keep and never marks a tab virgin, so it discards nothing and falls back to the last tab as before; an older window keeps the unknown keys of the document it reads (zod strips them, the Rust client carries them in extra) and sends no keep. No command or push changes shape."
+    },
+    {
+      "fingerprint": "3b45324f71979d76006266022cb328b0",
+      "reason": "The gallery's Media tab (5 Dec, over the entry above): only the words of surface-policy.json's closableTabKinds.why, which now name what the gallery keeps by tab; the policy is read by this Mac's shell and helper (shell.ts), never crosses between Macs, and no kind or number changes."
+    },
+    {
+      "fingerprint": "78bbfcfbcbca4625503c10209834d480",
+      "reason": "Orchestra delivery, Antigravity handoff and durable objectives (Waves 1–4, over the entry above): additive optional Conversation fields (orchestraHeld, canInterruptAndSend, work), optional OrchestraReport.id and OrchestraSettings.deliver (default \"auto\"), optional TurnPlan.ended \"waiting\", optional queue.send mode \"interrupt_and_send\" and expectedRunId, two new commands (orchestra.deliver, orchestra.resume), and set_goals on the local cadrega_turn app; an older window ignores unknown optional fields and never sends the new commands/modes, and an older core defaults deliver to auto and refuses unknown commands cleanly."
+    },
+    {
+      "fingerprint": "0877fc4fdd5c0034f0096478d9eb1231",
+      "reason": "Notification settings, limit delivery, dismissals and receipt claims are additive local commands. Older windows do not request them and ignore the settings invalidation push and optional orchestraWork snapshot. Goal-tool name recognition in the preceding baseline changed no wire shape."
+    },
+    {
+      "fingerprint": "075f5871b1d465740ca75aa9c170fa53",
+      "reason": "Notification leases and settlement are local to the same installation. Connect refuses claim, settle and limits for remote helpers, so no command exchanged between protocol 4 Computers changes."
+    },
+    {
+      "fingerprint": "b57cf7fdcfeb0276a5da7264c6731813",
+      "reason": "The Connect helper refuses apps.list, whose AppEntry now requires opensAs, and the new Store asset route. The admitted apps.activity still returns the same sections. Store metadata, app push progress and Wallet tool needsInput are optional, and the app_ MCP prefix changes tool names within existing string fields."
+    },
+    {
+      "fingerprint": "e53ee27a5c3783a147e8a7e3104de3a1",
+      "reason": "OpenCode as a provider (Wave 9): one more value in the provider, bot and app provider enums, its optional permission preference, context method, checkpoint kind, usage source and environment, and goal-tool name recognition. Additive: an older Computer refuses a selection naming opencode at its door as an unknown provider, an older window reads an opencode chat's provider as unknown (the native shell's serde(other)), and nothing either side already sends changes."
+    },
+    {
+      "fingerprint": "e835b4ba4f9cc8f21799bc31982e6e72",
+      "reason": "Artefatti v3 (core): artifact-references.ts (new), an optional `artifacts` on run.start, queue.add, queue.edit, a stash entry, a queued message and a user item, optional `project` and `conversationId` on canvas.create and on a canvas artifact, a canvas summary's createdAt, project, conversationId and cover, an `artifacts` workspace tab kind (saved as a launcher with `artifacts: true`); additive: an older window sends none of them and ignores the new fields, a window of another Computer never sends `artifacts` (this Mac's door and the core both refuse a non-empty list), and an older Computer's core drops the unknown fields as before."
+    },
+    {
+      "fingerprint": "9f873a08409ea2eaf1b7ebc4e992f01b",
+      "reason": "Artefatti v3, second round (core, with its review's fixes): artifact-pins.ts (ArtifactPin, ArtifactsPush, MAX_ARTIFACT_PINS), ArtifactThumb (with image) and WIDGET_STILL_MAX_WIDTH in artifact-references.ts, a widget reference's width at most 4096, a canvas artifact's optional savedPinned, the artifacts.pins, artifacts.pin and artifacts.thumb (optional appearance) commands, an artifacts push, the canvas.export and spazio.export routes (remote: false, the page's by token alone) and the client's canvasExportURL and pageExportURL; additive: an older window sends none of them and ignores the push and the fields, a window of another Computer is refused all of them (the core's NOT_YET_FROM_AFAR, the helper's table, the routes' remote flag, the push local only), and an older Computer's door refuses the commands as unknown."
+    },
+    {
+      "fingerprint": "01ffe70c9b1fd26678e6b3eca4132248",
+      "reason": "Orchestra «Senza limiti» (3.5.0): one more value in the settings' size enum (unlimited) and 0 for no limit in parallel, depth, total and wakes (their lower bound 1 becomes 0), the same 0 in OrchestraTreeState's limits, and helpers; no new command, push or field. Additive: a window sends them only to its own core (the door refuses orchestra.settings.patch, save and get from afar), an older window shown a tree whose limit is 0 writes nothing for it (treeUse guards limit <= 0), and an older window that reads a newer Computer's settings while it is on «Senza limiti» cannot parse them and keeps its defaults for that Computer until it is updated, writing nothing."
+    },
+    {
+      "fingerprint": "c6a2ea24f3cbb78624c404114def50b5",
+      "reason": "Contracts leaf-module split (3.5.0 perf): pure constants, types and plain helpers extracted into schema-free leaf modules (file-limits.ts, machine.ts, semantic-engines.ts, chat-record.ts) and re-exported verbatim from index.ts and existing modules so workers drop Zod; zero runtime export, schema, command, route or wire-payload changes."
+    },
+    {
+      "fingerprint": "593649ed7966f51a6063dc48d91eb039",
+      "reason": "Wire 4 optional fields for managed chats: conversation.create and its launch subject may request a worktree, Conversation may carry the source projectCwd (already optional on catalog rows), and GitBranches may include dirtyFiles. Older readers ignore unknown fields and ordinary launch subjects are unchanged."
+    },
+    {
+      "fingerprint": "e92414c38fcc0c71d9bc5a5ab82bc2bd",
+      "reason": "Voice calls 3.5 add optional profile, conversation, item and settings fields, opt-in commands and independent pushes. The voice tab saves as a launcher. Older windows ignore extra fields, and older peers refuse the new voice verb without changing existing voice commands."
+    },
+    {
+      "fingerprint": "a0f647ced7aeab1d6f1b3efd593104d7",
+      "reason": "Optional call titles, delegated item voiceCallId and voice.realtime autoEndAfterReply preserve wire 4. Older renderers ignore the fields and the core times out the goodbye. Strict older peer card receivers get a retry without the title on field rejection."
+    },
+    {
+      "fingerprint": "2ac380ab37913994c9b10cdaa52eadbe",
+      "reason": "History & Orchestra v2 and the voice persona, all additive: an optional ItemDetail.bridge (BridgeReceipt) on notices, optional Orchestra inputs and score/task fields, optional plan fields on job records and delegations, the peer.job.plan.* verbs (plan-job.ts) used only when a peer's catalog.verbs lists them, and the optional VoiceCallNote type. Older windows ignore the fields, older peers neither receive the new verbs nor have their job formats changed."
+    },
+    {
+      "fingerprint": "d6a1ecebdb6b038c3c8894715ad85e6a",
+      "reason": "Mobile v1 adds negotiated RPCs for the iOS bridge and local Mac controls. Desktop helpers refuse these commands, mobile.notice never enters generic broadcasts, and existing wire 4 commands and events keep their formats."
+    },
+    {
+      "fingerprint": "f63de1ec303874f0c630c6c600c44d21",
+      "reason": "Wire 4 appearance and window look gain an optional language preference. Older readers ignore it, newer readers treat absent or unknown values as system, and embedded pages use their host window's choice."
+    },
+    {
+      "fingerprint": "9d823d500f537197ad9aa81580febd18",
+      "reason": "The app.update status and dismissal commands and push are local only. Paired Computers receive no new messages and existing wire 4 payloads are unchanged."
+    },
+    {
+      "fingerprint": "0f3b2271f7fb320d303dd8383c14f1c4",
+      "reason": "Only first-run preferences change. The new defaults use existing theme, style, quality and boolean fields and all explicit wire 4 values remain valid."
+    },
+    {
+      "fingerprint": "6c84adfea7d9592fc62ceb38c3da8968",
+      "reason": "Only the first-run default for transcriptView changes (reasoning instead of compact). All existing wire 4 transcriptView values remain valid."
+    }
+  ]
+}

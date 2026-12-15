@@ -1,0 +1,817 @@
+/* The tool panel beside the chat, from Codex (docs/workspace.md):
+   its edge is a spring (workspaceMotion.ts) that writes --workspace-basis every frame,
+   so there is no CSS transition here. While it opens or closes the content stays laid
+   out at its final width against the window's edge and the moving edge reveals it,
+   the tab strip riding that edge; on the way to the full view the panel reflows and
+   the chat slides out to its side, clipped. */
+.workspace-panel {
+  flex: 0 0 0px !important;
+  min-width: 0 !important;
+  width: 0;
+  opacity: 0;
+  border-left: 0 solid var(--s-divider-color, #202020);
+}
+.workspace-panel.is-open {
+  flex-basis: var(--workspace-width) !important;
+  flex-shrink: 1 !important;
+  opacity: 1;
+  border-left-width: 1px;
+}
+.workspace-panel.is-open.is-maximized {
+  flex: 1 1 auto !important;
+}
+/* Clipped rather than hidden (design.css): a hidden box is still a scroll
+   container, and the full view's floating chat lays a footing 100vw wide on
+   each side inside it, so a reload or a focus could leave the whole panel
+   scrolled a few pixels sideways, the Revisione tab under the sidebar's edge. */
+#tools-panel.workspace-panel {
+  overflow: clip;
+}
+#workspace {
+  position: relative;
+}
+/* The chat and the tabs change sides. */
+#workspace.is-swapped {
+  flex-direction: row-reverse;
+}
+#workspace.is-swapped > .workspace-panel {
+  border-left-width: 0;
+  border-right: 0 solid #202020;
+}
+#workspace.is-swapped > .workspace-panel.is-open {
+  border-right-width: 1px;
+}
+/* In motion. */
+#workspace[data-moving] > .workspace-panel {
+  flex: 0 0 var(--workspace-basis, 0px) !important;
+  width: auto;
+  opacity: 1;
+  border-left-width: 1px;
+}
+#workspace.is-swapped[data-moving] > .workspace-panel {
+  border-left-width: 0;
+  border-right-width: 1px;
+}
+#workspace[data-moving="open"] .workspace-panel-frame,
+#workspace[data-moving="close"] .workspace-panel-frame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--workspace-target);
+}
+#workspace.is-swapped[data-moving="open"] .workspace-panel-frame,
+#workspace.is-swapped[data-moving="close"] .workspace-panel-frame {
+  right: auto;
+  left: 0;
+}
+/* The strip rides the edge and is laid out at the visible width, as Codex's is. */
+#workspace[data-moving="open"] .tools-header,
+#workspace[data-moving="close"] .tools-header {
+  width: calc(100% - var(--workspace-hidden, 0px));
+  translate: var(--workspace-hidden, 0px) 0;
+}
+#workspace.is-swapped[data-moving="open"] .tools-header,
+#workspace.is-swapped[data-moving="close"] .tools-header {
+  translate: 0 0;
+}
+#workspace[data-moving="full"] > .agent-area.is-covered {
+  display: block;
+  min-width: 0;
+}
+#workspace[data-moving="full"] > .agent-area > .split-root {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--chat-width, 100%);
+}
+#workspace.is-swapped[data-moving="full"] > .agent-area > .split-root {
+  right: auto;
+  left: 0;
+}
+#workspace[data-moving] > .workspace-resizer {
+  display: none;
+}
+/* The chat as the first tab of the full view: under the strip, the whole window. */
+#workspace > .agent-area.is-chat-tab {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  min-width: 0;
+}
+#workspace > .agent-area.is-chat-tab .pane-header {
+  display: none;
+}
+.agent-area.is-covered {
+  display: none;
+}
+/* Keep controls inside the allocated panel, including after a window resize. */
+.workspace-panel-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+.workspace-resizer[hidden] {
+  display: none;
+}
+.canvas-host {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+/* On the divider, halfway down: the button that swaps the two panes. */
+.workspace-resizer .swap-panes {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: var(--s-button-border,1px solid #2c2c2c);
+  border-radius: var(--s-button-radius,9px);
+  background: var(--s-button-bg,#242424);
+  color: #9a9a9a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.workspace-resizer:hover .swap-panes,
+.swap-panes:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.swap-panes:hover {
+  background: #2f302f;
+  color: #fafbfa;
+}
+.swap-panes .icon {
+  width: 14px;
+  height: 14px;
+}
+/* The chat's controls at the end of its header (04.28.52 recording, section 9):
+   the summary, a 1 × 18 hairline, the tabs' box, each 32 × 32 and about 7 px
+   apart, the box 9.5 px from the window's edge. Glyphs 15 to 16 px, grey, on a
+   #303130 square while hovered or open. The chat's menu is its title's (runtime.css). */
+.chat-actions {
+  display: flex;
+  align-items: center;
+  margin-right: -2.5px;
+}
+.pane-header .chat-actions .icon-button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #989898;
+}
+.chat-actions .icon-button:hover,
+.chat-actions .icon-button.is-open,
+.chat-actions .icon-button[aria-pressed="true"]:hover {
+  background: #303130;
+  color: #a8a8a8;
+}
+.chat-actions .icon-button .icon {
+  width: 16px;
+  height: 16px;
+}
+.chat-actions .activity-toggle .icon {
+  width: 17px;
+  height: 17px;
+}
+/* The same switch in the strip of the full view, at the chat header's size. */
+.tools-controls .tools-env .icon {
+  width: 17px;
+  height: 17px;
+}
+/* The view's controls at the strip's right, as big as the summary's switch and
+   the sidebar's toggle (a glyph of about 15 × 13) and 4 px apart, the titlebar's
+   36 px pitch: the pane switch drawn at the toggle's 20 px, the corners of the
+   full view at 24 px with the 20 px glyphs' 1.33 px line. */
+.tools-controls {
+  gap: 4px;
+}
+.tools-controls .tools-sep {
+  margin: 0 4px;
+}
+.tools-header .tools-controls .icon-button .icon.panel-split-glyph {
+  width: 20px;
+  height: 20px;
+}
+.tools-header .tools-controls .icon-button .icon.corners-glyph,
+.chat-actions .chat-expand .icon.corners-glyph {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.45;
+}
+/* "+" right after the last tab (11 px, as before), until the tabs fill the strip;
+   then it stays at the strip's end on the strip's ground, a 24 px fade to its
+   left, and the tabs scroll under it (scrolled to the end, the last tab ends
+   where the fade begins). */
+.tabs {
+  scroll-padding-inline-end: 56px;
+}
+.tab-add-wrap {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  margin-left: 7px;
+}
+.tools-header .tab-add-wrap .tab-add {
+  margin-left: 0;
+}
+.tabs.is-overflowing > .tab-add-wrap {
+  margin-left: 24px;
+  background: var(--main, #141414);
+}
+.tabs.is-overflowing > .tab-add-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 24px;
+  background: linear-gradient(to right, transparent, var(--main, #141414));
+  pointer-events: none;
+}
+/* The tabs' "×": the glyph at about 8 px, as in the reference (21 px in the 2×
+   frames of Codex at 140 %), with a line that holds at that size. */
+.tools-header .tool-tab .tab-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.tool-tab .tab-close .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+/* A pinned tab's pin at the tab's end, where it stays (the "×" shows before
+   it): only a mark (the tab's menu pins and unpins), filled, a little larger
+   than the tab's icon so it reads at a glance, grey at rest and light with the
+   tab in front or under the pointer. */
+.tools-header .tool-tab .tab-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 22px;
+  margin-left: -4px;
+  color: #969796;
+  flex: none;
+}
+.tools-header .tool-tab.is-pinned .tab-close {
+  margin-left: 0;
+}
+.tool-tab:is(.active, :hover, :focus-within) .tab-pin {
+  color: #d9d9d9;
+}
+.tool-tab .tab-pin .icon {
+  width: 17px;
+  height: 17px;
+}
+/* A tab never gets narrower than a fixed least width, beside the chat or in the
+   full view: past it the strip scrolls under "+" (its fade) instead of crushing
+   the tabs to their icons, so three or more tabs in a narrow panel stay readable
+   and reachable. */
+.workspace-panel:not(.is-maximized) .tools-header .tool-tab {
+  min-width: 128px;
+}
+.workspace-panel.is-maximized .tools-header .tool-tab {
+  min-width: 120px;
+}
+/* A crowded strip: the tab in front keeps room for its "×"; one too narrow for
+   it shows only its icon, even under the pointer. */
+.tools-header .tool-tab {
+  container-type: inline-size;
+}
+/* Queries read the content box: 13 + 8 padding and the hairline border off the
+   tab; the "×" needs its icon, two 8 px gaps and its 22 px. */
+.tools-header .tool-tab.active {
+  min-width: 74px;
+}
+@container (max-width: 51px) {
+  .tool-tab .tab-close,
+  .tool-tab .tab-pin {
+    display: none !important;
+  }
+}
+/* No room for the icon, the "×" and the pin: the pin stays where it is, and a
+   narrow pinned tab closes from its menu. */
+@container (max-width: 80px) {
+  .tool-tab.is-pinned .tab-close {
+    display: none !important;
+  }
+}
+/* Narrower still, no sliver of the title beside the icon. */
+@container (max-width: 36px) {
+  .tool-tab .tab-title {
+    display: none;
+  }
+}
+.chat-actions-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 7px;
+  background: #333333;
+  flex: none;
+}
+.pane-header .chat-actions .chat-expand {
+  margin-right: 7px;
+}
+.chat-actions .chat-expand .icon {
+  width: 18px;
+  height: 18px;
+}
+.tabs-box-glyph {
+  position: relative;
+  display: flex;
+  width: 16px;
+  height: 16px;
+}
+.tabs-box-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.5px;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.tabs-box-count[data-digits="2"] {
+  font-size: 8.5px;
+  letter-spacing: -0.03em;
+}
+.tabs-box-count[data-digits="3"] {
+  font-size: 7px;
+  letter-spacing: -0.04em;
+}
+/* "Schede aperte": opaque, 297 wide, rows of 36.7 px with the page's icon at 18. */
+.cx-menu.is-tabs {
+  padding: 5px;
+  background: var(--s-menu-bg, var(--s-panel-bg, #1d1d1d));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.cx-menu.is-tabs .cx-heading {
+  height: 34px;
+  padding: 0 9.5px;
+}
+.cx-tab-row {
+  display: flex;
+  align-items: center;
+  gap: 7.5px;
+  height: 36.7px;
+  padding: 0 4px 0 9.5px;
+  border-radius: 10px;
+  cursor: default;
+  outline: none;
+}
+.cx-tab-row:hover,
+.cx-tab-row:focus-visible {
+  background: #292929;
+}
+.cx-tab-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.cx-tab-glyph > .icon {
+  width: 15px;
+  height: 15px;
+  color: #d0d0d0;
+}
+.cx-tab-glyph > img.icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+.cx-tab-full {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #b8b8b8;
+  flex: none;
+  cursor: default;
+}
+.cx-tab-row:hover .cx-tab-full,
+.cx-tab-row:focus-visible .cx-tab-full {
+  display: flex;
+}
+.cx-tab-full:hover {
+  background: #474847;
+  color: #fafbfa;
+}
+.cx-tab-full .icon {
+  width: 16px;
+  height: 16px;
+}
+/* A pinned tab in "Schede aperte": its pin after the name, where the strip has it. */
+.cx-tab-row .cx-tab-pinned {
+  width: 16px;
+  height: 16px;
+  margin-right: 7.5px;
+  color: #7c7c7c;
+  flex: none;
+}
+.cx-tab-row:is(:hover, :focus-visible) .cx-tab-pinned {
+  display: none;
+}
+/* The card under a hovered tab (TabPreview.tsx; 04.28.52 recording, section 9):
+   367 × 275, translucent over the page's still, the title at 11 px, the host in
+   grey, the page's picture from 74 px to 19.5 px above the bottom. The chat's
+   tab shows "Bozza" and what is being typed, in a bubble on the right. */
+.tab-preview {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: 367px;
+  height: 275px;
+  border-radius: var(--s-panel-radius,14px);
+  background: var(--s-panel-bg,rgba(40, 41, 40, 0.88));
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: var(--s-panel-shadow,0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    0 10px 30px rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+.tab-preview.is-visible {
+  opacity: 1;
+  transition: none;
+}
+.tab-preview-title,
+.tab-preview-host {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-preview-title {
+  top: 14.5px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #fafbfa;
+}
+.tab-preview-host {
+  top: 43.5px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #9d9e9d;
+}
+.tab-preview-thumb {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  top: 74px;
+  height: 181px;
+  border-radius: 4px;
+  background: var(--s-page-solid,#141414);
+  overflow: hidden;
+}
+.tab-preview-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.tab-preview-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #9d9e9d;
+  font-size: 15px;
+}
+.tab-preview-placeholder .icon {
+  width: 22px;
+  height: 22px;
+}
+.tab-preview-bubble {
+  position: absolute;
+  left: 42px;
+  right: 13px;
+  top: 78px;
+  max-height: 172px;
+  padding: 10.5px 14px;
+  border-radius: 12px;
+  background: #2f302f;
+  color: #fafbfa;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+/* A side chat without a still: the draft, where the composer would be. */
+.tab-preview-bubble.is-inset {
+  left: auto;
+  top: auto;
+  right: 10px;
+  bottom: 10px;
+  max-width: 78%;
+  max-height: 120px;
+}
+/* One content per tab: sliding to another tab, the old fades into the new
+   (Codex's title and thumbnail cross-fade while the card travels). */
+.tab-preview-layer {
+  position: absolute;
+  inset: 0;
+}
+.tab-preview-layer.is-entering {
+  animation: tab-preview-in 0.12s ease-out;
+}
+.tab-preview-layer.is-leaving {
+  animation: tab-preview-out 0.12s ease-out forwards;
+}
+@keyframes tab-preview-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tab-preview-out {
+  to {
+    opacity: 0;
+  }
+}
+/* What a tab knows without a still: a file's first lines, a terminal's last. */
+.tab-preview-code {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 9px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 13.5px;
+  color: #c9cac9;
+  overflow: hidden;
+}
+.tab-preview-code > div {
+  flex: none;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-preview-code.is-terminal {
+  justify-content: flex-end;
+}
+/* Rows of a live summary: Revisione's files, Subagenti's executions. */
+.tab-preview-list {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  font-size: 12.5px;
+  line-height: 17px;
+  overflow: hidden;
+}
+.tab-preview-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 23px;
+  padding: 0 10px;
+  color: #d6d7d6;
+}
+.tab-preview-status {
+  flex: none;
+  width: 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+}
+/* Each status in its own rule: the light theme mirrors a colour under a
+   longer selector, which would otherwise paint the added and deleted too. */
+.tab-preview-status.is-modified,
+.tab-preview-status.is-renamed {
+  color: #fc7941;
+}
+.tab-preview-status.is-added {
+  color: var(--diff-additions);
+}
+.tab-preview-status.is-deleted {
+  color: var(--diff-deletions);
+}
+.tab-preview-path {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tab-preview-name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fafbfa;
+}
+.tab-preview-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8b8c8b;
+}
+.tab-preview-counts {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.tab-preview-host .tab-preview-counts {
+  margin-left: 8px;
+}
+.tab-preview-counts .is-add {
+  color: var(--diff-additions);
+}
+.tab-preview-counts .is-del {
+  color: var(--diff-deletions);
+}
+.tab-preview-more {
+  flex: none;
+  padding: 2px 10px 0 30px;
+  font-size: 12px;
+  color: #8b8c8b;
+}
+.tab-preview-row.is-agent .tab-preview-name {
+  max-width: 45%;
+}
+.tab-preview-row.is-agent .tab-preview-dir {
+  flex: 1;
+}
+.tab-preview-avatar {
+  display: inline-flex;
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+/* The chat's own tab: "⋯" at its end, for the chat's menu. */
+.tool-tab .tab-more-wrap {
+  display: flex;
+  margin-left: auto;
+  margin-right: -2px;
+}
+.tool-tab .tab-more {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #a1a1a1;
+  flex: none;
+}
+.tool-tab .tab-more:hover,
+.tool-tab .tab-more.is-open {
+  background: var(--tool-fill-hover);
+  color: #fafbfa;
+}
+.tool-tab .tab-more .icon {
+  width: 13px;
+  height: 13px;
+}
+/* The activity summary, opened from the strip of the full view. */
+.menu.activity-popover {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.menu.activity-popover .activity-card {
+  max-height: calc(100dvh - 120px);
+  box-shadow: var(--act-ring), var(--act-shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-preview,
+  .workspace-resizer .swap-panes {
+    transition: none;
+  }
+  .tab-preview-layer.is-entering {
+    animation: none;
+  }
+  .tab-preview-layer.is-leaving {
+    display: none;
+  }
+}
+/* A tab being dragged (moveset/stripDrag.ts): above the others, lifted. */
+.tools-header .tool-tab.is-dragging {
+  position: relative;
+  z-index: 3;
+  background: var(--tool-fill, #1d1d1d);
+  box-shadow: 0 0 0 1px var(--tool-edge, #303030), 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+body.synara-light .tools-header .tool-tab.is-dragging {
+  background: var(--s-tab-bg,#f0f0f0);
+  box-shadow: 0 0 0 1px #dddddd, 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+/* Each tab's box (moveset/expose.ts): always a box of the size it has at home, in
+   front, parked or as a window of the Panoramica, so going from one to the other
+   lays nothing out again. */
+.tools-body > .tool-tab-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.tools-body > .tool-tab-body > * {
+  flex: 1;
+  min-height: 0;
+}
+.tools-body > .tool-tab-body > [hidden] {
+  display: none !important;
+}
+/* Nothing mounted in it, or not the one in front. */
+.tools-body > .tool-tab-body:not([data-front]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Parked: mounted, out of sight, at the size its chat's panel gives it. Off to the
+   left, where overflow never scrolls. */
+.tools-body > .tool-tab-body[data-parked] {
+  inset: 0 auto auto -30000px;
+  width: var(--tab-side-w, 684px);
+  height: var(--tab-side-h, 720px);
+  contain: strict;
+}
+.tools-body > .tool-tab-body[data-parked][data-view="full"] {
+  width: var(--tab-full-w, 1020px);
+  height: var(--tab-full-h, 720px);
+}
+/* Laid out once, then skipped by style, layout and paint until it comes back: the
+   tabs of the chats not in front. */
+.tools-body > .tool-tab-body[data-parked][data-skipped] {
+  content-visibility: hidden;
+}
+/* Ready: the chat in front's other tabs, laid out, painted and drawn into their
+   layers in place, only not shown. Opening the Panoramica or choosing one of them
+   lays out nothing and draws nothing: the compositor only has to show it. */
+.tools-body > .tool-tab-body[data-parked][data-ready] {
+  left: 0;
+  opacity: 0;
+  visibility: visible;
+  will-change: transform, opacity;
+}
+.tool-tab-still {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--bg, #141414);
+  color: #969696;
+  overflow: hidden;
+}
+.tool-tab-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.tool-tab-still .icon {
+  width: 28px;
+  height: 28px;
+}

@@ -1,0 +1,433 @@
+{
+ "rule": "What another Computer's helper decides before it makes a tab page or the Riepilogo's popover (apps/desktop/computer-media.ts `remotePageRefusal`, contract T1), for a helper of pin K: `check` is what that Computer's core answers of the chat by the kind's read (`executions.list` for agents and activity; `media.list` for Media), read by `mediaReadOutcome`, or null when no read is made; `refused` is the `reason` of `surface.gone`, or null when the page opens. `asked: false`: not the registry's decision at all. Delivery 3, the browser viewer `tab@<pin>/<owner>/browser/<row>` with `{surface: \"tab\", tab: \"browser/<row>\", conversation: <owner>}`: the chat by `executions.list`, then `row`: what that Computer's workspace (`workspace.get`) says of the row in that chat's panel (`listed`, `unlisted`, `unreachable`), or null when not read. bot-remoto (rule 4): the Bot chat page `tab@<pin>/<chat>/bot-chat` with `{surface: \"tab\", tab: \"bot-chat\", conversation: <chat>}` and the Bot panel `tab@<pin>/<chat>/bot`: the chat by that Computer's `bootstrap` (a live Bot's chat or a group of Bots: `listed`; a plain chat, a deleted Bot or none: `unlisted`).",
+ "helper": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+ "cases": [
+  {
+   "about": "the Subagenti tab of a chat that Computer serves: opens",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "refused": null
+  },
+  {
+   "about": "the Subagenti tab of a chat that Computer does not have",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": "unlisted",
+   "refused": "remote-tab:gone"
+  },
+  {
+   "about": "the Subagenti tab, its read refused otherwise (an unreadable record)",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": "failed",
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the Subagenti tab, that Computer not answering",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": "unreachable",
+   "refused": "remote-tab:unreachable"
+  },
+  {
+   "about": "the Riepilogo's popover of a chat that Computer serves: opens",
+   "id": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#7",
+   "query": {
+    "surface": "activity",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "refused": null
+  },
+  {
+   "about": "the Riepilogo's popover of a chat that Computer does not have",
+   "id": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#7",
+   "query": {
+    "surface": "activity",
+    "conversation": "m-studio-1"
+   },
+   "check": "unlisted",
+   "refused": "remote-tab:gone"
+  },
+  {
+   "about": "the Riepilogo's popover, that Computer not answering",
+   "id": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#7",
+   "query": {
+    "surface": "activity",
+    "conversation": "m-studio-1"
+   },
+   "check": "unreachable",
+   "refused": "remote-tab:unreachable"
+  },
+  {
+   "about": "another Computer's pin: refused before any read",
+   "id": "tab@LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL/m-studio-1/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "a chat beside its mother is never a page here",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/chat/c-studio-1#4",
+   "query": {
+    "surface": "tab",
+    "tab": "chat/c-studio-1",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "an unknown kind (the browser comes later)",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser#4",
+   "query": {
+    "surface": "tab",
+    "tab": "browser",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the Subagenti name with the popover's query",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "query": {
+    "surface": "activity",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the Subagenti name and a query naming another chat",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-2"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the popover's name with a query naming another chat",
+   "id": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#7",
+   "query": {
+    "surface": "activity",
+    "conversation": "m-studio-2"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the popover's name with this Mac's query (no chat)",
+   "id": "activity@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1#7",
+   "query": {
+    "surface": "activity"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "this Mac's popover name in another Computer's helper",
+   "id": "activity#7",
+   "query": {
+    "surface": "activity"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "this Mac's tab name asking the Subagenti",
+   "id": "tab:0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d#3",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "a malformed owner",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m.studio/agents#4",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m.studio"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "a generation past 2^53 - 1",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/agents#9007199254740992",
+   "query": {
+    "surface": "tab",
+    "tab": "agents",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "Media through the registry, exactly as before: opens",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "refused": null
+  },
+  {
+   "about": "Media through the registry, exactly as before: no such chat",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/media#3",
+   "query": {
+    "surface": "tab",
+    "tab": "media",
+    "conversation": "m-studio-1"
+   },
+   "check": "unlisted",
+   "refused": "media-view:chat"
+  },
+  {
+   "about": "the composer page: not the registry's",
+   "id": "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK#2",
+   "query": {
+    "surface": "composer"
+   },
+   "check": null,
+   "refused": null,
+   "asked": false
+  },
+  {
+   "about": "the viewer of a browser tab in that chat's panel there: opens",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "row": "listed",
+   "refused": null
+  },
+  {
+   "about": "the viewer of a row that chat's panel no longer has (closed there)",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "row": "unlisted",
+   "refused": "remote-tab:gone"
+  },
+  {
+   "about": "the viewer, that Computer's workspace not read",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "row": "unreachable",
+   "refused": "remote-tab:unreachable"
+  },
+  {
+   "about": "the viewer of a chat that Computer does not have: its rows are not read",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-studio-1"
+   },
+   "check": "unlisted",
+   "row": null,
+   "refused": "remote-tab:gone"
+  },
+  {
+   "about": "the viewer, its chat's read failed: its rows are not read",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-studio-1"
+   },
+   "check": "failed",
+   "row": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the viewer whose query names another row",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/00000000-0000-4000-8000-000000000000",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "row": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the viewer whose query names another chat",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-other"
+   },
+   "check": null,
+   "row": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "the viewer for another helper's pin",
+   "id": "tab@LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL/m-studio-1/browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69#3",
+   "query": {
+    "surface": "tab",
+    "tab": "browser/3f2c1e9a-0b4d-4c8e-9f7a-1d2e3c4b5a69",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "row": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page of a Bot that Computer serves: opens",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "refused": null
+  },
+  {
+   "about": "bot-remoto: the Bot chat page of a chat that is no live Bot there (a plain chat, a deleted Bot)",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": "unlisted",
+   "refused": "remote-tab:gone"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page, its read refused otherwise",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": "failed",
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page, that Computer not answering",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": "unreachable",
+   "refused": "remote-tab:unreachable"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page's name with the panel's query",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the panel's name with the Bot chat page's query",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page of another chat than its query's",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-2"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page of another Computer",
+   "id": "tab@LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL/m-studio-1/bot-chat#3",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the Bot chat page beside its mother is never a page",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-0/chat/m-studio-1/bot-chat",
+   "query": {
+    "surface": "tab",
+    "tab": "bot-chat",
+    "conversation": "m-studio-1"
+   },
+   "check": null,
+   "refused": "remote-tab:refused"
+  },
+  {
+   "about": "bot-remoto: the Bot panel of a Bot that Computer serves (a group of Bots too): opens",
+   "id": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/m-studio-1/bot#2",
+   "query": {
+    "surface": "tab",
+    "tab": "bot",
+    "conversation": "m-studio-1"
+   },
+   "check": "listed",
+   "refused": null
+  }
+ ]
+}

@@ -1,0 +1,1134 @@
+/* The island (island/Island.tsx). Black, as the hardware one; what is on it
+   follows the theme: the interface font (--font), the accent (--accent), and
+   Cadrega's own colours for what goes well, what warns and what fails. The
+   measures are the Figma file's (.test-data/isola/design.md): a 38 px pill and
+   dot, a 367 px card with r 42, 52 px round buttons, 43 px pill buttons, a
+   0 8 16 #000/25 % shadow under the card. */
+
+.isl {
+  --isl-font: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif);
+  --isl-body: #000;
+  /* A hairline, so a black island still reads on a dark page: the floating surfaces' edge
+     (--s-frame-edge, as the pill's ring), half as strong. */
+  --isl-edge: color-mix(in srgb, var(--s-frame-edge, #303030) 55%, transparent);
+  --isl-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+  --isl-shadow-open: 0 8px 16px rgba(0, 0, 0, 0.25), 0 22px 50px rgba(0, 0, 0, 0.3);
+  --isl-text: #fafafa;
+  --isl-sub: #8e8e93;
+  --isl-faint: #4a4a4e;
+  --isl-well: #141416;
+  --isl-ctl: #2a292d;
+  --isl-ctl-hover: #3a393e;
+  --isl-pill: #2c2c2d;
+  --isl-pill-hover: #3a3a3c;
+  --isl-on: #fafafa;
+  --isl-on-ink: #000;
+  --isl-accent: var(--accent, #5b9cf5);
+  --isl-ok: #4cc38a;
+  --isl-warn: #f0b96f;
+  --isl-danger: #ff6b5e;
+  --isl-info: #5b9cf5;
+  /* The call: the voice in the orb's own blue (Sky), the person in green. */
+  --isl-voice: #8fb0fa;
+  --isl-you: #4cc38a;
+  --isl-end: #eb4c42;
+  --isl-h: 38px;
+  /* Between the two sides of the compact pill: where a phone's camera sits. */
+  --isl-cut: 56px;
+  --isl-spring-in: cubic-bezier(0.2, 0.9, 0.25, 1);
+  position: absolute;
+  top: var(--isl-top, 10px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 40;
+  font: 500 14px/18px var(--isl-font);
+  color: var(--isl-text);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+body.synara-light .isl {
+  --isl-edge: rgba(0, 0, 0, 0);
+  --isl-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  --isl-shadow-open: 0 8px 18px rgba(0, 0, 0, 0.16), 0 24px 54px rgba(0, 0, 0, 0.2);
+}
+
+/* The file's own iOS colours, for comparing with the design. */
+.isl[data-look="figma"] {
+  --isl-font: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --isl-sub: #898989;
+  --isl-accent: #5d91d9;
+  --isl-ok: #54ff60;
+  --isl-warn: #e58d40;
+  --isl-danger: #ff3d33;
+  --isl-info: #5d91d9;
+  --isl-voice: #7df27d;
+  --isl-you: #ed971c;
+  --isl-end: #ff3d33;
+}
+
+:where(.isl) :where(button) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.isl) button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.isl-num {
+  font-variant-numeric: tabular-nums;
+}
+.isl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tones: each layer, dot and mark sets --tone for what is drawn in it. */
+.isl [data-tone="neutral"] {
+  --tone: var(--isl-sub);
+}
+.isl [data-tone="accent"] {
+  --tone: var(--isl-accent);
+}
+.isl [data-tone="ok"] {
+  --tone: var(--isl-ok);
+}
+.isl [data-tone="warn"] {
+  --tone: var(--isl-warn);
+}
+.isl [data-tone="danger"] {
+  --tone: var(--isl-danger);
+}
+.isl [data-tone="info"] {
+  --tone: var(--isl-info);
+}
+.isl [data-tone="voice"] {
+  --tone: var(--isl-voice);
+}
+.isl [data-tone="you"] {
+  --tone: var(--isl-you);
+}
+.isl .isl-tone-ok {
+  color: var(--isl-ok);
+}
+.isl .isl-tone-danger {
+  color: var(--isl-danger);
+}
+.isl .isl-tone-accent {
+  color: var(--isl-accent);
+}
+
+/* ── The outline ─────────────────────────────────────────────────────────── */
+
+.isl-row {
+  display: flex;
+  align-items: flex-start;
+  pointer-events: auto;
+  transition: opacity 0.15s ease;
+}
+.isl[data-mode="hidden"] .isl-row {
+  pointer-events: none;
+}
+.isl-body {
+  position: relative;
+  flex: none;
+  /* Width, height and radius are the springs' (Island.tsx). */
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  background: var(--isl-body);
+  box-shadow:
+    0 0 0 0.5px var(--isl-edge),
+    var(--isl-shadow);
+  overflow: hidden;
+  isolation: isolate;
+  outline: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  transition:
+    scale 0.2s ease,
+    opacity 0.12s ease,
+    box-shadow 0.35s ease;
+}
+.isl[data-mode="expanded"] .isl-body {
+  cursor: default;
+  box-shadow:
+    0 0 0 0.5px var(--isl-edge),
+    var(--isl-shadow-open);
+}
+/* A call's pill answers the pointer; a notification's capsule stays still under it. */
+.isl:not([data-mode="expanded"]):not([data-reduced]) .isl-body:not([data-segno]):hover {
+  scale: 1.035;
+}
+.isl:not([data-reduced]) .isl-body:not([data-segno]):active {
+  scale: 0.975;
+}
+.isl-body:focus-visible {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--isl-accent) 70%, transparent),
+    var(--isl-shadow);
+}
+.isl[data-mode="hidden"][data-idle="none"] .isl-body {
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+  /* It goes once the line has closed back onto the mark (the outline's spring, about 0.2 s). */
+  transition:
+    scale 0.12s ease 0.2s,
+    opacity 0.12s ease 0.2s;
+}
+.isl[data-reduced][data-mode="hidden"][data-idle="none"] .isl-body {
+  scale: 1;
+  transition: opacity 0.12s ease;
+}
+.isl[data-mode="hidden"][data-idle="pill"] .isl-body {
+  cursor: default;
+}
+
+/* ── Content layers: the new one fades in as the outline grows, the old one fades out.
+   Opacity and a little scale: no blur, and no curve that passes its end. ── */
+
+.isl-layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: 50% 30%;
+}
+.isl-layer[data-state="in"] {
+  animation: isl-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both;
+}
+.isl-layer[data-state="out"] {
+  animation: isl-out 0.14s ease-in both;
+  pointer-events: none;
+}
+@keyframes isl-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes isl-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+.isl[data-reduced] .isl-layer[data-state="in"] {
+  animation: isl-fade 0.18s ease both;
+}
+.isl[data-reduced] .isl-layer[data-state="out"] {
+  animation: isl-fade 0.12s ease reverse both;
+}
+@keyframes isl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Compact and minimal ─────────────────────────────────────────────────── */
+
+.isl-compact {
+  display: flex;
+  align-items: center;
+  height: var(--isl-h);
+  padding: 0 13px 0 9px;
+  white-space: nowrap;
+}
+.isl-lead,
+.isl-trail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.isl-trail {
+  justify-content: flex-end;
+}
+.isl-cut {
+  flex: none;
+  width: var(--isl-cut);
+}
+.isl-minimal {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+}
+
+/* ── The card ────────────────────────────────────────────────────────────── */
+
+.isl-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 18px;
+}
+.isl-card[data-shape="pill"] {
+  padding: 15px 18px;
+}
+.isl-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.isl-titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.isl-eyebrow {
+  font: 500 12px/16px var(--isl-font);
+  color: var(--isl-sub);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.isl-title {
+  font: 600 16px/21px var(--isl-font);
+  color: var(--isl-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.isl-title.is-wrap {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.isl-sub {
+  font: 400 14px/18px var(--isl-font);
+  color: var(--isl-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.isl-head-end {
+  flex: none;
+  align-self: flex-start;
+  padding-top: 2px;
+}
+.isl-close {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -3px -6px 0 0;
+  border-radius: 13px;
+  color: var(--isl-sub);
+  background: var(--isl-ctl);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.isl-close:hover {
+  color: var(--isl-text);
+  background: var(--isl-ctl-hover);
+}
+
+/* The pager: one dot per activity, under the card. */
+.isl-pager {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 -6px;
+}
+.isl-pager-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  transition:
+    width 0.35s var(--isl-spring-in),
+    background 0.25s;
+}
+.isl-pager-dot::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+.isl-pager-dot[data-on] {
+  width: 18px;
+  background: var(--tone);
+}
+.isl-pager-dot[data-tone="neutral"][data-on] {
+  background: var(--isl-text);
+}
+
+/* Round buttons: the call's (52 px, white when on, red to end). */
+.isl-round-row {
+  display: flex;
+  justify-content: space-evenly;
+  padding: 2px 0 0;
+}
+.isl-round {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--isl-ctl);
+  color: var(--isl-text);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.3s var(--isl-spring-in);
+}
+.isl-round:not(:disabled):hover {
+  background: var(--isl-ctl-hover);
+}
+.isl-round:not(:disabled):active {
+  scale: 0.92;
+}
+.isl-round[data-on] {
+  background: var(--isl-on);
+  color: var(--isl-on-ink);
+}
+.isl-round[data-tone="danger"] {
+  background: var(--isl-end);
+  color: #fff;
+}
+.isl-round[data-tone="danger"]:not(:disabled):hover {
+  background: color-mix(in srgb, var(--isl-end) 86%, #fff);
+}
+
+/* Pill buttons: the notices' (43 px, side by side). */
+.isl-pill-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.isl-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 43px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--isl-pill);
+  color: var(--isl-text);
+  font: 600 15px/1 var(--isl-font);
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    scale 0.3s var(--isl-spring-in);
+}
+.isl-pill:not(:disabled):hover {
+  background: var(--isl-pill-hover);
+}
+.isl-pill:not(:disabled):active {
+  scale: 0.96;
+}
+.isl-pill[data-tone="primary"] {
+  --c: var(--isl-accent);
+  background: color-mix(in srgb, var(--c) 20%, #0c0c0e);
+  color: color-mix(in srgb, var(--c) 82%, #fff);
+}
+.isl-pill[data-tone="primary"][data-accent="danger"] {
+  --c: var(--isl-danger);
+}
+.isl-pill[data-tone="primary"][data-accent="warn"] {
+  --c: var(--isl-warn);
+}
+.isl-pill[data-tone="primary"][data-accent="ok"] {
+  --c: var(--isl-ok);
+}
+.isl-pill[data-tone="primary"]:not(:disabled):hover {
+  background: color-mix(in srgb, var(--c) 30%, #0c0c0e);
+}
+.isl-pill[data-tone="danger"] {
+  color: var(--isl-danger);
+}
+
+/* ── Call ────────────────────────────────────────────────────────────────── */
+
+.isl-call-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.isl-call-time {
+  font: 500 13px/1 var(--isl-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--isl-voice);
+  letter-spacing: 0;
+}
+.isl-call-time.is-still {
+  color: var(--isl-sub);
+}
+.isl-call-clock {
+  font: 500 15px/20px var(--isl-font);
+  color: var(--isl-voice);
+  letter-spacing: 0;
+}
+.isl-call-clock.is-still {
+  color: var(--isl-sub);
+}
+.isl-call[data-phase="live"][data-muted] .isl-call-clock {
+  color: var(--isl-sub);
+}
+.isl-call {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.isl-call-status {
+  animation: isl-fade 0.3s ease both;
+}
+.isl-call[data-talker="voice"] .isl-call-status {
+  color: var(--isl-voice);
+}
+.isl-call[data-talker="person"] .isl-call-status {
+  color: var(--isl-you);
+}
+.isl-call[data-phase="live"][data-muted] .isl-call-status,
+.isl-call[data-phase="failed"] .isl-call-status {
+  color: var(--isl-danger);
+}
+.isl-call-wave {
+  width: 100%;
+  justify-content: space-between;
+}
+.isl-call-min.is-muted {
+  display: grid;
+  place-items: center;
+  color: var(--isl-danger);
+}
+.isl-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.isl-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: isl-dot 1.1s ease-in-out infinite;
+}
+.isl-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.isl-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes isl-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    translate: 0 0;
+  }
+  35% {
+    opacity: 1;
+    translate: 0 -2px;
+  }
+}
+
+/* The bars of whoever speaks. */
+.isl-wave {
+  display: inline-flex;
+  align-items: center;
+  color: var(--isl-sub);
+  transition: color 0.3s ease;
+}
+.isl-wave i {
+  flex: none;
+  width: var(--isl-bar, 1.5px);
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
+  transform: scaleY(0.2);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.isl-wave[data-talker="voice"] {
+  color: var(--isl-voice);
+}
+.isl-wave[data-talker="person"] {
+  color: var(--isl-you);
+}
+.isl-wave.is-waiting {
+  animation: isl-wait 1.3s ease-in-out infinite;
+}
+@keyframes isl-wait {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* The island's own orb (the host may put Cadrega's voice orb instead). */
+.isl-orb,
+.isl-orb-slot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+.isl-orb-slot > * {
+  width: 100%;
+  height: 100%;
+}
+.isl-orb-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(240, 245, 255, 0.95) 0 5%, rgba(182, 199, 250, 0.4) 22%, transparent 46%),
+    conic-gradient(from var(--isl-orb-turn, 0turn), #2758e2, #6895f6 28%, #b6c7fa 47%, #6895f6 68%, #2758e2);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    0 0 14px rgba(104, 149, 246, 0.38);
+  transform: scale(0.82);
+  transition: filter 0.4s ease;
+}
+.isl-orb[data-phase="starting"] .isl-orb-disc {
+  animation: isl-orb-breathe 1.5s ease-in-out infinite;
+}
+.isl-orb[data-phase="stopping"] .isl-orb-disc,
+.isl-orb[data-phase="inactive"] .isl-orb-disc {
+  filter: grayscale(0.75) brightness(0.75);
+}
+@keyframes isl-orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(0.86);
+    opacity: 1;
+  }
+}
+
+/* ── Notices: drawn as «Segno» (segno/segno.css), no rules of their own here ── */
+
+/* ── Live activity ───────────────────────────────────────────────────────── */
+
+.isl-live {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.isl-live-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tone);
+}
+.isl-live-time,
+.isl-live-word {
+  font: 500 13px/1 var(--isl-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--isl-text);
+  letter-spacing: 0;
+}
+.isl-live-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--isl-well));
+  color: var(--tone);
+}
+.isl-live .isl-call-clock {
+  color: var(--isl-sub);
+}
+.isl-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--isl-well);
+  font: 500 13.5px/18px var(--isl-font);
+  color: var(--isl-text);
+  animation: isl-fade 0.35s ease both;
+}
+.isl-step-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.isl-step-text[data-shimmer] {
+  background: linear-gradient(90deg, var(--isl-sub) 0 35%, var(--isl-text) 50%, var(--isl-sub) 65% 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: isl-shimmer 2.4s linear infinite;
+}
+@keyframes isl-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+.isl-diff {
+  display: inline-flex;
+  gap: 6px;
+  flex: none;
+  font: 600 12.5px/1 var(--isl-font);
+  letter-spacing: 0;
+}
+.isl-dots-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.isl-dots-row i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.isl-dots-row i[data-state="working"] {
+  background: var(--isl-text);
+  animation: isl-pulse 1.6s ease-in-out infinite;
+}
+.isl-dots-row i[data-state="waiting"],
+.isl-dots-row i[data-state="idle"] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+.isl-dots-row i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.isl-dots-row i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.isl-dots-row i:nth-child(4) {
+  animation-delay: 0.6s;
+}
+.isl-dots-more {
+  margin-left: 2px;
+  font: 600 11px/1 var(--isl-font);
+  color: var(--isl-sub);
+}
+@keyframes isl-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    scale: 0.8;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.isl-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.isl-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 154px;
+  height: 26px;
+  padding: 0 10px 0 9px;
+  border-radius: 13px;
+  background: var(--isl-well);
+  font: 500 12.5px/1 var(--isl-font);
+  color: #d8d8dc;
+}
+.isl-mark span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.isl-mark i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.isl-mark[data-state="working"] i {
+  background: var(--isl-text);
+  animation: isl-pulse 1.6s ease-in-out infinite;
+}
+.isl-mark[data-state="asks"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+.isl-spend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 13px/1 var(--isl-font);
+  letter-spacing: 0;
+}
+.isl-spend .isl-sub {
+  font-weight: 500;
+  font-size: 13px;
+}
+.isl-meter {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #1f1f23;
+  overflow: hidden;
+}
+.isl-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--isl-accent);
+  transition: width 0.6s var(--isl-spring-in);
+}
+.isl-meter[data-high] i {
+  background: var(--isl-warn);
+}
+
+/* Live marks: Orchestra's ring breathes from squircle to circle and turns, three seconds a beat. */
+.isl-beat {
+  overflow: visible;
+}
+.isl-beat[data-working] {
+  animation: isl-beat-turn 3s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+.isl-beat[data-working] path {
+  animation: isl-beat-breath 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes isl-beat-turn {
+  0% {
+    rotate: 0deg;
+  }
+  50%,
+  100% {
+    rotate: 180deg;
+  }
+}
+@keyframes isl-beat-breath {
+  0%,
+  53%,
+  100% {
+    d: path("M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9");
+  }
+  26% {
+    d: path("M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9-9-4.03-9-9 4.03-9 9-9");
+  }
+}
+.isl-run[data-state="working"] {
+  animation: isl-spin 0.9s linear infinite;
+}
+.isl-run[data-state="waiting"] {
+  color: var(--isl-warn);
+  animation: isl-spin 2.4s linear infinite;
+}
+@keyframes isl-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Less motion: nothing loops, nothing scales; fades stay short. */
+.isl[data-reduced] .isl-beat,
+.isl[data-reduced] .isl-beat path,
+.isl[data-reduced] .isl-run,
+.isl[data-reduced] .isl-dots i,
+.isl[data-reduced] .isl-dots-row i,
+.isl[data-reduced] .isl-mark i,
+.isl[data-reduced] .isl-wave,
+.isl[data-reduced] .isl-orb-disc,
+.isl[data-reduced] [data-shimmer] {
+  animation: none !important;
+}
+.isl[data-reduced] .isl-body,
+.isl[data-reduced] .isl-pager-dot,
+.isl[data-reduced] .isl-round,
+.isl[data-reduced] .isl-pill {
+  transition-duration: 0.01s;
+}
+
+/* ── The compact pill's one action («Apri»), and the new kinds ───────────── */
+
+.isl-small {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin-right: -7px;
+  padding: 0 11px;
+  border-radius: 13px;
+  background: var(--isl-pill);
+  color: var(--isl-text);
+  font: 600 12.5px/1 var(--isl-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    scale 0.3s var(--isl-spring-in);
+}
+.isl-small:not(:disabled):hover {
+  background: var(--isl-pill-hover);
+}
+.isl-small:not(:disabled):active {
+  scale: 0.95;
+}
+.isl-small[data-tone="primary"] {
+  background: color-mix(in srgb, var(--tone, var(--isl-accent)) 22%, #0c0c0e);
+  color: color-mix(in srgb, var(--tone, var(--isl-accent)) 85%, #fff);
+}
+
+.isl-pill.is-consent {
+  background: var(--isl-on);
+  color: var(--isl-on-ink);
+}
+/* Armed for what they show (parts.tsx IslandButton): a button drawn anew, or for new content,
+   takes a press after 500 ms; the ones that commit (Consenti, Concedi, Aggiorna) show it. */
+.isl-pill.is-consent[data-arming],
+.isl-pill[data-tone="primary"][data-arming],
+.isl-small[data-tone="primary"][data-arming],
+.isl .sg-act[data-arming],
+.isl .sg-button[data-arming] {
+  animation: isl-arm 0.5s linear both;
+}
+@keyframes isl-arm {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Fumé: the dark sheet of the style in use, on a light page as on a dark one ──
+   The host puts the style's dark values on the island (styles' stylePreviewVars):
+   the sheet's fill and rim, the raised controls, the pearl for what matters most.
+   With a style that sets none of them (Flat) the black of the hardware stands.
+   Sizes for a window, not a phone: 14 px titles, 32 px buttons, r 26 cards. */
+
+.isl[data-look="fume"] {
+  --isl-body: var(--s-panel-solid, #000);
+  --isl-cut: 14px;
+  --isl-text: #f3f3f3;
+  --isl-sub: #9b9b9b;
+  --isl-well: #161616;
+  --isl-ctl: #2b2b2b;
+  --isl-ctl-hover: #353535;
+  --isl-pill: #2b2b2b;
+  --isl-pill-hover: #353535;
+  font-size: 13px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-body {
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background: var(--s-panel-bg, var(--isl-body));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    var(--isl-shadow);
+}
+.isl:is([data-look="fume"], [data-look="theme"])[data-mode="expanded"] .isl-body {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    var(--isl-shadow-open);
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-card {
+  gap: 12px;
+  padding: 15px 16px 14px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-title {
+  font: 600 14px/19px var(--isl-font);
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-eyebrow {
+  font-size: 11.5px;
+  line-height: 15px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-sub {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-compact {
+  padding: 0 12px 0 9px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-pill-row {
+  gap: 8px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-pill {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 16px;
+  font-size: 13px;
+  gap: 6px;
+  background: var(--s-button-bg, var(--isl-pill));
+  box-shadow: var(--s-button-shadow, none);
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-pill:not(:disabled):hover {
+  background: var(--s-button-bg-hover, var(--isl-pill-hover));
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-pill[data-tone="primary"],
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-pill.is-consent,
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-small[data-tone="primary"] {
+  background: var(--s-primary-bg, var(--isl-on));
+  color: var(--s-primary-ink, var(--isl-on-ink));
+  box-shadow: var(--s-primary-shadow, none);
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-pill[data-tone="primary"]:not(:disabled):hover,
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-small[data-tone="primary"]:not(:disabled):hover {
+  background: var(--s-primary-bg-hover, var(--isl-on));
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-small {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: var(--s-button-bg, var(--isl-pill));
+  box-shadow: var(--s-button-shadow, none);
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-round {
+  width: 42px !important;
+  height: 42px !important;
+  background: var(--s-button-bg, var(--isl-ctl));
+  box-shadow: var(--s-button-shadow, none);
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-round[data-on] {
+  background: var(--s-primary-bg, var(--isl-on));
+  color: var(--s-primary-ink, var(--isl-on-ink));
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-round[data-tone="danger"] {
+  background: var(--isl-end);
+  color: #fff;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-round .isl-icon {
+  width: 19px;
+  height: 19px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  margin: -2px -4px 0 0;
+  background: var(--s-button-bg, var(--isl-ctl));
+}
+
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-call {
+  gap: 13px;
+}
+.isl:is([data-look="fume"], [data-look="theme"]) .isl-call-clock {
+  font-size: 13px;
+}
+
+/* Making way for a menu or a modal confirmation under it (Island.tsx `quiet`): a pill, dimmed,
+   that every click passes through. */
+.isl[data-quiet] .isl-row {
+  pointer-events: none;
+  opacity: 0.3;
+}
+
+/* ── The theme's own colours (the owner, 18 November: «non lo volevo nero … che abbia colori
+   sempre del tema, così che non sia troppo staccato»). The island is a floating piece of the app
+   like its menus and popovers, and takes their material in the mode in use: the menu's fill, rim
+   and shade (the menu tokens, the panel family's when the style leaves menus alone), the theme's
+   text colours, the style's raised controls and its pearl. With a style that sets none of them
+   (Flat) it takes the menus' own values, which the colour theme repaints as it repaints theirs;
+   on a light page the light panel's (the Usage panel's #f7f7f7, its #ddd edge). It reads apart
+   from what is under it by that rim and shade, never by being black. What warns or blocks keeps
+   its meaning by its mark and a thin edge in the theme's warning or danger colour. */
+
+.isl[data-look="theme"] {
+  --isl-body: var(--s-menu-solid, var(--s-panel-solid, #1d1d1d));
+  --isl-edge: var(--s-menu-edge, var(--s-panel-edge, #303030));
+  --isl-text: var(--text, #dedede);
+  --isl-sub: var(--muted, #969696);
+  --isl-faint: var(--faint, #656565);
+  --isl-well: var(--s-field-solid, #232323);
+  --isl-ctl: var(--s-button-solid, #292929);
+  --isl-ctl-hover: var(--tool-fill-hover, #333333);
+  --isl-pill: var(--s-button-solid, #292929);
+  --isl-pill-hover: var(--tool-fill-hover, #333333);
+  --isl-on: var(--s-primary-solid, #e7e7e7);
+  --isl-on-ink: var(--s-primary-ink, #262626);
+  --isl-shadow: 0 3px 10px rgb(0 0 0 / 22%), 0 0 0 3px rgb(0 0 0 / 3%);
+  --isl-shadow-open: 0 12px 30px -10px rgb(0 0 0 / 45%), 0 3px 10px rgb(0 0 0 / 22%);
+  /* The states' inks (the theme has no success, warning or danger text colour of its own: only
+     its accent, below, and the diff's). Each reaches 4.5:1 on the island's ground and on its own
+     badge's tinted ground, in Fumé and Flat (contrast.review.test.ts, matrix.review.test.ts). */
+  --isl-danger: #ff7569;
+  --isl-info: #66a3f6;
+  /* The end of a call: a red its white mark reads on (5.5:1). */
+  --isl-end: #c4302a;
+}
+body.synara-light .isl[data-look="theme"] {
+  --isl-body: var(--s-menu-solid, var(--s-panel-solid, #f7f7f7));
+  --isl-edge: var(--s-menu-edge, var(--s-panel-edge, #dddddd));
+  --isl-text: var(--text, #292929);
+  --isl-sub: var(--muted, #777777);
+  --isl-faint: #a3a3a3;
+  --isl-well: var(--s-field-solid, #ececec);
+  --isl-ctl: var(--s-button-solid, #ececec);
+  --isl-ctl-hover: #e2e2e2;
+  --isl-pill: var(--s-button-solid, #ececec);
+  --isl-pill-hover: #e2e2e2;
+  --isl-on: var(--s-primary-solid, #262626);
+  --isl-on-ink: var(--s-primary-ink, #f5f5f5);
+  --isl-shadow: 0 4px 14px rgb(0 0 0 / 10%), 0 0 0 1px rgb(0 0 0 / 3%);
+  --isl-shadow-open: 0 14px 34px -10px rgb(0 0 0 / 22%), 0 3px 10px rgb(0 0 0 / 8%);
+  /* The tones on a light ground, each at 4.5:1 or more on the ground and on its badge's tint:
+     the nearest shades of the dark mode's hues. The theme's accent, darkened as much. */
+  --isl-ok: #18693a;
+  --isl-warn: #854f00;
+  --isl-danger: #a62e26;
+  --isl-info: #2758b1;
+  --isl-voice: #3257b1;
+  --isl-you: #18693a;
+  /* 52%: a person's own accent may be white, and its mark must still read at 3:1 on the
+     lightest ground (a white accent gives #858585 on #f7f7f7, 3.4:1). */
+  --isl-accent: color-mix(in srgb, var(--accent, #5b9cf5) 52%, #000);
+}
+.isl[data-look="theme"] .isl-body {
+  box-sizing: border-box;
+  border: var(--s-menu-border, var(--s-panel-border, 1px solid var(--isl-edge)));
+  background: var(--s-menu-bg, var(--s-panel-bg, var(--isl-body)));
+  box-shadow: var(--s-menu-shadow, var(--s-panel-shadow, var(--isl-shadow)));
+}
+.isl[data-look="theme"][data-mode="expanded"] .isl-body {
+  box-shadow: var(--s-menu-shadow, var(--s-panel-shadow, var(--isl-shadow-open)));
+}
+/* No edge in a state's colour: what warns or fails is said by the mark's badge and by the
+   tinted word («Segno»), and the capsule keeps the theme's own outline. */

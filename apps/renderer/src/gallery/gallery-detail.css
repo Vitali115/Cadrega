@@ -1,0 +1,174 @@
+/*
+ * The gallery's detail (docs/galleria.md): the stage an opened item lives in, the flight between its
+ * cell and the stage, and the info panel's content. Only `gl-stage`, `gl-fly` and `gl-info` classes
+ * here; every other `gl-` class is the grid's, in gallery.css.
+ */
+
+/* ---- The stage (GalleryStage.tsx). Its insets are custom properties the container may set on it
+   or on an ancestor: --gl-stage-inset-top (64px), --gl-stage-inset-right, --gl-stage-inset-bottom,
+   --gl-stage-inset-left (20px); the defaults are in zoom.ts. */
+.gl-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+}
+.gl-stage[data-zoomable] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gl-stage[data-zoomable][data-zoomed] {
+  cursor: grab;
+}
+.gl-stage[data-zoomable][data-dragging] {
+  cursor: grabbing;
+}
+.gl-stage-content {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.gl-stage-content > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gl-stage[data-zoomable] .gl-stage-content img {
+  -webkit-user-drag: none;
+}
+
+/* ---- The flight (flight.ts): one box whose size and radius move; the picture fills it, cropped. */
+.gl-fly {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: left, top, width, height;
+  z-index: 1;
+}
+.gl-fly > .gl-fly-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  transform: none;
+}
+.gl-fly img,
+.gl-fly > img.gl-fly-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- The info panel (GalleryInfoPanel.tsx; 06-popover-informazioni.jpg): the content of a 280 px popover. */
+.gl-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  color: var(--text, #dedede);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.gl-info-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 4px;
+}
+.gl-info-name {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.gl-info-when {
+  color: var(--muted, #969696);
+  font-variant-numeric: tabular-nums;
+}
+.gl-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: var(--s-card-radius, 9px);
+  background: var(--s-card-bg, #1d1d1d);
+}
+.gl-info-kind {
+  font-weight: 500;
+}
+.gl-info-detail {
+  color: var(--muted, #969696);
+}
+.gl-info-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gl-info-badge {
+  padding: 0 5px;
+  border: 1px solid var(--faint, #656565);
+  border-radius: 4px;
+  color: var(--muted, #969696);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.02em;
+}
+.gl-info-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 4px;
+}
+.gl-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+}
+.gl-info-row + .gl-info-row {
+  border-top: 1px solid var(--s-divider-color, #333);
+}
+.gl-info-row > dt {
+  flex: none;
+  color: var(--muted, #969696);
+}
+.gl-info-row > dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+body.synara-light .gl-info {
+  color: var(--text, #262626);
+}
+body.synara-light .gl-info-when,
+body.synara-light .gl-info-detail,
+body.synara-light .gl-info-row > dt {
+  color: var(--muted, #6b6b6b);
+}
+body.synara-light .gl-info-card {
+  background: var(--s-card-bg, #f2f2f2);
+}
+body.synara-light .gl-info-badge {
+  border-color: var(--faint, #b5b5b5);
+  color: var(--muted, #6b6b6b);
+}
+body.synara-light .gl-info-row + .gl-info-row {
+  border-top-color: var(--s-divider-color, #e3e3e3);
+}

@@ -1,0 +1,93 @@
+.terminal-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: inherit;
+  overflow: hidden;
+}
+.terminal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #8883;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.terminal-toolbar select {
+  flex: 1;
+  min-width: 110px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 28px 0 11px;
+  border: var(--s-field-border, 1px solid #303030);
+  border-radius: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center, var(--s-field-bg, #1c1c1c);
+  box-shadow: var(--s-field-shadow, none);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+}
+.terminal-toolbar button {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--s-button-bg, #292929);
+  box-shadow: var(--s-button-shadow, none);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.terminal-toolbar button:hover:not(:disabled) {
+  background: var(--s-button-bg-hover, #313131);
+}
+.terminal-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.terminal-surface {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+.terminal-surface .xterm {
+  height: 100%;
+}
+/* No fill of its own: the panel behind, glass and blur included, as the canvas.
+   xterm paints its viewport opaque whatever the theme says. */
+.terminal-surface .xterm .xterm-viewport {
+  background-color: transparent !important;
+}
+.terminal-status {
+  font-size: 11px;
+  opacity: 0.65;
+  padding: 6px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.terminal-error {
+  color: #db7770;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+/* What the terminal's command costs now (its memory and CPU), amber past 4 GB or a CPU high for a
+   minute: a word, nothing is stopped for it (docs/shell.md, «Quanto costa»). */
+.terminal-usage {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.terminal-usage.is-heavy {
+  color: #d9a441;
+}
+body.synara-light .terminal-usage.is-heavy {
+  color: #a8721a;
+}

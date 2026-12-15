@@ -1,0 +1,852 @@
+/* Gesti e Panoramica (MovesetSettings.tsx, PanoramicaQuality.tsx). A page without a hero. The
+   «Gesti» tab: the gestures, each with its drawing. The «Panoramica» tab: a measured preview of
+   six chats at work, the five qualities as tiles, the sentence that says what they cost, then the
+   numbers by hand. All of it drawn in one ink (`--hero-ink`), so it reads the same on a dark
+   page and a light one; the accent is only what is alive or chosen. */
+
+/* ── Panoramica: the measured preview ────────────────────────────────────── */
+/* In the language of the gestures' drawings: a well, shapes in the ink at low opacity, the accent
+   only on what is alive. On the left the screen (the chat in front and its tabs, beside them the
+   six at work); on the right three reads: Vive, Cadenza, Costo. 176 px tall, and never more. */
+.pq-shot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 176px;
+  padding: 16px 18px 16px 16px;
+  border: var(--m-well-border);
+  border-radius: 14px;
+  background: var(--m-well);
+  box-shadow: var(--m-well-shadow);
+  color: var(--st-text);
+  overflow: hidden;
+}
+.pq-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1 1 470px;
+  min-width: 0;
+  max-width: 492px;
+}
+/* The Panoramica's bar: the active chats as tokens, one's own darker, then «+». */
+.pq-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 7px;
+}
+.pq-bar i {
+  flex: none;
+  width: 13px;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(var(--hero-ink-rgb), 0.16);
+}
+.pq-bar i.is-front {
+  background: rgba(var(--hero-ink-rgb), 0.5);
+}
+.pq-bar i.is-new {
+  box-sizing: border-box;
+  border: 1px dashed rgba(var(--hero-ink-rgb), 0.3);
+  background: none;
+}
+.pq-desk {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.pq-front {
+  display: flex;
+  gap: 7px;
+  flex: 155 1 0;
+  min-width: 0;
+}
+.pq-front-tabs {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 9px;
+  flex: 70 1 0;
+  min-width: 0;
+}
+.pq-side {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+  gap: 9px;
+  flex: 246 1 0;
+  min-width: 0;
+  margin-left: 24px;
+}
+
+/* A window: its head (a dot and a title) and its body. The text fills from the bottom, where a
+   chat that writes is read. */
+.pq-w {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.13);
+  border-radius: 6px;
+  background: rgba(var(--hero-ink-rgb), 0.035);
+  overflow: hidden;
+}
+.pq-w-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 11px;
+  padding: 0 6px;
+  border-bottom: 1px solid rgba(var(--hero-ink-rgb), 0.08);
+}
+.pq-w-head i {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(var(--hero-ink-rgb), 0.3);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.pq-w-head b {
+  width: 42%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(var(--hero-ink-rgb), 0.16);
+}
+.pq-w-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3.5px;
+  flex: 1;
+  min-height: 0;
+  padding: 5px 6px;
+}
+.pq-line {
+  display: block;
+  flex: none;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(var(--hero-ink-rgb), 0.42);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* The chat in front and its tabs: raised as the ⌘ key of the drawing, still; the quality does
+   not change them. */
+.pq-w.is-front {
+  border: 0;
+  background: var(--m-raised);
+  box-shadow:
+    var(--m-raised-shadow),
+    0 0 0 1px rgba(var(--hero-ink-rgb), 0.06),
+    0 1.5px 0 rgba(var(--hero-ink-rgb), 0.08);
+}
+.pq-w.is-chat {
+  flex: 78 1 0;
+}
+.pq-w.is-front .pq-w-head {
+  height: 12px;
+  padding-left: 7px;
+}
+.pq-w.is-front .pq-w-body {
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 7px 7px 6px;
+}
+.pq-w.is-front .pq-line {
+  background: rgba(var(--hero-ink-rgb), 0.3);
+  transform: none;
+}
+.pq-ask {
+  align-self: flex-end;
+  width: 46%;
+  height: 7px;
+  margin-bottom: 3px;
+  border-radius: 3px;
+  background: rgba(var(--hero-ink-rgb), 0.12);
+}
+.pq-composer {
+  height: 10px;
+  margin-top: auto;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.2);
+  border-radius: 4px;
+}
+/* A file: its inner lines indented. */
+.pq-w.is-code .pq-line:nth-child(2),
+.pq-w.is-code .pq-line:nth-child(3) {
+  margin-left: 7px;
+}
+
+/* The six at work. An alive one is lit and writes on, with the accent's dash where it writes; a
+   picture is the same window, dimmer, taken again at its own pace with a blink of its edge. */
+.pq-w.is-side {
+  opacity: 0.5;
+  transition:
+    opacity 0.4s var(--st-ease),
+    border-color 0.5s var(--st-ease);
+}
+.pq-w.is-side[data-alive] {
+  opacity: 1;
+}
+.pq-w[data-alive] .pq-line {
+  background: rgba(var(--hero-ink-rgb), 0.5);
+}
+.pq-w[data-alive] .pq-w-head i {
+  background: var(--st-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--st-accent) 22%, transparent);
+}
+.pq-w[data-taken] {
+  border-color: rgba(var(--hero-ink-rgb), 0.42);
+  transition: border-color 0s;
+}
+/* Where the last line ends (`--w`, 0 to 1). */
+.pq-cur {
+  position: absolute;
+  left: calc(6px + var(--w, 0) * (100% - 12px) - 1px);
+  bottom: 5px;
+  width: 4px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--st-accent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pq-w[data-alive] .pq-cur {
+  opacity: 1;
+}
+
+/* The three reads. */
+.pq-split {
+  display: flex;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 36px;
+}
+.pq-split::before {
+  content: "";
+  width: 1px;
+  background: rgba(var(--hero-ink-rgb), 0.08);
+}
+.pq-reads {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  flex: none;
+  width: 214px;
+}
+.pq-read {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+.pq-read + .pq-read {
+  border-top: 1px solid rgba(var(--hero-ink-rgb), 0.07);
+}
+.pq-read-k {
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.pq-read-v {
+  justify-self: end;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pq-read-v b {
+  color: var(--hero-ink);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Vive: six dots, one for each window; the alive full of the accent, the pictures as the
+   windows of the ⌘'s drawing. */
+.pq-six {
+  display: flex;
+  gap: 5px;
+}
+.pq-six i {
+  box-sizing: border-box;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.35);
+  border-radius: 50%;
+  background: rgba(var(--hero-ink-rgb), 0.06);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.pq-six i[data-on] {
+  border-color: var(--st-accent);
+  background: var(--st-accent);
+}
+.pq-six i[data-taken] {
+  border-color: rgba(var(--hero-ink-rgb), 0.75);
+  transition: none;
+}
+
+/* Cadenza: a second of dots, one for each redraw (`--x`, 0 to 1); the hand goes over them one
+   by one. */
+.pq-comb {
+  position: relative;
+  height: 9px;
+  max-width: 76px;
+}
+.pq-comb i {
+  position: absolute;
+  top: 3px;
+  left: calc(3px + var(--x) * (100% - 9px));
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(var(--hero-ink-rgb), 0.3);
+  animation: pq-tick-in 0.3s var(--st-ease-out) backwards;
+}
+@keyframes pq-tick-in {
+  from {
+    opacity: 0;
+  }
+}
+.pq-comb b {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x, 0) * (100% - 9px));
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--st-accent);
+  transition: opacity 0.3s;
+}
+/* Pictures alone: nothing is alive, the hand is the ink's. */
+.pq-comb.is-pictures b {
+  background: rgba(var(--hero-ink-rgb), 0.6);
+}
+/* Less than a redraw a second: the hand stays there, and beats as one is taken again. */
+.pq-comb.is-slow b {
+  opacity: 0.25;
+  transition: opacity 0.9s var(--st-ease);
+}
+.pq-comb.is-slow b[data-beat] {
+  opacity: 1;
+  transition: none;
+}
+
+/* Costo, and a preset's mark: five bars, as a signal's, as many lit as it costs. In the reads
+   they take the heat's colour. */
+.pq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.pq-bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--st-off);
+  transition: background-color 0.3s;
+}
+.pq-bars i[data-lit] {
+  background: var(--st-muted);
+}
+.pq-reads .pq-bars i {
+  background: rgba(var(--hero-ink-rgb), 0.16);
+}
+.pq-reads .pq-bars i[data-lit] {
+  background: var(--st-accent);
+}
+.pq-reads[data-heat="warm"] .pq-bars i[data-lit] {
+  background: var(--st-warn);
+}
+.pq-reads[data-heat="hot"] .pq-bars i[data-lit] {
+  background: var(--st-danger);
+}
+
+/* ── Panoramica: the five qualities, the sentence, the numbers by hand ───── */
+.pq-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+  container: pq-presets / inline-size;
+}
+.pq-preset {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding: 10px 11px 9px;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.pq-preset:hover {
+  border-color: var(--st-line-strong);
+  background: var(--st-hover);
+}
+.pq-preset[aria-checked="true"] {
+  border-color: var(--st-accent);
+  background: color-mix(in srgb, var(--st-accent) 11%, transparent);
+}
+/* Outside the tile, not inside it as Settings' controls: the chosen one's edge is the accent too. */
+.pq-presets .pq-preset:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+/* A tile's small figure: how many of six it keeps alive, and how strong it is. */
+.pq-fig {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 14px;
+  margin-bottom: 8px;
+}
+.pq-fig .pq-six {
+  gap: 3px;
+  padding-bottom: 1px;
+}
+.pq-fig .pq-six i {
+  width: 5px;
+  height: 5px;
+  border-color: rgba(var(--hero-ink-rgb), 0.3);
+  background: none;
+}
+.pq-fig .pq-six i[data-on] {
+  border-color: var(--st-muted);
+  background: var(--st-muted);
+}
+.pq-preset[aria-checked="true"] .pq-six i[data-on] {
+  border-color: var(--st-accent);
+  background: var(--st-accent);
+}
+.pq-preset[aria-checked="true"] .pq-bars i[data-lit] {
+  background: var(--st-accent);
+}
+.pq-preset-label {
+  color: var(--st-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.pq-preset-hint {
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A tile too narrow for «20 al secondo» says «20/s», and all five with it. */
+.pq-hint-short {
+  display: none;
+}
+@container pq-presets (max-width: 790px) {
+  .pq-hint-long {
+    display: none;
+  }
+  .pq-hint-short {
+    display: inline;
+  }
+}
+@container pq-presets (max-width: 520px) {
+  .pq-preset {
+    padding-inline: 7px;
+  }
+  .pq-preset-hint {
+    font-size: 11.5px;
+  }
+}
+/* What the numbers cost with six chats at work, and what they give. */
+.pq-says {
+  margin: 10px 2px 0;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.pq-says b {
+  color: var(--st-text);
+  font-weight: 500;
+}
+/* The numbers are the person's own: beside «Chat vive insieme», and before the sentence. */
+.pq-custom {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-accent) 16%, transparent);
+  color: var(--st-accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.pq-says .pq-custom {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
+.pq-slider {
+  display: flex;
+  width: 236px;
+}
+
+/* ── Gesti: each with its drawing ────────────────────────────────────────── */
+.pq-ill {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 64px;
+  border: var(--m-well-border);
+  border-radius: 12px;
+  background: var(--m-well);
+  box-shadow: var(--m-well-shadow);
+  color: var(--st-text);
+  overflow: hidden;
+}
+.pq-ill.is-paused * {
+  animation-play-state: paused !important;
+}
+.st-row.pq-move .st-row-leading {
+  margin-right: -4px;
+}
+.pq-move > .st-row-extra {
+  padding-left: 108px;
+}
+
+/* ⌘ twice: the key goes down twice, the Panoramica opens. */
+.pq-key {
+  position: absolute;
+  left: 12px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--m-raised);
+  box-shadow:
+    var(--m-raised-shadow),
+    0 1.5px 0 rgba(var(--hero-ink-rgb), 0.12);
+  color: var(--st-text);
+  font: 500 17px/1 var(--font);
+  animation: pq-key 3.4s var(--st-ease) infinite;
+}
+@keyframes pq-key {
+  0%,
+  6%,
+  16%,
+  100% {
+    transform: none;
+    color: var(--st-text);
+  }
+  10%,
+  20% {
+    transform: translateY(1.5px) scale(0.95);
+    color: var(--st-accent);
+  }
+  24% {
+    transform: none;
+    color: var(--st-text);
+  }
+}
+.pq-pano {
+  position: absolute;
+  left: 52px;
+  top: 17px;
+  display: grid;
+  grid-template-columns: repeat(2, 13px);
+  gap: 3px;
+  animation: pq-pano 3.4s var(--st-ease-out) infinite;
+}
+.pq-pano i {
+  height: 13px;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.35);
+  border-radius: 3px;
+  background: rgba(var(--hero-ink-rgb), 0.06);
+}
+.pq-pano i:first-child {
+  border-color: var(--st-accent);
+}
+@keyframes pq-pano {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  32%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+/* The gesture off: the key at rest, no Panoramica. */
+.pq-ill.is-off {
+  opacity: 0.5;
+}
+.pq-ill.is-off .pq-key,
+.pq-ill.is-off .pq-pano {
+  animation: none;
+}
+.pq-ill.is-off .pq-pano {
+  opacity: 0;
+}
+
+/* Two fingers sideways: the fingers go by, the chat in front goes to the next. */
+.pq-chats {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.pq-chats i {
+  width: 13px;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(var(--hero-ink-rgb), 0.16);
+}
+.pq-chats b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13px;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--st-accent);
+  animation: pq-walk 6.4s steps(4, jump-none) infinite;
+}
+@keyframes pq-walk {
+  to {
+    transform: translateX(51px);
+  }
+}
+.pq-pad {
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  width: 58px;
+  height: 30px;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.2);
+  border-radius: 6px;
+  transform: translateX(-50%);
+}
+.pq-fingers {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  gap: 4px;
+  margin: -4px 0 0 -10px;
+  animation: pq-swipe 1.6s var(--st-ease) infinite;
+}
+.pq-fingers i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(var(--hero-ink-rgb), 0.7);
+}
+@keyframes pq-swipe {
+  0% {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+/* Up and down: the Panoramica's spaces go by, the last is a new chat. */
+.pq-spaces {
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  width: 42px;
+  height: 48px;
+  overflow: hidden;
+}
+.pq-spaces-in {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: pq-spaces 4.8s var(--st-ease) infinite;
+}
+.pq-spaces-in i {
+  flex: none;
+  height: 19px;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.3);
+  border-radius: 4px;
+  background: rgba(var(--hero-ink-rgb), 0.06);
+}
+.pq-spaces-in i.is-new {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  background: none;
+  color: var(--st-muted);
+  font: 500 12px/1 var(--font);
+  font-style: normal;
+}
+@keyframes pq-spaces {
+  0%,
+  18% {
+    transform: none;
+  }
+  30%,
+  48% {
+    transform: translateY(-24px);
+  }
+  60%,
+  78% {
+    transform: translateY(-48px);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+.pq-vpad {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 20px;
+  height: 44px;
+  border: 1px solid rgba(var(--hero-ink-rgb), 0.2);
+  border-radius: 6px;
+}
+.pq-vfingers {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  gap: 2px;
+  margin: -3px 0 0 -6px;
+  animation: pq-vswipe 1.6s var(--st-ease) infinite;
+}
+.pq-vfingers i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(var(--hero-ink-rgb), 0.7);
+}
+@keyframes pq-vswipe {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* What the two fingers walk, in the sidebar's own names. */
+.pq-walk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+  color: var(--st-faint);
+  font-size: 12.5px;
+}
+.pq-walk-label {
+  flex-basis: 100%;
+  margin-bottom: 1px;
+  color: var(--st-muted);
+}
+.pq-step {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--st-fill);
+  color: var(--st-soft);
+  line-height: 22px;
+  white-space: nowrap;
+}
+.st .pq-walk .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--st-faint);
+}
+.pq-always {
+  color: var(--st-muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* ── The sheet as it narrows ─────────────────────────────────────────────── */
+@container st-modal (max-width: 980px) {
+  .pq-slider {
+    width: 200px;
+  }
+}
+@container st-modal (max-width: 820px) {
+  .pq-move > .st-row-extra {
+    padding-left: 0;
+  }
+  /* The preview in the narrow sheet: the reads take less, the six stand nearer the chat. */
+  .pq-reads {
+    width: 190px;
+  }
+  .pq-read {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .pq-reads .pq-six {
+    gap: 4px;
+  }
+  .pq-side {
+    margin-left: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pq-w,
+  .pq-w-head i,
+  .pq-cur,
+  .pq-six i,
+  .pq-comb i,
+  .pq-comb b,
+  .pq-bars i {
+    transition: none;
+    animation: none;
+  }
+  .pq-ill * {
+    animation: none !important;
+  }
+  .pq-ill .pq-pano {
+    opacity: 1;
+  }
+  .pq-ill.is-off .pq-pano {
+    opacity: 0;
+  }
+}

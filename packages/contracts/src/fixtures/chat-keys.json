@@ -1,0 +1,140 @@
+{
+ "rule": "packages/contracts/src/projects.ts (parseChatKey, chatKeyText) and crates/core-client/src/computer.rs (ChatKey::parse, ChatKey::text): the same verdicts; a text that parses is its own canonical text",
+ "vectors": [
+  {
+   "why": "a chat of this Mac, as the core makes its ids",
+   "text": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   "key": {
+    "computer": "here",
+    "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11"
+   }
+  },
+  {
+   "why": "an imported id: letters, digits, - and _",
+   "text": "claude_2025-session_7",
+   "key": {
+    "computer": "here",
+    "id": "claude_2025-session_7"
+   }
+  },
+  {
+   "why": "a paired Computer's chat",
+   "text": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ0123-_x/chat/8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   "key": {
+    "computer": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ0123-_x",
+    "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11"
+   }
+  },
+  {
+   "why": "another pin, the same chat id: another chat",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11",
+   "key": {
+    "computer": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ",
+    "id": "8f14e45f-ceea-467f-a0e6-0a2a1d5b7c11"
+   }
+  },
+  {
+   "why": "128 characters: the longest id",
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "key": {
+    "computer": "here",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "why": "129 characters: too long",
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "key": null
+  },
+  {
+   "why": "empty",
+   "text": "",
+   "key": null
+  },
+  {
+   "why": "a dot is not in an id",
+   "text": "a.b",
+   "key": null
+  },
+  {
+   "why": "a space is not in an id",
+   "text": "a b",
+   "key": null
+  },
+  {
+   "why": "a qualified text with a short pin is no chat, never this Mac's",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/chat/x",
+   "key": null
+  },
+  {
+   "why": "a qualified text with a long pin",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQA/chat/x",
+   "key": null
+  },
+  {
+   "why": "a pin with a character outside base64url",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+/chat/x",
+   "key": null
+  },
+  {
+   "why": "a project, not a chat",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/project/p_AAAAAAAAAAAAAAAAAAAAAA",
+   "key": null
+  },
+  {
+   "why": "an unknown kind",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/thread/x",
+   "key": null
+  },
+  {
+   "why": "one part too many",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/x/y",
+   "key": null
+  },
+  {
+   "why": "a leading slash",
+   "text": "/chat/x",
+   "key": null
+  },
+  {
+   "why": "here written out is not a form",
+   "text": "here/chat/x",
+   "key": null
+  },
+  {
+   "why": "an empty chat id after a pin",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/",
+   "key": null
+  },
+  {
+   "why": "a chat id with a slash inside",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/chat/a/b",
+   "key": null
+  },
+  {
+   "why": "upper-case kind",
+   "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ/CHAT/x",
+   "key": null
+  },
+  {
+   "why": "whitespace around",
+   "text": " x",
+   "key": null
+  },
+  {
+   "why": "a newline",
+   "text": "x\n",
+   "key": null
+  },
+  {
+   "why": "a NUL",
+   "text": "x\u0000",
+   "key": null
+  },
+  {
+   "why": "a non-ASCII letter",
+   "text": "caffè",
+   "key": null
+  }
+ ]
+}

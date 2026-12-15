@@ -1,0 +1,1243 @@
+/* Ported from Cadrega-2 renderer-ui/styles.css: run-work and activity disclosures.
+   Provenance and exact motion values: docs/work-log-ui.md. */
+/* numeric-text splits a number into an unchanged head, the part that rolls and
+   an unchanged tail. On first paint the head is empty, and an inline-flex host
+   takes its baseline from that empty box, its bottom edge: beside text on one
+   baseline the digits sat a descender too high (5-6 px in the live row). An
+   inline-block host takes the digits' own baseline, however the number splits. */
+numeric-text {
+  display: inline-block;
+}
+.work-turn {
+  --cadrega-space-1: 4px;
+  --cadrega-space-2: 8px;
+  --cadrega-space-3: 12px;
+  --cadrega-font-body: 14px/1.45
+    var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  --cadrega-font-size-body: 14px;
+  --cadrega-timeline-row-gap: 12px;
+  --cadrega-text-primary: var(--text, #ddd);
+  --cadrega-text-secondary: #b9b9b9;
+  --cadrega-text-muted: #858585;
+  --cadrega-border-subtle: var(--border, #282828);
+  --cadrega-accent-primary: #a9a9a9;
+  --cadrega-surface-timeline: #141414;
+  padding: 4px 0 22px;
+  min-width: 0;
+}
+/* The run's last row after its last band: only the turn's end, no margin of its own. */
+.work-turn[data-carrier] {
+  padding-top: 0;
+}
+.work-turn[data-carrier]:not([data-last]) {
+  padding-bottom: 0;
+}
+.work-turn .icon {
+  width: 16px;
+  height: 16px;
+}
+.work-window-note {
+  color: var(--cadrega-text-muted);
+  font-size: 12px;
+  padding: 4px 12px;
+}
+.work-input-delivery {
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 5px;
+}
+.work-proposed-plan {
+  padding: 12px;
+  border: 1px solid var(--cadrega-border-subtle);
+  border-radius: 8px;
+}
+.cadrega-unknown-tool-glyph {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  font-family: var(
+    --cadrega-terminal-font-family,
+    ui-monospace,
+    Menlo,
+    monospace
+  );
+  line-height: 1;
+  white-space: pre;
+  color: inherit;
+}
+.work-turn .cadrega-run-work-section__chevron .icon {
+  width: 14px;
+  height: 14px;
+}
+.work-turn .cadrega-timeline-activity-group__chevron .icon {
+  width: 13px;
+  height: 13px;
+}
+.cadrega-run-work-section {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+}
+
+.cadrega-run-work-section__header {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--cadrega-space-2);
+  padding: var(--cadrega-space-1) var(--cadrega-space-3);
+  border: 0;
+  background: transparent;
+  color: var(--cadrega-text-secondary);
+  cursor: pointer;
+  font: var(--cadrega-font-body);
+  font-size: var(--cadrega-font-size-body);
+  font-weight: 400;
+  text-align: left;
+}
+
+.cadrega-run-work-section__header[aria-disabled="true"] {
+  cursor: default;
+}
+
+.cadrega-run-work-section__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cadrega-run-work-section__chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--cadrega-text-muted);
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.cadrega-run-work-section__body-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+  opacity: 1;
+  transition:
+    grid-template-rows 180ms ease-out,
+    opacity 180ms ease-out;
+  will-change: grid-template-rows, opacity;
+}
+
+.cadrega-run-work-section__body-wrap[data-panel-motion-state="pre-enter"],
+.cadrega-run-work-section__body-wrap[data-panel-motion-state="exiting"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.cadrega-run-work-section__body {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--cadrega-timeline-row-gap);
+  padding-top: var(--cadrega-timeline-row-gap);
+  overflow: hidden;
+}
+
+.cadrega-run-work-section__entry {
+  min-width: 0;
+}
+
+.cadrega-run-work-section__rule {
+  --cadrega-run-work-rule-base: var(--cadrega-border-subtle);
+  --cadrega-run-work-rule-shine: color-mix(
+    in srgb,
+    var(--cadrega-text-primary) 72%,
+    var(--cadrega-border-subtle)
+  );
+  position: relative;
+  height: 1px;
+  margin: var(--cadrega-space-2) 0 var(--cadrega-space-1);
+  overflow: hidden;
+  background: var(--cadrega-run-work-rule-base);
+  border-radius: 999px;
+}
+
+.cadrega-run-work-section__rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 38%,
+    var(--cadrega-run-work-rule-shine) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-position: 100% 0;
+  background-size: 200% 100%;
+  opacity: 0;
+}
+
+.cadrega-run-work-section[data-run-work-intro="true"]
+  .cadrega-run-work-section__rule {
+  animation: cadrega-run-work-rule-enter 840ms cubic-bezier(0.16, 1, 0.3, 1)
+    both;
+  transform-origin: center;
+  will-change: clip-path, opacity;
+}
+
+.cadrega-run-work-section[data-run-work-intro="true"]
+  .cadrega-run-work-section__rule::after {
+  animation: cadrega-run-work-rule-shimmer 900ms cubic-bezier(0.65, 0, 0.35, 1)
+    both;
+  will-change: opacity, background-position;
+}
+
+@keyframes cadrega-run-work-rule-enter {
+  0% {
+    clip-path: inset(0 50% 0 50% round 999px);
+    opacity: 0;
+  }
+
+  24% {
+    opacity: 1;
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0 round 999px);
+    opacity: 1;
+  }
+}
+
+@keyframes cadrega-run-work-rule-shimmer {
+  0%,
+  12% {
+    background-position: 100% 0;
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    background-position: -100% 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadrega-reasoning-row__body-wrap,
+  .cadrega-run-work-section__body-wrap,
+  .cadrega-run-work-section__chevron {
+    transition: none;
+  }
+
+  .cadrega-run-work-section__rule {
+    animation: none;
+    background: var(--cadrega-border-subtle);
+    clip-path: none;
+    opacity: 1;
+  }
+
+  .cadrega-run-work-section__rule::after {
+    display: none;
+    animation: none;
+  }
+}
+
+.cadrega-timeline-activity-group {
+  --cadrega-activity-group-scroll-max: min(214px, 25vh);
+  --cadrega-activity-group-scrollbar-width: 6px;
+  --cadrega-activity-group-fade-height: 14px;
+  /* Fade must match whatever paints behind the list; overridden inside Hyper cards. */
+  --cadrega-activity-group-fade-surface: var(--cadrega-surface-timeline);
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  padding: 0 var(--cadrega-space-3);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.cadrega-timeline-activity-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--cadrega-space-2);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cadrega-text-secondary);
+  cursor: pointer;
+  font: var(--cadrega-font-body);
+  font-size: var(--cadrega-font-size-body);
+  text-align: left;
+}
+
+.cadrega-timeline-activity-group__title > svg {
+  flex: 0 0 auto;
+  color: var(--cadrega-text-muted);
+}
+
+.cadrega-timeline-activity-group__title-text {
+  position: relative;
+  top: 1px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cadrega-timeline-activity-group__title-text[data-timeline-activity-group-file-title="split"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+
+.cadrega-timeline-activity-group__file-action {
+  flex: 0 0 auto;
+}
+
+.cadrega-timeline-activity-group__file-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cadrega-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .cadrega-timeline-activity-group__title-text:not(
+    [data-timeline-activity-group-file-title="split"]
+  ),
+.cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .cadrega-timeline-activity-group__title-text:not(
+    [data-timeline-activity-group-file-title="split"]
+  )
+  numeric-text,
+.cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .cadrega-timeline-activity-group__file-action,
+.cadrega-reasoning-row[data-reasoning-live="true"]
+  .cadrega-reasoning-row__title-text,
+.cadrega-context-compaction-divider__label[data-context-compaction-shimmer="true"]
+  span,
+.cadrega-command-execution[data-command-execution-live="true"]
+  .cadrega-command-execution__title-text,
+.cadrega-provider-activity[data-provider-activity-live="true"]
+  .cadrega-provider-activity__title-text,
+.cadrega-web-search[data-web-search-live="true"]
+  .cadrega-web-search__query-text,
+.cadrega-timeline-row[data-timeline-activity-live="true"]
+  .cadrega-timeline-row__text,
+.cadrega-file-activity__action[data-file-activity-action-live="true"],
+.cadrega-file-activity__title-text[data-file-activity-title-live="true"] {
+  --cadrega-timeline-shimmer-base: var(--cadrega-text-muted);
+  --cadrega-timeline-shimmer-shine: var(--cadrega-text-primary);
+  --cadrega-timeline-shimmer-band: 15%;
+  background-image: linear-gradient(
+    90deg,
+    var(--cadrega-timeline-shimmer-base) 0%,
+    var(--cadrega-timeline-shimmer-base)
+      calc(50% - var(--cadrega-timeline-shimmer-band)),
+    var(--cadrega-timeline-shimmer-shine) 50%,
+    var(--cadrega-timeline-shimmer-base)
+      calc(50% + var(--cadrega-timeline-shimmer-band)),
+    var(--cadrega-timeline-shimmer-base) 100%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  background-repeat: repeat-x;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: cadrega-timeline-text-shimmer 2.1s linear infinite;
+  will-change: background-position;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+    .cadrega-timeline-activity-group__title-text:not(
+      [data-timeline-activity-group-file-title="split"]
+    ),
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+    .cadrega-timeline-activity-group__title-text:not(
+      [data-timeline-activity-group-file-title="split"]
+    )
+    numeric-text,
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+    .cadrega-timeline-activity-group__file-action,
+  .cadrega-reasoning-row[data-reasoning-live="true"]
+    .cadrega-reasoning-row__title-text,
+  .cadrega-context-compaction-divider__label[data-context-compaction-shimmer="true"]
+    span,
+  .cadrega-command-execution[data-command-execution-live="true"]
+    .cadrega-command-execution__title-text,
+  .cadrega-provider-activity[data-provider-activity-live="true"]
+    .cadrega-provider-activity__title-text,
+  .cadrega-web-search[data-web-search-live="true"]
+    .cadrega-web-search__query-text,
+  .cadrega-timeline-row[data-timeline-activity-live="true"]
+    .cadrega-timeline-row__text,
+  .cadrega-file-activity__action[data-file-activity-action-live="true"],
+  .cadrega-file-activity__title-text[data-file-activity-title-live="true"] {
+    animation: none;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: var(--cadrega-timeline-shimmer-base);
+    -webkit-text-fill-color: currentColor;
+    will-change: auto;
+  }
+}
+
+/* A run that says nothing, or waits for the person (runRest.ts, the class on its `.work-turn`):
+   what shimmers or spins for it stands still as reduced motion draws it, in its colours. */
+.run-rest .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"] .cadrega-timeline-activity-group__title-text:not( [data-timeline-activity-group-file-title="split"] ),
+.run-rest .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"] .cadrega-timeline-activity-group__title-text:not( [data-timeline-activity-group-file-title="split"] ) numeric-text,
+.run-rest .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"] .cadrega-timeline-activity-group__file-action,
+.run-rest .cadrega-reasoning-row[data-reasoning-live="true"] .cadrega-reasoning-row__title-text,
+.run-rest .cadrega-context-compaction-divider__label[data-context-compaction-shimmer="true"] span,
+.run-rest .cadrega-command-execution[data-command-execution-live="true"] .cadrega-command-execution__title-text,
+.run-rest .cadrega-provider-activity[data-provider-activity-live="true"] .cadrega-provider-activity__title-text,
+.run-rest .cadrega-web-search[data-web-search-live="true"] .cadrega-web-search__query-text,
+.run-rest .cadrega-timeline-row[data-timeline-activity-live="true"] .cadrega-timeline-row__text,
+.run-rest .cadrega-file-activity__action[data-file-activity-action-live="true"],
+.run-rest .cadrega-file-activity__title-text[data-file-activity-title-live="true"] {
+  animation: none;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--cadrega-timeline-shimmer-base);
+  -webkit-text-fill-color: currentColor;
+  will-change: auto;
+}
+.run-rest .work-shimmer {
+  animation: none;
+  background: none;
+  color: var(--cadrega-text-muted);
+  -webkit-text-fill-color: currentColor;
+}
+/* The live group's verb keeps a transparent fill for its sweep (below): at rest it takes its colour back. */
+.work-turn.run-rest
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .work-verb.work-shimmer {
+  -webkit-text-fill-color: currentColor;
+}
+.run-rest .plan-steps li[data-state="running"] .plan-step-mark {
+  animation: none;
+}
+
+.cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .cadrega-timeline-activity-group__title
+  > svg,
+.cadrega-command-execution[data-command-execution-live="true"]
+  .cadrega-command-execution__title
+  > svg,
+.cadrega-provider-activity[data-provider-activity-live="true"]
+  .cadrega-provider-activity-glyph,
+.cadrega-file-activity[data-file-activity-live="true"]
+  .cadrega-file-activity__toggle
+  > svg {
+  color: var(--cadrega-text-secondary);
+  opacity: 0.92;
+}
+
+.cadrega-timeline-activity-group__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--cadrega-text-muted);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.cadrega-timeline-activity-group__title:hover
+  .cadrega-timeline-activity-group__chevron,
+.cadrega-timeline-activity-group__title:focus-visible
+  .cadrega-timeline-activity-group__chevron,
+.cadrega-timeline-activity-group__title[aria-expanded="true"]
+  .cadrega-timeline-activity-group__chevron {
+  opacity: 1;
+}
+
+.cadrega-timeline-activity-group__title:focus-visible {
+  outline: 2px solid
+    color-mix(in srgb, var(--cadrega-accent-primary) 25%, transparent);
+  outline-offset: 2px;
+}
+
+.cadrega-timeline-activity-group__items-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+  padding-top: var(--cadrega-space-1);
+  opacity: 1;
+  transition:
+    grid-template-rows 180ms ease-out,
+    opacity 180ms ease-out,
+    padding-top 180ms ease-out;
+  will-change: grid-template-rows, opacity, padding-top;
+}
+
+.cadrega-timeline-activity-group__items-wrap[data-panel-motion-state="pre-enter"],
+.cadrega-timeline-activity-group__items-wrap[data-panel-motion-state="exiting"] {
+  grid-template-rows: 0fr;
+  padding-top: 0;
+  opacity: 0;
+}
+
+/* Clip + fade layer. This is the grid item that `grid-template-rows: 0fr` squeezes,
+   so it must never carry a max-height of its own — its height IS the scroller's
+   height, which makes the 1fr track resolve unambiguously. It is also the
+   non-scrolling positioned ancestor the edge fades are anchored to, and the host
+   useScrollFadeFlags stamps data-fade-top / data-fade-bottom onto. */
+.cadrega-timeline-activity-group__items-viewport {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cadrega-timeline-activity-group__items-viewport::before,
+.cadrega-timeline-activity-group__items-viewport::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  /* Starts past the 6px margin + 1px rail so the vertical guide stays crisp,
+     stops before the scrollbar gutter so the thumb is never dimmed. */
+  left: 7px;
+  right: var(--cadrega-activity-group-scrollbar-width);
+  height: var(--cadrega-activity-group-fade-height);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.cadrega-timeline-activity-group__items-viewport::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(
+        in srgb,
+        var(--cadrega-activity-group-fade-surface) 92%,
+        transparent
+      )
+      0%,
+    color-mix(
+        in srgb,
+        var(--cadrega-activity-group-fade-surface) 46%,
+        transparent
+      )
+      52%,
+    transparent 100%
+  );
+}
+
+.cadrega-timeline-activity-group__items-viewport::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(
+        in srgb,
+        var(--cadrega-activity-group-fade-surface) 92%,
+        transparent
+      )
+      0%,
+    color-mix(
+        in srgb,
+        var(--cadrega-activity-group-fade-surface) 46%,
+        transparent
+      )
+      52%,
+    transparent 100%
+  );
+}
+
+.cadrega-timeline-activity-group__items-viewport[data-fade-top]::before,
+.cadrega-timeline-activity-group__items-viewport[data-fade-bottom]::after {
+  opacity: 1;
+}
+
+.cadrega-timeline-activity-group__items {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  max-height: var(--cadrega-activity-group-scroll-max);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  margin-left: 6px;
+  padding-left: var(--cadrega-space-3);
+  border-left: 1px solid
+    color-mix(in srgb, var(--cadrega-border-subtle) 72%, transparent);
+}
+
+/* Deliberately no scrollbar-width / scrollbar-color here: in current Chromium those
+   properties suppress ::-webkit-scrollbar entirely and give a UA-defined width, which
+   would make the gutter reservation (and therefore the fade's right inset) unknowable.
+   Electron-only surface, so the webkit pseudo-elements are always available. */
+.cadrega-timeline-activity-group__items::-webkit-scrollbar {
+  width: var(--cadrega-activity-group-scrollbar-width);
+}
+
+.cadrega-timeline-activity-group__items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cadrega-timeline-activity-group__items::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: color-mix(
+    in srgb,
+    var(--cadrega-accent-primary) 46%,
+    var(--cadrega-border-subtle)
+  );
+}
+
+.cadrega-timeline-activity-group__items::-webkit-scrollbar-thumb:hover {
+  background-color: var(--cadrega-accent-primary);
+}
+
+.cadrega-timeline-activity-group__item {
+  min-width: 0;
+}
+
+.cadrega-provider-activity[data-provider-activity-diagnostic="true"] {
+  opacity: 0.62;
+  transition: opacity 120ms ease;
+}
+
+.cadrega-provider-activity[data-provider-activity-diagnostic="true"]:hover,
+.cadrega-provider-activity[data-provider-activity-diagnostic="true"]:focus-within,
+.cadrega-provider-activity[data-provider-activity-diagnostic="true"][data-provider-activity-expanded="true"] {
+  opacity: 0.88;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadrega-timeline-activity-group__items-wrap {
+    transition: none;
+  }
+
+  .cadrega-timeline-activity-group__items-viewport::before,
+  .cadrega-timeline-activity-group__items-viewport::after {
+    transition: none;
+  }
+}
+
+@keyframes cadrega-timeline-text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.cadrega-timeline-detail-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+  padding-top: var(--cadrega-timeline-detail-gap, var(--cadrega-space-2));
+  opacity: 1;
+  transition:
+    grid-template-rows 180ms ease-out,
+    opacity 180ms ease-out,
+    padding-top 180ms ease-out;
+  will-change: grid-template-rows, opacity, padding-top;
+}
+
+.cadrega-timeline-detail-body[data-timeline-detail-spacing="compact"] {
+  padding-top: var(--cadrega-space-1);
+}
+
+.cadrega-timeline-detail-body[data-timeline-detail-spacing="none"] {
+  padding-top: 0;
+}
+
+.cadrega-timeline-detail-body[data-panel-motion-state="pre-enter"],
+.cadrega-timeline-detail-body[data-panel-motion-state="exiting"] {
+  grid-template-rows: 0fr;
+  padding-top: 0;
+  opacity: 0;
+}
+
+.cadrega-timeline-detail-body__inner {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadrega-timeline-detail-body {
+    transition: none;
+  }
+}
+
+.work-clock {
+  font-variant-numeric: tabular-nums;
+}
+/* The reply, and whatever follows it in the turn, on the work body's own rhythm:
+   rows after the reply never stack without their gap. */
+.work-final-answer {
+  display: grid;
+  min-width: 0;
+  gap: var(--cadrega-timeline-row-gap, 12px);
+  padding: 16px 0 0;
+}
+.work-item {
+  min-width: 0;
+  padding: 4px 12px;
+}
+.work-item-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--cadrega-text-secondary);
+  font: var(--cadrega-font-body);
+}
+.work-item-toggle > .icon {
+  flex-shrink: 0;
+  color: var(--cadrega-text-muted);
+}
+.work-item-title {
+  position: relative;
+  top: 1px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.work-item-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--cadrega-text-muted);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.work-item-chevron .icon {
+  width: 13px;
+  height: 13px;
+}
+.work-item-toggle:hover .work-item-chevron,
+.work-item-toggle:focus-visible .work-item-chevron,
+.work-item-toggle[aria-expanded="true"] .work-item-chevron {
+  opacity: 1;
+}
+/* Agents on one line: the marks side by side, the names, the event muted. */
+.work-agents-marks {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+}
+.work-agents-marks svg {
+  display: block;
+}
+.work-agents-names {
+  color: var(--cadrega-text-secondary);
+}
+.work-agents-event {
+  color: var(--cadrega-text-muted);
+}
+.work-item-toggle:focus-visible {
+  outline: 2px solid #666;
+  outline-offset: 3px;
+}
+.work-item[data-item-status="failed"] > .work-item-toggle {
+  color: #d7998c;
+}
+.work-item .activity-details {
+  margin: 4px 0 0 24px;
+  border: var(--s-code-border,var(--s-field-border,1px solid var(--border)));
+  border-radius: var(--s-code-radius,var(--s-field-radius,7px));
+  overflow: hidden;
+  background: var(--s-code-bg,var(--s-field-bg,#171717));
+}
+.work-item .activity-facts {
+  font-size: 11px;
+}
+.work-reasoning-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--cadrega-text-muted);
+  font: var(--cadrega-font-body);
+  line-height: 1.55;
+  max-height: 320px;
+  overflow: auto;
+}
+.work-prose {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.work-prose > :last-child {
+  margin-bottom: 0;
+}
+.work-prose > :first-child {
+  margin-top: 0;
+}
+.work-agent-lane {
+  margin-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.work-agent-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0 0 5px;
+}
+.work-approval-mark {
+  display: inline-flex;
+  color: var(--muted);
+}
+.work-approval-mark .icon {
+  width: 11px;
+  height: 11px;
+}
+.work-approval-receipt {
+  margin: 8px 0 0 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.work-approval-receipt .activity-details {
+  margin-left: 0;
+}
+.work-thinking-placeholder {
+  padding: 4px 12px;
+  color: var(--cadrega-text-muted);
+  font: var(--cadrega-font-body);
+}
+.work-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    #858585 0%,
+    #858585 35%,
+    #ddd 50%,
+    #858585 65%,
+    #858585 100%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  background-repeat: repeat-x;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: cadrega-timeline-text-shimmer 2.1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-shimmer {
+    animation: none;
+    background: none;
+    color: var(--cadrega-text-muted);
+    -webkit-text-fill-color: currentColor;
+  }
+  .work-item-chevron {
+    transition: none;
+  }
+}
+
+/* ── Cadrega 3 scale ─────────────────────────────────────────────────────────────
+   Cadrega 2 was a 14px app and these blocks were ported at its size, inside an app
+   built at 18px with a 16px message inset. Everything below restates the work log
+   on the host's scale, text-first: a verb the eye lands on, a quieter detail, no
+   leading glyph unless the user asks for one. Motion values above are unchanged.
+   Audit and rationale: docs/audit-timeline-2026-09-21.md. */
+.work-turn {
+  --cadrega-font-body: 18px/28px var(--font);
+  --cadrega-font-size-body: 18px;
+  --cadrega-timeline-row-gap: 19px;
+  --work-inset: 16px;
+  --work-verb: #a2a2a2;
+  --work-detail: #6d6d6d;
+  --cadrega-text-secondary: var(--work-verb);
+  --cadrega-text-muted: var(--work-detail);
+  padding: 0 0 22px;
+}
+.work-turn .cadrega-run-work-section__header,
+.work-turn .cadrega-timeline-activity-group,
+.work-turn .work-item,
+.work-turn .work-thinking-placeholder,
+.work-turn .work-window-note {
+  padding-left: var(--work-inset);
+  padding-right: var(--work-inset);
+}
+.work-turn .cadrega-run-work-section__header,
+.work-turn .work-item,
+.work-turn .work-thinking-placeholder {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.work-turn .cadrega-run-work-section__header {
+  font: var(--cadrega-font-body);
+  color: var(--work-verb);
+}
+.work-turn .cadrega-run-work-section__chevron {
+  color: var(--work-verb);
+}
+.work-turn .work-clock {
+  font-variant-numeric: tabular-nums;
+}
+/* The rule is Cadrega 2's signature entrance; it keeps its motion, not its margin. */
+.work-turn .cadrega-run-work-section__rule {
+  margin: 9px var(--work-inset) 0;
+}
+.work-turn .work-window-note {
+  font-size: 13px;
+  padding-top: 6px;
+  padding-bottom: 0;
+}
+.work-turn .work-final-answer {
+  padding-top: var(--cadrega-timeline-row-gap);
+}
+.work-turn
+  .cadrega-run-work-section[data-run-work-open="false"]
+  + .work-final-answer,
+.work-turn .cadrega-run-work-section:empty + .work-final-answer {
+  padding-top: var(--cadrega-timeline-row-gap);
+}
+
+/* Rows: verb and detail on one 28px line. */
+.work-turn .work-item-toggle,
+.work-turn .cadrega-timeline-activity-group__title {
+  font: var(--cadrega-font-body);
+  gap: 8px;
+  min-height: 28px;
+}
+.work-phrase {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  top: 0 !important;
+}
+.work-verb {
+  color: var(--work-verb);
+}
+.work-detail {
+  color: var(--work-detail);
+}
+.work-turn [data-item-status="failed"] .work-verb {
+  color: #d7998c;
+}
+/* Leading glyphs are opt-in (Settings → Appearance). The row never reserves room
+   for one it does not show. */
+.work-turn .work-item-toggle > .cadrega-event-icon,
+.work-turn .work-item-toggle > svg:first-child,
+.work-turn .cadrega-timeline-activity-group__title > .cadrega-event-icon,
+.work-turn .cadrega-timeline-activity-group__title > svg:first-child,
+.work-turn .cadrega-unknown-tool-glyph {
+  display: none;
+}
+body.timeline-icons .work-turn .work-item-toggle > .cadrega-event-icon,
+body.timeline-icons .work-turn .work-item-toggle > svg:first-child,
+body.timeline-icons
+  .work-turn
+  .cadrega-timeline-activity-group__title
+  > .cadrega-event-icon,
+body.timeline-icons
+  .work-turn
+  .cadrega-timeline-activity-group__title
+  > svg:first-child,
+body.timeline-icons .work-turn .cadrega-unknown-tool-glyph {
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  color: var(--work-detail);
+}
+.work-turn .work-item-chevron .icon,
+.work-turn .cadrega-timeline-activity-group__chevron .icon,
+.work-turn .cadrega-run-work-section__chevron .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* A group's rows sit closer together than the turn's own rows, behind the rail. */
+.work-turn .cadrega-timeline-activity-group__items {
+  --cadrega-activity-group-scroll-max: min(280px, 32vh);
+  margin-left: 1px;
+  padding-left: 15px;
+}
+.work-turn .cadrega-timeline-activity-group__items .work-item {
+  padding: 3.5px 0;
+}
+.work-turn .cadrega-timeline-activity-group__items-wrap {
+  padding-top: 6px;
+}
+
+/* Prose is the app's own markdown: 18px on a 30px line. */
+.work-turn .work-prose {
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--text);
+}
+.work-turn .work-reasoning-text {
+  font: 16px/1.55 var(--font);
+  color: var(--work-detail);
+  max-height: 360px;
+  padding-left: 15px;
+  border-left: 1px solid var(--cadrega-border-subtle);
+}
+/* A live thought: five lines, newest at the bottom, the top dissolving. */
+.work-turn .work-reasoning-text[data-preview] {
+  /* Laid out from the bottom, so the newest line stays in sight with nothing to
+     scroll: a scroll on every frame of the text would force a layout on each. */
+  display: flex;
+  flex-direction: column-reverse;
+  max-height: calc(1.55em * 5);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.6em);
+  mask-image: linear-gradient(to bottom, transparent, #000 1.6em);
+}
+.work-turn .work-thinking-placeholder {
+  font: var(--cadrega-font-body);
+  color: var(--work-verb);
+}
+.work-turn .work-agent-label {
+  font-size: 13px;
+}
+.work-turn .work-agent-lane {
+  margin-left: var(--work-inset);
+  padding-left: 15px;
+}
+
+/* Detail panels, after Cadrega 2's cards: 8px radius, editor surface, 13px mono. */
+.work-turn .work-item .activity-details {
+  margin: 8px 0 0;
+  border: var(--s-code-border,var(--s-field-border,1px solid
+    color-mix(in srgb, var(--cadrega-border-subtle) 72%, transparent)));
+  border-radius: var(--s-code-radius,var(--s-field-radius,8px));
+  background: var(--s-code-bg,var(--s-field-bg,#181818));
+  box-shadow: var(--s-code-shadow,var(--s-field-shadow,inset 0 1px 0 #ffffff08,
+    inset 0 -1px 0 #00000030));
+}
+.work-turn .activity-details .tool-output {
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  max-height: 280px;
+  padding: 8px 12px 10px;
+  color: #c9c9c9;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.work-turn .activity-details .activity-diff {
+  max-height: min(440px, 58vh);
+}
+.work-turn .activity-facts {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.work-turn .activity-part-heading {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+.work-turn .activity-part-heading small {
+  font-size: 12px;
+}
+.work-turn .activity-provenance {
+  font-size: 12px;
+}
+.work-turn .work-approval-receipt {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* Plan card, after Cadrega 2's: a quiet surface, a label, two actions, and the
+   plan cropped to a preview that fades until it is expanded. */
+.plan-card {
+  position: relative;
+  overflow: hidden;
+  border: var(--s-turn-border,var(--s-card-border,1px solid #2a2a2a));
+  border-radius: var(--s-turn-radius,var(--s-card-radius,12px));
+  background: var(--s-turn-bg,var(--s-card-bg,#1a1a1a));
+  box-shadow: var(--s-turn-shadow,var(--s-card-shadow,none));
+}
+.plan-card[data-expanded="false"] {
+  max-height: 240px;
+}
+.plan-card[data-expanded="false"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 1px 1px;
+  height: 62px;
+  border-radius: 0 0 11px 11px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, #1a1a1a75 44%, #1a1a1af0);
+}
+.plan-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 10px 4px 14px;
+}
+.plan-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--work-verb);
+  font-size: 15px;
+  font-weight: 500;
+}
+.plan-card-badge .icon {
+  width: 15px;
+  height: 15px;
+}
+.plan-card-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--work-detail);
+  font-size: 15px;
+}
+.plan-card-status {
+  color: var(--work-detail);
+  font-size: 12px;
+  font-weight: 600;
+}
+.plan-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 7px;
+  color: var(--work-detail);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.plan-card-action:hover {
+  background: #242424;
+  color: var(--text);
+}
+.plan-card-action .icon {
+  width: 14px;
+  height: 14px;
+}
+.plan-card-body {
+  padding: 8px 14px 14px;
+}
+.plan-card-markdown {
+  font-size: 16px;
+  line-height: 27px;
+  color: #c8c8c8;
+}
+.plan-card-markdown > :first-child {
+  margin-top: 0;
+}
+/* A plan's steps (PlanMark.tsx, plan-marks.css): a 16 px column of marks, 9 px, the step; 4 px
+   between. The step at work in the text's ink, those to do in the verb's grey, those done quieter;
+   the mark takes the row's ink (rows.rs `plan_steps`). */
+.plan-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--work-verb, #a2a2a2);
+}
+.plan-steps li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+}
+.plan-steps li[data-state="running"] {
+  color: var(--text, #dedede);
+}
+.plan-steps li[data-state="completed"] {
+  color: var(--work-detail, #6d6d6d);
+}
+.plan-steps .plan-step-mark {
+  margin-top: 4px;
+}
+/* The rolling-number element is an inline-flex box with its own baseline; centring
+   the phrase keeps verb and detail on one line of text. */
+.work-turn .cadrega-timeline-activity-group__title-text.work-phrase {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.work-turn .cadrega-timeline-activity-group__title-text .work-detail {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* In this work log the verb alone shimmers (.work-shimmer). The ported rule also
+   emptied the summary of a running group: its transparent fill is inherited into
+   numeric-text, where the clipped background cannot follow. */
+.work-turn
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .cadrega-timeline-activity-group__title-text.work-phrase,
+.work-turn
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .cadrega-timeline-activity-group__title-text.work-phrase
+  numeric-text {
+  background: none;
+  animation: none;
+  will-change: auto;
+  color: var(--work-detail);
+  -webkit-text-fill-color: currentColor;
+}
+.work-turn
+  .cadrega-timeline-activity-group[data-timeline-activity-group-live="true"]
+  .work-verb.work-shimmer {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Words of a group summary are whole from their first frame; new ones ease in. */
+.work-detail-word {
+  white-space: pre;
+  animation: work-detail-word-in 160ms ease-out;
+}
+@keyframes work-detail-word-in {
+  from {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-detail-word {
+    animation: none;
+  }
+}
+
+/* A thought the provider kept to itself is a live indicator, not a disclosure. */
+.work-turn .work-item-toggle[aria-disabled="true"] {
+  cursor: default;
+}

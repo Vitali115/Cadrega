@@ -1,0 +1,697 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-09-21T11:00:14Z"
+  },
+  "title": "Quota — demo completa del canvas",
+  "launch": {
+    "view": "canvas",
+    "page": "panoramica"
+  },
+  "pages": [
+    {
+      "id": "panoramica",
+      "name": "Panoramica"
+    },
+    {
+      "id": "esplorazione",
+      "name": "Esplorazione"
+    },
+    {
+      "id": "prototipo",
+      "name": "Prototipo"
+    },
+    {
+      "id": "gestore",
+      "name": "Gestore"
+    },
+    {
+      "id": "sistema",
+      "name": "Sistema"
+    },
+    {
+      "id": "stampa",
+      "name": "Stampa e social"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Copertina",
+      "page": "panoramica",
+      "is_interactive": true
+    },
+    "Esplora-A-Cartello.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "A · Cartello",
+      "page": "esplorazione"
+    },
+    "Esplora-B-Topografica.dc.html": {
+      "x": 470,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "B · Topografica",
+      "page": "esplorazione"
+    },
+    "Esplora-C-Rivista.dc.html": {
+      "x": 940,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "C · Rivista",
+      "page": "esplorazione"
+    },
+    "P1-Home.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Cerca",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "P2-Rifugio.dc.html": {
+      "x": 470,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Il rifugio",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "P3-Date.dc.html": {
+      "x": 940,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Date e posti",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "P4-Riepilogo.dc.html": {
+      "x": 1410,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Riepilogo e caparra",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "P5-Conferma.dc.html": {
+      "x": 1880,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Prenotato",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "S1-Completo.dc.html": {
+      "x": 0,
+      "y": 1780,
+      "w": 390,
+      "h": 844,
+      "title": "Rifugio pieno",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "S2-Offline.dc.html": {
+      "x": 470,
+      "y": 1780,
+      "w": 390,
+      "h": 844,
+      "title": "Senza rete",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "S3-Meteo.dc.html": {
+      "x": 940,
+      "y": 1780,
+      "w": 390,
+      "h": 844,
+      "title": "Allerta meteo",
+      "page": "prototipo",
+      "is_interactive": true
+    },
+    "G1-Pannello.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 1440,
+      "h": 960,
+      "title": "Pannello del gestore",
+      "page": "gestore",
+      "is_interactive": true,
+      "guides": [
+        {
+          "kind": "columns",
+          "count": 12,
+          "gutter": 24,
+          "margin": 32
+        }
+      ]
+    },
+    "G2-Checkin.dc.html": {
+      "x": 1520,
+      "y": 300,
+      "w": 1180,
+      "h": 820,
+      "title": "Check-in al banco",
+      "page": "gestore",
+      "is_interactive": true
+    },
+    "Fondamenta.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 1280,
+      "h": 1064,
+      "title": "Fondamenta",
+      "page": "sistema"
+    },
+    "Segnavia.dc.html": {
+      "x": 1360,
+      "y": 300,
+      "w": 108,
+      "h": 32,
+      "title": "Segnavia",
+      "page": "sistema"
+    },
+    "Disponibilita.dc.html": {
+      "x": 1360,
+      "y": 452,
+      "w": 140,
+      "h": 32,
+      "title": "Disponibilità",
+      "page": "sistema"
+    },
+    "Meteo.dc.html": {
+      "x": 1360,
+      "y": 604,
+      "w": 342,
+      "h": 104,
+      "title": "Meteo",
+      "page": "sistema"
+    },
+    "Profilo.dc.html": {
+      "x": 1360,
+      "y": 828,
+      "w": 342,
+      "h": 150,
+      "title": "Profilo altimetrico",
+      "page": "sistema"
+    },
+    "SchedaRifugio.dc.html": {
+      "x": 1360,
+      "y": 1098,
+      "w": 342,
+      "h": 144,
+      "title": "Scheda rifugio",
+      "page": "sistema"
+    },
+    "Stampa-Poster.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 794,
+      "h": 1123,
+      "title": "Poster al parcheggio · A4",
+      "page": "stampa"
+    },
+    "Stampa-Guida.dc.html": {
+      "x": 874,
+      "y": 300,
+      "w": 794,
+      "h": 1940,
+      "title": "Guida all’itinerario · A4 a flusso",
+      "page": "stampa",
+      "print": "flow",
+      "paper": "a4"
+    },
+    "Social-Post.dc.html": {
+      "x": 1748,
+      "y": 300,
+      "w": 1080,
+      "h": 1350,
+      "title": "Post di apertura stagione",
+      "page": "stampa"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Esplora-A-Cartello.dc.html",
+    "Esplora-B-Topografica.dc.html",
+    "Esplora-C-Rivista.dc.html",
+    "P1-Home.dc.html",
+    "P2-Rifugio.dc.html",
+    "P3-Date.dc.html",
+    "P4-Riepilogo.dc.html",
+    "P5-Conferma.dc.html",
+    "S1-Completo.dc.html",
+    "S2-Offline.dc.html",
+    "S3-Meteo.dc.html",
+    "G1-Pannello.dc.html",
+    "G2-Checkin.dc.html",
+    "Fondamenta.dc.html",
+    "Segnavia.dc.html",
+    "Disponibilita.dc.html",
+    "Meteo.dc.html",
+    "Profilo.dc.html",
+    "SchedaRifugio.dc.html",
+    "Stampa-Poster.dc.html",
+    "Stampa-Guida.dc.html",
+    "Social-Post.dc.html"
+  ],
+  "notes": {
+    "leggi": {
+      "x": 1520,
+      "y": 0,
+      "w": 420,
+      "maxH": 300,
+      "size": "l",
+      "color": "gray",
+      "page": "panoramica",
+      "text": "Come leggere questo canvas. Sei pagine, dall’idea al volantino: le trovi nel menu delle pagine. Le tavole con il segno blu funzionano davvero: selezionale e premi Play."
+    },
+    "leg-istruzioni": {
+      "x": 1520,
+      "y": 340,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "gray",
+      "page": "panoramica",
+      "text": "Grigio · istruzioni"
+    },
+    "leg-decisione": {
+      "x": 1740,
+      "y": 340,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "blue",
+      "page": "panoramica",
+      "text": "Blu · decisione presa"
+    },
+    "leg-domanda": {
+      "x": 1520,
+      "y": 480,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "orange",
+      "page": "panoramica",
+      "text": "Arancio · domanda aperta"
+    },
+    "leg-funziona": {
+      "x": 1740,
+      "y": 480,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "green",
+      "page": "panoramica",
+      "text": "Verde · funziona, si tiene"
+    },
+    "leg-rischio": {
+      "x": 1520,
+      "y": 620,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "red",
+      "page": "panoramica",
+      "text": "Rosso · rischio da gestire"
+    },
+    "leg-idea": {
+      "x": 1740,
+      "y": 620,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "italic": true,
+      "color": "purple",
+      "page": "panoramica",
+      "text": "Viola · idea da provare"
+    },
+    "leg-tecnica": {
+      "x": 1520,
+      "y": 760,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "teal",
+      "page": "panoramica",
+      "text": "Teal · come è fatto"
+    },
+    "leg-revisione": {
+      "x": 1740,
+      "y": 760,
+      "w": 200,
+      "maxH": 120,
+      "bold": true,
+      "color": "pink",
+      "page": "panoramica",
+      "text": "Rosa · da discutere in revisione"
+    },
+    "t-esplora": {
+      "x": 0,
+      "y": 0,
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "esplorazione",
+      "text": "Tre direzioni per la scheda rifugio"
+    },
+    "a-pro": {
+      "x": 0,
+      "y": 1224,
+      "w": 185,
+      "maxH": 200,
+      "color": "green",
+      "page": "esplorazione",
+      "text": "A funziona: si legge da lontano, come i cartelli veri al bivio."
+    },
+    "a-contro": {
+      "x": 205,
+      "y": 1224,
+      "w": 185,
+      "maxH": 200,
+      "color": "red",
+      "page": "esplorazione",
+      "text": "A rischia: tutto maiuscolo e condensato stanca dopo tre schermate."
+    },
+    "b-pro": {
+      "x": 470,
+      "y": 1224,
+      "w": 185,
+      "maxH": 200,
+      "color": "green",
+      "page": "esplorazione",
+      "text": "B funziona: il dislivello si capisce prima ancora di leggere un numero."
+    },
+    "b-contro": {
+      "x": 675,
+      "y": 1224,
+      "w": 185,
+      "maxH": 200,
+      "color": "red",
+      "page": "esplorazione",
+      "text": "B rischia: le curve di livello sotto il testo vanno tenute chiarissime."
+    },
+    "c-pro": {
+      "x": 940,
+      "y": 1224,
+      "w": 185,
+      "maxH": 200,
+      "color": "green",
+      "page": "esplorazione",
+      "text": "C funziona: fa venire voglia di partire. Perfetta per sito e social."
+    },
+    "c-contro": {
+      "x": 1145,
+      "y": 1224,
+      "w": 185,
+      "maxH": 200,
+      "color": "red",
+      "page": "esplorazione",
+      "text": "C rischia: nasconde i dati che servono per decidere se salire."
+    },
+    "decisione": {
+      "x": 1410,
+      "y": 300,
+      "w": 380,
+      "maxH": 280,
+      "size": "l",
+      "bold": true,
+      "color": "blue",
+      "page": "esplorazione",
+      "text": "Decisione: B diventa la base del prodotto. Da A prendiamo i segnavia e i tempi grandi; C resta per il sito e i social."
+    },
+    "domanda-lingue": {
+      "x": 1410,
+      "y": 620,
+      "w": 380,
+      "maxH": 200,
+      "color": "orange",
+      "page": "esplorazione",
+      "text": "Da capire: i titoli di C reggono in tedesco? «Schutzhütte» e «Übernachtung» vanno a capo male."
+    },
+    "tweak-esplora": {
+      "x": 1410,
+      "y": 860,
+      "w": 380,
+      "maxH": 200,
+      "color": "teal",
+      "page": "esplorazione",
+      "text": "Ogni direzione ha i suoi Tweaks: colore d’accento in A, curve di livello e colore del percorso in B, luce del giorno in C."
+    },
+    "t-flusso": {
+      "x": 0,
+      "y": 0,
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "prototipo",
+      "text": "Prenotare in cinque passi"
+    },
+    "n-p1": {
+      "x": 0,
+      "y": 1224,
+      "w": 390,
+      "maxH": 180,
+      "color": "teal",
+      "page": "prototipo",
+      "text": "La ricerca filtra davvero: scrivi «corvi» o «216», oppure togli «Solo con posti» per vedere il rifugio pieno."
+    },
+    "n-p2": {
+      "x": 470,
+      "y": 1224,
+      "w": 390,
+      "maxH": 180,
+      "color": "blue",
+      "page": "prototipo",
+      "text": "Sentiero, Meteo e Rifugio cambiano sul posto. Profilo e meteo sono gli stessi componenti della pagina Sistema."
+    },
+    "n-p3": {
+      "x": 940,
+      "y": 1224,
+      "w": 390,
+      "maxH": 180,
+      "color": "teal",
+      "page": "prototipo",
+      "text": "Tocca un giorno: notti, persone e prezzo si ricalcolano. I giorni barrati sono pieni, il puntino vuol dire ultimi posti."
+    },
+    "n-p4": {
+      "x": 1410,
+      "y": 1224,
+      "w": 390,
+      "maxH": 180,
+      "color": "orange",
+      "page": "prototipo",
+      "text": "Caparra al 30% uguale per tutti i rifugi, o la decide ogni gestore?"
+    },
+    "n-p5": {
+      "x": 1880,
+      "y": 1224,
+      "w": 390,
+      "maxH": 180,
+      "color": "green",
+      "page": "prototipo",
+      "text": "Il pass resta leggibile anche senza rete: lo vedi nella fila sotto, in «Senza rete»."
+    },
+    "rischio-rete": {
+      "x": 2350,
+      "y": 300,
+      "w": 340,
+      "maxH": 240,
+      "color": "red",
+      "page": "prototipo",
+      "text": "In salita il segnale va e viene: il pagamento della caparra deve reggere una connessione che cade a metà."
+    },
+    "play-hint": {
+      "x": 2350,
+      "y": 600,
+      "w": 340,
+      "maxH": 220,
+      "size": "l",
+      "color": "gray",
+      "page": "prototipo",
+      "text": "Per provare il flusso: seleziona «1 · Cerca» e premi Play. I pulsanti rossi portano alla schermata dopo."
+    },
+    "t-stati": {
+      "x": 0,
+      "y": 1480,
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "prototipo",
+      "text": "Quando qualcosa va storto"
+    },
+    "idea-vicini": {
+      "x": 1410,
+      "y": 1780,
+      "w": 380,
+      "maxH": 220,
+      "italic": true,
+      "color": "purple",
+      "page": "prototipo",
+      "text": "Idea: se il rifugio è pieno, proporre subito il più vicino con posti, con il tempo di cammino in più."
+    },
+    "domanda-allerta": {
+      "x": 1410,
+      "y": 2060,
+      "w": 380,
+      "maxH": 200,
+      "color": "orange",
+      "page": "prototipo",
+      "text": "Chi dichiara l’allerta nell’app: il gestore o il bollettino regionale? Cambia chi se ne prende la responsabilità."
+    },
+    "revisione-offline": {
+      "x": 1410,
+      "y": 2320,
+      "w": 380,
+      "maxH": 180,
+      "color": "pink",
+      "page": "prototipo",
+      "text": "In revisione: quanto spazio occupa il pass salvato offline sul telefono?"
+    },
+    "t-gestore": {
+      "x": 0,
+      "y": 0,
+      "kind": "title1",
+      "maxW": 2700,
+      "page": "gestore",
+      "text": "Il lato del gestore"
+    },
+    "g-mattino": {
+      "x": 0,
+      "y": 1340,
+      "w": 340,
+      "maxH": 200,
+      "color": "blue",
+      "page": "gestore",
+      "text": "Il gestore apre il pannello al mattino: prima arrivi e meteo, poi le camere. Per questo «Oggi» è la prima voce."
+    },
+    "g-guide": {
+      "x": 380,
+      "y": 1340,
+      "w": 340,
+      "maxH": 200,
+      "color": "teal",
+      "page": "gestore",
+      "text": "Su questa tavola ci sono le guide a 12 colonne: le vedi solo mentre modifichi, non in Play né nell’export."
+    },
+    "g-alloggiati": {
+      "x": 760,
+      "y": 1340,
+      "w": 340,
+      "maxH": 200,
+      "color": "orange",
+      "page": "gestore",
+      "text": "Serve l’invio automatico delle schedine alloggiati o basta un export a fine giornata?"
+    },
+    "g-tablet": {
+      "x": 1520,
+      "y": 1200,
+      "w": 340,
+      "maxH": 200,
+      "color": "red",
+      "page": "gestore",
+      "text": "Il tablet al banco è condiviso: a schermo niente dati di pagamento, solo importi."
+    },
+    "g-checkin": {
+      "x": 1900,
+      "y": 1200,
+      "w": 340,
+      "maxH": 200,
+      "color": "teal",
+      "page": "gestore",
+      "text": "Prova il check-in: cerca un cognome e segna gli arrivi. Contatori e letti si aggiornano da soli."
+    },
+    "t-sistema": {
+      "x": 0,
+      "y": 0,
+      "kind": "title1",
+      "maxW": 1702,
+      "page": "sistema",
+      "text": "Fondamenta e componenti"
+    },
+    "s-riuso": {
+      "x": 1782,
+      "y": 300,
+      "w": 340,
+      "maxH": 240,
+      "color": "teal",
+      "page": "sistema",
+      "text": "Questi cinque componenti sono importati dalle schermate: cambia qui il segnavia e cambia in tutto il canvas."
+    },
+    "s-tweaks": {
+      "x": 1782,
+      "y": 580,
+      "w": 340,
+      "maxH": 200,
+      "color": "gray",
+      "page": "sistema",
+      "text": "Segnavia, Disponibilità e Profilo hanno i Tweaks: prova il livello EE, lo stato Completo o un altro colore."
+    },
+    "s-notte": {
+      "x": 1782,
+      "y": 820,
+      "w": 340,
+      "maxH": 200,
+      "italic": true,
+      "color": "purple",
+      "page": "sistema",
+      "text": "Idea: una variante notturna dei componenti, per chi legge in rifugio con la luce spenta."
+    },
+    "t-stampa": {
+      "x": 0,
+      "y": 0,
+      "kind": "title1",
+      "maxW": 2828,
+      "page": "stampa",
+      "text": "Fuori dallo schermo"
+    },
+    "st-poster": {
+      "x": 0,
+      "y": 1503,
+      "w": 377,
+      "maxH": 200,
+      "color": "teal",
+      "page": "stampa",
+      "text": "Il poster è una pagina fissa A4: l’export PDF esce identico a quello che vedi."
+    },
+    "st-segnaposto": {
+      "x": 417,
+      "y": 1503,
+      "w": 377,
+      "maxH": 200,
+      "color": "orange",
+      "page": "stampa",
+      "text": "Link breve e QR sono segnaposto: servono quelli veri prima di stampare."
+    },
+    "st-guida": {
+      "x": 0,
+      "y": 1743,
+      "w": 377,
+      "maxH": 200,
+      "color": "teal",
+      "page": "stampa",
+      "text": "La guida qui accanto è un documento a flusso: l’export la divide da solo in pagine A4."
+    },
+    "st-social": {
+      "x": 1748,
+      "y": 1730,
+      "w": 380,
+      "maxH": 200,
+      "italic": true,
+      "color": "purple",
+      "page": "stampa",
+      "text": "Il post ha tre varianti nei Tweaks: Segnavia, Carta e Notte. Stesso testo, tre umori."
+    }
+  },
+  "designSystems": []
+}

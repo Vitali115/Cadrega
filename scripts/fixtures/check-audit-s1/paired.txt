@@ -1,0 +1,4 @@
+2000-01-01T00:00:00Z shield pid 92001: verified cadrega-shield-image-v3 [cadrega-shield-root=0123456789abcdef;]
+2000-01-01T00:00:00Z helper shield pid 92005: command line contains --use-mock-keychain
+2000-01-01T00:00:00Z shield pid 92001: shield.armed helper pid 92005
+2000-01-01T00:00:01Z shield pid 92001: window opened, Prohibited, active false, key false, main false (1 windows, ignore pointer)

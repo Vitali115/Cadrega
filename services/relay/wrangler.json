@@ -1,0 +1,52 @@
+{
+  "name": "cadrega-relay",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "no_web_socket_compression"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "JURISDICTION": "eu",
+    "PUSH_ENABLED": "0",
+    "APNS_TOPIC": ""
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PLACES",
+        "class_name": "Place"
+      },
+      {
+        "name": "PUSH",
+        "class_name": "PushGateway"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Place"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "PushGateway"
+      ]
+    }
+  ],
+  "observability": {
+    "enabled": false,
+    "logs": {
+      "enabled": false,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
+  "logpush": false
+}

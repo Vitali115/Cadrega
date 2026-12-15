@@ -1,0 +1,179 @@
+/* A chat's pull requests: the sidebar's badge, the hover card's row, the summary
+   panel's rows and their "⋯" (docs/pull-requests.md). Glyphs, places
+   and order are Codex's (app-initial x1i / C1i, the gitSummary menu); the
+   surfaces are Cadrega's own. State colours are Codex's chart tones: merged
+   purple, closed red, the rest grey; an open pull request read with its checks
+   carries a dot, green when it can merge or passes, yellow while it waits, red
+   on a failure or a conflict. */
+
+.pr-glyph,
+.sb-pr {
+  --pr-purple: #ad7bf9;
+  --pr-red: #ff6764;
+  --pr-green: #40c977;
+  --pr-yellow: #ffd240;
+  flex: none;
+}
+.pr-glyph-dot {
+  fill: var(--pr-status-dot-color, currentColor);
+}
+.pr-glyph[data-visual="ready"],
+.pr-glyph[data-visual="successful"] {
+  --pr-status-dot-color: var(--pr-green);
+}
+.pr-glyph[data-visual="in_progress"] {
+  --pr-status-dot-color: var(--pr-yellow);
+}
+.pr-glyph[data-visual="failing"] {
+  --pr-status-dot-color: var(--pr-red);
+}
+/* The status tone (sidebar, hover card): grey but for merged and closed. The
+   summary tone (panel rows) keeps the row's ink, only merged has its colour. */
+.pr-glyph[data-tone="status"] {
+  color: var(--pr-grey, rgba(252, 252, 252, 0.58));
+}
+.pr-glyph[data-visual="merged"] {
+  color: var(--pr-purple);
+}
+.pr-glyph[data-tone="status"][data-visual="closed"] {
+  color: var(--pr-red);
+}
+
+/* The sidebar: at the row's end, where the pin and the archive come with the
+   pointer and take its place, as Codex's actions do (sidebar.css `.fr`); on
+   Activity's second line, where it stays. The number sits before the glyph. */
+.sb-pr {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  margin-right: 4px;
+  transition: opacity 0.15s;
+}
+.sb-pr .pr-glyph {
+  width: 17px;
+  height: 17px;
+  margin: 0 1.5px;
+}
+.sb-pr-number {
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--sb-muted);
+}
+/* The number takes the glyph's own colour: merged purple, closed red. */
+.sb-pr:has(.pr-glyph[data-visual="merged"]) .sb-pr-number {
+  color: var(--pr-purple);
+}
+.sb-pr:has(.pr-glyph[data-visual="closed"]) .sb-pr-number {
+  color: var(--pr-red);
+}
+
+/* The hover card: its own row, a link, under the folder. */
+.cc-hc-pr .cc-hc-ico .pr-glyph {
+  width: 17px;
+  height: 17px;
+}
+.cc-hc-pr {
+  cursor: pointer;
+}
+
+/* The summary panel. The title fades at the edge instead of an ellipsis; the
+   "⋯" shows with the pointer, the focus, or while its menu is open. */
+.pr-row .activity-glyph {
+  width: 21px;
+  height: 21px;
+}
+.pr-row-label {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent 100%);
+}
+.pr-row .pr-row-more {
+  margin: 0 5px 0 0;
+  visibility: hidden;
+}
+.pr-row:hover .pr-row-more,
+.pr-row:focus-within .pr-row-more,
+.pr-row[data-open] .pr-row-more {
+  visibility: visible;
+}
+.pr-row[data-open] {
+  background: var(--act-hover);
+}
+.activity-count {
+  flex: none;
+  color: var(--act-quiet);
+}
+
+/* The menu: "Visualizza PR" shares its line with the link and GitHub. */
+.pr-menu {
+  min-width: 268px;
+}
+.pr-menu-view {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pr-menu-view > .cx-item:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.pr-menu-view > .pr-menu-icon {
+  width: 33px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+}
+.pr-menu-icon .cx-item-icon {
+  width: 18px;
+  height: 18px;
+}
+.pr-menu .pr-glyph.cx-item-icon {
+  width: 20px;
+  height: 20px;
+}
+.pr-counts {
+  display: inline-flex;
+  flex: none;
+  gap: 5.5px;
+  margin-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pr-added {
+  color: var(--diff-additions);
+}
+.pr-deleted {
+  color: var(--diff-deletions);
+}
+.pr-menu-value {
+  flex: none;
+  margin-left: 12px;
+  color: #fafbfa;
+}
+.pr-menu-value.is-quiet {
+  color: #9b9b9b;
+}
+
+body.synara-light :is(.pr-glyph, .sb-pr) {
+  --pr-purple: #924ff7;
+  --pr-red: #e02e2a;
+  --pr-green: #00a240;
+  --pr-yellow: #d9a400;
+}
+body.synara-light .pr-glyph[data-tone="status"] {
+  color: var(--pr-grey, rgba(31, 31, 31, 0.5));
+}
+body.synara-light .pr-glyph[data-visual="merged"] {
+  color: var(--pr-purple);
+}
+body.synara-light .pr-glyph[data-tone="status"][data-visual="closed"] {
+  color: var(--pr-red);
+}
+body.synara-light .pr-menu-value {
+  color: #1f1f1f;
+}
+body.synara-light .pr-menu-value.is-quiet {
+  color: rgba(31, 31, 31, 0.5);
+}

@@ -1,0 +1,174 @@
+/* Realtime voice in a chat (canvas 04df24da, «Voce nella chat»): Codex's
+   layout × 1.18, Cadrega's composer colours. */
+.voice-stage{display:flex;flex-direction:column;align-items:center;gap:16px;padding:6px 0 14px;flex:none}
+.voice-orb-box{position:relative;flex:none}
+.voice-orb-layer,.voice-dot-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.voice-orb-layer{transform-origin:50% 50%;will-change:transform,opacity}
+.voice-orb{display:block;width:132px;height:132px;flex:none;pointer-events:none;contain:strict}
+.voice-orb.is-mini{width:100%;height:100%}
+.voice-orb.is-flat{width:107px;height:107px;border-radius:50%;background:linear-gradient(155deg,#2758e2,#6895f6 46%,#b6c7fa)}
+.voice-orb.is-flat.is-mini{width:86%;height:86%}
+.voice-dot{width:59px;height:59px;border-radius:50%;background:#e5e5e5;will-change:transform}
+.voice-dot.is-pulsing{animation:voice-pulsing-dot 1.25s ease-in-out infinite}
+@keyframes voice-pulsing-dot{0%,to{transform:scale(1)}50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.voice-dot.is-pulsing{animation:none}}
+body.synara-light .voice-dot{background:#1f1f1f}
+
+.voice-notice{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:7px 8px 7px 16px;border-radius: var(--s-panel-radius,28px);
+  background: var(--s-panel-bg,#1d1d1d);box-shadow: var(--s-panel-shadow,0 0 0 1px #303030);font-size:16px;line-height:22px;color:#e5e5e5}
+.voice-notice-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-notice-button{flex:none;padding:3px 12px;border-radius:999px;font-size:15px;line-height:21px;color:#8d8d8d}
+.voice-notice-button:hover{background:#292929;color:#e5e5e5}
+.voice-notice-button.is-outline{color:#e5e5e5;background:#ffffff14;box-shadow:0 0 0 1px #3a3a3a inset}
+body.synara-light .voice-notice{background:#f0f0f0;box-shadow:0 0 0 1px #dddddd;color:#1f1f1f}
+body.synara-light .voice-notice-button{color:#7a7a7a}
+body.synara-light .voice-notice-button:hover{background:#e4e4e4;color:#1f1f1f}
+body.synara-light .voice-notice-button.is-outline{color:#1f1f1f;background:#00000010;box-shadow:0 0 0 1px #d0d0d0 inset}
+
+/* Composer in a call: speaker and microphone before the round end button. */
+.chat-composer .voice-controls{display:flex;align-items:center;gap:2px;flex:none}
+.chat-composer .voice-control{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#aaa;flex:none}
+.chat-composer .voice-control .icon{width:18px;height:18px}
+.chat-composer .voice-control:hover:not(:disabled){background:#292929;color:#ddd}
+.chat-composer .voice-control:disabled{opacity:.4}
+.chat-composer .voice-control.is-muted-out{background:#ffffff1a;box-shadow:0 0 0 1px #3a3a3a inset;color:#e5e5e5}
+.chat-composer .voice-control.is-muted-mic{background:#c96158;color:#fff}
+.chat-composer .voice-spinner{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:voice-spin .8s linear infinite}
+@keyframes voice-spin{to{transform:rotate(1turn)}}
+body.synara-light .chat-composer .voice-control{color:#555}
+body.synara-light .chat-composer .voice-control:hover:not(:disabled){background:#e4e4e4;color:#1f1f1f}
+body.synara-light .chat-composer .voice-control.is-muted-out{background:#0000000f;box-shadow:0 0 0 1px #d0d0d0 inset;color:#1f1f1f}
+body.synara-light .chat-composer .voice-control.is-muted-mic{background:#a73f36;color:#fff}
+/* One line: speaker and microphone take the dictation button's column. */
+.chat-composer.is-compact.has-voice-controls{grid-template-columns:30px minmax(0,1fr) auto auto 30px}
+.chat-composer.is-compact.has-voice-controls .voice-controls{grid-area:1/4}
+.chat-composer.is-compact.has-voice-controls .submit-button{grid-area:1/5}
+.chat-composer.is-compact.has-permissions.has-voice-controls{grid-template-columns:30px minmax(0,1fr) auto 30px auto 30px}
+.chat-composer.is-compact.has-permissions.has-voice-controls .voice-controls{grid-area:1/5}
+.chat-composer.is-compact.has-permissions.has-voice-controls .submit-button{grid-area:1/6}
+/* The chat's own one-line composer is flex with explicit orders (runtime.css):
+   the call's buttons go where the dictation button goes. */
+.leaf:not(.bot-chat) .chat-composer.is-followup.is-compact:not(.is-floating) .voice-controls{order:6}
+
+/* Settings → Voice */
+.voice-settings-off{margin:0 0 18px;padding:12px 14px;border-radius:10px;background:var(--pf-raised,#1d1d1d);color:var(--pf-muted,#8d8d8d);font-size:14px;line-height:20px}
+.voice-instructions{height:auto!important;min-height:96px;margin-top:12px;resize:vertical;font:inherit;line-height:21px}
+.voice-settings-pair{display:flex;align-items:center;gap:12px}
+.voice-settings-keys{font:500 14px/20px var(--font);padding:4px 10px;border-radius:7px;background:var(--pf-raised,#1d1d1d);box-shadow:0 0 0 1px var(--pf-border,#303030) inset;color:var(--pf-text,#e5e5e5)}
+.voice-settings-none{color:var(--pf-muted,#8d8d8d);font-size:14px}
+
+/* Settings › Voice (direction A, «La scena»): the voice on the scene's stage, its
+   orb live between the arrows that go through the voices; the shared pieces are
+   controls.tsx's (Scene, Line, Tiles), these are the voice's own. */
+.voice-scene{display:flex;flex-direction:column;align-items:center;outline:none}
+.voice-scene:focus-visible .voice-scene-orb{border-radius:50%;box-shadow:0 0 0 2px var(--st-accent)}
+.voice-scene-orb{display:grid;place-items:center;width:170px;height:170px}
+.voice-scene-orb .voice-orb{width:170px;height:170px}
+.voice-scene-orb .voice-orb.is-flat{width:138px;height:138px}
+.voice-scene-name{margin-top:14px;font-size:18px;line-height:24px;font-weight:500;color:var(--st-text)}
+.voice-scene-words{max-width:100%;font-size:13.5px;line-height:19px;color:var(--st-muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-scene-step{position:absolute;top:111px;display:grid;place-items:center;width:32px;height:32px;margin-top:-16px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--st-faint);cursor:pointer;transition:color .15s,background .15s}
+.voice-scene-step:hover:not(:disabled){color:var(--st-text);background:var(--st-hover)}
+.voice-scene-step:disabled{visibility:hidden}
+.voice-scene-step .icon{width:18px;height:18px}
+.voice-scene-step.is-prev{left:16px}
+.voice-scene-step.is-prev .icon{transform:scaleX(-1)}
+.voice-scene-step.is-next{right:16px}
+.voice-swatch-art{display:block;flex:none;border-radius:50%;transition:transform .12s}
+.voice-swatch-art canvas{display:block}
+.voice-swatch-flat{display:block;width:100%;height:100%;border-radius:50%}
+.voice-glyph{display:block;flex:none;border-radius:50%}
+.voice-personality{min-height:68px!important}
+/* The dictation's example: the said sentence with what the level deletes crossed
+   out, and what goes in; in the well, as a text field is. */
+.voice-dex-wrap{padding:18px 20px 6px}
+.voice-dex{position:relative;padding:14px 18px 15px;border:var(--s-field-border,0 solid transparent);border-radius:14px;background:var(--s-field-bg,var(--st-fill));box-shadow:var(--s-field-shadow,none);font-size:14.5px;line-height:22px;color:var(--st-text)}
+.voice-dex-who{display:block;margin-bottom:3px;font-size:11.5px;line-height:16px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--st-faint)}
+.voice-dex-who+.voice-dex-who,.voice-dex q+.voice-dex-who{margin-top:10px}
+.voice-dex q{display:block;quotes:"«" "»"}
+.voice-dex del{color:var(--st-faint);text-decoration-color:var(--st-danger);text-decoration-thickness:1.5px}
+.voice-dex .st-say{display:block;margin-top:6px}
+.voice-dex-tag{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--st-fill);color:var(--st-muted);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+/* The pill, drawn: its idle bar (new chat, voice chat) in the panel material. */
+.voice-pill-art{display:inline-flex;align-items:center;height:44px;padding:0 4px;border:var(--s-panel-border,1px solid var(--st-line-strong));border-radius:22px;background:var(--s-panel-bg,var(--st-bg));box-shadow:var(--s-panel-shadow,none);color:var(--st-text);transition:opacity .2s}
+.voice-pill-art.is-off{opacity:.45}
+.voice-pill-art span{display:grid;place-items:center;width:44px;height:44px}
+.voice-pill-art .icon{width:20px;height:20px}
+.voice-pill-art i{width:1px;height:22px;background:var(--st-line-strong)}
+.voice-keys-gap{width:10px}
+
+/* Dictation where the microphone was (variant E, after Wispr Flow's bar): a
+   capsule a shade darker than the composer under its own #303030 line. Cancel,
+   live bars, the stop that writes the text; stopped, the bars close on the
+   total; done, it folds into the microphone with a tick. */
+.chat-composer .dictation-capsule{position:relative;display:flex;align-items:center;gap:8px;height:34px;box-sizing:border-box;padding:0 4px;border-radius:17px;background:var(--s-field-bg,#181818);box-shadow:var(--s-field-ringed,0 0 0 1px #303030 inset);color:#e5e5e5;flex:none;white-space:nowrap}
+.chat-composer .dictation-capsule-round{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none}
+.chat-composer .dictation-capsule-round .icon{width:13px;height:13px}
+.chat-composer .dictation-capsule-round.is-cancel{background:var(--s-button-bg,#262626);color:#a9a9a9;box-shadow: var(--s-button-shadow,none);}
+.chat-composer .dictation-capsule-round.is-cancel:hover:not(:disabled){background:var(--s-button-bg-hover,#303030);color:#e5e5e5}
+.chat-composer .dictation-capsule-round.is-stop{background:var(--s-primary-bg,#e7e7e7);box-shadow: var(--s-primary-shadow,none);}
+.chat-composer .dictation-capsule-round.is-stop:hover:not(:disabled){background:#fff}
+.chat-composer .dictation-capsule-round.is-stop:disabled{opacity:.5;cursor:default}
+.chat-composer .dictation-capsule-round.is-stop span{width:9px;height:9px;border-radius:2px;background:#1d1d1d}
+.chat-composer .dictation-capsule-round.is-busy{color:#9a9a9a}
+.chat-composer .dictation-capsule-round.is-busy .voice-spinner{width:12px;height:12px}
+.chat-composer .dictation-capsule-round.is-done{background:#e7e7e7;color:#1d1d1d}
+.chat-composer .dictation-capsule-round.is-done .icon{stroke-width:2.4}
+/* The middle holds the bars while it records and the total once it stops. */
+.chat-composer .dictation-capsule-middle{position:relative;display:grid;place-items:center;width:73px;height:22px;flex:none}
+.chat-composer .dictation-capsule-bars{display:flex;align-items:center;gap:2px;height:22px;transition:opacity .22s,transform .3s cubic-bezier(.4,0,.2,1)}
+.chat-composer .dictation-capsule-bars span{width:3px;height:22px;border-radius:2px;background:currentColor;transform:scaleY(.12);transform-origin:center;will-change:transform}
+.chat-composer .dictation-capsule-total{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums;color:#cfcfcf;opacity:0;transform:scale(.85);transition:opacity .2s .14s,transform .25s .14s}
+/* Stopped: the wave closes to a point and the total takes its place. */
+.chat-composer .dictation-capsule.is-transcribing .dictation-capsule-bars,
+.chat-composer .dictation-capsule.is-closing .dictation-capsule-bars{opacity:0;transform:scale(.25,.1)}
+.chat-composer .dictation-capsule.is-transcribing .dictation-capsule-total,
+.chat-composer .dictation-capsule.is-closing .dictation-capsule-total{opacity:1;transform:none}
+/* Done: after a beat on the total it folds into the microphone, on its right. */
+.chat-composer .dictation-capsule.is-closing{clip-path:inset(0 0 0 0 round 17px);animation:dictation-close .5s cubic-bezier(.4,0,.2,1) .22s forwards}
+@keyframes dictation-close{to{clip-path:inset(0 0 0 calc(100% - 30px) round 15px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.chat-composer .dictation-capsule.is-closing{animation-duration:.01s}}
+/* A failure stays in the capsule: two words (the sentence on hover), Riprova
+   when audio was kept, and the cross that lets it go. */
+.chat-composer .dictation-capsule.is-failed{gap:7px;padding-left:10px;background:#261d1b;box-shadow:0 0 0 1px #4a302a inset;color:#edc3b6}
+.chat-composer .dictation-capsule.is-failed>.icon{width:15px;height:15px;flex:none;color:#e0897f}
+.chat-composer .dictation-capsule-label{font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.chat-composer .dictation-capsule-retry{height:26px;padding:0 10px;border-radius:13px;flex:none;font-size:12.5px;color:#fff;background:#ffffff14;box-shadow:0 0 0 1px #ffffff1c inset}
+.chat-composer .dictation-capsule-retry:hover{background:#ffffff24}
+.chat-composer .dictation-capsule.is-failed .dictation-capsule-round.is-cancel{background:#ffffff0d;color:#d9b3a8}
+.chat-composer .dictation-capsule.is-failed .dictation-capsule-round.is-cancel:hover{background:#ffffff1a;color:#fff}
+/* Where the microphone was: the spacer pushes it right in the two-row
+   composer; the one-line ones give it the microphone's column or order. */
+.chat-composer.is-compact .dictation-capsule{grid-area:1/4;order:6}
+.chat-composer.is-compact.has-permissions .dictation-capsule{grid-area:1/5}
+.bot-chat .chat-composer.is-compact .dictation-capsule{grid-area:1/3}
+body.synara-light .chat-composer .dictation-capsule{background:#e9e9e9;box-shadow:0 0 0 1px #d6d6d6 inset;color:#1f1f1f}
+body.synara-light .chat-composer .dictation-capsule-round.is-cancel{background:#dcdcdc;color:#555}
+body.synara-light .chat-composer .dictation-capsule-round.is-cancel:hover:not(:disabled){background:#d0d0d0;color:#1f1f1f}
+body.synara-light .chat-composer .dictation-capsule-round.is-stop,
+body.synara-light .chat-composer .dictation-capsule-round.is-done{background:#1f1f1f;color:#f1f1f1}
+body.synara-light .chat-composer .dictation-capsule-round.is-stop:hover:not(:disabled){background:#000}
+body.synara-light .chat-composer .dictation-capsule-round.is-stop span{background:#f1f1f1}
+body.synara-light .chat-composer .dictation-capsule-total{color:#333}
+body.synara-light .chat-composer .dictation-capsule.is-failed{background:#f3e3de;box-shadow:0 0 0 1px #e3c7bf inset;color:#5a2a1d}
+body.synara-light .chat-composer .dictation-capsule.is-failed>.icon{color:#b5513f}
+body.synara-light .chat-composer .dictation-capsule-retry{background:#ffffffb3;box-shadow:0 0 0 1px #e0c4bc inset;color:#3a160c}
+body.synara-light .chat-composer .dictation-capsule.is-failed .dictation-capsule-round.is-cancel{background:#0000000a;color:#7a4336}
+
+/* The composer's pair when the chat can be called (Voce & Chiamate 3.5), as Grok Bot's: the
+   microphone a neutral round like the «+», and beside it the waveform that starts the call —
+   in a Bot's chat filled with the Bot's own colour (set inline: --call-fill and the ink that
+   reads on it), in a chat with the app's primary. Typing turns the waveform into Send. */
+.chat-composer.has-voice-pair .dictation-button{width:30px;min-width:30px;height:30px;border-radius:var(--s-button-radius,50%);background:var(--s-button-bg,#292929);box-shadow:var(--s-button-shadow,none);color:#b9b9b9;transition:background .14s,color .14s}
+.chat-composer.has-voice-pair .dictation-button:hover:not(:disabled){background:var(--s-button-bg-hover,#333333);color:#ececec}
+.chat-composer.has-voice-pair .dictation-button:disabled{opacity:.45}
+body.synara-light .chat-composer.has-voice-pair .dictation-button{background:var(--s-button-bg,#e8e8e8);color:#4f4f4f}
+body.synara-light .chat-composer.has-voice-pair .dictation-button:hover:not(:disabled){background:var(--s-button-bg-hover,#dedede);color:#1f1f1f}
+.chat-composer .submit-button.is-call{transition:background .14s,filter .14s,scale .14s}
+.chat-composer .submit-button.is-call[data-tinted]{background:var(--call-fill);color:var(--call-ink,#fff);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--call-ink,#fff) 22%,transparent)}
+.chat-composer .submit-button.is-call[data-tinted]:hover:not(:disabled){background:var(--call-fill);filter:brightness(1.1)}
+.chat-composer .submit-button.is-call:active:not(:disabled){scale:.94}
+.chat-composer .submit-button.is-call:disabled{opacity:.5}
+/* The pair sits a little closer than the row's other controls. */
+.bot-chat .chat-composer.is-compact.has-voice-pair{--cx-gap:8px}
+@media (prefers-reduced-motion:reduce){.chat-composer .submit-button.is-call{transition:none}.chat-composer .submit-button.is-call:active:not(:disabled){scale:1}}

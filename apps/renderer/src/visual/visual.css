@@ -1,0 +1,142 @@
+/* A page shown in the chat (show_widget, canvas_show). It has no card of its
+   own: no border, radius, shadow, tint or caption. The page sits on the chat as
+   the agent drew it, and any card in it is the agent's. Its box is fixed by the
+   page's measured ratio from the first frame: the still and the live page fill
+   it, neither moves anything around it. */
+/* Where the reply's text is: in from the timeline as .response-block is, and
+   as wide as the text, so a page ends where the reply does. */
+.visual-block {
+  position: relative;
+  margin: 6px 16px 14px;
+}
+.visual-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  /* Nothing inside reaches the turn's layout or paint. */
+  contain: strict;
+}
+.visual-frame picture,
+.visual-still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+/* After the page changed its height the still keeps its scale, from the top. */
+.visual-still {
+  object-fit: cover;
+  object-position: top;
+}
+/* Laid out at the still's own size, scaled to the column by the gate. */
+.visual-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  display: block;
+  transform-origin: 0 0;
+  /* Transparent like the page: the chat shows through where it draws nothing. */
+  background: transparent;
+  color-scheme: light dark;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+  will-change: opacity;
+}
+.visual-frame[data-live="ready"] > .visual-live {
+  opacity: 1;
+}
+/* Once the page has faded in, its still goes: a transparent page that grew or
+   changed would show the still through itself. */
+.visual-frame[data-live="ready"] > picture {
+  visibility: hidden;
+  transition: visibility 0s linear 200ms;
+}
+/* A busy page while the timeline moves: its still shows, the page keeps its state. */
+.visual-frame[data-live="held"] > .visual-live {
+  opacity: 0;
+  transition: none;
+}
+/* A board opens in its canvas, a widget goes there first, from a corner on
+ * hover: no caption row. Over a live page the page itself says it is hovered. */
+.visual-open {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg, #141414) 82%, transparent);
+  box-shadow: 0 0 0 1px var(--border, rgba(255, 255, 255, 0.1));
+  color: var(--muted, #8a8a8a);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+  cursor: pointer;
+}
+.visual-open svg {
+  width: 13px;
+  height: 13px;
+}
+.visual-block:hover .visual-open,
+.visual-block[data-hover] .visual-open,
+.visual-open:hover,
+.visual-open:focus-visible {
+  opacity: 1;
+}
+.visual-open:hover {
+  color: var(--text, #e8e8e8);
+}
+
+/* A page without a still (nothing could picture it, or it is being written): a calm box with
+   its title, never a hole. Gone once the live page has faded in. */
+.visual-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text, currentColor) 4%, transparent);
+  color: var(--muted, currentColor);
+  font-size: 13px;
+  text-align: center;
+  user-select: none;
+}
+.visual-frame[data-live="ready"] > .visual-placeholder {
+  visibility: hidden;
+  transition: visibility 0s linear 200ms;
+}
+/* A press or a key makes a still live: it reads as something to press. */
+.visual-frame:not([data-live]) {
+  cursor: pointer;
+}
+.visual-frame:focus-visible {
+  outline: 2px solid var(--accent, Highlight);
+  outline-offset: 2px;
+}
+/* A page that stopped answering: its still (or placeholder) and one line; a press loads it again. */
+.visual-stuck {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, Canvas 86%, transparent);
+  color: CanvasText;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}

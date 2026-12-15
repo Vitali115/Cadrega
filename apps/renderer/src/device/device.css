@@ -1,0 +1,938 @@
+/* The Dispositivo tab (DevicePanel.tsx, DeviceStreamView.tsx). Every colour is the theme's
+   (design.css, theme.css) or the active style's (--s-*, each with the theme's as fallback), so
+   Fumé, Flat and the light and dark themes all hold; the only colours of its own are the status
+   tones below, each given for both themes. The simulator's screen is black: it is its picture. */
+.dv-panel {
+  --dv-danger: #ff6764;
+  --dv-ok: #3fb950;
+  --dv-warn: #f0a23b;
+  --dv-card: var(--s-card-bg, var(--raised, var(--tool-fill)));
+  --dv-card-border: var(--s-card-border, 1px solid var(--tool-edge));
+  --dv-card-radius: var(--s-card-radius, 12px);
+  --dv-field: var(--s-field-bg, var(--tool-fill));
+  --dv-field-border: var(--s-field-border, 1px solid var(--tool-edge));
+  --dv-button: var(--s-button-bg, var(--tool-fill));
+  --dv-button-hover: var(--s-button-bg-hover, var(--tool-fill-hover));
+  --dv-button-border: var(--s-button-border, 1px solid var(--tool-edge));
+  --dv-button-radius: var(--s-button-radius, 8px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--s-page-solid, var(--tool-surface, var(--bg)));
+  color: var(--text);
+  font: 400 14px/1.45 var(--font);
+}
+body.synara-light .dv-panel {
+  --dv-danger: #d1242f;
+  --dv-ok: #1a7f37;
+  --dv-warn: #9a6700;
+}
+.dv-panel code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--s-code-bg, var(--tool-fill));
+  font: 500 0.92em/1.3 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.dv-muted {
+  color: var(--muted);
+}
+.dv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 28px 20px;
+}
+
+/* ── buttons ─────────────────────────────────────────────────────────── */
+.dv-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: var(--dv-button-border);
+  border-radius: var(--dv-button-radius);
+  background: var(--dv-button);
+  box-shadow: var(--s-button-shadow, none);
+  color: var(--text);
+  font: 500 13px/1 var(--font);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: default;
+}
+.dv-button:hover:not(:disabled) {
+  background: var(--dv-button-hover);
+}
+.dv-button:disabled {
+  opacity: 0.5;
+}
+.dv-button .icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.dv-button.is-primary {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}
+.dv-button.is-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 86%, var(--bg));
+}
+.dv-button.is-danger {
+  color: var(--dv-danger);
+}
+.dv-button:focus-visible,
+.dv-icon-button:focus-visible,
+.dv-rail-button:focus-visible,
+.dv-picker:focus-visible,
+.dv-link:focus-visible {
+  outline: 2px solid var(--accent, var(--muted));
+  outline-offset: 1px;
+}
+.dv-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dv-button-radius);
+  background: none;
+  color: var(--muted);
+}
+.dv-icon-button:hover:not(:disabled) {
+  background: var(--tool-hover, var(--hover));
+  color: var(--text);
+}
+.dv-icon-button:disabled {
+  opacity: 0.45;
+}
+.dv-icon-button .icon {
+  width: 17px;
+  height: 17px;
+}
+.dv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+}
+.dv-link:hover {
+  color: var(--text);
+  background: var(--tool-hover, var(--hover));
+}
+.dv-link .icon {
+  width: 15px;
+  height: 15px;
+}
+.dv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ── spinner: only while something is on its way ────────────────────── */
+.dv-spinner {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: dv-spin 0.9s linear infinite;
+}
+.dv-spinner.is-small {
+  width: 13px;
+  height: 13px;
+  border-width: 1.6px;
+}
+@keyframes dv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ── cards before a simulator: consent, install, diagnostics ──────────── */
+.dv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 22px 22px 18px;
+  border: var(--dv-card-border);
+  border-radius: var(--dv-card-radius);
+  background: var(--dv-card);
+  box-shadow: var(--s-card-shadow, none);
+}
+.dv-card.is-quiet {
+  flex-direction: row;
+  align-items: center;
+  color: var(--muted);
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.dv-card p {
+  margin: 0;
+}
+.dv-card h2 {
+  margin: 0;
+  font: 600 16px/1.3 var(--font);
+  color: var(--text);
+}
+.dv-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dv-card-head > .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.dv-steps {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+.dv-consent {
+  align-items: stretch;
+}
+.dv-consent-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--dv-field);
+  border: var(--dv-field-border);
+  color: var(--text);
+}
+.dv-consent-mark .icon {
+  width: 26px;
+  height: 26px;
+}
+.dv-lead {
+  color: var(--muted);
+}
+.dv-facts {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0;
+  border-top: 1px solid var(--s-divider-color, var(--tool-rule, var(--border)));
+  padding-top: 10px;
+}
+.dv-fact {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+}
+.dv-fact > .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.dv-fact div {
+  display: grid;
+  gap: 1px;
+}
+.dv-fact strong {
+  font-weight: 600;
+}
+.dv-fact span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dv-optin {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: var(--dv-field-border);
+  border-radius: 10px;
+  background: var(--dv-field);
+}
+.dv-optin input {
+  flex: none;
+  align-self: flex-start;
+  margin: 3px 0 0;
+  accent-color: var(--accent, var(--text));
+}
+.dv-optin > span {
+  display: grid;
+  gap: 2px;
+}
+.dv-optin > span > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dv-error {
+  margin: 0;
+  color: var(--dv-danger);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── the workbench: header, banner, body ─────────────────────────────── */
+.dv-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--s-divider-color, var(--tool-rule, var(--border)));
+}
+.dv-head-space {
+  flex: 1;
+}
+.dv-picker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  max-width: min(320px, 55%);
+  height: 38px;
+  padding: 0 8px 0 9px;
+  border: 0;
+  border-radius: var(--dv-button-radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.dv-picker:hover,
+.dv-picker.is-open {
+  background: var(--tool-hover, var(--hover));
+}
+.dv-picker > .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.dv-picker > .icon:last-child {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.dv-picker-copy {
+  display: grid;
+  min-width: 0;
+}
+.dv-picker-name,
+.dv-picker-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dv-picker-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.dv-picker-sub {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.dv-menu-sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dv-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin: 8px 12px 0;
+  padding: 6px 6px 6px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--dv-danger) 12%, transparent);
+  color: var(--dv-danger);
+  font-size: 13px;
+}
+.dv-banner > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dv-banner > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.dv-warnings {
+  flex: none;
+  margin: 6px 14px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dv-warnings p {
+  margin: 0;
+}
+.dv-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.dv-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+.dv-empty p {
+  margin: 0;
+  max-width: 360px;
+}
+.dv-empty-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--dv-field);
+  border: var(--dv-field-border);
+  color: var(--text);
+}
+.dv-empty-mark .icon {
+  width: 30px;
+  height: 30px;
+}
+.dv-empty [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── the screen in its bezel ─────────────────────────────────────────── */
+.dv-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.dv-bezel {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--dv-field);
+  border: var(--dv-field-border);
+  box-shadow: var(--s-card-shadow, 0 10px 30px -18px rgb(0 0 0 / 0.5));
+}
+.dv-screen {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  cursor: default;
+}
+.dv-screen.is-live {
+  cursor: pointer;
+}
+.dv-screen:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent, var(--muted));
+}
+.dv-media {
+  position: absolute;
+  display: block;
+  object-fit: contain;
+  transform-origin: center center;
+  pointer-events: none;
+}
+.dv-veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  background: var(--s-page-solid, var(--bg));
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.dv-veil.is-over-frame {
+  background: color-mix(in srgb, var(--s-page-solid, var(--bg)) 55%, transparent);
+  color: var(--text);
+}
+.dv-veil.is-error {
+  background: color-mix(in srgb, var(--s-page-solid, var(--bg)) 88%, transparent);
+  color: var(--text);
+}
+.dv-veil.is-error > .icon {
+  width: 22px;
+  height: 22px;
+  color: var(--dv-danger);
+}
+.dv-chip,
+.dv-mode {
+  position: absolute;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--s-chip-bg, var(--tool-fill));
+  border: 1px solid var(--tool-edge);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.dv-chip {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dv-mode {
+  right: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* ── the body in 3D (Device3DView.tsx) ───────────────────────────────── */
+/* The bezel stays in 3D, unseen: its canvas goes on taking the frames the body's screen reads. */
+.dv-bezel.is-kept {
+  visibility: hidden;
+  pointer-events: none;
+}
+.dv-stage3d-wrap {
+  position: absolute;
+  inset: 0;
+}
+/* The stage paints nothing of its own behind the body: the tab's ground, whatever the style, is its backdrop. */
+.dv-stage3d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  cursor: grab;
+}
+.dv-stage3d.is-turning {
+  cursor: grabbing;
+}
+.dv-stage3d:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent, var(--muted));
+}
+.dv-stage3d > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dv-stage.is-3d > .dv-veil {
+  z-index: 1;
+}
+.dv-stage.is-3d > .dv-veil:not(.is-error) {
+  inset: auto auto 58px 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+  padding: 7px 12px;
+  border: 1px solid var(--tool-edge);
+  border-radius: 999px;
+  background: var(--s-chip-bg, var(--tool-fill));
+  white-space: nowrap;
+}
+.dv-stage.is-3d > .dv-chip {
+  bottom: 58px;
+}
+.dv-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--tool-edge);
+  border-radius: 999px;
+  background: var(--s-chip-bg, var(--tool-fill));
+  box-shadow: var(--s-card-shadow, 0 10px 30px -18px rgb(0 0 0 / 0.5));
+}
+.dv-dock-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 500 12.5px/1 var(--font);
+  white-space: nowrap;
+}
+.dv-dock-button:hover {
+  background: var(--tool-hover, var(--hover));
+  color: var(--text);
+}
+.dv-dock-button .icon {
+  width: 14px;
+  height: 14px;
+}
+.dv-dock-button:focus-visible,
+.dv-seg-button:focus-visible {
+  outline: 2px solid var(--accent, var(--muted));
+  outline-offset: 1px;
+}
+/* The body's finish: four dots of metal, the chosen one ringed. */
+.dv-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px 0 3px;
+}
+.dv-swatch {
+  position: relative;
+  width: 22px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.dv-swatch::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dv-swatch, #777) 78%, white), var(--dv-swatch, #777) 55%, color-mix(in srgb, var(--dv-swatch, #777) 78%, black));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+}
+.dv-swatch:hover::before {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 55%, transparent);
+}
+.dv-swatch.is-on::before {
+  box-shadow:
+    0 0 0 2px var(--s-chip-bg, var(--tool-fill)),
+    0 0 0 3.5px var(--text);
+}
+.dv-swatch:focus-visible {
+  outline: 2px solid var(--accent, var(--muted));
+  outline-offset: -2px;
+  border-radius: 999px;
+}
+/* Two or three choices side by side: 2D and 3D in the head, the Duo's fold in the dock. */
+.dv-seg {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: var(--dv-button-border);
+  border-radius: var(--dv-button-radius);
+  background: var(--dv-button);
+}
+.dv-dock .dv-seg {
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  padding: 0;
+}
+.dv-seg-button {
+  height: 24px;
+  min-width: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: calc(var(--dv-button-radius) - 2px);
+  background: none;
+  color: var(--muted);
+  font: 550 12px/1 var(--font);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.dv-dock .dv-seg-button {
+  height: 26px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+.dv-seg-button:hover {
+  color: var(--text);
+}
+.dv-seg-button.is-on {
+  background: var(--text);
+  color: var(--bg);
+}
+/* Chosen, and not shown for a reason the switch's tip says. */
+.dv-seg-button.is-on.is-held {
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+}
+
+/* ── the rail ────────────────────────────────────────────────────────── */
+.dv-rail-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 12px 12px 12px 0;
+}
+.dv-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: var(--dv-card-border);
+  border-radius: 14px;
+  background: var(--dv-card);
+  box-shadow: var(--s-card-shadow, none);
+}
+.dv-rail-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+}
+.dv-rail-button:hover:not(:disabled),
+.dv-rail-button[aria-pressed="true"] {
+  background: var(--tool-hover, var(--hover));
+  color: var(--text);
+}
+.dv-rail-button:disabled {
+  opacity: 0.45;
+}
+.dv-rail-button .icon {
+  width: 19px;
+  height: 19px;
+}
+.dv-rail-rule {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--s-divider-color, var(--tool-rule, var(--border)));
+}
+.dv-pop {
+  position: absolute;
+  right: 62px;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  width: 280px;
+  padding: 12px;
+  transform: translateY(-50%);
+  border: var(--s-menu-border, 1px solid var(--tool-edge));
+  border-radius: var(--s-menu-radius, 12px);
+  background: var(--s-menu-bg, var(--dv-card));
+  box-shadow: var(--s-menu-shadow, 0 12px 32px -12px rgb(0 0 0 / 0.45));
+}
+
+/* ── fields (the URL, the install sheet) ─────────────────────────────── */
+.dv-field {
+  display: grid;
+  gap: 5px;
+}
+.dv-field-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.dv-field-hint {
+  color: var(--faint, var(--muted));
+  font-size: 12px;
+}
+.dv-input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: var(--dv-field-border);
+  border-radius: var(--s-field-radius, 8px);
+  background: var(--dv-field);
+  box-shadow: var(--s-field-shadow, none);
+  color: var(--text);
+  font: 400 13px/1 var(--font);
+  outline: none;
+}
+.dv-input:focus {
+  border-color: var(--accent, var(--muted));
+}
+.dv-input[aria-invalid="true"] {
+  border-color: var(--dv-danger);
+}
+.dv-input::placeholder {
+  color: var(--faint, var(--muted));
+}
+.dv-path {
+  display: flex;
+  gap: 6px;
+}
+.dv-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.dv-check input {
+  accent-color: var(--accent, var(--text));
+}
+.dv-check.is-disabled {
+  color: var(--muted);
+}
+
+/* ── the install sheet, over the panel ───────────────────────────────── */
+.dv-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.dv-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px;
+  border: var(--s-panel-border, var(--dv-card-border));
+  border-radius: var(--s-panel-radius, 14px);
+  background: var(--s-panel-bg, var(--dv-card));
+  box-shadow: var(--s-panel-shadow, 0 24px 60px -24px rgb(0 0 0 / 0.55));
+}
+.dv-sheet h2 {
+  margin: 0;
+  font: 600 16px/1.3 var(--font);
+}
+.dv-sheet-help {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  color: var(--muted);
+}
+.dv-sheet-help p {
+  margin: 0;
+}
+/* An iPhone reached only over the network: said first, in the text's own colour. */
+.dv-sheet-help .dv-note {
+  padding: 8px 10px;
+  border: var(--dv-field-border);
+  border-radius: var(--s-field-radius, 8px);
+  background: var(--dv-field);
+  color: var(--text);
+  font-size: 13px;
+}
+.dv-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dv-success {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--dv-ok);
+  font-size: 13px;
+}
+.dv-success .icon {
+  width: 17px;
+  height: 17px;
+}
+.dv-output {
+  grid-column: 1 / -1;
+  max-height: 140px;
+  margin: 0;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--s-code-bg, var(--dv-field));
+  color: var(--muted);
+  font: 12px/1.45 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre-wrap;
+}
+
+/* ── the screenshot's toast ──────────────────────────────────────────── */
+.dv-toast {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  gap: 12px;
+  max-width: min(380px, calc(100% - 24px));
+  padding: 10px 36px 10px 10px;
+  border: var(--s-menu-border, 1px solid var(--tool-edge));
+  border-radius: var(--s-menu-radius, 12px);
+  background: var(--s-menu-bg, var(--dv-card));
+  box-shadow: var(--s-menu-shadow, 0 12px 32px -12px rgb(0 0 0 / 0.45));
+}
+.dv-toast-image {
+  flex: none;
+  width: 64px;
+  max-height: 120px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #000;
+}
+.dv-toast-copy {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+}
+.dv-toast-copy .dv-muted {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dv-toast-copy .dv-actions {
+  justify-content: flex-start;
+}
+.dv-toast-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+}

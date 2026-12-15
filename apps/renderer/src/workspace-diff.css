@@ -1,0 +1,599 @@
+/* A finished turn's file changes, after the supplied reference and Cadrega-2's
+   card, at this app's scale and in its darker surfaces: a 64px heading band
+   with the page glyph cut by its lower edge, the count at 18px and the review
+   button; 38px rows at 16px with the folder quiet and the file name bright; a
+   band for the rest. The plan card's surface, border and radius keep it in
+   the timeline's family. */
+:root {
+  --diff-additions: #48a04d;
+  --diff-deletions: #ce4035;
+}
+.diff-card {
+  display: grid;
+  min-width: 0;
+  margin: 16px 0 0;
+  overflow: hidden;
+  border: var(--s-turn-border,var(--s-card-border,1px solid #2a2a2a));
+  border-radius: var(--s-turn-radius,var(--s-card-radius,12px));
+  background: var(--s-turn-bg,var(--s-card-bg,#161616));
+  box-shadow: var(--s-turn-shadow,var(--s-card-shadow,none));
+}
+.diff-card__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 14px;
+  overflow: hidden;
+  border-bottom: 1px solid #262626;
+  background: var(--s-turn-solid,var(--s-card-solid,#1a1a1a));
+}
+/* The owner's own page glyph from Cadrega-2, larger here and cut by the band's
+   lower edge, tipping back when the card is pointed at, as it does there. */
+.diff-card__icon {
+  --cadrega-run-file-document-fill: #121212;
+  --cadrega-run-file-document-border: var(--border-strong);
+  --cadrega-run-file-document-glyph: var(--muted);
+  --cadrega-run-file-document-highlight: var(--text);
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  width: 60px;
+  height: 78px;
+  /* 78px in a 44px content box: the band keeps its height and cuts the rest. */
+  margin-bottom: -34px;
+  transform-origin: 50% 78%;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cadrega-run-file-summary__document-icon {
+  display: block;
+  width: 60px;
+  height: 78px;
+}
+.diff-card:hover .diff-card__icon,
+.diff-card:focus-within .diff-card__icon {
+  transform: rotate(-3deg) translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .diff-card__icon {
+    transition: none;
+  }
+}
+.diff-card__heading {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.diff-card__title {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.diff-card__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.diff-card__summary .diff-numbers {
+  font-size: 16px;
+}
+.diff-card__review {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: var(--s-button-border,1px solid #303030);
+  border-radius: var(--s-button-radius,9px);
+  background: var(--s-button-bg,#222);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+}
+.diff-card__review:hover,
+.diff-card__review:focus-visible {
+  border-color: #3a3a3a;
+  background: #292929;
+  outline: none;
+}
+.diff-card__files {
+  display: grid;
+  min-width: 0;
+}
+.diff-card__file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 14px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+}
+.diff-card__file:hover,
+.diff-card__file[aria-expanded="true"] {
+  background: rgb(255 255 255 / 3%);
+}
+.diff-card__path {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+/* A long folder gives way before the file name does. */
+.diff-card__dir {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.diff-card__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diff-card__binary {
+  color: var(--muted);
+  font-size: 13px;
+}
+.diff-card__more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-top: 1px solid #262626;
+  background: var(--s-turn-solid,var(--s-card-solid,#1a1a1a));
+  color: var(--text);
+  font-size: 16px;
+}
+.diff-card__more:hover {
+  background: #1f1f1f;
+}
+.diff-card .diff-card__more .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+/* A patch reads like the timeline's own detail panels: 13px mono on #181818. */
+.diff-card__patch {
+  margin: 2px 14px 10px;
+  overflow: hidden;
+  border: var(--s-code-border,var(--s-field-border,1px solid #2a2a2a));
+  border-radius: var(--s-code-radius,var(--s-field-radius,8px));
+  background: var(--s-code-bg,var(--s-field-bg,#181818));
+  box-shadow: var(--s-code-shadow,var(--s-field-shadow,inset 0 1px 0 #ffffff08,
+    inset 0 -1px 0 #00000030));
+}
+.diff-card__patch pre {
+  margin: 0;
+  max-height: min(440px, 58vh);
+  overflow: auto;
+  padding: 8px 12px 10px;
+  color: #c9c9c9;
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.diff-card__patch p {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.diff-card__pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.diff-card__pages button {
+  color: var(--text);
+}
+.diff-card__pages button:disabled {
+  color: var(--faint);
+}
+.diff-card__note {
+  margin: 0;
+  padding: 8px 14px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+/* The reply's action row, after Cadrega-2's rail and the reference: copy, fork
+   and the time, 30px buttons 35px apart with 17px icons, the time at 15px. It
+   sits 16px under the card, the first icon's ink level with the card's edge.
+   Always on the latest reply; on the others, while the turn is pointed at. */
+.turn-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  margin: 16px 0 0 -2px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.work-turn:hover .turn-actions,
+.turn-actions:focus-within,
+.turn-actions[data-latest],
+.turn-actions[data-copied] {
+  opacity: 1;
+}
+.turn-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: inherit;
+}
+.turn-action:hover:not(:disabled),
+.turn-action:focus-visible {
+  background: rgb(255 255 255 / 6%);
+  color: var(--text);
+  outline: none;
+}
+.turn-action:disabled {
+  cursor: default;
+  opacity: 0.38;
+}
+.turn-action[data-busy] {
+  opacity: 1;
+  animation: turn-action-busy 1s ease-in-out infinite alternate;
+}
+@keyframes turn-action-busy {
+  to {
+    opacity: 0.4;
+  }
+}
+/* Inside .work-turn, whose own .icon rule comes later at 16px. */
+.turn-actions .turn-action .icon {
+  width: 17px;
+  height: 17px;
+}
+.turn-actions__time {
+  margin-left: 7px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.turn-actions__copied {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  margin-left: 4px;
+  padding: 0 9px;
+  border: var(--s-chip-border,1px solid #303030);
+  border-radius: var(--s-chip-radius,999px);
+  background: var(--s-chip-bg,#1d1d1d);
+  color: var(--text);
+  font-size: 13px;
+}
+.turn-actions .turn-actions__copied .icon {
+  width: 13px;
+  height: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-actions {
+    transition: none;
+  }
+  .turn-action[data-busy] {
+    animation: none;
+  }
+}
+.workspace-fork-recovery button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #303030;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.workspace-fork-recovery {
+  padding: 12px 14px;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+/* The share of the history copied; the fill is the text's colour, in both themes. */
+.fork-progress {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: rgba(127, 127, 127, 0.22);
+  overflow: hidden;
+}
+.fork-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.75;
+  transition: width 0.9s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fork-progress > span {
+    transition: none;
+  }
+}
+
+/* The UI font with tabular digits: --font-mono is not defined, so the old
+   monospace fell back to whatever the browser picks. Centred, not on the
+   baseline: a count that animated is laid out in inline-block characters, one
+   that did not is plain text, and their baselines differ. */
+.diff-numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.diff-numbers > span {
+  display: inline-flex;
+  align-items: center;
+}
+.diff-numbers > span:first-child {
+  color: var(--diff-additions);
+}
+.diff-numbers > span:last-child {
+  color: var(--diff-deletions);
+}
+.work-event-files {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-left: 6px;
+}
+.work-event-file {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.work-event-file .work-detail {
+  overflow-wrap: anywhere;
+}
+/* The running turn's pill, centred over the composer: the stash pill's height,
+   radius and surface, so the two pills over the composer read as a pair, and
+   the reference's words without an icon. */
+.live-diff-stack {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 7px;
+}
+.live-diff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 13px;
+  border: var(--s-chip-border,1px solid var(--border-strong));
+  border-radius: var(--s-chip-radius,13px);
+  color: var(--muted);
+  background: var(--s-chip-bg,var(--raised));
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: var(--s-chip-shadow,inset 0 1px 0 rgba(255, 255, 255, 0.06));
+}
+.live-diff-pill__label {
+  display: inline-flex;
+  align-items: center;
+}
+.live-diff-pill:hover,
+.live-diff-pill[aria-expanded="true"] {
+  color: var(--text);
+}
+/* Its list, resting on the pill: the file names and their counts in the Search
+   glass inside the composer's border, as the stash panel and the permission
+   menu. Literal colours, so the light theme restates them over .menu. */
+.menu.live-diff-files {
+  padding: 8px;
+  overflow: auto;
+  border: var(--s-menu-border,var(--s-panel-border,1px solid #303030));
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,20px));
+  background: var(--s-menu-bg,var(--s-panel-bg,rgb(22 22 22 / 84%)));
+  -webkit-backdrop-filter: blur(24px) saturate(1.05);
+  backdrop-filter: blur(24px) saturate(1.05);
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,inset 0 0 0 1px #ffffff02,
+    0 20px 60px rgb(0 0 0 / 40%),
+    0 4px 12px rgb(0 0 0 / 24%)));
+  scrollbar-width: thin;
+}
+.menu.live-diff-files:focus {
+  outline: none;
+}
+.live-diff-file {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: 16px/1.3 var(--font);
+  text-align: left;
+}
+.live-diff-file:hover,
+.live-diff-file:focus-visible {
+  background: rgb(255 255 255 / 6%);
+  outline: none;
+}
+.live-diff-file__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-diff-file small {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.live-diff-files__status {
+  margin: 0;
+  padding: 9px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.live-diff-files__more {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 13px/1.3 var(--font);
+  text-align: left;
+}
+.live-diff-files__more:hover {
+  color: var(--text);
+}
+.glass-search.fork-dialog {
+  --gs-width: 640px;
+  height: fit-content;
+  max-height: calc(100dvh - 64px);
+}
+.fork-dialog-heading {
+  padding: 24px 21px 18px;
+}
+.fork-dialog-heading h2 {
+  margin: 0;
+  color: var(--gs-text-active);
+  font-size: 22px;
+  font-weight: 550;
+}
+.fork-dialog-heading p {
+  margin: 7px 0 0;
+  color: var(--gs-muted);
+  font-size: 14px;
+}
+.fork-dialog .gs-results {
+  overflow: auto;
+}
+.fork-dialog-choice.gs-result {
+  height: auto;
+  min-height: 84px;
+  padding: 14px 11px;
+  gap: 14px;
+}
+.fork-dialog-choice strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+.fork-dialog-choice small {
+  display: block;
+  margin-top: 5px;
+  white-space: normal;
+  color: var(--gs-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fork-dialog-choice:not(:disabled):hover,
+.fork-dialog-choice:focus-visible {
+  color: var(--gs-text-active);
+  outline: none;
+}
+.fork-dialog-choice:not(:disabled):hover::before,
+.fork-dialog-choice:focus-visible::before {
+  background: var(--gs-highlight);
+}
+.fork-dialog-choice:disabled {
+  opacity: 0.55;
+}
+
+.work-file-phrase.work-phrase {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  white-space: normal;
+}
+.work-file-phrase .work-event-files {
+  margin-left: 0;
+}
+/* The chats the forked chat started (ForkDialog's `chats`): which way they go, the setting's
+   first, as a quiet two-way choice under the destinations, with what it does in a line. */
+.fork-dialog-chats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 2px 21px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gs-border);
+}
+.fork-dialog-chats-label {
+  color: var(--gs-text-active);
+  font-size: 14px;
+}
+.fork-dialog-chats-choices {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--gs-muted) 14%, transparent);
+}
+.fork-dialog-chats-choice {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--gs-muted);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fork-dialog-chats-choice[aria-checked="true"] {
+  background: var(--gs-highlight);
+  color: var(--gs-text-active);
+}
+.fork-dialog-chats-choice:focus-visible {
+  outline: 1.5px solid var(--gs-text-active);
+  outline-offset: -1.5px;
+}
+.fork-dialog-chats small {
+  grid-column: 1 / -1;
+  color: var(--gs-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}

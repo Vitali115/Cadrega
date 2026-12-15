@@ -1,0 +1,126 @@
+/* A turn plan's marks, its veiled card and its arrow (PlanMark.tsx), the same in the chat and in the
+   Riepilogo; the native timeline draws them from the same files and numbers (rows.rs `plan_steps`,
+   `run_footer`). A surface page may load this sheet alone. */
+
+/* The step's mark: 16 px on the chat's 24 px line, the row's ink. */
+.plan-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+.plan-mark svg.icon {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5;
+}
+.plan-mark[data-mark="failed"] {
+  color: #c58576;
+}
+
+/* The card (B1, «Velo al 60 %, bordo più quieto»): the style's events sheet (its border or rim, its
+   radius) with its ground at 60 % and its edge at 78 %, no shadows, so the plan reads as part of the
+   chat and not as a box over it. The ground is a layer of its own (::before), so a gradient ground
+   (Fumé) fades as a flat one does; the edge is another (::after), drawn in the border's place only,
+   so a translucent ground never lets the rim through and the veil never lightens it. Fumé's rim
+   (`--s-events-rim`) over a transparent border, Flat's border itself: both at 78 % (dark Fumé
+   #383838→#242424 reads #303030→#222). The native timeline: look.rs `PLAN_VEIL`, `PLAN_RIM`. */
+.plan-veil {
+  --plan-edge: var(--s-events-border, var(--s-card-border, 1px solid var(--flow-card-ring, rgba(128, 128, 128, 0.22))));
+  position: relative;
+  isolation: isolate;
+  border: var(--plan-edge);
+  border-color: transparent;
+  border-radius: var(--s-events-radius, var(--s-card-radius, 10px));
+  background: transparent;
+}
+.plan-veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--s-events-bg, var(--s-card-bg, var(--flow-card-surface, #181818)));
+  opacity: 0.6;
+  pointer-events: none;
+}
+.plan-veil::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: var(--plan-edge);
+  border-radius: inherit;
+  background: var(--s-events-rim, none) border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) padding-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* The chat card's steps (B1): at work 18 % towards the scheme's far end (white, black in the light),
+   to do at 94 % of the verb's grey, done at 89 % of the detail's: in dark Fumé #e4e4e4, #9a9a9a,
+   #636363 over the card. The mark takes its row's ink. Native: look.rs `plan_inks`. */
+.plan-veil {
+  --plan-far: #fff;
+}
+body.synara-light .plan-veil {
+  --plan-far: #000;
+}
+.flow-checklist.plan-veil .plan-steps {
+  color: color-mix(in srgb, var(--work-verb, #a2a2a2) 94%, transparent);
+}
+.flow-checklist.plan-veil .plan-steps li[data-state="running"] {
+  color: color-mix(in srgb, var(--text, #dedede) 82%, var(--plan-far));
+}
+.flow-checklist.plan-veil .plan-steps li[data-state="completed"] {
+  color: color-mix(in srgb, var(--work-detail, #6d6d6d) 89%, transparent);
+}
+
+/* The arrow at the card's top right: seen while the pointer is over the card, or it has the keyboard. */
+.plan-dock {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--work-verb, var(--muted, #969696));
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.plan-dock svg.icon {
+  width: 16px;
+  height: 16px;
+}
+.plan-dockable:hover .plan-dock,
+.plan-dockable:focus-within .plan-dock {
+  opacity: 1;
+}
+.plan-dock:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--text, #dedede);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-dock {
+    transition: none;
+  }
+}

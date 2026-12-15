@@ -1,0 +1,947 @@
+/* The window's frame with the Bots in Codex's left rail, ported one to one from
+   the curated board ~/Downloads/cadrega-bot-motion.html (skin "cadrega", motion
+   v2). Two places for the Bots: the rail (the sidebar becomes a rounded card
+   under the titlebar, the chat header sits on the lights' line) or a section of
+   the sidebar (today's full-bleed layout). chromeMotion.ts owns the classes on
+   #shell and paints the card, the rail and the outline every frame; nothing here
+   animates layout. The main column is a fixed-size island: the chat keeps the
+   rail's width in both places, so nothing rewraps when the Bots move. */
+#shell {
+  --rail: var(--s-page-solid, #141414);
+  --card: var(--s-sidebar-solid, var(--s-frame-solid, #161616));
+  --main: var(--s-page-solid, #141414);
+  --edge: var(--s-frame-edge, #303030);
+  --divide: var(--s-frame-edge, #303030);
+  --tdiv: var(--s-frame-edge, #303030);
+  --sq: var(--s-tab-solid, #1d1d1d);
+  --sq-edge: #303030;
+  --ink: #a2a3a3;
+  --ink-strong: #fcfcfc;
+  /* What the chat's column gives up against the rail layout, so it keeps one
+     width everywhere: 64 rail + 4 edge in the sidebar layout, the sidebar too
+     while it is closed. */
+  --chrome-slack: 0px;
+  background: var(--main);
+}
+body.synara-light #shell {
+  --rail: var(--s-page-solid, #f9f9f9);
+  --card: var(--s-sidebar-solid, var(--s-frame-solid, #f7f7f7));
+  --main: var(--s-page-solid, #f9f9f9);
+  --edge: var(--s-frame-edge, #dddddd);
+  --divide: var(--s-frame-edge, #dddddd);
+  --tdiv: var(--s-frame-edge, #dddddd);
+  --sq: var(--s-tab-solid, #f0f0f0);
+  --sq-edge: #dddddd;
+  --ink: #5f5f5f;
+  --ink-strong: #1f1f1f;
+}
+#shell.mode-sidebar {
+  --chrome-slack: 68px;
+}
+#shell.mode-sidebar.collapsed {
+  --chrome-slack: calc(68px + var(--sidebar-width));
+}
+#shell.mode-rail.collapsed {
+  --chrome-slack: var(--sidebar-width);
+}
+#shell.instant,
+#shell.instant * {
+  transition: none !important;
+}
+
+/* The titlebar: the sidebar toggle at the right of the sidebar column. With the
+   sidebar closed, Codex's row without its history arrows: the lights, the toggle,
+   New chat, Usage, a hairline, then the chat’s header or the tabs (220 px in). */
+.cc-titletools {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 25;
+  width: 0;
+  height: 50px;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+#shell.mode-rail .cc-titletools,
+#shell.mode-sidebar.collapsed .cc-titletools {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cc-tbtn {
+  position: absolute;
+  top: 9px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  app-region: no-drag;
+}
+.cc-tbtn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-strong);
+}
+body.synara-light .cc-tbtn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.cc-tbtn svg {
+  width: 20px;
+  height: 20px;
+}
+/* The name while the sidebar is open, centred between the lights and the tools:
+   in the sidebar's own top row, or in the titlebar above the card in the rail
+   layout, where that row is gone. */
+.cc-brand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-strong);
+  font-size: 18px;
+  font-weight: 600;
+  font-variation-settings: "opsz" 32;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transform: translateX(-50%);
+}
+/* The mark as a drawing (Sidebar.tsx `BrandMark`): the system monospace's ▙▚ at 18 px, whole
+   pixels, the same on every system. */
+.cc-brand-mark {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 20px;
+}
+.cc-card .sidebar-top {
+  position: relative;
+  container-type: inline-size;
+}
+/* A sidebar under 268 px (the row's 10 px padding aside) has no room for mark and
+   name between the lights and the tools: the name stays alone. */
+@container (max-width: 247px) {
+  .cc-brand-mark {
+    display: none;
+  }
+}
+.cc-titletools .cc-brand {
+  left: calc((64px + var(--sidebar-width)) / 2);
+  display: none;
+}
+#shell.mode-rail:not(.collapsed) .cc-titletools .cc-brand {
+  display: flex;
+}
+.cc-compose {
+  left: 130px;
+}
+#shell:not(.collapsed) .cc-compose {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-6px);
+}
+.cc-toggle {
+  left: calc(var(--sidebar-width) + 24px);
+}
+/* Usage, one 36 px step left of the toggle; with the sidebar closed it follows
+   New chat, and the hairline and the header move one step right. */
+.cc-usage {
+  left: calc(var(--sidebar-width) - 12px);
+}
+#shell.collapsed .cc-usage {
+  left: 166px;
+}
+#shell.collapsed .cc-toggle {
+  left: 94px;
+}
+.cc-tsep {
+  position: absolute;
+  top: 14px;
+  left: 208px;
+  width: 1px;
+  height: 22px;
+  background: var(--tdiv);
+}
+#shell:not(.collapsed) .cc-tsep {
+  display: none;
+}
+/* The window is dragged by its titlebar, above the card and the rail. */
+.cc-drag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(64px + var(--sidebar-width));
+  height: 50px;
+  z-index: 3;
+  app-region: drag;
+}
+#shell:not(.mode-rail) .cc-drag {
+  display: none;
+}
+#shell.collapsed .cc-drag {
+  display: block;
+  width: 94px;
+}
+
+/* The rail: 64 wide, squares of 43 on a 53 pitch, hover and the open Bot in the
+   new chat composer's colours. */
+.cc-rail {
+  position: absolute;
+  left: 0;
+  top: 50px;
+  bottom: 0;
+  z-index: 5;
+  width: 64px;
+  background: var(--rail);
+}
+.cc-ri {
+  position: absolute;
+  left: 10.5px;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  border: 0;
+  border-radius: 10.5px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cc-ri:hover {
+  background: var(--sq);
+}
+.cc-ri.is-active,
+.cc-ri.is-open {
+  background: var(--sq);
+  box-shadow: 0 0 0 1px var(--sq-edge) inset;
+}
+.cc-ri:focus-visible,
+.cc-tbtn:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+.cc-ri .cc-av {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.cc-ri .cc-av > :is(.bot-mark, .bot-mark-photo) {
+  flex: none;
+}
+.cc-ri svg.cc-glyph {
+  width: 20px;
+  height: 20px;
+}
+.cc-dot {
+  position: absolute;
+  right: 3px;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--rail);
+}
+.cc-ri:hover .cc-dot,
+.cc-ri.is-active .cc-dot {
+  box-shadow: 0 0 0 2px var(--sq);
+}
+.cc-dot.live {
+  top: auto;
+  bottom: 4px;
+  background: #05c166;
+}
+.cc-dot.unread {
+  background: #3c94fc;
+}
+
+/* The sidebar card: full height, cut by chromeMotion.ts to the rounded surface
+   under the titlebar (inset 50 / 0 / 4, radius 12) and moved 64 to the right. */
+#shell .cc-card {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: var(--sidebar-width);
+  height: 100%;
+  overflow: hidden;
+  background: var(--s-sidebar-bg, var(--card));
+}
+/* The hairline between the sidebar and the chat (the old resizer's), full height
+   beside the chat; in the rail layout the outline's rule draws over it. */
+#shell .cc-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.cc-card #sidebar {
+  position: relative !important;
+  width: 100% !important;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none !important;
+  opacity: 1;
+  transition: none;
+}
+#shell.mode-rail .cc-card #sidebar {
+  padding: 50px 0 4px;
+}
+/* In the rail layout the sidebar loses its titlebar row, its Bot section and its
+   footer (Settings lives in the rail). */
+#shell.mode-rail .cc-card .sidebar-top {
+  height: 0 !important;
+  overflow: hidden;
+  opacity: 0;
+}
+#shell.mode-rail .cc-card .sb-nav {
+  padding-top: 10px;
+}
+.cc-bots-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.cc-bots-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+#shell.mode-rail .cc-bots-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.cc-card .sb-footer {
+  position: relative;
+  z-index: 3;
+  background: var(--card);
+}
+#shell.mode-rail .cc-card .sb-footer {
+  margin-bottom: calc(-1 * var(--footer-h, 54px));
+  pointer-events: none;
+}
+.sb-section-header .cc-hdr-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.cc-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-width) - 3px);
+  z-index: 7;
+  width: 6px;
+  cursor: col-resize;
+}
+#shell.mode-rail .cc-resizer {
+  top: 50px;
+  left: calc(64px + var(--sidebar-width) - 3px);
+}
+#shell.collapsed .cc-resizer {
+  display: none;
+}
+
+/* The main column: fixed while the chrome moves, only its position changes. */
+.cc-main {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  left: var(--sidebar-width);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+#shell.mode-rail .cc-main {
+  left: calc(64px + var(--sidebar-width));
+  right: 4px;
+}
+#shell.collapsed .cc-main {
+  left: 0;
+}
+#shell.mode-rail.collapsed .cc-main {
+  left: 64px;
+}
+.cc-main > main {
+  flex: 1;
+  min-width: 0;
+  height: 100% !important;
+}
+body:not(.is-translucent) .cc-main #workspace,
+.cc-main .leaf,
+.cc-main .pane-header,
+.cc-main .tools-header {
+  /* The bar lies on the page: a style paints it only by naming it. */
+  background: var(--s-tabbar-bg, transparent) !important;
+}
+#shell.mode-rail .cc-main .tools-header {
+  border-bottom-color: transparent !important;
+}
+.cc-main #agents:not(.is-chat-tab) > .split-root > .leaf.only-pane {
+  width: calc(100% - var(--chrome-slack)) !important;
+  max-width: none;
+  margin-inline: auto;
+}
+/* The chat's header is not part of the island: it spans the chat's column, so its
+   title starts 20 px from the sidebar and its icons end at the window's edge, as
+   before the rail. With the sidebar closed it starts after the titlebar's hairline
+   (220 px, past Usage), and so do the tabs of a panel at the column's left edge (full view,
+   or swapped). */
+.cc-main #agents:not(.is-chat-tab) > .split-root > .leaf.only-pane > .pane-header {
+  margin-inline: calc(var(--chrome-slack) / -2);
+}
+#shell.collapsed .cc-main #workspace:not(.is-swapped) .only-pane > .pane-header {
+  padding-left: calc(220px - var(--main-left));
+}
+#shell.mode-rail.collapsed {
+  --main-left: 64px;
+}
+#shell.mode-sidebar.collapsed {
+  --main-left: 0px;
+}
+#shell.mode-rail.collapsed .cc-main #workspace.is-swapped > .workspace-panel .tools-header,
+#shell.mode-rail.collapsed .cc-main .workspace-panel.is-maximized .tools-header {
+  padding-left: 156px;
+}
+#shell.mode-sidebar.collapsed .cc-main #workspace.is-swapped > .workspace-panel .tools-header,
+#shell.mode-sidebar.collapsed .cc-main .workspace-panel.is-maximized .tools-header {
+  padding-left: 220px;
+}
+/* Moving descendants may cross their endpoints' clipping rectangles. */
+#shell.switching .cc-main,
+#shell.switching .cc-main > main,
+#shell.switching .cc-main #workspace,
+#shell.switching .cc-main .agent-area,
+#shell.switching .cc-main .split-root,
+#shell.switching .cc-main .split,
+#shell.switching .cc-main .split-child,
+#shell.switching .cc-main .leaf {
+  overflow: visible !important;
+}
+
+/* The rounded surface's edge, the rule between sidebar and chat, and its tick in
+   the titlebar: one SVG repainted by chromeMotion.ts. */
+.cc-motion-outline {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cc-motion-outline path {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cc-motion-outline .cc-motion-rule {
+  stroke: var(--divide);
+}
+
+/* Flights: the Bots' faces travel between their places. */
+.cc-motion-fleet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cc-motion-avatar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}
+.cc-motion-avatar {
+  display: grid;
+  place-items: center;
+}
+.cc-motion-avatar > .sb-bot-group {
+  display: block;
+  width: 44px !important;
+  height: 44px !important;
+  transform: none !important;
+}
+.cc-motion-avatar > :is(.bot-mark, .bot-mark-photo) {
+  transform: none !important;
+}
+.cc-motion-avatar svg {
+  display: block;
+}
+.cc-motion-avatar .sb-bot-group {
+  display: grid;
+}
+.cc-motion-labels {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cc-motion-labels .sb-bots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--sidebar-width) - 20px);
+  margin: 0;
+  font: 400 16px/1.4 var(--font);
+}
+.cc-motion-labels .sb-bot-avatar,
+.cc-motion-labels .sb-bot-tile-avatar {
+  width: 44px;
+  height: 44px;
+  visibility: hidden !important;
+}
+.cc-motion-labels .sb-hover-actions {
+  display: none !important;
+}
+.cc-motion-labels button {
+  pointer-events: none !important;
+}
+.cc-transporting {
+  visibility: hidden !important;
+}
+/* A tip left over from the control that set the frame moving waits for the end. */
+body:has(#shell.switching) .tip {
+  visibility: hidden;
+}
+.cc-motion-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 900px) {
+  #shell.mode-sidebar.collapsed {
+    --chrome-slack: 68px;
+  }
+  #shell.mode-rail.collapsed {
+    --chrome-slack: 0px;
+  }
+  #shell .cc-main {
+    left: 0 !important;
+  }
+  #shell.mode-rail .cc-main {
+    left: 64px !important;
+  }
+  #shell .cc-card {
+    z-index: 20;
+  }
+  .cc-rail {
+    z-index: 21;
+  }
+  .cc-motion-labels {
+    z-index: 22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-motion-fleet,
+  .cc-motion-labels {
+    display: none !important;
+  }
+}
+
+/* Row actions: a chat has pin and archive, its title fades out before them; a Bot
+   has "⋯" and pin; a project "⋯" and New chat. */
+.cc-card .sb-thread-row:not(.sb-bot-row):hover .sb-title {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 78px),
+    transparent calc(100% - 60px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 78px),
+    transparent calc(100% - 60px)
+  );
+}
+.cc-card .sb-bot-row:hover .sb-bot-text {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 74px),
+    transparent calc(100% - 56px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 74px),
+    transparent calc(100% - 56px)
+  );
+}
+.cc-card .sb-hover-actions {
+  gap: 2px;
+}
+.cc-card .sb-project-header:hover .sb-project-row,
+.cc-card .sb-project-header:has(:focus-visible) .sb-project-row {
+  padding-right: 72px;
+}
+.cc-card .sb-icon-button.is-open {
+  background: var(--sb-hover);
+  color: rgba(252, 252, 252, 0.82);
+}
+.cc-card .sb-project-header:has(.is-open) .sb-toolbar,
+.cc-card .sb-thread-row:has(.is-open) .sb-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Codex's hover cards for chats and projects (photos 17.38.14, 17.38.24), dressed
+   like the new chat composer: 384 wide, 7 px over the sidebar, top on the row's
+   top; rows 31. Icons at 15.5 and text at 42, in column with the menus' (a
+   project's "⋯" opens beside it). */
+.cc-hc {
+  position: fixed;
+  z-index: 120;
+  box-sizing: border-box;
+  width: 384px;
+  padding: 5px 0;
+  border-radius: var(--s-panel-radius,12px);
+  background: var(--s-panel-bg,#1d1d1d);
+  box-shadow:
+    var(--s-panel-shadow,0 0 0 1px #303030,
+    0 0 0 1px rgba(255, 255, 255, 0.008) inset,
+    0 10px 28px rgba(0, 0, 0, 0.34));
+  color: #fafafa;
+  font: 400 15px/20px var(--font);
+  animation: cc-hc-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  border: var(--s-panel-border,0);
+}
+@keyframes cc-hc-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+.cc-hc-row {
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+  min-width: 0;
+  min-height: 31px;
+  padding: 0 14.5px 0 15.5px;
+}
+.cc-hc-row.is-title {
+  min-height: 36px;
+}
+.cc-hc-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: rgba(250, 250, 250, 0.86);
+}
+.cc-hc-ico svg {
+  width: 17px;
+  height: 17px;
+}
+.cc-hc-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cc-hc-title {
+  flex: 0 1 auto;
+  font-size: 16px;
+  font-weight: 500;
+}
+.cc-hc-env {
+  display: grid;
+  flex: none;
+  place-items: center;
+  margin-left: 2px;
+  color: rgba(250, 250, 250, 0.55);
+}
+.cc-hc-env svg {
+  width: 17px;
+  height: 17px;
+}
+.cc-hc-time {
+  flex: none;
+  margin-left: auto;
+  padding-left: 14px;
+  color: rgba(250, 250, 250, 0.55);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cc-hc-sep {
+  height: 1px;
+  margin: 4.5px 10px;
+  background: var(--s-divider-color,#303030);
+  box-shadow: var(--s-divider-light,none);
+}
+.cc-hc-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: rgba(250, 250, 250, 0.62);
+}
+.cc-hc-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fafafa;
+}
+.cc-hc-btn[aria-pressed="true"] {
+  color: #fafafa;
+}
+.cc-hc-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.cc-hc-act {
+  margin: 0 4.5px;
+  padding: 0 10px 0 11px;
+  border: 0;
+  border-radius: 8px;
+  width: calc(100% - 9px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.cc-hc-act:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+.cc-hc-act:disabled {
+  color: rgba(250, 250, 250, 0.4);
+}
+.cc-hc-act:disabled .cc-hc-ico {
+  color: rgba(250, 250, 250, 0.4);
+}
+body.synara-light .cc-hc {
+  background: #f0f0f0;
+  box-shadow:
+    0 0 0 1px #dddddd,
+    0 10px 28px rgba(0, 0, 0, 0.08);
+  color: #1f1f1f;
+}
+body.synara-light .cc-hc-ico {
+  color: rgba(31, 31, 31, 0.8);
+}
+body.synara-light .cc-hc-env,
+body.synara-light .cc-hc-time,
+body.synara-light .cc-hc-btn {
+  color: rgba(31, 31, 31, 0.5);
+}
+body.synara-light .cc-hc-btn[aria-pressed="true"] {
+  color: #1f1f1f;
+}
+body.synara-light .cc-hc-sep {
+  background: #dddddd;
+}
+body.synara-light .cc-hc-btn:hover,
+body.synara-light .cc-hc-act:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+body.synara-light .cc-hc-act:disabled,
+body.synara-light .cc-hc-act:disabled .cc-hc-ico {
+  color: rgba(31, 31, 31, 0.38);
+}
+
+/* Bots and groups (photo 17.34.20): faces and name, the last message in two
+   muted lines. */
+.cc-bc {
+  position: fixed;
+  z-index: 120;
+  box-sizing: border-box;
+  max-width: 262px;
+  padding: 9px 12px 11px 11px;
+  border-radius: var(--s-panel-radius,12px);
+  background: var(--s-panel-bg,#1d1d1d);
+  box-shadow:
+    var(--s-panel-shadow,0 0 0 1px #303030,
+    0 0 0 1px rgba(255, 255, 255, 0.008) inset,
+    0 10px 28px rgba(0, 0, 0, 0.34));
+  color: #fafafa;
+  font: 400 15px/20px var(--font);
+  pointer-events: none;
+  animation: cc-hc-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  border: var(--s-panel-border,0);
+}
+.cc-bc-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cc-bc-faces {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+}
+.cc-bc-faces > :is(.bot-mark, .bot-mark-photo) {
+  flex: none;
+}
+.cc-bc-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cc-bc-msg {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  color: rgba(250, 250, 250, 0.58);
+  font-size: 14.5px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+body.synara-light .cc-bc {
+  background: #f0f0f0;
+  box-shadow:
+    0 0 0 1px #dddddd,
+    0 10px 28px rgba(0, 0, 0, 0.08);
+  color: #1f1f1f;
+}
+body.synara-light .cc-bc-msg {
+  color: rgba(31, 31, 31, 0.58);
+}
+
+/* The menus of the rail and of the rows: Cadrega's sheet, the board's hairlines;
+   a Bot's face where a menu row has its icon. */
+.cc-menu .cx-sep {
+  margin: 4px 8px;
+}
+.cc-menu .cx-item > .sb-icon {
+  flex: none;
+}
+.cc-mi-av {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 -1px;
+}
+.cc-mi-av > svg {
+  width: 28px !important;
+  height: 28px !important;
+}
+.cc-mi-av > .sb-bot-group {
+  transform: scale(0.62);
+}
+
+/* The board's tips for the rail and the rows: Cadrega's .tip, 12 px sides. */
+.tip.cc-tip {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  max-width: 300px;
+  padding: 7px 12px;
+  text-align: left;
+}
+
+/* A translucent window (Settings › Appearance): the page stops painting behind
+   everything, so the chrome is painted by a layer with the main column cut out
+   (chromeMotion.ts keeps the hole in --chrome-hole), glass with the sidebar's
+   glass; the chat's island paints its column, margins included. */
+#shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+}
+body.is-translucent #shell {
+  background: transparent;
+}
+body.is-translucent #shell::before {
+  display: block;
+  background: var(--rail);
+  clip-path: var(--chrome-hole, none);
+}
+body.glass-sidebar #shell::before {
+  background: color-mix(in srgb, var(--rail) var(--glass-sidebar-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-sidebar-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-sidebar-blur)) saturate(130%);
+}
+body.is-translucent .cc-rail {
+  background: transparent;
+}
+body.glass-sidebar #shell .cc-card,
+body.glass-sidebar .cc-card #sidebar {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.is-translucent:not(.glass-center) .cc-main #agents {
+  background: var(--main);
+}
+body.glass-center .cc-main #agents {
+  background: color-mix(in srgb, var(--bg) var(--glass-center-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-center-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-center-blur)) saturate(130%);
+}
+body.glass-center .cc-main .leaf {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* In the rail layout the titlebar stays chrome over the chat too, and the
+   surface's bottom corner is round. */
+body.is-translucent #shell.mode-rail .cc-main {
+  border-radius: 0 0 12px 0;
+}
+body.is-translucent:not(.glass-center) #shell.mode-rail .cc-main #agents {
+  background: linear-gradient(transparent 50px, var(--main) 50px);
+}
+body.glass-center #shell.mode-rail .cc-main #agents {
+  background: linear-gradient(
+    transparent 50px,
+    color-mix(in srgb, var(--bg) var(--glass-center-fill), transparent) 50px
+  );
+}
+body.is-translucent:not(.glass-panels) #shell.mode-rail .cc-main #tools-panel {
+  background: linear-gradient(transparent 50px, #141414 50px);
+}
+body.synara-light.is-translucent:not(.glass-panels) #shell.mode-rail .cc-main #tools-panel {
+  background: linear-gradient(transparent 50px, var(--main) 50px);
+}
+
+/* An App tab's place in the panel. */
+.workspace-app {
+  position: absolute;
+  inset: 0;
+}
+.workspace-app[hidden] {
+  display: none;
+}

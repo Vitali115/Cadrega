@@ -1,0 +1,14 @@
+{
+  "about": "The Computers hidden from this window's sidebar (shell → helper, computers.hidden) and Settings › Computer's «Mostra» (helper → shell, computer.show), read by packages/contracts/src/shell.test.ts and by apps/shell/src/protocol.rs (the_hidden_list_and_its_show_are_the_contracts). A pin is 43 base64url characters; anything else is none.",
+  "candidates": ["Nuvola0nuvola1NUVOLA2nuvola3nuvola4nuvola5_", "Mac-mini", "Studio-studio-STUDIO-studio-studio-studio01", "Studio-studio-STUDIO-studio-studio-studio0"],
+  "hidden": { "type": "computers.hidden", "hidden": ["Nuvola0nuvola1NUVOLA2nuvola3nuvola4nuvola5_", "Studio-studio-STUDIO-studio-studio-studio01"] },
+  "show": { "type": "computer.show", "computer": "Nuvola0nuvola1NUVOLA2nuvola3nuvola4nuvola5_" },
+  "refused": [
+    { "type": "computers.hidden", "hidden": ["Mac-mini"] },
+    { "type": "computers.hidden", "hidden": ["Studio-studio-STUDIO-studio-studio-studio0"] },
+    { "type": "computers.hidden" },
+    { "type": "computer.show", "computer": "Mac-mini" },
+    { "type": "computer.show", "computer": "Nuvola0nuvola1NUVOLA2nuvola3nuvola4nuvola5/" },
+    { "type": "computer.show" }
+  ]
+}

@@ -1,0 +1,16 @@
+sku,name,category,stock,minStock,price
+VIT-M6,"Viti M6, inox",ferramenta,340,500,0.04
+VIT-M8,"Viti M8, inox",ferramenta,120,300,0.07
+DAD-M6,Dadi M6,ferramenta,800,400,0.02
+CAV-USB,Cavo USB-C 1 m,elettronica,25,20,6.90
+CAV-HDMI,Cavo HDMI 2 m,elettronica,8,10,9.50
+ALI-65W,Alimentatore 65 W,elettronica,14,6,29.00
+NAS-4T,Disco NAS 4 TB,archiviazione,3,4,119.00
+SSD-1T,SSD NVMe 1 TB,archiviazione,11,5,74.90
+CHI-USB,Chiavetta 64 GB,archiviazione,40,25,8.40
+CAR-A4,Carta A4 risma,ufficio,64,50,4.20
+PEN-BL,Penne blu (10),ufficio,9,12,3.10
+EVI-GI,Evidenziatori gialli,ufficio,30,10,0.90
+GUA-NI,Guanti nitrile (100),sicurezza,6,8,7.80
+OCC-PR,Occhiali protettivi,sicurezza,15,5,4.50
+NAS-8T,Disco NAS 8 TB,archiviazione,0,2,209.00

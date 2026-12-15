@@ -1,0 +1,690 @@
+/* Orchestra's section as the design «D» draws it (OrchestraRows.tsx; the measures are
+   designs.mjs `D`): the card (activity panel) and the tab (Subagenti) share the pieces and
+   differ in their measures. Three inks only, the vocabulary's: calm (the place's secondary
+   text), attention and failure (orchestra.css `--orchestra-attention`, `--orchestra-failure`). */
+
+.activity-card {
+  --od-ink: var(--act-ink);
+  --od-dim: var(--act-head);
+  --od-faint: var(--act-quiet);
+  --od-hover: var(--act-hover);
+  --od-line: var(--s-divider-color, var(--act-rule));
+  --od-focus: var(--act-chev);
+}
+.sa-view {
+  --od-ink: var(--sa-ink);
+  --od-dim: var(--sa-muted);
+  --od-faint: var(--sa-faint);
+  --od-hover: var(--sa-hover);
+  --od-line: var(--border);
+  --od-focus: rgba(51, 134, 214, 0.63);
+}
+
+.od-section {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+  color: var(--od-ink);
+}
+.od-section[data-kind="card"] {
+  --od-px: 11px;
+  --od-f1: 15px;
+  --od-lh1: 20px;
+  --od-head: 34px;
+  --od-row1: 30px;
+  --od-ask: 44px;
+}
+.od-section[data-kind="tab"] {
+  --od-px: 8px;
+  --od-f1: 16px;
+  --od-lh1: 22px;
+  --od-head: 38px;
+  --od-row1: 34px;
+  --od-ask: 50px;
+}
+:where(.od-section) button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+:where(.od-section) button:not(:disabled) {
+  cursor: pointer;
+}
+.od-section button:focus-visible {
+  outline: 1.5px solid var(--od-focus);
+  outline-offset: -1.5px;
+}
+.od-glyph {
+  flex: none;
+  display: block;
+}
+.od-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.od-quiet {
+  color: var(--od-faint);
+}
+
+/* The heading: the mark, «Orchestra» whole, the counts (the first to give way), the figure,
+   the card's chevron, the «⋯» in sight. */
+.od-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--od-head);
+  flex: none;
+  padding: 0 6px 0 var(--od-px);
+  font-size: var(--od-f1);
+}
+.od-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+}
+.od-head-mark {
+  flex: none;
+  color: var(--od-dim);
+  transition: color 0.3s;
+}
+.od-head[data-working] .od-head-mark {
+  color: var(--od-ink);
+}
+.od-head-name {
+  flex: none;
+  font-weight: 600;
+}
+.od-head-counts {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--od-faint);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-head-figure {
+  flex: none;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  color: var(--od-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.od-head-figure[data-warn] {
+  color: var(--orchestra-attention);
+}
+.od-head-figure:hover,
+.od-head-chevron:hover,
+.od-head-more:hover,
+.od-head-more[aria-expanded="true"] {
+  background: var(--od-hover);
+}
+.od-head-chevron,
+.od-head-more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--od-dim);
+}
+.od-head-chevron .icon {
+  width: 15px;
+  height: 15px;
+}
+.od-head-more svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* «Per te»: its label in the attention ink, then each thing with «Apri». */
+.od-label {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--od-px);
+  color: var(--orchestra-attention);
+  font-size: 13px;
+  font-weight: 600;
+}
+.od-allow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 var(--od-px);
+  color: var(--orchestra-attention);
+  font-size: 13px;
+}
+.od-allow-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-pill {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--orchestra-attention) 15%, transparent);
+  color: var(--orchestra-attention);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.od-pill:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--orchestra-attention) 25%, transparent);
+}
+.od-pill:disabled {
+  opacity: 0.55;
+}
+.od-ask {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: var(--od-ask);
+  padding: calc((var(--od-ask) - var(--od-lh1) - 17px) / 2 + 2px) 8px 0 var(--od-px);
+  border-radius: 8px;
+}
+.od-section[data-kind="tab"] .od-ask {
+  padding-top: calc((var(--od-ask) - var(--od-lh1) - 19px) / 2 + 2px);
+}
+.od-ask:hover {
+  background: var(--od-hover);
+}
+.od-ask .orchestra-mark {
+  margin-top: 2px;
+}
+.od-ask-text,
+.od-lines {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.od-ask-l1 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-size: var(--od-f1);
+  line-height: var(--od-lh1);
+}
+.od-ask-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-ask-open {
+  flex: none;
+  margin-left: auto;
+  color: var(--orchestra-attention);
+  font-size: 13px;
+  font-weight: 500;
+}
+.od-ask-l2 {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--orchestra-attention);
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-section[data-kind="tab"] .od-ask-l2 {
+  line-height: 19px;
+}
+.od-ask[data-tone="failure"] .od-ask-l2 {
+  color: var(--orchestra-failure);
+}
+.od-foryou-extra {
+  color: var(--od-faint);
+}
+.od-rule {
+  flex: none;
+  height: 9px;
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+}
+.od-rule::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--od-line);
+}
+.od-section[data-kind="tab"] .od-rule {
+  height: 8px;
+}
+.od-section[data-kind="tab"] .od-rule::after {
+  border: 0;
+}
+
+/* A chat's row: the press opens it; its stop and «⋯» come with the pointer, over the figure. */
+.od-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: 0;
+  border-radius: 8px;
+}
+.od-row-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 var(--od-px);
+  border-radius: inherit;
+}
+.od-row:hover,
+.od-row:focus-within {
+  background: var(--od-hover);
+}
+.od-row1 {
+  height: var(--od-row1);
+  font-size: var(--od-f1);
+}
+.od-title {
+  flex: 0 1 auto;
+  min-width: 9ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-role {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--od-faint);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-word {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 44%;
+  overflow: hidden;
+  color: var(--od-dim);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* On a chat's line the role gives way first, then the title, much faster than the word, down to
+   its nine letters (vocab.mjs, «Cosa cede per primo»); the word only when even that is not
+   enough, so that the figure is never pushed out. */
+.od-row1 .od-title {
+  flex-shrink: 20;
+}
+.od-row1 .od-word {
+  flex: 0 1 auto;
+}
+.od-row1 .od-signs,
+.od-row1 .od-figure {
+  flex-shrink: 0;
+}
+.od-row[data-tone="attention"] .od-word {
+  color: var(--orchestra-attention);
+}
+.od-row[data-tone="failure"] .od-word {
+  color: var(--orchestra-failure);
+}
+.od-row[data-tone="faint"] .od-word,
+.od-row[data-tone="faint"] .od-title {
+  color: var(--od-faint);
+}
+.od-row[data-tone="faint"] .orchestra-mark {
+  opacity: 0.55;
+}
+.od-figure {
+  flex: none;
+  width: 52px;
+  overflow: hidden;
+  color: var(--od-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.od-signs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--od-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.od-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.od-actions {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  translate: 0 -50%;
+  visibility: hidden;
+  border-radius: 7px;
+  background: var(--od-hover);
+  backdrop-filter: blur(6px);
+}
+.od-row2 .od-actions {
+  top: 6px;
+  translate: none;
+}
+.od-row:hover .od-actions,
+.od-row:focus-within .od-actions,
+.od-actions[data-open] {
+  visibility: visible;
+}
+/* What the stop of ONE job came to (OrchestraRows.tsx `RowActions`), on the actions' own ground. */
+.od-said {
+  align-self: center;
+  max-width: 230px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: normal;
+}
+.od-action {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--od-dim);
+}
+.od-action:hover {
+  color: var(--od-ink);
+}
+.od-action .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* The tab's two lines: the title, its role and the figure; the word, what it does, the signs, the tokens. */
+.od-row2 {
+  height: 50px;
+}
+.od-row2 .od-row-body {
+  align-items: flex-start;
+  padding-top: calc((50px - 22px - 19px) / 2);
+}
+.od-row2 .orchestra-mark {
+  margin-top: 2px;
+}
+.od-l1,
+.od-l2 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.od-l1 {
+  font-size: var(--od-f1);
+  line-height: var(--od-lh1);
+}
+.od-l2 {
+  gap: 0;
+  color: var(--od-dim);
+  font-size: 13px;
+  line-height: 19px;
+}
+.od-l2 .od-word {
+  flex: none;
+  max-width: 100%;
+}
+.od-l2 .od-signs {
+  margin: 0 8px 0 7px;
+}
+.od-doing {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--od-faint);
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.od-mark-word {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.od-mark-word[data-tone="attention"] {
+  color: var(--orchestra-attention);
+}
+.od-mark-word[data-tone="failure"] {
+  color: var(--orchestra-failure);
+}
+.od-l2 .od-quiet {
+  flex: 0 10 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.od-tokens {
+  color: var(--od-faint);
+  font-size: 12px;
+}
+.od-branch {
+  position: relative;
+  margin-left: 17px;
+  padding-left: 12px;
+}
+.od-branch::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--od-ink) 22%, transparent);
+}
+
+/* A fold: «N finite», «3 subagenti terminati», «2 ricordi della chat originale». */
+.od-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  flex: none;
+  padding: 0 8px 0 var(--od-px);
+  border-radius: 8px;
+  color: var(--od-faint);
+  font-size: 13px;
+}
+.od-branch .od-fold {
+  padding-left: 4px;
+}
+.od-fold:hover {
+  background: var(--od-hover);
+}
+.od-fold-chevron {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+}
+.od-fold-chevron .icon {
+  width: 13px;
+  height: 13px;
+}
+.od-fold-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-fold .od-figure {
+  color: var(--od-faint);
+}
+
+/* A finished chat: its title, how long it took, what it cost; a memory: its title and the state it had. */
+.od-finished,
+.od-memory {
+  gap: 8px;
+  width: 100%;
+  height: var(--od-row1);
+  padding: 0 8px 0 var(--od-px);
+  font-size: var(--od-f1);
+}
+.od-finished .od-title {
+  color: var(--od-dim);
+}
+.od-finished .od-title .od-quiet {
+  font-size: 13px;
+}
+/* One that did not end well, folded once its starter read it: its red word and why stay, giving
+   way before the title's nine letters. */
+.od-finished .od-title {
+  flex-shrink: 20;
+}
+.od-finished .od-finished-why {
+  flex: 0 1 auto;
+  max-width: 60%;
+}
+.od-took {
+  flex: none;
+  color: var(--od-faint);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.od-finished .od-figure {
+  color: var(--od-faint);
+}
+.od-memory .od-title,
+.od-memory .od-word {
+  color: var(--od-faint);
+}
+.od-memory .orchestra-mark {
+  opacity: 0.55;
+}
+
+/* A subagent or a process under a chat in the tab: one line, a press opens its lane. */
+.od-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 4px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.od-sub:hover {
+  background: var(--od-hover);
+}
+.od-sub-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-sub-doing {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--od-faint);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-sub-word {
+  flex: none;
+  color: var(--od-faint);
+  font-size: 13px;
+}
+.od-sub[data-live] .od-sub-word {
+  color: var(--od-dim);
+}
+.od-sub[data-status="failed"] .od-sub-word {
+  color: var(--orchestra-failure);
+}
+
+/* A score: its title and progress, its tasks not started in the faint ink with what they wait for. */
+.od-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  flex: none;
+  padding: 0 8px 0 var(--od-px);
+  color: var(--od-dim);
+  font-size: calc(var(--od-f1) - 1px);
+}
+.od-score-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--od-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  flex: none;
+  padding: 0 8px 0 calc(var(--od-px) + 1px);
+  color: var(--od-faint);
+  font-size: 14px;
+}
+.od-task-ring {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1.5px dashed currentColor;
+  border-radius: 5px;
+  opacity: 0.7;
+}
+.od-task-title {
+  flex: 0 1 auto;
+  max-width: 50%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.od-task-why {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

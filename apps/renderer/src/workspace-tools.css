@@ -1,0 +1,332 @@
+/* Revisione, File and Chat laterale (WorkspaceTools.tsx): the canvas's background
+   (the panel's glass with glass panels on), boxes in the summary box's colours, a
+   heading row at the height of the browser's bar, 15 px text. */
+.tool-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--tool-surface);
+  color: #dedede;
+  font-size: 15px;
+}
+.tool-view-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 14px 0 22px;
+  flex: none;
+  border-bottom: 1px solid var(--tool-rule);
+}
+.tool-view-head > .icon {
+  width: 16px;
+  height: 16px;
+  color: #a3a4a3;
+  flex: none;
+}
+.tool-view-title {
+  color: #fafbfa;
+  font-weight: 500;
+}
+.tool-view-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #9b9b9b;
+  font-size: 14px;
+}
+.tool-view-head .diff-numbers,
+.tool-view-head [class*="diff-numbers"] {
+  font-size: 14px;
+}
+.tool-view-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fafbfa;
+}
+.tool-view-dir {
+  color: #9b9b9b;
+}
+.tool-view-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #b8b8b8;
+  flex: none;
+  cursor: default;
+}
+.tool-view-path + .tool-view-button,
+.tool-view-button:first-child {
+  margin-left: 0;
+}
+.tool-view-button:hover {
+  background: var(--tool-hover);
+  color: #fafbfa;
+}
+.tool-view-button .icon {
+  width: 16px;
+  height: 16px;
+}
+.tool-view-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 0 24px;
+  scrollbar-width: thin;
+}
+.tool-view-empty {
+  padding: 24px 22px;
+  color: #9b9b9b;
+  font-size: 14px;
+}
+.tool-view-error {
+  padding: 8px 22px;
+  color: #e7ad9e;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.tool-view-note {
+  margin: 8px 22px;
+  color: #9b9b9b;
+  font-size: 13px;
+}
+.tool-view-loading {
+  padding: 10px 12px;
+}
+/* Revisione: the rows of the chat's diff card, without its frame; a patch in a box
+   of the summary's colours. */
+.review-files.diff-card {
+  margin: 0 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.review-files .diff-card__file:hover,
+.review-files .diff-card__file[aria-expanded="true"] {
+  background: var(--tool-hover);
+  border-radius: 8px;
+}
+.review-files .diff-card__patch {
+  border: 1px solid var(--tool-edge);
+  background: var(--tool-fill);
+  box-shadow: none;
+}
+.tool-patch {
+  margin: 0;
+  max-height: min(560px, 62vh);
+  overflow: auto;
+  padding: 8px 0 10px;
+  color: #c9c9c9;
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.tool-patch > span {
+  display: block;
+  padding: 0 12px;
+  min-height: 1.6em;
+}
+.tool-patch .is-add {
+  background: rgba(46, 160, 67, 0.16);
+  color: #9fe0a9;
+}
+.tool-patch .is-del {
+  background: rgba(248, 81, 73, 0.14);
+  color: #f2a7a1;
+}
+.tool-patch .is-hunk {
+  color: #8ab4f8;
+}
+.tool-patch .is-meta {
+  color: #8d8d8d;
+}
+/* File: the filter, the tree or the matches, then one file with its line numbers. */
+.files-filter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  margin: 9px 22px 6px;
+  padding: 0 14px;
+  border-radius: var(--s-field-radius,999px);
+  background: var(--s-field-bg,var(--tool-fill));
+  box-shadow: var(--s-field-shadow,inset 0 0 0 1px var(--tool-edge));
+  flex: none;
+}
+.files-filter:focus-within {
+  background: #464746;
+  box-shadow: inset 0 0 0 1px #575757;
+}
+.files-filter > .icon {
+  width: 13px;
+  height: 13px;
+  color: #9d9e9d;
+  flex: none;
+}
+.files-filter input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fafbfa;
+  font: 15px var(--font);
+}
+.files-filter input::placeholder {
+  color: #9d9e9d;
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: calc(100% - 16px);
+  height: 30px;
+  margin: 0 8px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #dedede;
+  font: 14px var(--font);
+  text-align: left;
+  cursor: default;
+}
+.file-row:hover,
+.file-row.is-active,
+.file-row:focus-visible {
+  background: var(--tool-hover);
+  outline: none;
+}
+.file-row .file-icon {
+  width: 15px;
+  height: 15px;
+  color: #9b9b9b;
+  flex: none;
+}
+.file-row.is-folder .file-icon {
+  color: #b8b8b8;
+}
+.file-chevron {
+  width: 12px;
+  height: 12px;
+  color: #7c7c7c;
+  flex: none;
+  transition: rotate 0.12s;
+}
+.file-chevron.is-open {
+  rotate: 90deg;
+}
+.file-chevron-space {
+  width: 12px;
+  flex: none;
+}
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8d8d8d;
+  font-size: 13px;
+}
+.file-body {
+  padding: 0;
+}
+.file-text {
+  margin: 0;
+  padding: 10px 0 24px;
+  color: #d4d4d4;
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre;
+  tab-size: 2;
+  outline: none;
+}
+.file-line {
+  display: block;
+  padding-right: 16px;
+}
+.file-line-no {
+  display: inline-block;
+  width: 52px;
+  padding-right: 14px;
+  color: #5c5c5c;
+  text-align: right;
+  user-select: none;
+}
+/* Chat laterale: the chat's own transcript and composer, in the panel. */
+.side-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--s-page-solid,#141414);
+  container-type: inline-size;
+}
+.side-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 12px 0 18px;
+  flex: none;
+  border-bottom: 1px solid #202020;
+  color: #959595;
+  font-size: 15px;
+}
+.side-chat-head > .icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.side-chat-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #dedede;
+}
+.side-chat-where {
+  color: #7c7c7c;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.side-chat-head .tool-view-button {
+  margin-left: auto;
+}
+.side-chat-head .tool-view-button:hover {
+  background: #2a2a2a;
+}
+.side-chat > .chat-body {
+  flex: 1;
+  min-height: 0;
+}
+.side-chat-empty {
+  flex: 1;
+}

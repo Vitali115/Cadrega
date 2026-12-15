@@ -1,0 +1,1117 @@
+/* Usage: the titlebar's button and its menu (UsageMenu.tsx, docs/usage.md), and
+   the percentage in the picker's provider rows. The menu wears the sidebar hover
+   cards' tokens (#1d1d1d, a 1 px #303030 ring, radius 12), not a page's. Light
+   values are set here by hand, like chrome.css. */
+
+/* The gauge sits at the sidebar toggle's visual size (≈15 × 13 at 19 px). */
+.cc-usage .usage-glyph {
+  width: 19px;
+  height: 19px;
+}
+.cc-usage.is-open {
+  background: rgba(255, 255, 255, 0.075);
+  color: var(--ink-strong, #fcfcfc);
+}
+body.synara-light .cc-usage.is-open {
+  background: rgba(0, 0, 0, 0.06);
+}
+/* The sidebar layout's own row: the button before the toggle, 4 px apart. */
+.sidebar-top .sidebar-top-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sidebar-top .icon-button.cc-usage .usage-glyph {
+  width: 18px;
+  height: 18px;
+}
+
+.menu.usage-menu {
+  padding: 4px 0 6px;
+  border: var(--s-panel-border,0);
+  border-radius: var(--s-panel-radius,12px);
+  background: var(--s-panel-bg,#1d1d1d);
+  box-shadow:
+    var(--s-panel-shadow,0 0 0 1px #303030,
+    0 0 0 1px rgba(255, 255, 255, 0.008) inset,
+    0 10px 28px rgba(0, 0, 0, 0.34));
+  color: #fafafa;
+  font: 400 15px/20px var(--font);
+  animation: none;
+}
+.um-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 8px 0 14px;
+}
+.um-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+.menu.usage-menu {
+  padding-bottom: 0;
+}
+.usage-menu .um-head {
+  padding-right: 10px;
+}
+.um-status {
+  margin-left: auto;
+  font-size: 13px;
+  color: #8a8a8a;
+  white-space: nowrap;
+}
+.um-refresh {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #9b9b9b;
+}
+.um-refresh:hover {
+  background: #292929;
+  color: #fafafa;
+}
+.um-refresh svg {
+  width: 15px;
+  height: 15px;
+}
+.um-refresh.is-busy svg {
+  animation: um-spin 0.9s linear infinite;
+}
+@keyframes um-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.usage-menu .provider-mark.grok {
+  color: #f5f5f5;
+}
+.usage-menu .provider-mark.meta {
+  color: #459cff;
+}
+.usage-menu .provider-mark.opencode {
+  color: #f1ecec;
+}
+
+/* The picker's provider rows: what is left, grey like «Accedi» while there is room. */
+.mp-row .mp-usage {
+  margin-left: auto;
+  font-size: 13px;
+  color: #8f8795;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mp-row .mp-usage + .row-check {
+  margin-left: 2px;
+}
+.mp-row .mp-usage.is-low,
+.mp-row .mp-usage.is-critical {
+  color: #e9b774;
+}
+.mp-row .mp-usage.is-exhausted {
+  color: #e6978d;
+}
+
+body.synara-light .menu.usage-menu {
+  background: #f0f0f0;
+  box-shadow:
+    0 0 0 1px #dddddd,
+    0 10px 28px rgba(0, 0, 0, 0.12);
+  color: #1f1f1f;
+}
+body.synara-light .um-status {
+  color: #767676;
+}
+body.synara-light .um-refresh {
+  color: #666;
+}
+body.synara-light .um-refresh:hover {
+  background: #e4e4e4;
+  color: #1f1f1f;
+}
+body.synara-light .mp-row .mp-usage.is-low,
+body.synara-light .mp-row .mp-usage.is-critical {
+  color: #86590f;
+}
+body.synara-light .mp-row .mp-usage.is-exhausted {
+  color: #9a3b30;
+}
+body.synara-light .mp-row .mp-usage {
+  color: #766e7d;
+}
+body.synara-light .usage-menu .provider-mark.grok {
+  color: #1f1f1f;
+}
+body.synara-light .usage-menu .provider-mark.meta {
+  color: #1f6fe0;
+}
+body.synara-light .usage-menu .provider-mark.opencode {
+  color: #211e1e;
+}
+
+/* ------------------------------------------------------------------------
+   The Screen Time panel (UsageActivity.tsx): its group boxes on the menu's
+   #1d1d1d, a step darker; bars as boxes in each account's colour. Narrow it is
+   one box; widened past 980 px the totals sit beside it and the list below.
+   ------------------------------------------------------------------------ */
+.usage-menu .uw-seg {
+  display: flex;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 2px;
+  border-radius: var(--s-field-radius,8px);
+  background: var(--s-field-bg,#171717);
+  box-shadow: var(--s-field-shadow,0 0 0 1px #2c2c2c);
+}
+.usage-menu .uw-seg button {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #9b9b9b;
+  font: 400 13px/24px var(--font);
+  cursor: pointer;
+}
+.usage-menu .uw-seg button:hover {
+  color: #fafafa;
+}
+.usage-menu .uw-seg button.is-on {
+  background: #2e2e2e;
+  color: #fafafa;
+}
+.uw {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.uw-scroll {
+  /* Room for the limits' other accounts opened under the rest: the panel grows with them. */
+  max-height: min(760px, calc(100vh - 110px));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.uw.is-wide .uw-scroll {
+  max-height: min(860px, calc(100vh - 90px));
+}
+.uw-scroll::-webkit-scrollbar {
+  display: none;
+}
+.uw-body {
+  display: grid;
+  gap: 10px;
+  padding: 2px 10px 10px;
+}
+/* The left column's cards set the height; the right column fills it and its list
+   scrolls, so neither side leaves an empty strip. */
+.uw.is-wide .uw-body {
+  grid-template-columns: 500px minmax(0, 1fr);
+  max-height: calc(100vh - 100px);
+}
+.uw.is-wide .uw-column:first-child {
+  max-height: calc(100vh - 112px);
+}
+.uw-right {
+  /* Its content adds nothing to the row's height; the grid stretches it to the left's. */
+  contain: size;
+}
+.uw-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.uw-column::-webkit-scrollbar {
+  display: none;
+}
+/* The list takes the right column's height and scrolls inside it. */
+.uw-right .uw-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.uw-right .uw-table {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.uw-right .uw-table::-webkit-scrollbar {
+  display: none;
+}
+.uw-right .uw-tr.is-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.uw.is-loading .uw-body {
+  opacity: 0.62;
+}
+.uw button {
+  font: inherit;
+  color: inherit;
+}
+.uw-card {
+  border-radius: var(--s-card-radius,10px);
+  background: var(--s-card-bg,#181818);
+  box-shadow: var(--s-card-shadow,0 0 0 1px #2a2a2a);
+}
+.uw-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 10px 0 14px;
+}
+.uw-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.uw-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.uw-stepper {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: #cfcfcf;
+}
+.uw-stepper svg {
+  width: 11px;
+  height: 11px;
+}
+.uw-pick:hover .uw-stepper,
+.uw-pick.is-open .uw-stepper {
+  background: #353535;
+  color: #fff;
+}
+.uw-nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+.uw-nav button {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  min-width: 28px;
+  padding: 0 9px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,7px);
+  background: var(--s-button-bg,#262626);
+  color: #e8e8e8;
+  font-size: 13px;
+  cursor: pointer;
+}
+.uw-nav button:hover:not(:disabled) {
+  background: #303030;
+}
+.uw-nav button:disabled {
+  color: #575757;
+  cursor: default;
+}
+.uw-nav .icon {
+  width: 13px;
+  height: 13px;
+}
+.uw-sum {
+  padding: 0 14px 8px;
+}
+.uw-big {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.uw-sub {
+  margin-top: 1px;
+  font-size: 13px;
+  color: #8a8a8a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uw-chart {
+  position: relative;
+  margin: 2px 14px 0;
+  padding-right: 42px;
+}
+.uw-plot {
+  position: relative;
+  display: grid;
+  align-items: end;
+  border-bottom: 1px solid #363636;
+}
+.uw-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #262626;
+  pointer-events: none;
+}
+.uw-grid span {
+  position: absolute;
+  right: -42px;
+  top: -8px;
+  width: 38px;
+  font-size: 11px;
+  line-height: 15px;
+  color: #808080;
+}
+.uw-vline {
+  position: absolute;
+  top: 0;
+  bottom: -18px;
+  border-left: 1px solid #262626;
+  pointer-events: none;
+}
+.uw-col {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  height: 100%;
+  padding: 0 18%;
+}
+.uw-hours .uw-col {
+  padding: 0 12%;
+}
+.uw-col.is-pickable {
+  cursor: pointer;
+}
+.uw-col.is-pickable:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.uw-col i {
+  display: block;
+  flex: none;
+  background: var(--c);
+}
+.uw-col i:last-child {
+  border-radius: 2px 2px 0 0;
+}
+.uw-col.is-dim i {
+  filter: saturate(0) brightness(0.62);
+}
+.uw-avg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed #5cc38d;
+  pointer-events: none;
+}
+.uw-avg span {
+  position: absolute;
+  right: -42px;
+  top: -9px;
+  font-size: 11px;
+  color: #5cc38d;
+}
+.uw-x {
+  position: relative;
+  height: 18px;
+}
+.uw-x span {
+  position: absolute;
+  top: 2px;
+  padding-left: 3px;
+  font-size: 11px;
+  line-height: 15px;
+  color: #808080;
+  white-space: nowrap;
+}
+.uw-hours {
+  margin-top: 8px;
+}
+.uw-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 12px;
+  padding: 8px 14px 12px;
+}
+.uw.is-wide .uw-legend {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.uw-legend b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  font-weight: 400;
+  font-size: 13px;
+  color: #bdbdbd;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uw-legend b i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  background: var(--c);
+}
+.uw-legend span {
+  display: block;
+  margin: 1px 0 0 16px;
+  font-size: 14px;
+}
+.uw-empty {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: #808080;
+}
+.uw-side {
+  display: grid;
+  gap: 10px;
+}
+.uw-cardtitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 14px 2px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.uw-cardtitle small {
+  font-weight: 400;
+  font-size: 12px;
+  color: #8a8a8a;
+}
+.uw-totals {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px 14px;
+}
+.uw-totals small {
+  display: block;
+  font-size: 12px;
+  color: #8a8a8a;
+}
+.uw-totals b {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uw-acc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px 76px 92px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 6px;
+  padding: 0 8px;
+  border-radius: 8px;
+}
+.uw-acc:hover {
+  background: #222;
+}
+.uw-acc .uw-num small {
+  display: block;
+  font-size: 11px;
+  color: #808080;
+}
+.uw-coverage {
+  flex: none;
+  padding: 6px 14px 10px;
+  border-top: 1px solid #242424;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #8a8a8a;
+}
+.uw-coverage b {
+  font-weight: 400;
+  color: #c8c8c8;
+}
+.uw-listhead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 10px 0 14px;
+}
+.uw-listhead .uw-pick {
+  margin-left: 0;
+}
+.uw-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 200px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0 9px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #333;
+  color: #808080;
+}
+.uw-search .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.uw-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fafafa;
+  font: 400 14px/20px var(--font);
+}
+.uw-search:focus-within {
+  box-shadow: 0 0 0 1px #4a4a4a;
+}
+.uw-table {
+  margin: 0 6px 6px;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.uw-tr {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.uw-tr:nth-child(even) {
+  background: #1c1c1c;
+}
+.uw-tr:hover {
+  background: #222;
+}
+.uw-tr.is-on {
+  background: #2c2c2c;
+}
+.uw-tr.is-head {
+  min-height: 30px;
+  background: #212121;
+  cursor: default;
+  font-size: 12px;
+  color: #9a9a9a;
+}
+.uw-tr.is-head .is-sorted {
+  color: #fafafa;
+}
+.uw-tr > span {
+  min-width: 0;
+}
+.uw-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.uw-where {
+  overflow: hidden;
+  font-size: 13px;
+  color: #9a9a9a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uw-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.uw-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #242424;
+  color: #d8d8d8;
+}
+.uw-glyph .provider-mark,
+.uw-glyph .provider-mark svg {
+  width: 15px;
+  height: 15px;
+}
+.uw-glyph .icon {
+  width: 15px;
+  height: 15px;
+}
+.uw-text {
+  min-width: 0;
+}
+.uw-text b {
+  display: block;
+  overflow: hidden;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uw-text small {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: #808080;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uw-share {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #2a2a2a;
+}
+.uw-share i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c);
+}
+.uw-none,
+.uw-more {
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  color: #808080;
+}
+/* Menus of the steppers: Cadrega's (cx.css), inside the panel so a choice never closes it. */
+.uw-menu {
+  position: absolute;
+  z-index: 5;
+  min-width: 220px;
+  padding: 4.5px;
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,12px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 0 0 1px #303030,
+    0 0 0 1px rgba(255, 255, 255, 0.008) inset,
+    0 10px 28px rgba(0, 0, 0, 0.34)));
+  font-size: 15px;
+  border: var(--s-menu-border,var(--s-panel-border,0));
+}
+.uw-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8.5px;
+  width: 100%;
+  height: 33px;
+  padding: 0 10px 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.uw-menu button:hover {
+  background: #292929;
+}
+.uw-menu .uw-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+}
+.uw-menu button.is-on .uw-check {
+  visibility: visible;
+}
+.uw-menu button small {
+  margin-left: auto;
+  padding-left: 14px;
+  font-size: 13px;
+  color: #8a8a8a;
+}
+.uw-menu hr {
+  height: 1px;
+  margin: 4px 8px;
+  border: 0;
+  background: var(--s-divider-color,#2e2e2e);
+  box-shadow: var(--s-divider-light,none);
+}
+/* The right edge widens the panel: a strip the width of a finger, no line drawn. */
+.uw-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+body.synara-light .usage-menu .uw-seg {
+  background: #e6e6e6;
+  box-shadow: 0 0 0 1px #d6d6d6;
+}
+body.synara-light .usage-menu .uw-seg button {
+  color: #5e5e5e;
+}
+body.synara-light .usage-menu .uw-seg button:hover,
+body.synara-light .usage-menu .uw-seg button.is-on {
+  color: #0a0a0a;
+}
+body.synara-light .usage-menu .uw-seg button.is-on {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #dcdcdc;
+}
+body.synara-light .uw-card {
+  background: #f8f8f8;
+  box-shadow: 0 0 0 1px #e0e0e0;
+}
+body.synara-light .uw-stepper,
+body.synara-light .uw-nav button {
+  background: #e4e4e4;
+  color: #2a2a2a;
+}
+body.synara-light .uw-pick:hover .uw-stepper,
+body.synara-light .uw-pick.is-open .uw-stepper,
+body.synara-light .uw-nav button:hover:not(:disabled) {
+  background: #dadada;
+  color: #0a0a0a;
+}
+body.synara-light .uw-nav button:disabled {
+  color: #b0b0b0;
+}
+body.synara-light .uw-sub,
+body.synara-light .uw-grid span,
+body.synara-light .uw-x span,
+body.synara-light .uw-cardtitle small,
+body.synara-light .uw-totals small,
+body.synara-light .uw-acc .uw-num small,
+body.synara-light .uw-coverage,
+body.synara-light .uw-text small,
+body.synara-light .uw-where,
+body.synara-light .uw-none,
+body.synara-light .uw-more,
+body.synara-light .uw-empty,
+body.synara-light .uw-menu button small {
+  color: #707070;
+}
+body.synara-light .uw-plot {
+  border-bottom-color: #cfcfcf;
+}
+body.synara-light .uw-grid,
+body.synara-light .uw-vline {
+  border-color: #e4e4e4;
+}
+body.synara-light .uw-col i,
+body.synara-light .uw-legend b i,
+body.synara-light .uw-share i {
+  background: var(--cl);
+}
+body.synara-light .uw-col.is-dim i {
+  filter: saturate(0) brightness(1.35);
+}
+body.synara-light .uw-col.is-pickable:hover,
+body.synara-light .uw-tr:hover,
+body.synara-light .uw-acc:hover {
+  background: #ececec;
+}
+body.synara-light .uw-avg {
+  border-top-color: #268250;
+}
+body.synara-light .uw-avg span {
+  color: #268250;
+}
+body.synara-light .uw-legend b,
+body.synara-light .uw-coverage b {
+  color: #3a3a3a;
+}
+body.synara-light .uw-coverage {
+  border-top-color: #e4e4e4;
+}
+body.synara-light .uw-search {
+  box-shadow: 0 0 0 1px #d4d4d4;
+  color: #707070;
+}
+body.synara-light .uw-search input {
+  color: #0a0a0a;
+}
+body.synara-light .uw-tr:nth-child(even) {
+  background: #f1f1f1;
+}
+body.synara-light .uw-tr.is-on {
+  background: #e2e2e2;
+}
+body.synara-light .uw-tr.is-head {
+  background: #ececec;
+  color: #5e5e5e;
+}
+body.synara-light .uw-tr.is-head .is-sorted {
+  color: #0a0a0a;
+}
+body.synara-light .uw-glyph {
+  background: #e8e8e8;
+  color: #3a3a3a;
+}
+body.synara-light .uw-share {
+  background: #e2e2e2;
+}
+body.synara-light .uw-menu {
+  background: #f0f0f0;
+  box-shadow:
+    0 0 0 1px #dddddd,
+    0 10px 28px rgba(0, 0, 0, 0.12);
+}
+body.synara-light .uw-menu button:hover {
+  background: #e4e4e4;
+}
+body.synara-light .uw-menu hr {
+  background: #dcdcdc;
+}
+
+/* The limits: every account a gauge, as ChatGPT's usage button (recording 2026-11-02): one
+   circle in two arcs round the account's mark, above the five hours, below the week (a month
+   on Free), lit for what is left. Under it the name and the figure that runs out first.
+   Accounts with nothing to show fold into one gauge that opens them in the same grid. */
+.uw-limits {
+  --ul-ok: #d6d6d6;
+  --ul-low: #e9b774;
+  --ul-exhausted: #e6978d;
+  --ul-track: #323232;
+  padding: 8px 6px 4px;
+}
+.ul-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #bdbdbd;
+}
+.ul-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: #7c7c7c;
+}
+.ul-legend svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+}
+.ul-legend path {
+  fill: none;
+  stroke: #3a3a3a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ul-legend path.is-on {
+  stroke: #bdbdbd;
+}
+.ul-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 2px;
+}
+.ul-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 2px 7px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: default;
+}
+.ul-tile:hover {
+  background: #222;
+}
+button.ul-tile {
+  cursor: pointer;
+}
+.ul-gauge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.ul-ring {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.ul-ring path,
+.ul-ring circle {
+  fill: none;
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.ul-ring .is-track {
+  stroke: var(--ul-track);
+}
+.ul-ring .is-off {
+  stroke: #2a2a2a;
+  stroke-width: 2px;
+}
+.ul-ring .is-more {
+  stroke: #3a3a3a;
+  stroke-width: 2px;
+  stroke-dasharray: 2.4 3.2;
+}
+.ul-ring .is-none {
+  stroke: var(--ul-track);
+  stroke-width: 2.4px;
+  stroke-dasharray: 0.1 4.2;
+}
+.ul-ring .is-ok {
+  stroke: var(--ul-ok);
+}
+.ul-ring .is-low,
+.ul-ring .is-critical {
+  stroke: var(--ul-low);
+}
+.ul-gauge .provider-mark {
+  width: 16px;
+  height: 16px;
+}
+.ul-tile.is-off .provider-mark {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+.ul-more {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: #8a8a8a;
+}
+.ul-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  color: #bdbdbd;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ul-fig {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  color: #f0f0f0;
+  white-space: nowrap;
+}
+.ul-fig.is-low,
+.ul-fig.is-critical {
+  color: var(--ul-low);
+}
+.ul-fig.is-exhausted {
+  color: var(--ul-exhausted);
+}
+.ul-fig.is-muted {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #626262;
+}
+.ul-ticket {
+  position: absolute;
+  top: -4px;
+  right: -13px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 15px;
+  padding: 0 4px 0 3px;
+  border-radius: 8px;
+  background: #2b2b2b;
+  box-shadow: 0 0 0 2px var(--s-card-bg, #181818);
+  color: #c8c8c8;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 15px;
+}
+.ul-ticket svg {
+  width: 10px;
+  height: 10px;
+}
+body.synara-light .uw-limits {
+  --ul-ok: #3a3a3a;
+  --ul-low: #b07414;
+  --ul-exhausted: #c0533f;
+  --ul-track: #e3e3e3;
+}
+body.synara-light .ul-head {
+  color: #3a3a3a;
+}
+body.synara-light .ul-legend {
+  color: #767676;
+}
+body.synara-light .ul-legend path {
+  stroke: #d8d8d8;
+}
+body.synara-light .ul-legend path.is-on {
+  stroke: #4a4a4a;
+}
+body.synara-light .ul-tile:hover {
+  background: #ececec;
+}
+body.synara-light .ul-ring .is-off {
+  stroke: #ececec;
+}
+body.synara-light .ul-ring .is-more {
+  stroke: #cfcfcf;
+}
+body.synara-light .ul-name {
+  color: #4a4a4a;
+}
+body.synara-light .ul-fig {
+  color: #141414;
+}
+body.synara-light .ul-fig.is-low,
+body.synara-light .ul-fig.is-critical {
+  color: var(--ul-low);
+}
+body.synara-light .ul-fig.is-exhausted {
+  color: var(--ul-exhausted);
+}
+body.synara-light .ul-fig.is-muted,
+body.synara-light .ul-more {
+  color: #8a8a8a;
+}
+body.synara-light .ul-ticket {
+  background: #ececec;
+  box-shadow: 0 0 0 2px #f8f8f8;
+  color: #3a3a3a;
+}
+
+/* The limits inside a card that is someone else's (LimitsCard's `plain`: Settings › Provider e
+   modelli, under the card's own head): no ground of their own, and columns wide enough for a
+   name to read whole (at 64 px «OpenCode Zen» ends in dots), the tiles without side padding. */
+.uw-limits.is-plain {
+  padding: 10px 14px;
+}
+.uw-limits.is-plain .ul-row {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+}
+.uw-limits.is-plain .ul-tile {
+  padding-inline: 0;
+}

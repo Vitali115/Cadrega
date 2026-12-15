@@ -1,0 +1,55 @@
+/* The document of the view stacked over a native page. It draws the floating chat
+   and nothing else, on a clear ground: the page shows through everywhere else. */
+html:has(body.chat-overlay),
+body.chat-overlay,
+body.chat-overlay #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+/* The chat pins itself to the view's bottom-right corner (.floating-chat.is-overlay);
+   the view follows it. Nothing else here takes the pointer. */
+.chat-overlay-panel {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+/* Heights measured on the window, not on this small view. */
+.chat-overlay-panel .question-options {
+  max-height: min(330px, var(--chat-window-height) * 0.36);
+}
+/* The view is narrow and short, the window is not: what the app changes for a
+   phone-sized window must not apply to a desktop chat drawn in a small view. The
+   model button's width is its label's steps (modelFit.ts), never a cap here. */
+@media (max-width: 760px) {
+  body.chat-overlay .chat-composer textarea.composer-input {
+    font-size: 18px;
+  }
+  body.chat-overlay .chat-composer .model-button,
+  body.chat-overlay .chat-composer .model-button[data-model-control] {
+    font-size: 16px;
+  }
+  body.chat-overlay .chat-composer .model-button[data-model-control] {
+    padding: 0 6px;
+    gap: 7px;
+  }
+  @container (max-width: 720px) {
+    body.chat-overlay .chat-composer .model-button,
+    body.chat-overlay .chat-composer .model-button[data-model-control] {
+      font-size: 14px;
+    }
+  }
+  @container (max-width: 500px) {
+    body.chat-overlay .chat-composer textarea.composer-input {
+      font-size: 16px;
+    }
+    body.chat-overlay .chat-composer .model-button,
+    body.chat-overlay .chat-composer .model-button[data-model-control] {
+      font-size: 13px;
+    }
+  }
+}
+@media (max-height: 650px) {
+  body.chat-overlay .chat-composer .attachment-list {
+    max-height: 192px;
+  }
+}

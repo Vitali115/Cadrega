@@ -1,0 +1,314 @@
+/* Codex's picture-in-picture deck (sky.node PIPStackItem): pictures with an
+   8 pt corner and a soft shadow, a 6 % darkening under the pointer, two round
+   22 pt controls that fade in over 0.12 s. Its windows are transparent: only
+   the cards and their controls are painted. */
+html:has(.pip-root),
+body:has(.pip-root),
+body:has(.pip-root) #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+.pip-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  /* Back in place after the app's window moved (pip.ts): a short fade in. */
+  transition: opacity 140ms ease-out;
+  --pip-glyph: rgba(255, 255, 255, 0.92);
+  --pip-backdrop: rgba(44, 44, 44, 0.42);
+}
+/* Stepped aside while the app's window moves: gone at once (the window is already transparent). */
+.pip-root.is-aside {
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-color-scheme: light) {
+  .pip-root,
+  .pl-root {
+    --pip-glyph: rgba(0, 0, 0, 0.82);
+    --pip-backdrop: rgba(255, 255, 255, 0.55);
+  }
+}
+.pip-deck {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pip-deck.is-pill {
+  position: relative;
+  inset: auto;
+}
+.pip-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: default;
+  will-change: transform;
+}
+.pip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  transform-origin: 50% 50%;
+}
+.pip-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* Whose a card is, on a page a chat started under the one in front drives: the
+   provider's mark and the chat's title, one line, over the picture's top left. */
+.pip-whose {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  max-width: calc(100% - 12px);
+  height: 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px 0 3px;
+  border-radius: 9px;
+  background: rgba(24, 24, 24, 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.94);
+  font: 500 11px/18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  pointer-events: none;
+}
+.pip-whose > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* The pages left out of the five, quietly, in the strip of the back card that shows. */
+.pip-more {
+  position: absolute;
+  right: 6px;
+  height: 15px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(24, 24, 24, 0.5);
+  color: rgba(255, 255, 255, 0.9);
+  font: 600 10px/15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.pip-more.is-low {
+  bottom: 3.5px;
+}
+.pip-more.is-high {
+  top: 3.5px;
+}
+.pip-hover {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.06);
+  opacity: 0;
+}
+.pip-hover[data-on] {
+  opacity: 1;
+}
+.pip-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 2;
+}
+.pip-handle.is-top-left {
+  left: -7px;
+  top: -7px;
+  cursor: nwse-resize;
+}
+.pip-handle.is-bottom-right {
+  right: -7px;
+  bottom: -7px;
+  cursor: nwse-resize;
+}
+.pip-handle.is-top-right {
+  right: -7px;
+  top: -7px;
+  cursor: nesw-resize;
+}
+.pip-handle.is-bottom-left {
+  left: -7px;
+  bottom: -7px;
+  cursor: nesw-resize;
+}
+.pip-controls {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  gap: 1px;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+.pip-controls[data-on] {
+  opacity: 1;
+}
+.pip-controls::before {
+  content: "";
+  position: absolute;
+  inset: -5px -7px;
+  border-radius: 16px;
+  background: var(--pip-backdrop);
+  filter: blur(7px);
+  z-index: -1;
+}
+.pip-control {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: var(--pip-glyph);
+  opacity: 0.7;
+  cursor: pointer;
+}
+.pip-control:hover {
+  opacity: 1;
+}
+@keyframes pip-in-scale {
+  from {
+    transform: scale(0.72);
+  }
+}
+@keyframes pip-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pip-in-blur {
+  from {
+    filter: blur(18px);
+  }
+}
+@keyframes pip-out-scale {
+  to {
+    transform: scale(0.72);
+  }
+}
+@keyframes pip-out-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pip-out-blur {
+  to {
+    filter: blur(18px);
+  }
+}
+/* The person holds the card's page, or took it (docs/browser.md, «Cursore dell'agente e
+   takeover»): one quiet line over the bottom of the picture. */
+.pip-held {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.pip-held > span {
+  min-width: 0;
+  max-width: 100%;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: rgba(24, 24, 24, 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.92);
+  font: 500 10.5px/18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The agent's pointer on its page's card, drawn live by the deck (PipCursor.tsx): the glyph and
+   glow of the pointer over the page (apps/desktop/browser-cursor.ts), turned around its tip. */
+.pip-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  transform-origin: 3.7px 3.7px;
+  will-change: transform, opacity, filter;
+  opacity: 0;
+  pointer-events: none;
+  --glow: #459cff;
+}
+.pip-cursor svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 90%, transparent))
+    drop-shadow(0 0 15px color-mix(in srgb, var(--glow) 48%, transparent));
+}
+/* A page the person put in the deck themselves: marked as theirs, over the picture's top left. */
+.pip-mine {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  height: 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px 0 5px;
+  border-radius: 9px;
+  background: rgba(24, 24, 24, 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.94);
+  font: 500 11px/18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  pointer-events: none;
+}
+/* × (take it off) and «Video in PiP» on a card, in its top right, under the pointer. */
+.pip-card-tools {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.pip-card-tools[data-on] {
+  opacity: 1;
+}
+.pip-card-tool {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: rgba(24, 24, 24, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.94);
+  cursor: default;
+}
+.pip-card-tool:hover {
+  background: rgba(24, 24, 24, 0.9);
+}

@@ -1,0 +1,732 @@
+/* Settings › Aspetto › Stile (docs/stili.md): appearance.css draws the hero, the bar over its
+   window, the choices and the folds. Here: what is a style's. */
+
+/* ── The window: the app's real pieces, at real size, scaled ─────────────── */
+.st-style-hero {
+  height: 350px;
+}
+.st-sw-window {
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 50%;
+  width: min(720px, calc(100% - 84px));
+  translate: -50% 0;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 22%),
+    0 -2px 30px rgb(0 0 0 / 22%),
+    0 18px 50px rgb(0 0 0 / 30%);
+  container: st-sw / size;
+}
+.st-sw-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr) 300px;
+  width: calc(100cqw / 0.6);
+  height: calc(100cqh / 0.6);
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 var(--font);
+  transform: scale(0.6);
+  transform-origin: 0 0;
+  /* The composer reads the stage's width, as it reads a pane's, not the window's. */
+  container-type: inline-size;
+}
+.st-sw-stage > * {
+  min-width: 0;
+}
+/* Only the parts answer: a ring on hover, the accent's when picked, and a name tag. */
+.st-sw-stage * {
+  pointer-events: none;
+}
+.st-sw-stage .st-sw-part {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+.st-sw-part::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  transition: box-shadow 0.15s;
+  pointer-events: none;
+}
+.st-sw-part:hover:not(:has(.st-sw-part:hover))::after {
+  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--st-accent) 55%, transparent);
+}
+.st-sw-part.is-picked::after,
+.st-sw-part:focus-visible::after {
+  box-shadow: inset 0 0 0 3.3px var(--st-accent);
+}
+.st-sw-chip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 4;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--st-accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% -3px;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+}
+.st-sw-part:hover:not(:has(.st-sw-part:hover)) > .st-sw-chip {
+  opacity: 1;
+  translate: -50% 0;
+}
+.st-sw-side {
+  display: flex;
+  min-height: 0;
+}
+.st-sw-side > aside {
+  flex: 1;
+  min-width: 0;
+}
+.st-sw-top {
+  position: relative;
+  flex: none;
+  height: 44px;
+  margin: -6px -8px 0;
+}
+.st-sw-top .sb-primary {
+  margin: 0;
+}
+.st-sw-lights {
+  position: absolute;
+  top: 16px;
+  left: 15px;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  visibility: visible;
+}
+.st-sw-lights span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.st-sw-lights span:nth-child(2) {
+  background: #febc2e;
+}
+.st-sw-lights span:nth-child(3) {
+  background: #28c840;
+}
+.st-sw-row {
+  flex: none;
+  border-radius: 8px;
+}
+.st-sw-views {
+  flex: none;
+}
+.st-sw-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 26px;
+  /* The composer sits above the floating bar. */
+  padding-bottom: 126px;
+}
+.st-sw-title {
+  flex: none;
+  height: 50px;
+  margin: 0 -6px;
+  color: #959595;
+  font-size: 14px;
+  line-height: 50px;
+}
+.st-sw-message {
+  align-self: flex-end;
+  flex: none;
+  max-width: 70%;
+  border-radius: var(--s-message-radius, var(--s-card-radius, 18px));
+}
+.st-sw-message .user-message {
+  position: static;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.st-sw-events {
+  flex: none;
+  margin-top: 12px;
+  border-radius: var(--s-events-radius, var(--s-card-radius, 10px));
+}
+.st-sw-events .work-turn {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.st-sw-events .flow-card {
+  content-visibility: visible;
+}
+.st-sw-turn {
+  flex: none;
+  margin-top: 10px;
+  border-radius: var(--s-turn-radius, var(--s-card-radius, 12px));
+}
+.st-sw-turn .diff-card {
+  margin: 0;
+}
+.st-sw-stage .st-sw-menu {
+  position: absolute;
+  top: 306px;
+  right: 16px;
+  z-index: 2;
+  border-radius: var(--s-panel-radius, 14px);
+}
+.st-preview-menu.cx-menu {
+  position: static;
+  width: 176px;
+}
+.st-sw-composer {
+  flex: none;
+  margin-top: auto;
+  border-radius: var(--s-composer-radius, var(--s-panel-radius, 23px));
+}
+/* A pane's rules reach the composer, without the pane's own box. */
+.st-sw-composer-body.leaf {
+  display: block;
+  height: auto;
+  background: none;
+  container-type: normal;
+}
+.st-sw-composer-body .composer-form {
+  width: 100%;
+}
+.st-sw-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--s-divider-color, #202020);
+  background: var(--bg);
+}
+.st-sw-tabs {
+  flex: none;
+}
+.st-sw-tabs .tools-header {
+  position: static;
+}
+.st-sw-tabs .tool-tab {
+  min-width: 0;
+}
+.st-sw-panel .browser-view {
+  height: auto;
+  background: none;
+}
+.st-preview-tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 2px 12px 14px;
+}
+.st-preview-side {
+  --sb-fg: #fcfcfc;
+  --sb-fg-label: rgba(252, 252, 252, 0.95);
+  --sb-fg-idle: rgba(252, 252, 252, 0.89);
+  --sb-muted: rgba(252, 252, 252, 0.58);
+  --sb-section: rgba(252, 252, 252, 0.336);
+  --sb-hover: rgba(252, 252, 252, 0.039);
+  --sb-selected: rgba(252, 252, 252, 0.026);
+  --sb-border: rgba(252, 252, 252, 0.072);
+  --sb-row: 37px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px 0;
+  overflow: hidden;
+  background: var(--s-sidebar-bg, var(--s-frame-bg, var(--sidebar)));
+  border-right: 1px solid var(--s-divider-color, #202020);
+  color: var(--sb-fg);
+  font: 400 15px/1.4 var(--font);
+}
+.st-preview-side .sb-bots {
+  flex: none;
+}
+.st-preview-side .sb-bot-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px 0 4px;
+}
+.st-preview-side .sb-bot-tile {
+  padding: 4px 2px;
+}
+.st-preview-side .sb-bot-tile-avatar {
+  width: 44px;
+  height: 44px;
+}
+.st-preview-side .sb-bot-tile-name {
+  font-size: 12px;
+}
+.st-preview-side .sb-section-label {
+  margin: 0;
+  padding: 0 0 0 2px;
+}
+.st-preview-side > .sb-row,
+.st-preview-side > .sb-deck {
+  flex: none;
+}
+/* The deck in the preview: the sidebar's own (sidebar.css), on the list's air. */
+.st-sw-deck {
+  margin: 2px 2px 3px;
+}
+body.synara-light .st-preview-side {
+  --sb-fg: #1f1f1f;
+  --sb-fg-label: rgba(31, 31, 31, 0.95);
+  --sb-fg-idle: rgba(31, 31, 31, 0.86);
+  --sb-muted: rgba(31, 31, 31, 0.58);
+  --sb-section: rgba(31, 31, 31, 0.42);
+  --sb-hover: rgba(31, 31, 31, 0.05);
+  --sb-selected: rgba(31, 31, 31, 0.04);
+  --sb-border: rgba(31, 31, 31, 0.08);
+}
+.st-style-hero .st-partbar .st-select {
+  height: 30px;
+}
+.st-partbar-slider.st-partbar-height {
+  width: 124px;
+}
+.st-partbar-slider.st-partbar-height .st-slider input {
+  min-width: 0;
+}
+.st-partbar-slider.st-partbar-height .st-slider output {
+  width: 10px;
+}
+.st-partbar .st-select {
+  min-width: 118px;
+}
+.st-partbar .st-segmented {
+  flex: none;
+}
+
+/* ── The styles to pick, and what can be done with the one in use ────────── */
+.st-style-row {
+  padding: 18px 16px 14px;
+}
+.st-style-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px 16px;
+}
+.st-style-tile {
+  flex: none;
+  width: 96px;
+}
+.st-style-tile .st-theme-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.st-style-tile .st-theme-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st .st-style-seal {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--st-faint);
+}
+.st-style-rule {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: 0 2px 24px;
+  background: var(--st-line);
+}
+/* The style in small: its colours come inline, from its materials. */
+.st-style-art {
+  display: block;
+}
+.st-style-art .is-side {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 24%;
+  border-right: 1px solid;
+}
+.st-style-art .is-field {
+  position: absolute;
+  right: 7%;
+  bottom: 13%;
+  left: 31%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 25px;
+  padding: 0 4px;
+  border-radius: 9px;
+}
+.st-style-art .is-field i {
+  flex: none;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border-radius: 6px;
+}
+.st-style-art .is-field .is-well {
+  flex: 1;
+}
+.st-style-new {
+  display: grid;
+  place-items: center;
+  color: var(--st-faint);
+}
+.st-style-new .icon {
+  width: 18px;
+  height: 18px;
+}
+.st-style-tile:hover .st-style-new {
+  color: var(--st-text);
+}
+.st-style-slider {
+  flex: 1;
+  width: 220px;
+  min-width: 120px;
+  transition: opacity 0.15s;
+}
+.st-style-slider.is-off {
+  opacity: 0.4;
+}
+.st-style-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.st-style-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  color: #e7c28b;
+  font-size: 13.5px;
+  line-height: 19px;
+}
+body.synara-light .st-style-alerts {
+  color: #7c5a1d;
+}
+
+/* ── Shapes: one row each, the art under the name ────────────────────────── */
+.st-shape {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-shape-name {
+  color: var(--st-text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.st-shape-choices .st-choice-art,
+.st-choices.is-two.st-shape-choices .st-choice-art {
+  height: 92px;
+}
+.st-shape-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 var(--font);
+}
+.st-shape-rows {
+  flex: 1;
+  justify-content: center;
+  gap: 1px;
+  align-self: stretch;
+  padding: 0 10px;
+  border: 0;
+}
+.st-shape-views {
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  align-self: stretch;
+  padding: 0 14px;
+  border: 0;
+}
+.st-shape-run {
+  flex: 1;
+  padding: 0 14px;
+}
+.st-shape-run .composer-controls {
+  gap: 8px;
+}
+.st-shape-corner {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 140%;
+  height: 160%;
+}
+.st-shape-corner .chat-composer {
+  height: 100%;
+}
+
+/* ── Materials: seven surfaces to pick, what the picked one is under them ── */
+.st-materials {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px;
+}
+.st-material {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  color: var(--st-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.st-material[aria-checked="true"] {
+  color: var(--st-text);
+}
+.st-material:focus-visible {
+  outline: none;
+}
+.st-material-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 76px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--st-line);
+  transition: box-shadow 0.12s;
+}
+.st-material:hover .st-material-art {
+  box-shadow: 0 0 0 1px var(--st-line-strong);
+}
+.st-material[aria-checked="true"] .st-material-art,
+.st-material:focus-visible .st-material-art {
+  box-shadow: 0 0 0 2px var(--st-accent);
+}
+.st-material-art i {
+  display: block;
+  box-sizing: border-box;
+  width: 62%;
+  height: 52%;
+  border-radius: 10px;
+}
+.st-material-art .is-well {
+  border-radius: 999px;
+  height: 36%;
+}
+.st-material-art .is-raised,
+.st-material-art .is-pearl {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.st-material-art .is-line {
+  width: 70%;
+  height: 0 !important;
+  border-radius: 0;
+  border: 0 !important;
+  border-top: 1px solid currentColor !important;
+  background: none !important;
+}
+.st-material-art .is-page {
+  box-shadow: 0 0 0 1px var(--st-line-strong) !important;
+}
+.st-material-art .is-frame {
+  width: 44%;
+  height: 100%;
+  margin-right: auto;
+  border-radius: 12px 0 0 12px;
+}
+.st-material-name {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-material-about {
+  padding-top: 2px;
+  padding-bottom: 14px;
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 19px;
+}
+.st-style-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+.st-style-values.is-line {
+  flex-wrap: nowrap;
+}
+/* The same column for the same thing, whichever a row has. */
+.st-style-grid {
+  display: grid;
+  grid-template-columns: 136px 112px 136px;
+  align-items: center;
+  gap: 8px;
+}
+.st-style-grid.is-exception {
+  grid-template-columns: 172px 206px auto;
+}
+.st-style-grid .st-select {
+  width: 100%;
+  min-width: 0;
+}
+/* Too narrow for both: the control goes under the words, never over them. */
+.st-row-main:has(.st-style-grid, .st-style-values.is-line) {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.st-row-main:has(.st-style-grid, .st-style-values.is-line) .st-row-copy {
+  flex: 1 0 200px;
+}
+.st-row-main:has(.st-style-grid, .st-style-values.is-line) .st-row-control {
+  margin-left: auto;
+}
+.st-style-color {
+  gap: 7px;
+}
+.st-style-color .st-color-hex {
+  width: 84px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+.st-style-color .st-color-hex[aria-invalid="true"] {
+  border-color: var(--st-danger);
+}
+.st-style-own {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.st-style-own-fill {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+
+/* ── What a style differs in ─────────────────────────────────────────────── */
+.st-style-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+}
+.st-style-diff-line {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.st-style-diff-name {
+  color: var(--st-muted);
+}
+.st-style-diff-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  color: var(--st-text);
+  font-variant-numeric: tabular-nums;
+}
+.st-style-diff-from {
+  color: var(--st-faint);
+}
+.st .st-style-diff-arrow {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--st-faint);
+}
+.st-style-diff-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+}
+.st-style-paint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-swatch {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--st-line-strong);
+}
+
+/* ── Versions ────────────────────────────────────────────────────────────── */
+.st .st-style-version-name {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.st-row:hover .st-style-version-name,
+.st-style-version-name:focus-visible {
+  opacity: 1;
+}
+.st-style-now {
+  padding: 0 10px;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.st-style-version-input {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--st-accent);
+  border-radius: 6px;
+  background: var(--st-select);
+  color: var(--st-text);
+  font: inherit;
+  outline: none;
+}
+.st-advanced + .st-advanced {
+  margin-top: 12px;
+}
+/* These rows' controls are wider than a row usually lets them be. */
+.st-row-control:has(.st-style-grid, .st-style-values.is-line) {
+  max-width: none;
+}
+/* A narrow window drops its tabs before it squeezes the composer. */
+@container st-sw (max-width: 620px) {
+  .st-sw-stage {
+    grid-template-columns: 272px minmax(0, 1fr);
+  }
+  .st-sw-panel {
+    display: none;
+  }
+}

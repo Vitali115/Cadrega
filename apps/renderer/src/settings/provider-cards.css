@@ -1,0 +1,427 @@
+/* The section's head: one flat card, no scene. In a 52 px row its name, how many accounts of how
+   many providers, the default model and «Aggiungi»; under a hairline the limits of every account,
+   which are the Usage panel's own (UsageMenu.tsx `LimitsCard`, usage.css `.uw-limits.is-plain`). */
+.st-mhero.pvx-limits {
+  display: block;
+  min-height: 0;
+  container: pvx-head / inline-size;
+}
+.pvx-lhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--st-line);
+}
+.pvx-ltitle {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.st-mhero.pvx-limits h1 {
+  display: block;
+  flex: none;
+  font-size: 22px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+.pvx-headline {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-headline b {
+  color: var(--st-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.pvx-ltools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+.pvx-deflabel {
+  color: var(--st-faint);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+/* The default model as wide as its name, not the 250 px of its own page. */
+.pvx-ltools > div {
+  display: flex;
+  min-width: 0;
+}
+.pvx-ltools .st-model-select {
+  min-width: 0;
+  max-width: 240px;
+}
+/* The gauges on the card's ground: Settings' hover and focus, the ticket's rim in the card's colour. */
+.st-mhero.pvx-limits .ul-tile {
+  transition: background-color 0.12s;
+}
+.st-mhero.pvx-limits .ul-tile:hover,
+.st-mhero.pvx-limits .ul-tile:focus-visible {
+  background: var(--st-hover);
+}
+.st-mhero.pvx-limits .ul-ticket {
+  box-shadow: 0 0 0 2px var(--m-page);
+}
+/* On the light page the rings of the accounts with nothing to show are a shade darker than in the
+   Usage panel, whose card is whiter than this one. */
+body.synara-light .st-mhero.pvx-limits .ul-ring .is-off {
+  stroke: #e0e0e0;
+}
+body.synara-light .st-mhero.pvx-limits .ul-ring .is-more {
+  stroke: #c4c4c4;
+}
+/* The card as it narrows: the label of the default model goes first, then the count. */
+@container pvx-head (max-width: 730px) {
+  .pvx-deflabel {
+    display: none;
+  }
+}
+@container pvx-head (max-width: 560px) {
+  .pvx-headline {
+    display: none;
+  }
+}
+/* The default model with its own label over it (DefaultModels.tsx `hero`). */
+.pvx-default {
+  display: grid;
+  min-width: 0;
+  width: min(230px, 100%);
+  gap: 7px;
+}
+.pvx-default > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--st-muted);
+  font-size: 12.5px;
+}
+.pvx-default .st-model-select {
+  width: 100%;
+  min-width: 0;
+}
+.pvx-default .st-keys kbd {
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  font-size: 11px;
+}
+/* The account's own ink: its saved colour, on its view. */
+.pvx-detail {
+  --pvx-ink: var(--tint-mark, var(--st-muted));
+}
+body.synara-light .pvx-detail {
+  --pvx-ink: var(--tint-mark-light, var(--st-muted));
+}
+
+/* Dragging a row and moving it with Option use the same measured slots. */
+.pvx-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.22s var(--st-ease-out);
+}
+.pvx-grid .pvx-card + .pvx-card {
+  border-top: 1px solid var(--st-line);
+}
+.pvx-card.is-dragging {
+  z-index: 2;
+  transition: none;
+  border-radius: 12px;
+  background: var(--m-sheet-solid);
+  box-shadow: 0 22px 40px -18px #000a;
+}
+.pvx-card.is-off:not(.is-plain) {
+  opacity: 0.72;
+}
+.pvx-card-hit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 6px;
+  text-align: left;
+  touch-action: none;
+}
+.pvx-card-hit:hover {
+  background: var(--st-hover);
+}
+.pvx-card-hit > .icon {
+  color: var(--st-faint);
+}
+.pvx-card-hit > .icon:first-child {
+  cursor: grab;
+}
+.pvx-grid.is-dragging .pvx-card-hit {
+  cursor: grabbing;
+}
+.pvx-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.pvx-account-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.pvx-account-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The name, and beside it what there is to say of the account now (at its limit until…). */
+.pvx-account-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pvx-account-copy b {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+}
+.pvx-account-name .st-tag {
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.pvx-card .st-tag.is-warn {
+  background: color-mix(in srgb, var(--st-warn) 18%, transparent);
+  color: var(--st-warn);
+}
+.pvx-account-copy small {
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pvx-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.pvx-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 18px;
+}
+.st-dialog.pvx-choose {
+  width: min(600px, 100%);
+}
+.pvx-choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--st-line-strong);
+  font-size: 13px;
+  text-align: left;
+  color: var(--st-muted);
+}
+.pvx-choices button:hover {
+  background: var(--st-hover);
+}
+.pvx-choices button[aria-pressed="true"] {
+  border-color: var(--st-accent);
+  background: var(--st-fill);
+}
+.pvx-choices .provider-mark {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 10px;
+}
+.pvx-choices b {
+  color: var(--st-text);
+  font-weight: 500;
+  font-size: 14px;
+}
+.pvx-card-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.pvx-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-card .provider-mark {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.pvx-card .provider-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.pvx-choices .provider-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.pvx-card-foot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+/* The plain cards: in the style's well, Settings' fill in Flat. */
+.pvx-card.is-plain {
+  border-radius: 16px;
+  gap: 6px;
+  padding: 14px;
+  border: var(--s-field-border, 1px solid var(--st-line));
+  background: var(--s-field-bg, var(--st-fill));
+  box-shadow: var(--s-field-shadow, none);
+  color: var(--st-text);
+}
+.pvx-card.is-plain .pvx-card-foot {
+  align-items: center;
+  margin-top: auto;
+  color: var(--st-muted);
+}
+.pvx-card-say {
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pvx-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pvx-card .pvx-login {
+  padding: 6px 0 0;
+}
+.pvx-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 20px 14px 190px;
+}
+/* The account view keeps the same tint and shows every window. */
+.pvx-detail {
+  margin-top: 14px;
+}
+.pvx-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--pvx-ink) 26%, var(--st-line));
+  border-radius: 18px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--pvx-ink) 12%, transparent), transparent 55%), var(--m-page);
+}
+.pvx-detail-head h2 {
+  margin: 0;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  line-height: 24px;
+}
+.pvx-detail-head .provider-mark {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+}
+.pvx-detail-head .provider-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.pvx-detail .st-advanced {
+  margin-top: 14px;
+}
+.pvx-swatch {
+  display: block;
+  width: 34px;
+  height: 22px;
+  border-radius: 7px;
+}
+.pvx-detail .st-tiles.is-dot .st-tile {
+  border-radius: 10px;
+}
+.pvx-detail .st-tiles.is-dot .st-tile[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--st-text);
+}
+.pvx-agents {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pvx-name {
+  width: 260px;
+  height: 32px !important;
+}
+/* Every window of the account as a bar, under its name. */
+.pvx-bars {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid var(--st-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.pvx-limit {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 170px;
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.pvx-limit i {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--st-off);
+}
+.pvx-limit b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--pvx-ink);
+}
+@container st-modal (max-width: 980px) {
+  .pvx-login {
+    padding-left: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pvx-card,
+  .st-mhero.pvx-limits .ul-tile {
+    transition: none;
+  }
+}

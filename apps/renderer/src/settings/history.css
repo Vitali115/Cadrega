@@ -1,0 +1,1177 @@
+/* Settings › Chat e memoria (HistorySettings.tsx): the hero, a tile for every chat; Memoria's model tiles, log and comparison; the archive. The hues name what produced a box
+   of the maps: they mean the same in every view. */
+.hs-page {
+  --hs-tools: #5f8fe8;
+  --hs-subagents: #a98bf0;
+  --hs-dialogue: #4cc38a;
+  --hs-thinking: #e4b04a;
+  --hs-other: #8a94a0;
+  --hs-claude: #dd9c80;
+  --hs-codex: #a98bf0;
+  --hs-grok: #9aa3ad;
+  --hs-meta: #5b9cff;
+  --hs-antigravity: #6fb7c9;
+  --hs-opencode: #b5aeae;
+  --hs-journal: #df736b;
+  --hs-records: #5f8fe8;
+  --hs-parts: #a98bf0;
+  --hs-words: #4cc38a;
+  --hs-meaning: #e4b04a;
+  display: contents;
+}
+.hs-page [data-tint="tools"] { --hs-tint: var(--hs-tools); }
+.hs-page [data-tint="subagents"] { --hs-tint: var(--hs-subagents); }
+.hs-page [data-tint="dialogue"] { --hs-tint: var(--hs-dialogue); }
+.hs-page [data-tint="thinking"] { --hs-tint: var(--hs-thinking); }
+.hs-page [data-tint="other"] { --hs-tint: var(--hs-other); }
+.hs-page [data-tint="claude"] { --hs-tint: var(--hs-claude); }
+.hs-page [data-tint="codex"] { --hs-tint: var(--hs-codex); }
+.hs-page [data-tint="grok"] { --hs-tint: var(--hs-grok); }
+.hs-page [data-tint="meta"] { --hs-tint: var(--hs-meta); }
+.hs-page [data-tint="antigravity"] { --hs-tint: var(--hs-antigravity); }
+.hs-page [data-tint="opencode"] { --hs-tint: var(--hs-opencode); }
+.hs-page [data-tint="journal"] { --hs-tint: var(--hs-journal); }
+.hs-page [data-tint="records"] { --hs-tint: var(--hs-records); }
+.hs-page [data-tint="parts"] { --hs-tint: var(--hs-parts); }
+.hs-page [data-tint="words"] { --hs-tint: var(--hs-words); }
+.hs-page [data-tint="meaning"] { --hs-tint: var(--hs-meaning); }
+
+body.synara-light .hs-page {
+  --hs-tools: #3f72d6;
+  --hs-subagents: #8a68df;
+  --hs-dialogue: #279a63;
+  --hs-thinking: #c58c1c;
+  --hs-other: #7a8490;
+  --hs-claude: #c9785a;
+  --hs-codex: #8a68df;
+  --hs-grok: #7f8892;
+  --hs-antigravity: #3f97ad;
+  --hs-journal: #cf5047;
+  --hs-records: #3f72d6;
+  --hs-parts: #8a68df;
+  --hs-words: #279a63;
+  --hs-meaning: #c58c1c;
+}
+.hs-mhero {
+  container: hs-banner / inline-size;
+}
+/* Fascia alta (52 px): titolo e contatore sulla stessa linea di base, a destra i due interruttori. */
+.st-mhero.is-banner.hs-mhero .st-mhero-copy {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+  top: 12px;
+  left: 20px;
+  max-width: calc(100% - 290px);
+}
+.st-mhero.is-banner.hs-mhero .st-mhero-copy h1 {
+  line-height: 28px;
+}
+.hs-count {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hs-count b {
+  color: var(--hero-ink);
+  font-weight: 500;
+}
+.hs-mhero .st-mhero-tools {
+  top: 10px;
+  right: 12px;
+  gap: 6px;
+}
+.hs-mhero .st-glass {
+  gap: 9px;
+  padding: 0 5px 0 12px;
+  cursor: default;
+  transition: opacity 0.2s;
+  color: var(--st-text);
+  font-size: 13px;
+}
+.hs-mhero .st-glass .st-switch:last-child {
+  margin-right: 0;
+}
+.hs-mhero .st-glass.is-disabled {
+  opacity: 0.5;
+}
+.hs-mhero .st-glass.is-disabled .st-switch {
+  pointer-events: none;
+}
+
+/* Il campo del mosaico, fra la fascia alta e il dock. */
+.hs-field {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 52px;
+  bottom: 60px;
+  border-radius: 8px;
+  outline: none;
+  touch-action: none;
+}
+.hs-field:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--st-accent) 70%, transparent);
+}
+.hs-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+.hs-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition:
+    opacity 0.5s var(--st-ease-out),
+    filter 0.5s;
+}
+.hs-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Il nome di un progetto e il suo conto, nella striscia sopra i suoi tasselli. */
+.hs-rl {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  color: rgba(var(--hero-ink-rgb), 0.86);
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: color 0.15s;
+}
+.hs-rl small {
+  color: var(--st-faint);
+  font-size: 11.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s;
+}
+.hs-rl.is-hot {
+  color: var(--hero-ink);
+}
+.hs-rl.is-hot small {
+  color: var(--st-muted);
+}
+/* Il titolo di un tassello grande, in una targhetta che non copre il mosaico più del necessario. */
+.hs-tl {
+  position: absolute;
+  padding: 0 5px;
+  border-radius: 4px;
+  white-space: pre;
+  background: color-mix(in srgb, var(--m-sheet-solid) 82%, transparent);
+  color: rgba(var(--hero-ink-rgb), 0.9);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+/* Le mappe: il nome di una scatola, e quanto pesa. */
+.hs-box-name {
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  color: var(--st-text);
+  font-size: 11.5px;
+  line-height: 15px;
+  white-space: pre;
+}
+.hs-box.holds .hs-box-name {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 500;
+}
+.hs-box-name small,
+.hs-box-name em {
+  color: var(--st-muted);
+  font-size: 10.5px;
+  line-height: 13px;
+  font-style: normal;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.hs-hot {
+  position: absolute;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1.5px rgba(var(--hero-ink-rgb), 0.9),
+    0 0 0 3.5px rgba(var(--hero-ink-rgb), 0.12);
+}
+/* Cronologia spenta: il mosaico in filigrana, e due parole al centro. */
+.hs-mhero.is-asleep .hs-layer canvas {
+  opacity: 0.3;
+  filter: saturate(0.15);
+}
+.hs-mhero.is-asleep .hs-labels {
+  opacity: 0.35;
+}
+.hs-asleep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  max-width: min(420px, calc(100% - 32px));
+  padding: 16px 24px 18px;
+  border-radius: 16px;
+  text-align: center;
+  border: 1px solid var(--st-line-strong);
+  background: color-mix(in srgb, var(--m-sheet-solid) 80%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.hs-mhero.is-asleep .hs-tl {
+  display: none;
+}
+
+.hs-asleep strong {
+  color: var(--hero-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.hs-asleep p {
+  margin: 0 0 12px;
+  max-width: 34ch;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-wrap: balance;
+}
+.hs-asleep .st-button {
+  box-shadow:
+    var(--m-pearl-shadow),
+    0 8px 24px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Il dock: la vista a sinistra, la lettura dal vivo a destra (due righe: che cosa · i fatti). */
+.hs-mhero .st-mhero-dock {
+  min-height: 40px;
+  padding: 5px 6px 5px 5px;
+  gap: 10px;
+  border-radius: 12px;
+}
+.hs-mhero .st-segmented {
+  gap: 1px;
+}
+.hs-mhero .st-segmented button {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 13px;
+  color: var(--st-muted);
+}
+.hs-mhero .st-segmented button[aria-checked="true"] {
+  color: var(--st-text);
+}
+.hs-read {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+}
+.hs-read-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.hs-read-copy > b {
+  color: var(--st-text);
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 500;
+  font-variant-numeric: normal;
+  overflow-wrap: anywhere;
+}
+.hs-read-copy > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 15px;
+}
+.hs-read-copy > span b {
+  font-variant-numeric: tabular-nums;
+}
+.hs-read-copy > span:only-child {
+  font-size: 12.5px;
+  line-height: 16px;
+}
+.hs-read-copy > span > em {
+  font-style: normal;
+  white-space: nowrap;
+}
+.hs-read-copy > span > em:not([hidden]) ~ em::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--st-faint);
+}
+.hs-read-copy b b,
+.hs-read-copy em b {
+  color: var(--st-text);
+  font-weight: 500;
+}
+/* Il segno di un tassello: pieno (in Vector), filigrana (solo parole), metà (in lettura). */
+.hs-sq {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: var(--st-accent);
+  vertical-align: -1px;
+}
+.hs-sq.is-words {
+  background: rgba(var(--hero-ink-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-ink-rgb), 0.22);
+}
+.hs-sq.is-half {
+  background: linear-gradient(to top, var(--st-accent) 50%, rgba(var(--hero-ink-rgb), 0.16) 50%);
+}
+.hs-sq.is-tint {
+  background: var(--hs-tint);
+}
+.hs-legend-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.hs-legend-i + .hs-legend-i {
+  margin-left: 6px;
+}
+.hs-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 26px;
+  max-width: 40%;
+  padding: 0 8px 0 4px;
+  border-radius: 8px;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hs-back:hover {
+  background: var(--st-hover);
+  color: var(--st-text);
+}
+.hs-mhero .hs-measure {
+  height: 28px;
+  font-size: 13px;
+  flex: none;
+  gap: 4px;
+  padding: 0 6px 0 9px;
+  color: var(--st-soft);
+}
+
+.hs-mhero .hs-field:focus-visible {
+  outline: none;
+}
+.hs-mhero .hs-field:has(.hs-box) {
+  cursor: pointer;
+}
+.hs-mhero .st-glass:has(:focus-visible) {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+.hs-mhero .st-glass .st-switch:focus-visible {
+  outline: none;
+}
+.hs-field .hs-layer {
+  cursor: pointer;
+}
+.hs-mhero.is-asleep .hs-layer {
+  pointer-events: none;
+}
+.hs-tl,
+.hs-rl {
+  pointer-events: none;
+}
+.hs-map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--st-muted);
+}
+.hs-box {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  background-color: color-mix(in srgb, var(--hs-tint) var(--hs-weight), var(--m-sheet-solid));
+  box-shadow: inset 0 0 0 1px rgba(var(--hero-ink-rgb), 0.07);
+}
+.hs-box.copied {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(var(--hero-ink-rgb), 0.09) 4px 5px);
+}
+.hs-box.is-hot {
+  background-color: color-mix(in srgb, var(--hs-tint) calc(var(--hs-weight) + 12%), var(--m-sheet-solid));
+}
+.hs-box.holds .hs-box-name {
+  top: 1px;
+}
+.hs-back .icon {
+  width: 14px;
+  transform: rotate(180deg);
+}
+.hs-read-copy > .hs-facts {
+  flex-wrap: nowrap;
+}
+.hs-read-copy > .hs-facts > em:only-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hs-read-copy > .hs-legend {
+  line-height: 16px;
+}
+.hs-read-copy > b,
+.hs-back {
+  max-height: 80px;
+  overflow-y: auto;
+}
+.hs-mhero .st-dock-rule {
+  margin-right: 1px;
+}
+.hs-mhero .hs-measure .icon {
+  width: 14px;
+  height: 14px;
+}
+@container st-modal (max-width: 820px) {
+  .hs-mhero .st-mhero-dock {
+    gap: 8px;
+  }
+  .hs-mhero .st-segmented button {
+    padding: 0 8px;
+  }
+  .hs-mhero .hs-measure {
+    padding-inline: 5px;
+  }
+  .hs-mhero .st-mhero-copy > p {
+    font-size: 12px;
+  }
+}
+@container hs-banner (max-width: 650px) {
+  .st-mhero.is-banner.hs-mhero .st-mhero-copy {
+    flex-direction: column;
+    top: 4px;
+    gap: 0;
+  }
+  .st-mhero.is-banner.hs-mhero .st-mhero-copy h1 {
+    line-height: 25px;
+    font-size: 19px;
+  }
+  .hs-mhero .st-segmented button {
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+  .hs-mhero .hs-measure {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .hs-mhero .st-mhero-dock {
+    gap: 6px;
+  }
+  .hs-read-copy > .hs-facts > em:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hs-confirm {
+  display: block;
+}
+.hs-confirm ul {
+  margin: 10px 0;
+  padding-left: 18px;
+}
+.hs-confirm li {
+  margin: 4px 0;
+}
+.hs-powered {
+  color: var(--st-faint);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.hs-powered b {
+  color: var(--st-muted);
+  font-weight: 500;
+}
+/* The app's own mark, as the titlebar types it. */
+.hs-powered i {
+  margin: 0 1px 0 3px;
+  color: var(--st-soft);
+  font-family: Menlo, Monaco, "SF Mono", monospace;
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: -0.04em;
+}
+.hs-more {
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--st-fill);
+  color: var(--st-muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.hs-more:hover {
+  background: var(--st-fill-hover);
+  color: var(--st-text);
+}
+/* The log is the group's card: no second edge inside it. */
+.hs-latest {
+  overflow: hidden;
+}
+.hs-folds {
+  margin-top: 28px;
+}
+.hs-folds .st-advanced + .st-advanced {
+  margin-top: 12px;
+}
+.hs-index {
+  margin-top: 14px;
+}
+.hs-folds .st-advanced-body > :first-child {
+  margin-top: 12px;
+}
+.hs-folds .st-advanced-body > * + * {
+  margin-top: 14px;
+}
+.hs-models {
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.hs-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 128px 62px 70px 70px 66px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 18px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  cursor: pointer;
+}
+.hs-model + .hs-model {
+  border-top: 1px solid var(--st-line);
+}
+.hs-model:hover {
+  background: var(--st-fill);
+}
+.hs-model.is-used .hs-model-name {
+  color: var(--st-accent);
+}
+.hs-model:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--st-accent);
+}
+.hs-model-head {
+  min-height: 34px;
+  color: var(--st-faint);
+  font-size: 12px;
+  cursor: default;
+}
+.hs-model-head:hover {
+  background: none;
+}
+.hs-model-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-text);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.hs-model-name small {
+  color: var(--st-accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+.hs-model-found {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hs-model-found b {
+  color: var(--st-text);
+  font-weight: 500;
+}
+.hs-model-more {
+  margin: 0;
+  padding: 10px 18px 12px;
+  border-top: 1px solid var(--st-line);
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.hs-model-more b {
+  color: var(--st-soft);
+  font-weight: 500;
+}
+.hs-model-more .hs-risk {
+  color: var(--st-faint);
+}
+.hs-model-legend {
+  color: var(--st-faint);
+  font-size: 12px;
+}
+.hs-model-legend b {
+  color: var(--st-muted);
+}
+.hs-questions {
+  display: grid;
+  grid-template-columns: repeat(9, 7px);
+  grid-auto-rows: 7px;
+  gap: 2px;
+  flex: none;
+}
+.hs-questions span {
+  border-radius: 1.5px;
+  background: color-mix(in oklab, var(--st-text) 8%, transparent);
+}
+.hs-questions span.found {
+  background: color-mix(in oklab, var(--st-accent) var(--hs-heat), transparent);
+}
+.hs-note {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.st-advanced .hs-note {
+  padding: 2px 20px 12px;
+}
+.hs-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+.hs-matrix th {
+  padding: 6px 0;
+  color: var(--st-muted);
+  font-weight: 500;
+  text-align: center;
+}
+.hs-matrix tr > :first-child {
+  width: 46%;
+  padding-left: 20px;
+  text-align: left;
+}
+.hs-matrix td {
+  height: 25px;
+  border-top: 1px solid var(--st-line);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--st-faint);
+}
+/* A question is read whole, on as many lines as it takes. */
+.hs-matrix td:first-child {
+  padding-block: 4px;
+  padding-right: 12px;
+  color: var(--st-muted);
+  line-height: 17px;
+}
+.hs-matrix td i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 19px;
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--st-accent) var(--hs-heat), transparent);
+  color: var(--st-text);
+  font-style: normal;
+}
+.hs-matrix tr.total td {
+  color: var(--st-text);
+  font-weight: 500;
+}
+
+.hs-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hs-samples button {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--st-fill);
+  color: var(--st-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.hs-samples button:hover,
+.hs-samples button[aria-pressed="true"] {
+  background: var(--st-fill-hover);
+  color: var(--st-text);
+}
+.hs-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--st-line);
+}
+.hs-tiles > div {
+  padding: 12px 14px;
+}
+.hs-tiles > div + div {
+  border-left: 1px solid var(--st-line);
+}
+.hs-tiles b {
+  display: block;
+  color: var(--st-text);
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.hs-tiles span {
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.hs-log {
+  padding: 8px 12px;
+}
+.hs-log > .hs-samples {
+  margin: 8px 4px 8px;
+}
+.hs-log > .hs-note {
+  padding: 4px;
+}
+.hs-log-row {
+  display: grid;
+  grid-template-columns: 44px 76px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-muted);
+}
+.hs-log-row:hover {
+  background: var(--st-fill);
+}
+.hs-log-row time {
+  color: var(--st-faint);
+}
+.hs-log-kind {
+  overflow: hidden;
+  color: var(--st-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hs-log-kind.is-problem {
+  color: var(--st-danger);
+}
+/* What was searched is read whole. */
+.hs-log-text {
+  min-width: 0;
+  color: var(--st-soft);
+  overflow-wrap: anywhere;
+}
+.hs-log-cost {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* The models of Vector: a tile each, in the style's card. */
+.hs-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  transition: opacity 0.2s;
+}
+.hs-picker.is-off {
+  opacity: 0.5;
+}
+.hs-pick {
+  position: relative;
+  min-width: 0;
+  border: var(--m-card-border);
+  border-radius: 14px;
+  background: var(--m-card);
+  box-shadow: var(--m-card-shadow);
+}
+/* The chosen one is ringed in the accent, over the card's own edge. */
+.hs-pick::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  pointer-events: none;
+  transition:
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+.hs-picker:not(.is-off) .hs-pick:hover:not([data-chosen="true"])::after {
+  background: var(--st-hover);
+}
+.hs-pick[data-chosen="true"]::after {
+  background: color-mix(in srgb, var(--st-accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--st-accent);
+}
+.hs-pick-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 12px 12px 13px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--st-muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+.hs-pick[data-chosen="true"] .hs-pick-main {
+  cursor: default;
+}
+.hs-pick-main:disabled {
+  cursor: default;
+}
+.hs-picker:not(.is-off) .hs-pick-main:disabled {
+  opacity: 0.5;
+}
+.hs-pick-main:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--st-accent);
+}
+.hs-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 5px;
+  padding-right: 24px;
+}
+.hs-pick-head strong {
+  flex: 1;
+  min-width: 0;
+  color: var(--st-text);
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.hs-pick-more {
+  position: absolute;
+  top: 11px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--st-line-strong);
+  border-radius: 50%;
+  background: none;
+  color: var(--st-faint);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.hs-pick-more:hover {
+  background: var(--st-hover);
+  color: var(--st-text);
+}
+.hs-pick em {
+  align-self: flex-start;
+  margin-top: 6px;
+  color: var(--st-accent);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+.hs-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--st-text) 9%, transparent);
+  color: var(--st-text);
+}
+.hs-logo svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.hs-logo[data-maker="IBM"] svg {
+  width: 19px;
+  height: 19px;
+}
+.hs-logo b {
+  color: var(--st-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.hs-model-name .hs-logo {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+.hs-model-name .hs-logo svg {
+  width: 12px;
+  height: 12px;
+}
+.hs-model-name .hs-logo[data-maker="IBM"] svg {
+  width: 16px;
+  height: 16px;
+}
+.hs-model-name {
+  align-items: center;
+}
+.hs-sheet,
+.hs-sheet:focus,
+.hs-sheet:focus-visible {
+  width: min(500px, calc(100vw - 32px));
+  outline: none;
+}
+.hs-sheet header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hs-sheet header .hs-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+.hs-sheet header .hs-logo svg {
+  width: 22px;
+  height: 22px;
+}
+.hs-sheet header .hs-logo[data-maker="IBM"] svg {
+  width: 30px;
+  height: 30px;
+}
+.hs-sheet header .hs-logo b {
+  font-size: 19px;
+}
+.hs-sheet header span:not(.hs-logo) {
+  color: var(--st-muted);
+  font-size: 12.5px;
+}
+.hs-sheet-pitch {
+  margin: 12px 0 14px;
+  color: var(--st-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.hs-sheet-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.hs-sheet-stats > div {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--st-fill);
+}
+.hs-sheet-stats b {
+  display: block;
+  color: var(--st-text);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.hs-sheet-stats span {
+  color: var(--st-muted);
+  font-size: 11.5px;
+}
+.hs-sheet-questions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--st-faint);
+  font-size: 12px;
+  line-height: 16px;
+}
+.hs-sheet-points {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.hs-sheet-points li {
+  position: relative;
+  margin: 3px 0;
+  padding-left: 15px;
+}
+.hs-sheet-points li::before {
+  position: absolute;
+  left: 1px;
+  font-weight: 600;
+}
+.hs-sheet-points .is-good::before {
+  content: "+";
+  color: #4cc38a;
+}
+.hs-sheet-points .is-risk::before {
+  content: "!";
+  color: #e4b04a;
+}
+.hs-needs {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--st-line);
+  font-size: 12px;
+  line-height: 17px;
+}
+.hs-needs > div {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 6px;
+}
+.hs-needs dt {
+  color: var(--st-faint);
+}
+.hs-needs dd {
+  margin: 0;
+  color: var(--st-muted);
+}
+.hs-sheet-index {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--st-line);
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.hs-sheet-actions {
+  align-items: center;
+  margin-top: 16px;
+}
+.hs-sheet-gap {
+  flex: 1;
+}
+
+/* ── Titoli e trascrizione (ChatTitles.tsx) ──────────────────────────────
+   Who writes the titles is a sheet of lines (TitleWriterLines.tsx): here it is the rest of the
+   group's card, not a card in a card. */
+.hs-title-writer .st-sheet {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* Its lines begin where the rows over them do. */
+.hs-title-writer .st-hero-line {
+  padding-inline: 16px;
+}
+
+/* ── Archivio ────────────────────────────────────────────────────────── */
+.hs-lead {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--st-fill);
+  color: var(--st-soft);
+}
+.st-search.hs-arch-filter {
+  width: 210px;
+  height: 32px;
+  margin: 0;
+}
+.hs-arch .st-row-title {
+  overflow-wrap: anywhere;
+}
+
+/* ── The sheet as it narrows ─────────────────────────────────────────── */
+@container st-modal (max-width: 980px) {
+  /* A model's name and its figures on one line each. */
+  .hs-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container st-modal (max-width: 820px) {
+  .hs-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hs-tiles > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .hs-tiles > div:nth-child(n + 3) {
+    border-top: 1px solid var(--st-line);
+  }
+  .hs-log-row {
+    grid-template-columns: 44px 76px minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .hs-log-cost {
+    grid-column: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-mhero .hs-layer canvas,
+  .hs-mhero .st-glass,
+  .hs-rl,
+  .hs-rl small,
+  .hs-picker,
+  .hs-pick::after {
+    transition: none;
+  }
+  .hs-asleep {
+    animation: none;
+  }
+}

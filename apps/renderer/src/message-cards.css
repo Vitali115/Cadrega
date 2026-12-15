@@ -1,0 +1,681 @@
+/*
+ * The cards of messages between chats (docs/timeline.md, «Carte»), as the prototype
+ * `timeline-orchestra/fume/index5.html` draws them. The frame is the chat sheet (the «events»
+ * exception, else the card family); a sent card is one step higher (the card family); the sheet
+ * inside is the raised material (the button family). Flat sets none of them: its values are the
+ * prototype's «Flat» ones, mirrored in light.
+ */
+.message-band {
+  --mc-frame-bg: #1a1a1a;
+  --mc-frame-border: 1px solid #262626;
+  --mc-frame-shadow: none;
+  --mc-out-bg: #1f1f1f;
+  --mc-out-border: 1px solid #333333;
+  --mc-out-shadow: none;
+  --mc-sheet: #262626;
+  --mc-sheet-out: #2b2b2b;
+  --mc-ink: #e9e9e9;
+  --mc-prose: #a9a9a9;
+  --mc-prose-open: #d2d2d2;
+  --mc-muted: #969696;
+  --mc-in: #8fb1dd;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 2px 16px 10px;
+  box-sizing: border-box;
+  width: 100%;
+}
+body.synara-light .message-band {
+  --mc-frame-bg: #f7f7f7;
+  --mc-frame-border: 1px solid #e3e3e3;
+  --mc-out-bg: #f2f2f2;
+  --mc-out-border: 1px solid #d6d6d6;
+  --mc-sheet: #ffffff;
+  --mc-sheet-out: #fbfbfb;
+  --mc-ink: #1d1d1d;
+  --mc-prose: #5c5c5c;
+  --mc-prose-open: #2e2e2e;
+  --mc-muted: #6e6e6e;
+  --mc-in: #2c66b8;
+}
+.message-band[data-direction="out"] {
+  justify-content: flex-end;
+}
+
+.message-card {
+  position: relative;
+  flex: none;
+  width: 262px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  cursor: pointer;
+  border: var(--s-events-border, var(--s-card-border, var(--mc-frame-border)));
+  background: var(--s-events-bg, var(--s-card-bg, var(--mc-frame-bg)));
+  box-shadow: var(--s-events-shadow, var(--s-card-shadow, var(--mc-frame-shadow)));
+  outline: none;
+}
+.message-card.out {
+  border: var(--s-card-border, var(--mc-out-border));
+  background: var(--s-card-bg, var(--mc-out-bg));
+  box-shadow: var(--s-card-shadow, var(--mc-out-shadow));
+}
+.message-card:focus-visible {
+  box-shadow: 0 0 0 2px var(--cadrega-focus, #8fb1dd80);
+}
+/* Extended: a line of its own, against its side (its margin fills the rest of the line). */
+
+.message-card-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 6px 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--mc-muted);
+  white-space: nowrap;
+  min-width: 0;
+}
+.message-card-arrow {
+  flex: none;
+  color: var(--mc-muted);
+}
+.message-card.in .message-card-arrow {
+  color: var(--mc-in);
+}
+.message-card-head .bot-notice-avatars {
+  flex: none;
+  transform: scale(0.8);
+  transform-origin: center;
+  margin: 0 -2px;
+}
+.message-card-who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.message-card-kind {
+  flex: none;
+  color: var(--mc-muted);
+}
+.message-card-count {
+  flex: none;
+  font-size: 11px;
+  line-height: 15px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.message-card-sheet {
+  --mc-fade: var(--mc-sheet);
+  position: relative;
+  height: 138px;
+  overflow: hidden;
+  padding: 11px 13px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--s-button-bg, var(--mc-sheet));
+  box-shadow: var(--s-button-shadow, none);
+  cursor: inherit;
+}
+.message-card.out .message-card-sheet {
+  --mc-fade: var(--mc-sheet-out);
+  background: var(--s-button-bg, var(--mc-sheet-out));
+}
+.message-card-sheet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  pointer-events: none;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(transparent, var(--s-button-solid, var(--mc-fade)));
+}
+.message-card.open .message-card-sheet {
+  height: auto;
+  padding: 15px 18px 18px;
+  cursor: auto;
+}
+.message-card.open .message-card-sheet::after {
+  display: none;
+}
+.message-card-title {
+  font-size: 15.5px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--mc-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+.message-card.open .message-card-title {
+  -webkit-line-clamp: unset;
+  display: block;
+  font-size: 17px;
+  line-height: 23px;
+  margin-bottom: 11px;
+}
+
+/* Markdown: a glimpse closed, the whole when extended, the prose's own elements scaled. */
+.message-card-md {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--mc-prose);
+  overflow-wrap: anywhere;
+}
+.message-card-md > :first-child {
+  margin-top: 0;
+}
+.message-card-md > :last-child {
+  margin-bottom: 0;
+}
+.message-card-md :is(p, ul, ol, table, pre, blockquote) {
+  margin: 0 0 7px;
+}
+.message-card-md :is(ul, ol) {
+  padding-left: 16px;
+}
+.message-card-md :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 13px;
+  line-height: 18px;
+  margin: 8px 0 3px;
+  color: var(--mc-ink);
+}
+.message-card-md strong {
+  color: var(--mc-ink);
+  font-weight: 600;
+}
+.message-card-md code {
+  font: 0.86em/1 ui-monospace, "SF Mono", Menlo, monospace;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.message-card-md pre {
+  font: 11.5px/1.5 ui-monospace, Menlo, monospace;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--s-code-bg, rgba(0, 0, 0, 0.25));
+  white-space: pre-wrap;
+}
+.message-card-md pre code {
+  background: none;
+  padding: 0;
+}
+.message-card-md table {
+  border-collapse: collapse;
+  font-size: 11.5px;
+  line-height: 16px;
+  display: block;
+  overflow-x: auto;
+}
+.message-card-md :is(td, th) {
+  border-bottom: 1px solid var(--s-divider-color, rgba(127, 127, 127, 0.18));
+  padding: 3px 6px;
+  vertical-align: top;
+  text-align: left;
+}
+.message-card.open .message-card-md {
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--mc-prose-open);
+}
+.message-card.open .message-card-md :is(p, ul, ol, table, pre, blockquote) {
+  margin: 0 0 11px;
+}
+.message-card.open .message-card-md :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+.message-card.open .message-card-md table {
+  font-size: 13px;
+  line-height: 19px;
+}
+.message-card-rest {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mc-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.message-card-rest:hover {
+  color: var(--mc-ink);
+}
+/* «Testo abbreviato»: the peer holds no more of it, so no link. */
+.message-card-rest.quiet {
+  cursor: inherit;
+  opacity: 0.8;
+}
+.message-card-rest.quiet:hover {
+  color: var(--mc-muted);
+}
+/* «non consegnato»: the first delivery that was dropped, quiet. */
+.message-card-kind.dropped {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+/* «⋯»: on hover or focus only, at the bottom right of the card. */
+.message-card-more {
+  position: absolute;
+  right: 13px;
+  bottom: 13px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--mc-ink);
+  background: var(--s-button-bg, color-mix(in srgb, var(--mc-sheet) 80%, #808080));
+  box-shadow: var(--s-button-shadow, 0 1px 2px rgba(0, 0, 0, 0.35));
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.16s,
+    transform 0.16s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.message-card-more .icon {
+  width: 15px;
+  height: 15px;
+}
+.message-card:hover > .message-card-more,
+.message-card:focus-within > .message-card-more,
+.message-card.menu-open > .message-card-more {
+  opacity: 1;
+  transform: none;
+}
+
+/* Arrival: 550 ms from 44 px at its side, 110 ms apart in a band. */
+.message-card.enter.in {
+  animation: message-card-in-l 0.55s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.message-card.enter.out {
+  animation: message-card-in-r 0.55s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes message-card-in-l {
+  from {
+    transform: translateX(-44px);
+    opacity: 0;
+  }
+}
+@keyframes message-card-in-r {
+  from {
+    transform: translateX(44px);
+    opacity: 0;
+  }
+}
+
+/* Extend and reduce: the card's box moves and resizes as one object, its pictures keep their
+   size (anchored at the card's side) and cross-fade, above its neighbours. Only while a card
+   changes (`data-card-morph` on the root): the other pages' transitions keep their own rules. */
+:root[data-card-morph]::view-transition-group(*) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root[data-card-morph]::view-transition-old(root),
+:root[data-card-morph]::view-transition-new(root) {
+  animation: none;
+}
+.message-card {
+  view-transition-class: message-card;
+}
+.message-card.out {
+  view-transition-class: message-card out;
+}
+:root[data-card-morph]::view-transition-group(.message-card) {
+  overflow: clip;
+  border-radius: 20px;
+  z-index: 2;
+}
+:root[data-card-morph]::view-transition-old(.message-card),
+:root[data-card-morph]::view-transition-new(.message-card) {
+  inline-size: auto;
+  block-size: auto;
+  height: auto;
+  inset-block-start: 0;
+}
+:root[data-card-morph]::view-transition-old(.out),
+:root[data-card-morph]::view-transition-new(.out) {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+:root[data-card-morph]::view-transition-old(.message-card) {
+  animation: message-card-fade-out 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+:root[data-card-morph]::view-transition-new(.message-card) {
+  animation: message-card-fade-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  mix-blend-mode: plus-lighter;
+}
+@keyframes message-card-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes message-card-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message-card.enter.in,
+  .message-card.enter.out {
+    animation: none;
+  }
+  .message-card-more {
+    transition: none;
+  }
+  :root[data-card-morph]::view-transition-group(*),
+  :root[data-card-morph]::view-transition-old(*),
+  :root[data-card-morph]::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * v7 (`orchestra-cards-v7.html`, configured «Luce + scritte», «Provider a colori», the time shown),
+ * as the native timeline draws it (apps/shell/src/timeline/worklog/cards.rs, look.rs): only a card
+ * with Orchestra's agents (`.orchestra`, MessageBand.tsx); a Bot's or a group's card keeps the rules
+ * above, untouched. Its head is 22 px, its sheet 118 (v4's lower card): a closed card is 162. The
+ * mark's colour is its account's (`--mc-agent`, `--mc-agent-light`, set on the card by
+ * orchestraCard.ts `accountPreset`); everything else is the band's neutral inks. Two targets: the
+ * head (`[role=link]`, only when the chat is here) opens the chat, the sheet extends the card.
+ */
+.message-card.orchestra {
+  --mc-a: var(--mc-agent, var(--mc-muted));
+  /* v7 `--mc-name`: the name's brighter part and the badge's arrow. */
+  --mc-name: #c4c4c4;
+  contain: layout style;
+  cursor: default;
+}
+body.synara-light .message-card.orchestra {
+  --mc-a: var(--mc-agent-light, var(--mc-muted));
+  --mc-name: #3d3d3d;
+}
+
+/* The head: the mark and its badge, the name, the word and the time, the counter. */
+.message-card.orchestra .message-card-head {
+  position: relative;
+  flex: none;
+  height: 22px;
+  gap: 6px;
+  padding: 0 6px 0 5px;
+  box-sizing: border-box;
+  outline: none;
+}
+.message-card.orchestra .message-card-head > * {
+  position: relative;
+}
+/* The light under the pointer, 3 px past the head on each side and 4 above and below. */
+.message-card.orchestra .message-card-head::before {
+  content: "";
+  position: absolute;
+  inset: -4px -3px;
+  border-radius: 13px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--mc-ink) 7%, transparent);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.message-card-badged {
+  flex: none;
+  position: relative;
+  width: 17px;
+  height: 17px;
+  margin-right: 1px;
+}
+/* The badge's place is cut out of the mark (cards.rs `HOLE`): behind the badge is what is behind
+   the mark, the card's own ground at that height, lit with the head. */
+.message-card-mark {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  -webkit-mask-image: radial-gradient(circle at 16.5px 15.5px, transparent 6.25px, #000 6.75px);
+  mask-image: radial-gradient(circle at 16.5px 15.5px, transparent 6.25px, #000 6.75px);
+}
+.message-card.orchestra .message-card-mark .orchestra-mark .provider-mark,
+.message-card.orchestra .message-card-mark .orchestra-mark-unknown {
+  color: var(--mc-a);
+}
+/* The arrow's badge on the mark's corner: ↗ sent, ↙ received, in the mark's hole. */
+.message-card-badge {
+  position: absolute !important;
+  right: -6px;
+  bottom: -5px;
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--mc-name);
+}
+.message-card-badge svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.message-card.orchestra .message-card-who {
+  flex: 1;
+  min-width: 0;
+  color: var(--mc-muted);
+  transition: color 0.15s;
+}
+.message-card-area {
+  font-weight: 500;
+  color: var(--mc-name);
+  transition: color 0.15s;
+}
+.message-card.orchestra .message-card-kind {
+  transition: opacity 0.16s ease;
+}
+.message-card-word,
+.message-card-time {
+  color: var(--mc-muted);
+}
+.message-card.orchestra .message-card-count {
+  flex: none;
+  height: 15px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 7.5px;
+  color: var(--mc-muted);
+  background: color-mix(in srgb, var(--mc-muted) 16%, transparent);
+  transition: opacity 0.16s ease;
+}
+/* «Apri la chat ↗»: where the state was, while the head is under the pointer. */
+.message-card-go {
+  position: absolute !important;
+  right: 6px;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--mc-ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(5px, -50%);
+  transition:
+    opacity 0.16s ease,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.message-card-go svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The chat's link: its light's box is where a press opens it (cards.rs `light_rect`). */
+.message-card.orchestra .message-card-head[role="link"] {
+  cursor: pointer;
+}
+.message-card.orchestra .message-card-head[role="link"]::before {
+  pointer-events: auto;
+}
+.message-card.orchestra .message-card-head[role="link"]:hover::before {
+  opacity: 1;
+}
+.message-card.orchestra .message-card-head[role="link"]:hover :is(.message-card-who, .message-card-area) {
+  color: var(--mc-ink);
+}
+/* Under the pointer the name ends 6 px before the hover's words (`--mc-go-w`, set by the head),
+   cut with its «…»: never under them. 24 px: the mark's box, its 1 px and the head's 6 px gap. */
+.message-card.orchestra .message-card-head[role="link"]:hover .message-card-who {
+  max-width: calc(100% - 24px - var(--mc-go-w, 94px) - 6px);
+}
+.message-card.orchestra .message-card-head[role="link"]:hover :is(.message-card-kind, .message-card-count) {
+  opacity: 0;
+}
+.message-card.orchestra .message-card-head[role="link"]:hover .message-card-go {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+/* The keyboard's ring: 2 px around the light's box. */
+.message-card.orchestra .message-card-head[role="link"]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px;
+  border-radius: 13px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--cadrega-focus, #8fb1dd80);
+}
+
+/* The sheet: 118 closed; under the pointer it lightens (the title's ink at 4 %), its fade grows
+   to 58 px from 58 %, and a chevron shows at its foot (⌄, ⌃ extended). */
+.message-card.orchestra .message-card-sheet {
+  height: 118px;
+  cursor: pointer;
+  outline: none;
+}
+.message-card.orchestra.open .message-card-sheet {
+  height: auto;
+  padding: 15px 18px 28px;
+}
+.message-card.orchestra .message-card-sheet:focus-visible {
+  box-shadow: 0 0 0 2px var(--cadrega-focus, #8fb1dd80);
+}
+.message-card.orchestra .message-card-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--mc-ink) 4%, transparent);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.message-card.orchestra .message-card-content,
+.message-card.orchestra .message-card-rest {
+  position: relative;
+}
+.message-card.orchestra .message-card-sheet::after {
+  z-index: 1;
+  transition: opacity 0.16s ease;
+}
+.message-card-veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--mc-ink) 4%, var(--s-button-solid, var(--mc-fade))) 58%
+  );
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.message-card.orchestra.open .message-card-veil {
+  display: none;
+}
+.message-card-chevron {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--mc-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 5px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.message-card.orchestra .message-card-sheet:hover::before,
+.message-card.orchestra .message-card-sheet:hover .message-card-veil {
+  opacity: 1;
+}
+.message-card.orchestra:not(.open) .message-card-sheet:hover::after {
+  opacity: 0;
+}
+.message-card.orchestra .message-card-sheet:hover .message-card-chevron {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Extended: v7's 13 on 19.5, 7 between blocks, lists 8 below and 18 in; inline code at 11.5. */
+.message-card.orchestra .message-card-md code {
+  font-size: 11.5px;
+}
+.message-card.orchestra.open .message-card-md {
+  font-size: 13px;
+  line-height: 19.5px;
+}
+.message-card.orchestra.open .message-card-md :is(p, table, pre, blockquote) {
+  margin: 0 0 7px;
+}
+.message-card.orchestra.open .message-card-md :is(ul, ol) {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.message-card.orchestra.open .message-card-rest {
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-card.orchestra :is(.message-card-who, .message-card-area, .message-card-kind, .message-card-count, .message-card-go, .message-card-veil, .message-card-chevron),
+  .message-card.orchestra .message-card-head::before,
+  .message-card.orchestra .message-card-sheet::before,
+  .message-card.orchestra .message-card-sheet::after {
+    transition: none;
+  }
+}

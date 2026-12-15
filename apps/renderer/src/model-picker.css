@@ -1,0 +1,316 @@
+/* Provider marks are shared with the Orchestra. */
+:where(.model-picker,.orchestra-mark) .provider-mark { display:inline-flex; width:20px; height:20px; flex:none; align-items:center; justify-content:center; color:#969696; vertical-align:baseline }
+:where(.model-picker,.orchestra-mark) .provider-mark svg { width:100%; height:100%; overflow:visible }
+:where(.model-picker,.orchestra-mark) .provider-mark.claude { color:#c6785c }
+:where(.model-picker,.orchestra-mark) .provider-mark.codex { color:#838aff }
+:where(.model-picker,.orchestra-mark) .provider-mark.meta { color:#459cff }
+:where(.model-picker,.orchestra-mark) .provider-mark.grok { color:#f5f5f5 }
+:where(.model-picker,.orchestra-mark) .provider-mark.demo { color:#b6bebc }
+/* OpenCode's monolith in the ink of its own frame, as Grok's is in the text's: a monochrome brand.
+   Its block is the same colour at .38 (ModelPicker.tsx), so it reads recessed in either theme
+   (frame 14:1 on the picker, block 3.2:1 on it and 4.5:1 on the frame; light: 14:1, 2.3:1, 6.2:1). */
+:where(.model-picker,.orchestra-mark) .provider-mark.opencode { color:#f1ecec }
+/* A started chat's mark keeps its provider's colour in the light theme too: it names the provider. */
+body.synara-light :where(.orchestra-mark) .provider-mark:not(.claude,.codex,.meta) { color:#696969 }
+body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.grok { color:#0a0a0a }
+body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.demo { color:#414947 }
+body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.opencode { color:#211e1e }
+.provider-mark.is-tinted.is-tinted { color:var(--tint-mark) }
+body.synara-light .provider-mark.is-tinted.is-tinted { color:var(--tint-mark-light) }
+
+/* ImageModelMenu still uses the shared menu rows. */
+.mp-menu-inner { min-height:0 }
+.mp-row { position:relative; display:flex; align-items:center; gap:9px; width:100%; min-height:34px; padding:7px 10px; border-radius:10px; font-size:16px; line-height:1.4; color:#dbd7df; text-align:left; transition:background .22s,color .22s }
+.mp-row:hover,.mp-row:focus-visible { background:#ffffff08; outline-offset:-2px }
+.mp-row[aria-checked="true"] { background:var(--s-selected-bg,#ffffff04);box-shadow: var(--s-selected-shadow,none);}
+.mp-row .provider-mark { width:17px; height:17px }
+.mp-row .row-label { flex:1; min-width:0 }
+.mp-row .icon { width:14px; height:14px; color:#9e96a6 }
+.mp-row .row-check { opacity:0; transition:opacity .25s }
+.mp-row[aria-checked="true"] .row-check { opacity:1 }
+.mp-rule { height:1px; margin:5px 9px; background:var(--s-divider-color,#ffffff0a);box-shadow: var(--s-divider-light,none);}
+.mp-menu-caption { padding:4px 10px 5px; color:#756d7e; font-size:15px }
+body.synara-light .mp-row { color:#242028 }
+body.synara-light .mp-row:hover,body.synara-light .mp-row:focus-visible { background:#00000008 }
+body.synara-light .mp-row[aria-checked="true"] { background:#00000004 }
+body.synara-light .mp-row .icon { color:#615969 }
+body.synara-light .mp-rule { background:#0000000a }
+body.synara-light .mp-menu-caption { color:#898192 }
+
+/* Vetro · Lista. The chat slot clips the translucent edge of the stack. */
+.model-picker-layer {
+  position:fixed; z-index:300; overflow:clip; pointer-events:none; container:mp / size;
+  color-scheme:dark;
+  --mp-ease:cubic-bezier(.21,.91,.27,1);
+  --mp-spring:cubic-bezier(.22,1.12,.36,1);
+  --mp-paper:#0e0e11;
+  --mp-ink:#fafafc;
+  --mp-soft:#c7c7cb;
+  --mp-dim:#a3a3ab;
+  --mp-neutral:#c4c4c6;
+  --mp-text-shadow:0 1px 5px #0007;
+  --mp-hover:light-dark(#0000000c,#ffffff0e);
+  --mp-well:light-dark(#0001,#0005);
+  --mp-shadow:light-dark(#13132520,#0005);
+  --mp-edge-line:light-dark(#00000024,#ffffff29);
+  --mp-glint:light-dark(#ffffffc9,#ffffff1a);
+  --mp-fill:100%;
+  --mp-capsule-blur:none;
+  --mp-core:99%;
+}
+body.synara-light .model-picker-layer {
+  color-scheme:light;
+  --mp-paper:#f6f6f9;
+  --mp-ink:#141419;
+  --mp-soft:#34343b;
+  --mp-dim:#57575f;
+  --mp-neutral:#4a4a50;
+  --mp-text-shadow:0 1px 4px #fffd;
+}
+body.glass-menus .model-picker-layer {
+  --mp-core:94%;
+  --mp-fill:var(--glass-menus-fill,84%);
+  --mp-capsule-blur:blur(22px);
+}
+body.synara-light.glass-menus .model-picker-layer { --mp-core:96% }
+/* Native timelines on another plane cannot be sampled with backdrop-filter. */
+body:is(.surface-composer,.surface-island,.surface-overlay) .model-picker-layer {
+  --mp-fill:100%; --mp-core:99%;
+}
+/* One light wash follows even a one-row result. The words get their
+   contrast from the surfaces immediately underneath them. */
+.model-picker::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+  --mp-top:36px; --mp-bottom:8px;
+  inset:calc(-1 * var(--mp-top)) -44px calc(-1 * var(--mp-bottom));
+  background:color-mix(in srgb,var(--mp-paper) 14%,transparent);
+  mask-image:
+    linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent),
+    linear-gradient(transparent,#000 var(--mp-top),#000 calc(100% - var(--mp-bottom)),transparent);
+  mask-composite:intersect;
+  opacity:0; transition:opacity .15s var(--mp-ease);
+}
+.model-picker-layer[data-placement="below"] .model-picker::before { --mp-top:8px; --mp-bottom:36px }
+body.glass-menus .model-picker::before { backdrop-filter:blur(1.25px) }
+.model-picker-layer[data-open="true"] .model-picker::before { opacity:1 }
+.model-picker {
+  position:absolute; left:var(--mp-x); bottom:var(--mp-edge); translate:-50% 0;
+  width:min(422px,100% - 24px); max-height:calc(100% - var(--mp-edge) - 12px);
+  display:flex; flex-direction:column-reverse; gap:14px; align-items:center;
+  font:14px/1.35 var(--font,system-ui); letter-spacing:-.013em; color:var(--mp-ink);
+  text-shadow:var(--mp-text-shadow); user-select:none; -webkit-user-select:none; touch-action:manipulation;
+}
+.model-picker-layer[data-placement="below"] .model-picker { bottom:auto; top:var(--mp-edge); flex-direction:column }
+.model-picker button {
+  display:inline-flex; gap:6px; justify-content:center; align-items:center; flex:none;
+  padding:0; font:inherit; text-shadow:inherit; color:inherit; background:none; border:none; white-space:nowrap; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  transition:color .22s, background-color .22s, box-shadow .25s, transform .25s var(--mp-spring);
+}
+.model-picker svg.icon { flex:none; width:17px; height:17px }
+.model-picker button:focus-visible,.mp-slider:has(input:focus-visible) {
+  outline:2px solid light-dark(#5756a5,#c6bfee); outline-offset:-2px;
+}
+.model-picker button:active:not(:disabled) { transform:scale(.97) }
+.model-picker .mp-name { text-overflow:ellipsis; white-space:nowrap; min-width:0; overflow:hidden; text-align:left }
+.mp-sr { position:absolute; overflow:hidden; width:1px; height:1px; clip-path:inset(100%) }
+.model-picker :is(.mp-slider,.mp-heading-row,.mp-context,.mp-catalog) { pointer-events:auto }
+.model-picker[inert] * { pointer-events:none }
+.mp-base {
+  width:100%; flex:none; display:grid; grid-template-columns:minmax(0,1fr);
+  justify-items:center; gap:10px; transition:transform .39s var(--mp-spring),opacity .24s;
+}
+.mp-heading-row { display:flex; align-items:center; gap:4px; max-width:100%; height:44px; padding-inline:4px }
+.mp-heading-row,.mp-context,.mp-catalog::before {
+  border-radius:22px; background:color-mix(in srgb,var(--mp-paper) var(--mp-core),transparent);
+}
+.mp-heading-row button { width:32px; height:36px; border-radius:12px; color:var(--mp-neutral) }
+.mp-heading-row button:hover { color:var(--mp-ink); background:var(--mp-hover) }
+.mp-heading-row .mp-heading {
+  min-width:0; width:auto; flex:0 1 auto; height:100%; gap:8px; border-radius:6px;
+  font-size:19px; font-weight:550; letter-spacing:-.025em; color:var(--mp-ink); cursor:text;
+}
+.mp-heading-row .mp-heading:hover { background:none }
+.mp-mark .provider-mark { width:24px; height:24px }
+.mp-mark svg.icon { width:20px; height:20px }
+.model-picker .meta.is-tinted path { fill:currentColor }
+.mp-heading-row .mp-toggle { width:36px }
+.mp-toggle [data-icon=close] { width:19px; height:19px }
+.mp-mark.mp-clear svg.icon { width:16px; height:16px }
+.mp-degree {
+  font-weight:420; letter-spacing:-.02em; color:var(--mp-neutral);
+  max-width:46%; overflow:hidden; text-overflow:ellipsis; flex:none;
+  animation:mp-label .26s var(--mp-ease);
+}
+.mp-field { position:relative; min-width:0; width:166px; height:100% }
+.mp-field input {
+  width:100%; height:100%; min-width:0; margin:0; padding:0 0 0 1px; border:0; outline:none;
+  appearance:none; color:var(--mp-ink); background:none; font:inherit; text-shadow:inherit;
+  font-size:19px; font-weight:500; letter-spacing:-.025em; text-overflow:ellipsis;
+  user-select:text; -webkit-user-select:text;
+}
+.mp-field input::placeholder { opacity:1; color:var(--mp-dim); font-weight:440 }
+.mp-field::after {
+  content:""; position:absolute; bottom:5px; left:0; width:100%; height:1px; pointer-events:none;
+  background:linear-gradient(90deg,currentColor,transparent 125%); opacity:.24;
+  transform-origin:left; animation:mp-line .32s var(--mp-ease);
+}
+.mp-field:focus-within::after { opacity:.42 }
+.mp-heading-row .mp-fast { width:38px; margin-left:6px }
+.mp-fast svg.icon { width:20px; height:20px; stroke-linejoin:round }
+.mp-heading-row .mp-fast[aria-checked="true"] {
+  color:var(--mp-ink); background:var(--mp-hover);
+  box-shadow:inset 0 1px 5px var(--mp-well),0 1px var(--mp-glint);
+}
+.mp-fast[aria-checked="true"] svg { fill:currentColor; filter:drop-shadow(0 0 5px var(--mp-glow)) }
+.model-picker-layer[data-open="false"] :is(.mp-catalog,.mp-base) {
+  opacity:0; transform:translateY(12px) scale(.93); transition:transform .2s ease,opacity .18s;
+}
+@starting-style {
+  .model-picker-layer[data-open="true"] .mp-base { opacity:0; transform:translateY(19px) scale(.86) }
+  .model-picker-layer[data-open="true"] .model-picker::before { opacity:0 }
+}
+
+/* The channel runs from the centre of the first stop to that of the last. */
+.mp-slider {
+  --mp-pos:var(--mp-stop);
+  position:relative; width:100%; height:56px; padding:0 25px; display:flex; align-items:center;
+  border-radius:34px; border:1px solid var(--mp-edge-line);
+  background:linear-gradient(168deg,var(--mp-glint),transparent),color-mix(in srgb,light-dark(#d5d5db,#202021) var(--mp-fill),transparent);
+  backdrop-filter:var(--mp-capsule-blur);
+  box-shadow:inset 0 1px 1px var(--mp-glint),inset 0 -1px 1px #ffffff0a,0 9px 22px var(--mp-shadow);
+}
+.mp-channel { position:relative; flex:1; height:36px; pointer-events:none }
+@property --mp-a { syntax:"<color>"; inherits:true; initial-value:#727378 }
+@property --mp-b { syntax:"<color>"; inherits:true; initial-value:#94949b }
+@property --mp-c { syntax:"<color>"; inherits:true; initial-value:#aeaeb7 }
+@property --mp-d { syntax:"<color>"; inherits:true; initial-value:#dad9de }
+.mp-energy {
+  position:absolute; inset:0 calc(100% - var(--mp-pos) - 18px) 0 -18px; border-radius:30px;
+  --mp-trail:linear-gradient(109deg,var(--mp-a) 3%,var(--mp-b) 37%,var(--mp-c) 65%,var(--mp-d) 97%);
+  background-image:linear-gradient(180deg,#ffffff18,transparent 55%,#0000000c),var(--mp-trail);
+  box-shadow:inset 0 1px #ffffff36,0 0 20px color-mix(in srgb,var(--mp-glow) 36%,transparent);
+  transition:right .32s var(--mp-spring),box-shadow .3s,--mp-a .38s,--mp-b .38s,--mp-c .38s,--mp-d .38s;
+}
+.model-picker[data-speed="true"] .mp-energy {
+  background-image:linear-gradient(112deg,transparent 28%,#ffffff52 50%,transparent 72%),var(--mp-trail);
+  background-size:190% 100%,100% 100%; animation:mp-rush 1.15s ease-in-out infinite alternate;
+}
+.mp-scale i {
+  position:absolute; top:50%; transform:translate(-50%,-50%); width:6px; height:6px;
+  border-radius:50%; background:light-dark(#26262d58,#ffffff75);
+}
+.mp-pearl {
+  position:absolute; top:50%; left:var(--mp-pos); transform:translate(-50%,-50%);
+  width:32px; height:32px; border-radius:50%; border:1px solid #ffffff95;
+  background:linear-gradient(165deg,#fff,#eee);
+  box-shadow:0 2px 6px #0004,0 0 11px color-mix(in srgb,var(--mp-glow) 55%,transparent);
+  transition:left .32s var(--mp-spring),transform .3s var(--mp-spring),box-shadow .3s;
+}
+.mp-slider[data-max="true"] .mp-pearl { box-shadow:0 0 10px white,0 0 26px var(--mp-glow),0 0 0 4px #ffffff30 }
+.mp-range { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:grab; touch-action:none }
+.mp-slider.is-dragging { --mp-pos:var(--mp-drag) }
+.mp-slider.is-dragging .mp-range { cursor:grabbing }
+.mp-slider.is-dragging :is(.mp-pearl,.mp-energy) { transition:none }
+.mp-slider.is-dragging .mp-pearl { transform:translate(-50%,-50%) scale(1.09) }
+.mp-context { display:flex; max-width:100%; overflow:auto; gap:5px; color:var(--mp-dim) }
+.mp-context button { font-size:13px; padding:5px 10px; border-radius:6px }
+.mp-context button[aria-checked="true"] { color:var(--mp-ink); font-weight:550; text-decoration:underline; text-underline-offset:5px }
+
+/* Only the text scrolls. A model and its account share a row, with the
+   account acting as the pointer target for the keyboard's right arrow. */
+.mp-catalog::before {
+  content:""; position:absolute; inset:0 -3px; border-radius:13px; z-index:-1; pointer-events:none;
+}
+.mp-catalog {
+  position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:5px; min-height:0;
+  width:min(385px,100%); transform-origin:center bottom; animation:mp-open .3s var(--mp-ease);
+}
+.model-picker-layer[data-placement="below"] .mp-catalog { transform-origin:center top }
+.mp-catalog[data-scope="true"] { width:min(315px,100%) }
+.mp-catalog .mp-back { max-width:100%; height:32px; padding:0 6px; border-radius:6px; color:var(--mp-soft) }
+.mp-viewport {
+  position:relative; width:100%; min-height:0; max-height:249px;
+  overflow:hidden auto; scrollbar-width:none;
+  overscroll-behavior:contain; touch-action:pan-y; overflow-anchor:none;
+  --mp-top:0px; --mp-bottom:0px;
+  mask-image:linear-gradient(transparent,#000 var(--mp-top),#000 calc(100% - var(--mp-bottom)),transparent);
+}
+.mp-viewport.above { --mp-top:min(42px,25%) }
+.mp-viewport.below { --mp-bottom:min(42px,25%) }
+.mp-hit {
+  position:relative; display:flex; align-items:center; gap:12px; height:43px; padding:0 18px 0 31px;
+  font-size:17px; font-weight:430; color:var(--mp-soft); letter-spacing:-.018em; cursor:pointer;
+  transition:color .16s;
+}
+.mp-caption { flex:1; transition:translate .24s var(--mp-spring) }
+.mp-caption small { color:var(--mp-dim); font-size:13px; font-weight:400 }
+.mp-pointer {
+  display:grid; place-items:center; position:absolute; left:1px; width:22px; color:var(--mp-neutral);
+  opacity:0; translate:-4px 0; transition:opacity .16s,translate .26s var(--mp-spring);
+}
+.mp-hit[aria-current="true"] .mp-pointer { color:var(--mp-glow) }
+body.synara-light .mp-hit[aria-current="true"] .mp-pointer { color:color-mix(in srgb,var(--mp-glow) 65%,#101013) }
+.mp-hit:is([aria-current="true"],[aria-selected="true"]) { color:var(--mp-ink) }
+.mp-hit:is([aria-current="true"],[aria-selected="true"]) .mp-caption { font-weight:500; translate:3px 0 }
+.mp-hit:is([aria-current="true"],[aria-selected="true"]) .mp-pointer { opacity:1; translate:0 0 }
+.mp-hit:active .mp-caption { opacity:.75 }
+.mp-hit[aria-disabled="true"] { cursor:default; opacity:.68 }
+.mp-hit .provider-mark { width:19px; height:19px }
+.mp-meta {
+  display:flex; align-items:center; gap:7px; height:100%; max-width:56%; font-size:13.5px;
+  font-weight:400; letter-spacing:-.008em; color:var(--mp-dim); transition:color .18s;
+}
+.mp-meta:not([data-accounts]) { padding-right:16px }
+.mp-meta svg.icon { width:13px; height:13px; margin-left:-4px }
+.mp-hit[aria-selected="true"] .mp-meta { color:var(--mp-neutral) }
+.mp-hit .mp-meta[data-accounts]:hover { color:var(--mp-ink) }
+.mp-quota { flex:none; text-align:right; min-width:31px; font-size:12.5px; font-variant-numeric:tabular-nums }
+.mp-quota:is([data-headroom="critical"],[data-headroom="exhausted"]) { color:light-dark(#ad342e,#ffa491) }
+.mp-empty { padding:22px 10px; text-align:center; font-size:15px; color:var(--mp-neutral); overflow-wrap:anywhere }
+.mp-settings { display:flex; flex-wrap:wrap; justify-content:space-between; color:var(--mp-dim); padding:0 16px 0 26px }
+.mp-settings button { font-size:13px; height:33px; padding:0 5px; border-radius:6px; scroll-margin-block:36px }
+.mp-settings [data-action="others"] { width:100%; justify-content:flex-start }
+.mp-settings svg.icon,.mp-back svg.icon { width:14px; height:14px }
+.model-picker :is(.mp-settings button,.mp-back,.mp-context button):hover { color:var(--mp-ink) }
+
+@container mp (max-width:443px) {
+  .mp-heading-row { gap:3px }
+  .mp-heading-row .mp-heading,.mp-field input { font-size:17px }
+  .mp-heading-row .mp-fast { margin-left:1px }
+  .mp-heading-row .mp-degree { font-size:15px }
+  .mp-hit { font-size:16px; padding-inline:28px 6px; gap:7px }
+  .mp-meta { max-width:49%; gap:5px; font-size:13px }
+  .mp-quota { min-width:auto; font-size:12px }
+  .mp-settings { padding-inline:23px 4px }
+}
+@container mp (max-width:380px) {
+  .mp-heading-row .mp-heading,.mp-field input { font-size:15px; gap:5px }
+  .mp-heading-row .mp-degree { font-size:13px }
+  .mp-heading-row .mp-mark,.mp-heading-row .mp-toggle { width:32px }
+  .mp-heading-row .mp-fast { width:30px }
+  .mp-mark .provider-mark { width:20px; height:20px }
+  .mp-hit { font-size:14.5px; padding-inline:21px 0; gap:5px }
+  .mp-pointer { width:16px }
+  .mp-meta { font-size:12px; gap:4px }
+  .mp-quota { font-size:11.5px }
+  .mp-settings { padding-inline:16px 0 }
+  .mp-settings button { font-size:12px }
+}
+.model-picker-layer[data-compact="true"] {
+  & :is(.model-picker,.mp-base) { gap:6px }
+  & .mp-heading-row { height:36px }
+  & .mp-slider { height:45px }
+  & .mp-channel { height:32px }
+  & .mp-pearl { width:28px; height:28px }
+}
+@container mp (max-height:300px) {
+  .model-picker[data-expanded="true"] :is(.mp-slider,.mp-context) { display:none }
+}
+@keyframes mp-label { from { opacity:.45; transform:translateY(4px) } }
+@keyframes mp-line { from { opacity:0; transform:scaleX(.3) } }
+@keyframes mp-open { from { opacity:0; transform:translateY(10px) scale(.97) } }
+@keyframes mp-rush { to { background-position:100% 0,0 0 } }
+@media (prefers-reduced-motion:reduce) {
+  .model-picker-layer *,.model-picker-layer *::before,.model-picker-layer *::after { animation:none !important; transition:none !important }
+}

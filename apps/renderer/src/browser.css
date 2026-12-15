@@ -1,0 +1,1282 @@
+/* The browser tab, from Codex's "Nuova scheda" (docs/workspace.md; values × 0.408 from the 02.15.35 frames, × 0.476 from 04.28.52):
+   a bar of pills, the page or, before it goes anywhere, the tools and the sites
+   visited. */
+.browser-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  color: #ddd;
+  /* The canvas's background: the panel's glass when glass panels are on. */
+  background: var(--tool-surface);
+}
+.browser-chrome {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 12;
+}
+.browser-navigation {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 9px 22px;
+}
+/* The full view: the address over the page's column, 877 px at most, centred;
+   the arrows stay at the left edge and the tools at the right. */
+.browser-view.is-full .browser-navigation {
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 1fr) minmax(0, 877px)
+    minmax(max-content, 1fr);
+}
+.browser-view.is-full .browser-navigation > * {
+  grid-row: 1;
+}
+.browser-view.is-full .browser-nav {
+  justify-self: start;
+}
+.browser-view.is-full .browser-address {
+  grid-column: 2;
+}
+.browser-view.is-full .browser-navigation > .browser-tools {
+  grid-column: 3;
+  justify-self: end;
+  margin-right: 50px;
+}
+.browser-view.is-full .browser-navigation > .browser-more {
+  grid-column: 3;
+  justify-self: end;
+}
+.browser-view button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* A pill: back, forward and reload together; download; the round "⋯". */
+.browser-pill {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--s-toolbar-bg,var(--s-button-bg,var(--tool-fill)));
+  box-shadow: var(--s-toolbar-ringed,var(--s-button-ringed,inset 0 0 0 1px var(--tool-edge)));
+  flex-shrink: 0;
+}
+.browser-pill > button,
+.browser-more,
+.browser-address > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  color: #fafbfa;
+}
+.browser-view .browser-more {
+  width: 36px;
+  height: 36px;
+  background: var(--s-toolbar-bg,var(--s-button-bg,var(--tool-fill)));
+  box-shadow: var(--s-toolbar-ringed,var(--s-button-ringed,inset 0 0 0 1px var(--tool-edge)));
+}
+.browser-navigation .icon {
+  width: 17px;
+  height: 17px;
+}
+.browser-pill-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--s-divider-color,#333333);
+  flex-shrink: 0;
+  box-shadow: var(--s-divider-light-side,none);
+}
+.browser-pill > button:hover,
+.browser-address > button:hover,
+.browser-pill > button.is-open {
+  background: var(--tool-hover);
+}
+.browser-view .browser-more:hover,
+.browser-view .browser-more.is-open {
+  background: var(--tool-fill-hover);
+}
+.browser-view button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.browser-view button:disabled:hover {
+  background: transparent;
+}
+.browser-view button:focus-visible,
+.browser-view select:focus-visible {
+  outline: 1px solid #9690ef;
+  outline-offset: -1px;
+}
+/* The address: the host centred while idle, the placeholder centred while empty,
+   the caret on the left; with the focus the hover's #292929 in the composer's
+   focused #363636 edge. */
+.browser-address {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 30px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--s-address-bg,var(--s-field-bg,var(--tool-fill)));
+  padding: 0 4px 0 14px;
+  box-shadow: var(--s-address-ringed,var(--s-field-ringed,inset 0 0 0 1px var(--tool-edge)));
+}
+.browser-address:hover {
+  background: var(--s-address-bg-hover,var(--s-field-bg-hover,var(--tool-fill-hover)));
+}
+.browser-address.is-focused {
+  background: var(--s-address-bg-hover,var(--s-field-bg-hover,var(--tool-fill-hover)));
+  box-shadow: var(--s-address-ringed,var(--s-field-ringed,inset 0 0 0 1px #363636));
+}
+.browser-address[data-empty]::before,
+.browser-address-host {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  text-align: center;
+  font-size: 15px;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.browser-address[data-empty]::before {
+  content: attr(data-placeholder);
+  color: #9d9e9d;
+}
+.browser-address-host {
+  color: #fafbfa;
+}
+.browser-address input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: #fafbfa;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 15px;
+  caret-color: #fafbfa;
+}
+/* The host stands in for the address while idle (opacity, so no theme repaints it). */
+.browser-address input.is-idle {
+  opacity: 0;
+}
+.browser-address input::placeholder {
+  color: transparent;
+}
+.browser-address input::selection {
+  background: #3d5e8c;
+}
+.browser-address-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  color: #fafbfa;
+}
+.browser-address-go:hover {
+  background: #555655;
+}
+.browser-address-go .icon {
+  width: 16px;
+  height: 16px;
+}
+/* The suggestions: as wide as the field and 3 px under it, translucent over the
+   page's still; rows of 41 px with the icon centred at 26 and the text at 48. */
+.browser-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 3px);
+  z-index: 20;
+  padding: 4.5px;
+  border-radius: var(--s-panel-radius,9px);
+  background: var(--s-panel-bg,rgba(39, 40, 39, 0.9));
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  container-type: inline-size;
+  box-shadow: var(--s-panel-shadow,0 0 0 1px #4b4c4b,
+    0 12px 32px rgba(0, 0, 0, 0.32));
+  color: #fafbfa;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  cursor: default;
+}
+.browser-suggestion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 41px;
+  padding: 0 42px 0 0;
+  border-radius: 8px;
+}
+.browser-suggestion[aria-selected="true"] {
+  background: #3a3a3a;
+}
+.browser-suggestion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  flex: none;
+}
+.browser-suggestion-icon img {
+  width: 18.5px;
+  height: 18.5px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+.browser-suggestion-icon .icon.is-globe {
+  width: 16px;
+  height: 16px;
+  color: #b8b8b8;
+}
+.browser-suggestion-icon .icon.is-search {
+  width: 13px;
+  height: 13px;
+  color: #b8b8b8;
+}
+.browser-suggestion-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  white-space: pre;
+}
+.browser-suggestion-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.browser-suggestion-url {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #9b9b9b;
+}
+.browser-suggestion-query {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.browser-suggestion b {
+  font-weight: 600;
+  color: #fafbfa;
+}
+.browser-suggestion-url b {
+  color: #c9c9c9;
+}
+.browser-suggestion-hint {
+  flex: none;
+  margin-left: 16px;
+  color: #9b9b9b;
+}
+/* A narrow panel keeps the words of the row, not the hint. */
+@container (max-width: 380px) {
+  .browser-suggestion-hint {
+    display: none;
+  }
+}
+.browser-suggestion-remove {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 7px;
+  color: #b8b8b8 !important;
+}
+.browser-suggestion-remove:hover {
+  background: #4a4a4a !important;
+  color: #fafbfa !important;
+}
+.browser-suggestion-remove .icon {
+  width: 10px;
+  height: 10px;
+}
+/* Cadrega's own page for a failed load is in the tab: the field keeps what was typed, and its
+   right end says what went wrong (docs/browser.md, «Pagina di errore»); with the words in the row,
+   their line too, and «Riprova» «Cerca» beside them. */
+.browser-address.is-failed .browser-address-host {
+  position: static;
+  flex: 0 0 auto;
+  max-width: 45%;
+  text-align: left;
+}
+/* At rest the field's input lies over the row, for the click that puts the address in it. */
+.browser-address.is-failed input.is-idle {
+  position: absolute;
+  inset: 0;
+}
+.browser-address-failure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding: 0 10px 0 16px;
+  white-space: nowrap;
+  font-size: 13px;
+  pointer-events: none;
+}
+.browser-address-failure-title {
+  flex: none;
+  color: var(--text, #fafbfa);
+  opacity: 0.86;
+}
+.browser-address-failure-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted, #9b9b9b);
+}
+.browser-suggestion.is-past .browser-suggestion-query {
+  color: inherit;
+}
+.browser-address-failure.is-row ~ .browser-held-keep {
+  flex: none;
+}
+/* The light theme: the row's grounds follow the style; its words, fixed for the dark, here. */
+body.synara-light .browser-address-host,
+body.synara-light .browser-address input {
+  color: #1f1f1f;
+  caret-color: #1f1f1f;
+}
+body.synara-light .browser-address[data-empty]::before {
+  color: #8a8a8a;
+}
+body.synara-light .browser-address input::selection {
+  background: #b3d1f5;
+}
+body.synara-light .browser-suggestions {
+  color: #1f1f1f;
+}
+body.synara-light .browser-suggestion[aria-selected="true"] {
+  background: rgba(0, 0, 0, 0.07);
+}
+body.synara-light .browser-suggestion b {
+  color: #000;
+}
+body.synara-light .browser-suggestion-url,
+body.synara-light .browser-suggestion-hint {
+  color: #6b6b6b;
+}
+body.synara-light .browser-suggestion-url b {
+  color: #3a3a3a;
+}
+body.synara-light .browser-suggestion-icon .icon.is-globe,
+body.synara-light .browser-suggestion-icon .icon.is-search,
+body.synara-light .browser-suggestion-remove {
+  color: #6b6b6b !important;
+}
+body.synara-light .browser-suggestion-remove:hover {
+  background: rgba(0, 0, 0, 0.08) !important;
+  color: #1f1f1f !important;
+}
+body.synara-light .browser-address-failure-title {
+  color: #1f1f1f;
+}
+body.synara-light .browser-address > button {
+  color: #1f1f1f;
+}
+.browser-native-host {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+}
+/* The new tab: "Strumenti" as cards with their shortcut, "Più viste" from the
+   history, four to a row. In the full view the column is 877 px, centred. */
+.newtab {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* The floating composer of the full view must not sit on the last row. */
+  padding: 35.5px 23px 96px;
+  scrollbar-width: thin;
+  container-type: inline-size;
+}
+.newtab-column {
+  max-width: 877px;
+  margin: 0 auto;
+}
+.newtab-heading {
+  margin: 0 0 19.5px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #fafbfa;
+}
+.newtab-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 18px;
+}
+@container (max-width: 430px) {
+  .newtab-tools {
+    grid-template-columns: 1fr;
+  }
+}
+.browser-view .newtab-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 45.5px;
+  padding: 0 11.5px 0 14px;
+  border-radius: var(--s-card-radius,6px);
+  background: var(--s-card-bg,var(--tool-fill));
+  box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: #fafbfa;
+  font-size: 15px;
+  text-align: left;
+  min-width: 0;
+  border: var(--s-card-border,0);
+}
+.browser-view .newtab-card:hover {
+  background: var(--s-card-bg-hover,var(--tool-fill-hover));
+}
+.newtab-card > .icon {
+  width: 15px;
+  height: 15px;
+  color: #a3a4a3;
+  flex-shrink: 0;
+}
+.newtab-card-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.newtab-keys {
+  height: 18.5px;
+  padding: 0 8.5px;
+  border-radius: 999px;
+  background: var(--s-field-bg,var(--tool-hover));
+  color: #a9a9a9;
+  font: 13px/18.5px var(--font);
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  box-shadow: var(--s-field-shadow,none);
+}
+.newtab-tools + .viewed {
+  margin-top: 45.5px;
+}
+.viewed-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.browser-view .viewed-show {
+  padding: 0;
+  background: none;
+  color: #a4a4a4;
+  font-size: 13px;
+}
+.browser-view .viewed-show:hover {
+  background: none;
+  color: #fafbfa;
+}
+.viewed-sites {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@container (max-width: 640px) {
+  .viewed-sites {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .viewed-sites:not([data-all]) > :nth-child(n + 7) {
+    display: none;
+  }
+}
+@container (max-width: 430px) {
+  .viewed-sites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.viewed-site,
+.viewed-page {
+  position: relative;
+  min-width: 0;
+}
+.browser-view .viewed-site-open,
+.browser-view .viewed-page-open {
+  width: 100%;
+  border: var(--s-card-border, 0);
+  border-radius: var(--s-card-radius, 14px);
+  background: var(--s-card-bg, var(--tool-fill));
+  box-shadow: var(--s-card-shadow, inset 0 0 0 1px var(--tool-edge));
+  color: #fafbfa;
+  text-align: left;
+}
+.browser-view .viewed-site-open:hover,
+.browser-view .viewed-page-open:hover {
+  background: var(--s-card-bg-hover, var(--tool-fill-hover));
+}
+.browser-view .viewed-site-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 168px;
+  padding: 13px;
+}
+/* White behind the icon, in both themes: a dark logo on a transparent ground would
+   disappear. The word, because the light theme's generator mirrors written colours. */
+.viewed-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 0 0 1px #00000014;
+  color: #fafbfa;
+  font-weight: 600;
+}
+.viewed-disc {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 15px;
+}
+.viewed-disc img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.viewed-disc.is-large {
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
+}
+.viewed-disc.is-large img {
+  width: 27px;
+  height: 27px;
+}
+.viewed-disc.is-letter {
+  background: var(--s-field-bg, var(--tool-hover));
+  box-shadow: var(--s-field-shadow, none);
+}
+.viewed-site-name {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 11px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.viewed-site-host {
+  max-width: 100%;
+  overflow: hidden;
+  color: #a4a4a4;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.viewed-when {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: #a4a4a4;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.viewed-site-open .viewed-when {
+  margin-top: auto;
+}
+.viewed-when .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.viewed-times::before {
+  content: "·";
+  margin-right: 5px;
+}
+.viewed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 25px;
+  margin-top: 7px;
+  padding: 0 7px 0 10px;
+  border-radius: 999px;
+  background: var(--s-field-bg, var(--tool-hover));
+  box-shadow: var(--s-field-shadow, none);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.viewed-pill .icon {
+  width: 13px;
+  height: 13px;
+  color: #a4a4a4;
+}
+.browser-view .viewed-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: none;
+  color: #a4a4a4;
+  opacity: 0;
+  pointer-events: none;
+}
+.is-armed > .viewed-remove {
+  opacity: 1;
+  pointer-events: auto;
+}
+.browser-view .viewed-remove:hover {
+  background: var(--tool-fill-hover);
+  color: #fafbfa;
+}
+.viewed-remove .icon {
+  width: 13px;
+  height: 13px;
+}
+/* A site open: its pages, the most seen first. */
+.viewed-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.browser-view .viewed-back,
+.browser-view .viewed-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--s-button-bg, var(--tool-fill));
+  box-shadow: var(--s-button-shadow, inset 0 0 0 1px var(--tool-edge));
+  color: #fafbfa;
+}
+.browser-view .viewed-back:hover,
+.browser-view .viewed-more:hover,
+.browser-view .viewed-more[aria-expanded="true"] {
+  background: var(--s-button-bg-hover, var(--tool-fill-hover));
+}
+.viewed-back .icon {
+  width: 16px;
+  height: 16px;
+  transform: scaleX(-1);
+}
+.viewed-more .icon {
+  width: 16px;
+  height: 16px;
+}
+.viewed-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #fafbfa;
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browser-view .viewed-open-all {
+  flex: none;
+  padding: 0 4px;
+  background: none;
+  color: #fafbfa;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.browser-view .viewed-open-all:hover {
+  background: none;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.viewed-pages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@container (max-width: 760px) {
+  .viewed-pages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 480px) {
+  .viewed-pages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.browser-view .viewed-page-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 84px;
+  padding: 11px 12px;
+}
+.viewed-page-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.viewed-page-title {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.viewed-page-path {
+  overflow: hidden;
+  margin: 1px 0 6px;
+  color: #a4a4a4;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.newtab .browser-desktop-note {
+  margin-top: 40px;
+  font-size: 13px;
+  color: #777;
+}
+/* The popovers under the bar: Download (under its button) and Cronologia (under "⋯"). */
+.browser-popover {
+  position: absolute;
+  top: calc(100% - 4px);
+  z-index: 20;
+  border: var(--s-menu-border,var(--s-panel-border,1px solid var(--tool-edge)));
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,12px));
+  background: var(--s-menu-bg,var(--s-panel-bg,var(--tool-fill)));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 3px 10px #0003, 0 0 0 3px #00000008));
+  padding: 6px;
+  color: #dedede;
+  max-height: min(520px, 70vh);
+  overflow: auto;
+}
+.browser-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 4px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fafbfa;
+}
+.browser-popover-head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #d0d0d0;
+}
+.browser-popover-head button:hover {
+  background: var(--tool-hover);
+}
+.browser-popover-head .icon {
+  width: 18px;
+  height: 18px;
+}
+.browser-popover-empty {
+  padding: 10px 10px 16px;
+  font-size: 14px;
+  color: #9d9e9d;
+}
+/* Cronologia: a search field, then the pages by day. */
+.browser-history {
+  right: 22px;
+  width: min(420px, calc(100% - 16px));
+}
+.browser-history-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  margin: 2px 4px 6px;
+  padding: 0 10px;
+  border-radius: var(--s-field-radius,9px);
+  background: var(--s-field-bg,#1e1f1e);
+  border: var(--s-field-border,1px solid #3a3a3a);
+}
+.browser-history-search .icon {
+  width: 13px;
+  height: 13px;
+  color: #9b9b9b;
+  flex: none;
+}
+.browser-history-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fafbfa;
+  font: 14px var(--font);
+}
+.browser-history-day-label {
+  padding: 10px 10px 4px;
+  font-size: 13px;
+  color: #9b9b9b;
+}
+.browser-history-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 9px;
+  cursor: default;
+  outline: none;
+}
+.browser-history-row:hover,
+.browser-history-row:focus-visible {
+  background: var(--tool-hover);
+}
+.browser-history-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.browser-history-icon img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+.browser-history-icon .icon {
+  width: 15px;
+  height: 15px;
+  color: #b8b8b8;
+}
+.browser-history-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.browser-history-title,
+.browser-history-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browser-history-title {
+  font-size: 14px;
+  color: #fafbfa;
+}
+.browser-history-url {
+  font-size: 12.5px;
+  color: #9b9b9b;
+}
+.browser-history-count {
+  margin-right: 6px;
+}
+.browser-history-time {
+  flex: none;
+  font-size: 12.5px;
+  color: #9b9b9b;
+}
+.browser-history-remove {
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  flex: none;
+  color: #b8b8b8 !important;
+}
+.browser-history-row:hover .browser-history-time,
+.browser-history-row:focus-within .browser-history-time {
+  display: none;
+}
+.browser-history-row:hover .browser-history-remove,
+.browser-history-row:focus-within .browser-history-remove {
+  display: flex !important;
+}
+.browser-history-remove:hover {
+  background: #4a4a4a !important;
+  color: #fafbfa !important;
+}
+.browser-history-remove .icon {
+  width: 9px;
+  height: 9px;
+}
+/* Trova nella pagina: a row under the bar, the field on the right. */
+.browser-find {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 22px 8px;
+}
+.browser-find-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  width: min(360px, 100%);
+  padding: 0 4px 0 12px;
+  border-radius: var(--s-panel-radius,999px);
+  background: var(--s-panel-bg,var(--tool-fill));
+  box-shadow: var(--s-panel-shadow,inset 0 0 0 1px var(--tool-edge));
+}
+.browser-find-box > .icon {
+  width: 13px;
+  height: 13px;
+  color: #9b9b9b;
+  flex: none;
+}
+.browser-find-box input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fafbfa;
+  font: 15px var(--font);
+}
+.browser-find-count {
+  flex: none;
+  min-width: 34px;
+  font-size: 13px;
+  color: #9b9b9b;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.browser-find-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: #4a4a4a;
+}
+.browser-find-box button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: #d8d8d8;
+  flex: none;
+}
+.browser-find-box button:hover:not(:disabled) {
+  background: var(--tool-hover);
+}
+.browser-find-box button .icon {
+  width: 14px;
+  height: 14px;
+}
+/* The device bar (the canvas' board 04, at Cadrega's scale): "Dimensioni:" and the
+   preset in grey, width × height in two dark fields, rotate, the scale, ×. */
+.browser-device {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 45px;
+  padding: 0 14px 0 22px;
+  border-top: 1px solid var(--tool-rule);
+  color: #9c9c9c;
+  font-size: 15px;
+  container-type: inline-size;
+  min-width: 0;
+  overflow: hidden;
+}
+.browser-device-label {
+  flex: none;
+}
+.browser-device-preset {
+  appearance: none;
+  -webkit-appearance: none;
+  field-sizing: content;
+  min-width: 0;
+  max-width: 180px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #9c9c9c;
+  font: inherit;
+  cursor: default;
+}
+.browser-device-preset:hover,
+.browser-device-preset:focus-visible {
+  background: #292929;
+  outline: none;
+}
+.browser-device-field {
+  width: 82px;
+  height: 27px;
+  padding: 0 8px;
+  border: var(--s-field-border,0);
+  border-radius: var(--s-field-radius,6px);
+  background: var(--s-field-bg,#1d1d1d);
+  color: #fafbfa;
+  font: 15px var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+.browser-device-field:focus {
+  box-shadow: 0 0 0 1px #7696bd;
+}
+.browser-device-times {
+  color: #9c9c9c;
+}
+.browser-device-zoom {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.browser-device-spacer {
+  flex: 1;
+}
+.browser-device-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28.5px;
+  border-radius: 8px;
+  color: #d8d8d8 !important;
+  flex: none;
+}
+.browser-device-button:hover {
+  background: #292929 !important;
+  color: #fafbfa !important;
+}
+.browser-device-button .icon {
+  width: 15px;
+  height: 15px;
+}
+.browser-native-host.is-device {
+  background: #303030;
+}
+/* A narrow panel: the fields and × stay, the words give way. */
+@container (max-width: 520px) {
+  .browser-device {
+    gap: 5px;
+    padding-left: 12px;
+  }
+  .browser-device-label,
+  .browser-device-zoom {
+    display: none;
+  }
+  .browser-device-field {
+    width: 58px;
+  }
+}
+/* Download: the files this browser saved, one row each, the folder at the top right. */
+.browser-downloads {
+  right: 66px;
+  width: min(403px, calc(100% - 16px));
+}
+.browser-download {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 63px;
+  padding: 6px 4px 6px 10px;
+  border-radius: 10px;
+}
+.browser-download:hover {
+  background: var(--tool-hover);
+}
+.browser-download-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 8px;
+  background: #323232;
+  flex-shrink: 0;
+}
+.browser-download-icon .icon {
+  width: 17px;
+  height: 17px;
+  color: #d0d0d0;
+}
+.browser-download-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.browser-download-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  color: #fafbfa;
+}
+.browser-download-status {
+  font-size: 13px;
+  color: #9d9e9d;
+}
+.browser-download-bar {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: #3a3a3a;
+  overflow: hidden;
+}
+.browser-download-bar > span {
+  display: block;
+  height: 100%;
+  background: #8ab4f8;
+}
+.browser-download-more {
+  position: relative;
+  flex-shrink: 0;
+}
+.browser-download-more > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #d0d0d0;
+}
+.browser-download-more > button:hover,
+.browser-download-more > button[aria-expanded="true"] {
+  background: var(--tool-hover);
+}
+.browser-download-more .icon {
+  width: 16px;
+  height: 16px;
+}
+.menu.browser-download-menu {
+  padding: 4px;
+  border-color: var(--s-menu-edge, var(--s-panel-edge, #353535));
+  border-radius: 10px;
+  background: var(--s-menu-bg, var(--s-panel-bg, #282928));
+  font-size: 14px;
+}
+.menu.browser-download-menu .menu-item {
+  min-height: 33px;
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+.menu.browser-download-menu .menu-item:hover {
+  background: #3a3a3a;
+}
+.browser-error {
+  font-size: 12px;
+  color: #e7ad9e;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  display: flex;
+  justify-content: space-between;
+}
+.browser-loading {
+  animation: browser-spin 1.2s linear infinite;
+}
+@keyframes browser-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .browser-loading {
+    animation: none;
+  }
+}
+@container (max-width: 600px) {
+  .browser-navigation {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .browser-history,
+  .browser-downloads {
+    right: 12px;
+  }
+}
+/* The page as it last looked, while an app menu or a moving panel hides the native
+   view. At the size it was taken, from the top left: never stretched. */
+.browser-still {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+/* The person holds the page an agent drives: the address's place says so for the moment,
+   with «Tienila» to keep it (BrowserHeld.tsx). */
+.browser-held {
+  gap: 6px;
+}
+.browser-held-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fafbfa;
+  opacity: 0.86;
+  cursor: text;
+}
+.browser-view .browser-address > button.browser-held-keep {
+  width: auto;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.browser-view .browser-address > button.browser-held-keep:hover {
+  background: var(--tool-hover);
+}

@@ -1,0 +1,1344 @@
+/*
+ * Voce & Chiamate 3.5: the floating call pill and what opens under it (FloatingCallPill.tsx),
+ * a call's line and card in the timeline (CallSummaryPill.tsx), «Chat vocale» in a Bot's
+ * panel (BotVoiceSection.tsx), and what is left of an old «Voce» tab (VoiceCallTab.tsx).
+ *
+ *  Surfaces are the style's own: the pill and its popovers take a floating menu's tokens,
+ * the timeline's card a card's, fields a field's; each with a value of
+ * its own beside it, so Flat and Fumé, dark and light, draw them as they draw their
+ * siblings. Text is the page's (--text, --muted, --faint). One colour is the call's own:
+ * --vc-tint, the Bot's ink or the voice's orb, set inline by the component; and where the
+ * person's own words are drawn, the Bot's fill (--vc-bubble on the pill, the chat's own
+ * --bot-bubble-own in the timeline).
+ */
+
+.vc-layer,
+.vct,
+.call-card,
+.vc-bot,
+.vc-bot-pop {
+  --vc-tint: var(--accent, #6895f6);
+  --vc-end: #e5484d;
+  --vc-end-hover: #f2555a;
+  --vc-answer: #2fa968;
+  --vc-answer-hover: #36bb75;
+  --vc-on-color: #fff;
+  --vc-wash: color-mix(in srgb, var(--text, #dedede) 8%, transparent);
+  --vc-wash-strong: color-mix(in srgb, var(--text, #dedede) 14%, transparent);
+  --vc-hair: color-mix(in srgb, var(--text, #dedede) 12%, transparent);
+  --vc-tint-wash: color-mix(in srgb, var(--vc-tint) 22%, transparent);
+  --vc-surface: var(--s-menu-bg, var(--s-panel-bg, #1d1d1d));
+  --vc-surface-shadow: var(--s-menu-shadow, var(--s-panel-shadow, 0 0 0 1px #303030, 0 12px 32px rgba(0, 0, 0, 0.36)));
+  --vc-surface-border: var(--s-menu-border, var(--s-panel-border, 0));
+  /* The person's own bubbles: the Bot's fill where the call is a Bot's, else the tint's wash. */
+  --vc-own: var(--vc-bubble, var(--vc-tint-wash));
+  --vc-own-ink: var(--vc-bubble-ink, var(--text, #dedede));
+  --vc-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.synara-light .vc-layer,
+body.synara-light .vct,
+body.synara-light .call-card,
+body.synara-light .vc-bot,
+body.synara-light .vc-bot-pop {
+  --vc-end: #d93a3f;
+  --vc-end-hover: #c93237;
+  --vc-answer: #1f9a5b;
+  --vc-answer-hover: #188a50;
+  --vc-tint-wash: color-mix(in srgb, var(--vc-tint) 16%, transparent);
+  --vc-surface: var(--s-menu-bg, var(--s-panel-bg, #f6f6f6));
+  --vc-surface-shadow: var(--s-menu-shadow, var(--s-panel-shadow, 0 0 0 1px #dddddd, 0 12px 32px rgba(0, 0, 0, 0.14)));
+}
+
+.vc-icon {
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ layer */
+
+/* Over the page and its overlays, under the window's island (.notch-layer, 4000). Only the
+   pill and its open pieces take the pointer: the page beside them stays clickable. */
+.vc-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3900;
+  overflow: hidden;
+  pointer-events: none;
+  font: 400 13px/18px var(--font, system-ui, sans-serif);
+  color: var(--text, #dedede);
+  -webkit-font-smoothing: antialiased;
+}
+.vc-layer > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  app-region: no-drag;
+}
+/* The call is over: everything of it leaves together, a short fade up and in, never cut.
+   (The place is the element's `transform`; the motion is `translate` and `scale` beside it.) */
+.vc-layer[data-leaving] > * {
+  pointer-events: none;
+  animation: vc-out 0.2s cubic-bezier(0.4, 0, 0.9, 0.6) both;
+}
+@keyframes vc-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.96;
+  }
+}
+
+/* ------------------------------------------------------------------- pill */
+
+.vc-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 48px;
+  max-width: calc(100vw - 16px);
+  padding: 0 8px;
+  border: var(--vc-surface-border);
+  border-radius: 24px;
+  background: var(--vc-surface);
+  box-shadow: var(--vc-surface-shadow);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+  /* In with a soft spring: down from just above, growing to its size. */
+  animation: vc-in 0.26s var(--vc-spring) both;
+}
+.vc-pill[data-dragging],
+.vc-pill[data-dragging] * {
+  cursor: grabbing;
+}
+@keyframes vc-in {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.94;
+  }
+}
+
+/* Who the call is with: its face alone; a press brings its chat in front. */
+.vc-who {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: inherit;
+}
+.vc-who:not(:disabled) {
+  cursor: pointer;
+}
+.vc-pill[data-dragging] .vc-who {
+  cursor: grabbing;
+}
+.vc-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  transition: scale 0.16s var(--vc-spring);
+}
+.vc-who:not(:disabled):hover .vc-avatar {
+  scale: 1.06;
+}
+.vc-avatar .voice-orb {
+  width: 100%;
+  height: 100%;
+}
+
+/* The waveform and the timer, between the face and the buttons. */
+.vc-mid {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 2px 0 1px;
+}
+.vc-time {
+  min-width: 5ch;
+  color: var(--muted, #969696);
+  font: 500 12.5px/17px var(--font, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.vc-time[data-clock] {
+  color: var(--text, #dedede);
+}
+
+/* The waveform: bars in the call's colour, a low line at rest. */
+.vc-wave {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  flex: none;
+  height: 22px;
+  color: var(--vc-tint);
+}
+.vc-wave i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.12);
+  transform-origin: 50% 50%;
+  opacity: 0.55;
+}
+.vc-wave.is-live i {
+  opacity: 1;
+}
+.vc-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  width: 30px;
+  justify-content: center;
+  color: var(--vc-tint);
+}
+.vc-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: vc-dot 1.1s ease-in-out infinite;
+}
+.vc-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.vc-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes vc-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    scale: 0.8;
+  }
+  40% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.vc-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.vc-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #969696);
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s,
+    scale 0.14s;
+}
+.vc-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+.vc-btn:hover:not(:disabled) {
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+}
+.vc-btn:active:not(:disabled) {
+  scale: 0.94;
+}
+.vc-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.vc-btn[aria-expanded="true"],
+.vc-btn[aria-pressed="true"] {
+  background: var(--vc-tint-wash);
+  color: var(--vc-tint);
+}
+.vc-btn[data-muted] {
+  background: color-mix(in srgb, var(--vc-end) 20%, transparent);
+  color: var(--vc-end);
+}
+.vc-btn.is-end {
+  margin-left: 4px;
+  background: var(--vc-end);
+  color: var(--vc-on-color);
+}
+.vc-btn.is-end:hover:not(:disabled) {
+  background: var(--vc-end-hover);
+  color: var(--vc-on-color);
+}
+.vc-btn.is-answer {
+  background: var(--vc-answer);
+  color: var(--vc-on-color);
+}
+.vc-btn.is-answer:hover:not(:disabled) {
+  background: var(--vc-answer-hover);
+  color: var(--vc-on-color);
+}
+.vc-btn:focus-visible,
+.vc-chip:focus-visible,
+.vc-who:focus-visible,
+.vct button:focus-visible,
+.call-line:focus-visible,
+.call-card-btn:focus-visible,
+.call-card-item:focus-visible {
+  outline: 2px solid var(--vc-tint);
+  outline-offset: 2px;
+}
+
+/* «Creando il file…», or a word about something that did not stop the call: a discreet tag
+   hanging from the pill's lower edge, under the waveform. */
+.vc-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 280px;
+  padding: 3px 10px 3px 8px;
+  border: var(--vc-surface-border);
+  border-radius: 11px;
+  background: var(--vc-surface);
+  box-shadow: var(--vc-surface-shadow);
+  color: var(--muted, #969696);
+  font: 400 11.5px/16px var(--font, system-ui, sans-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: vc-drop 0.2s var(--vc-spring) both;
+}
+.vc-tag[data-kind="notice"] {
+  color: var(--text, #dedede);
+  white-space: normal;
+}
+.vc-tag-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vc-tint);
+  animation: vc-pulse 1.4s ease-in-out infinite;
+}
+@keyframes vc-pulse {
+  50% {
+    opacity: 0.35;
+    scale: 0.75;
+  }
+}
+
+/* -------------------------------------------------- ringing and failure */
+
+/* A Bot calls: the same capsule, a little taller — its face in a halo of its colour, its
+   name, and the two answers. Nothing else in the window rings. */
+.vc-pill[data-phase="ringing"] {
+  height: 56px;
+  padding: 0 10px 0 8px;
+  border-radius: 28px;
+}
+.vc-ring {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.vc-ring-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.vc-ring-halo {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--vc-tint);
+  opacity: 0;
+  animation: vc-halo 1.8s ease-out infinite;
+}
+.vc-ring-halo.is-late {
+  animation-delay: 0.6s;
+}
+@keyframes vc-halo {
+  0% {
+    opacity: 0.34;
+    scale: 0.82;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.36;
+  }
+}
+.vc-ring-words,
+.vc-failed-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+.vc-ring-words {
+  flex: 1;
+  max-width: 300px;
+  padding-right: 4px;
+}
+.vc-ring-title,
+.vc-failed-title {
+  font: 600 13.5px/18px var(--font, system-ui, sans-serif);
+  letter-spacing: -0.01em;
+}
+.vc-ring-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-failed-title {
+  overflow-wrap: anywhere;
+}
+.vc-ring-reason,
+.vc-failed-say {
+  overflow: hidden;
+  color: var(--muted, #969696);
+  font: 400 12px/16.5px var(--font, system-ui, sans-serif);
+}
+.vc-ring-reason {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-failed-say {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+.vc-ring-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.vc-ring-actions .vc-btn {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+.vc-ring-actions .vc-btn .icon {
+  width: 19px;
+  height: 19px;
+}
+/* The answer asks to be pressed: it breathes. */
+.vc-ring-actions .vc-btn.is-answer {
+  animation: vc-answer 1.8s ease-in-out infinite;
+}
+@keyframes vc-answer {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--vc-answer) 26%, transparent);
+  }
+}
+
+.vc-pill[data-phase="failed"] {
+  height: auto;
+  width: min(340px, calc(100vw - 16px));
+  padding: 14px;
+  border-radius: 22px;
+}
+
+.vc-failed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px 10px;
+  align-items: start;
+  width: 100%;
+}
+.vc-failed-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vc-end) 18%, transparent);
+  color: var(--vc-end);
+}
+.vc-failed-mark .icon {
+  width: 18px;
+  height: 18px;
+}
+.vc-failed-say {
+  -webkit-line-clamp: 4;
+}
+.vc-failed .vc-btn.is-close {
+  width: 26px;
+  height: 26px;
+  margin: -2px 0 0;
+}
+.vc-failed .vc-btn.is-close .icon {
+  width: 14px;
+  height: 14px;
+}
+.vc-failed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+/* A chip button: the failure's ways out, the Riepilogo's and the Bot's quick actions. */
+.vc-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+  font: 500 12.5px/17px var(--font, system-ui, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.vc-chip .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.vc-chip:hover:not(:disabled) {
+  background: var(--vc-wash-strong);
+}
+.vc-chip:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.vc-chip.is-strong {
+  background: var(--vc-tint-wash);
+  color: var(--vc-tint);
+}
+.vc-chip.is-strong:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--vc-tint) 30%, transparent);
+}
+.vc-chip.is-end {
+  background: var(--vc-end);
+  color: var(--vc-on-color);
+}
+.vc-chip.is-end:hover:not(:disabled) {
+  background: var(--vc-end-hover);
+}
+
+/* --------------------------------------------------------------- popovers */
+
+.vc-pop {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(348px, calc(100vw - 16px));
+  max-height: min(420px, calc(100vh - 80px));
+  border: var(--vc-surface-border);
+  border-radius: 18px;
+  background: var(--vc-surface);
+  box-shadow: var(--vc-surface-shadow);
+  overflow: hidden;
+  animation: vc-drop 0.22s var(--vc-spring) both;
+}
+@keyframes vc-drop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.vc-pop[data-up],
+.vc-bot-pop[data-up] {
+  animation-name: vc-rise;
+}
+@keyframes vc-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.vc-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 11px 14px 8px;
+}
+.vc-pop-title {
+  font: 600 13px/18px var(--font, system-ui, sans-serif);
+}
+.vc-live-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted, #969696);
+  font: 400 11.5px/16px var(--font, system-ui, sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-live-mark i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vc-tint);
+  animation: vc-pulse 1.4s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- bubbles */
+
+.vc-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 4px 12px 14px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  user-select: text;
+}
+/* Where there is more beyond an edge, the list fades into it. */
+.vc-bubbles[data-fade] {
+  --vc-fade-top: 0px;
+  --vc-fade-bottom: 0px;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--vc-fade-top), #000 calc(100% - var(--vc-fade-bottom)), transparent 100%);
+}
+.vc-bubbles[data-fade="top"],
+.vc-bubbles[data-fade="both"] {
+  --vc-fade-top: 30px;
+}
+.vc-bubbles[data-fade="bottom"],
+.vc-bubbles[data-fade="both"] {
+  --vc-fade-bottom: 30px;
+}
+.vc-pop .vc-bubbles {
+  min-height: 96px;
+}
+.vc-bubble {
+  align-self: flex-start;
+  max-width: 84%;
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+  font: 400 13px/18.5px var(--font, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.vc-bubble[data-role="user"] {
+  align-self: flex-end;
+  background: var(--vc-own);
+  color: var(--vc-own-ink);
+}
+.vc-bubble[data-partial] .vc-bubble-text {
+  opacity: 0.72;
+}
+.vc-bubble[data-partial]::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 1px;
+  animation: vc-pulse 1s ease-in-out infinite;
+}
+.vc-bubble-cut {
+  margin-left: 6px;
+  opacity: 0.6;
+  font-size: 11px;
+  font-style: italic;
+}
+.vc-line[data-role="system"] {
+  align-self: center;
+  max-width: 90%;
+  padding: 2px 0;
+  color: var(--faint, #656565);
+  font: 400 11.5px/16px var(--font, system-ui, sans-serif);
+  text-align: center;
+}
+.vc-bubbles-empty {
+  margin: auto;
+  max-width: 240px;
+  padding: 18px 0;
+  color: var(--faint, #656565);
+  font: 400 12.5px/17px var(--font, system-ui, sans-serif);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ mixer */
+
+.vc-mixer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
+  color: var(--text, #dedede);
+  font: 400 13px/18px var(--font, system-ui, sans-serif);
+}
+.vc-mixer[data-busy] .vc-voices {
+  opacity: 0.6;
+}
+.vc-mixer-engines {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--vc-wash);
+}
+.vc-engine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted, #969696);
+  font: 500 12.5px/17px var(--font, system-ui, sans-serif);
+  cursor: pointer;
+}
+.vc-engine[aria-checked="true"] {
+  background: var(--vc-surface);
+  box-shadow: 0 0 0 0.5px var(--vc-hair), 0 1px 2px rgba(0, 0, 0, 0.16);
+  color: var(--text, #dedede);
+}
+.vc-engine:disabled:not([aria-checked="true"]) {
+  opacity: 0.5;
+  cursor: default;
+}
+.vc-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint, #656565);
+}
+.vc-dot.is-on {
+  background: var(--vc-answer);
+}
+.vc-dot.is-pending {
+  animation: vc-pulse 1.2s ease-in-out infinite;
+}
+.vc-mixer-note {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--muted, #969696);
+  font: 400 12px/16.5px var(--font, system-ui, sans-serif);
+}
+.vc-voices .vc-mixer-note {
+  grid-column: 1 / -1;
+  padding: 10px 4px;
+}
+
+.vc-speed,
+.vc-language {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 32px;
+  padding: 0 4px;
+}
+.vc-speed-label,
+.vc-language > span {
+  flex: none;
+  color: var(--muted, #969696);
+}
+.vc-speed input[type="range"] {
+  --vc-fill: 33%;
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.vc-speed input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--vc-tint) var(--vc-fill), var(--vc-wash-strong) var(--vc-fill));
+}
+.vc-speed input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 1px 4px rgba(0, 0, 0, 0.32);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.vc-speed input[type="range"]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.vc-speed-value {
+  flex: none;
+  width: 40px;
+  color: var(--text, #dedede);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.vc-voices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-height: 72px;
+  max-height: 208px;
+  padding: 2px;
+  margin: -2px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transition: opacity 0.14s;
+}
+.vc-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 10px 8px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s;
+}
+.vc-voice:hover:not(:disabled) {
+  background: var(--vc-wash-strong);
+}
+.vc-voice[aria-selected="true"] {
+  background: var(--vc-tint-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vc-tint) 50%, transparent);
+}
+.vc-voice:disabled {
+  cursor: default;
+}
+.vc-voice-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 500 13px/18px var(--font, system-ui, sans-serif);
+}
+.vc-voice-check {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--vc-tint);
+}
+.vc-voice-say {
+  overflow: hidden;
+  color: var(--muted, #969696);
+  font: 400 11.5px/15.5px var(--font, system-ui, sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-language {
+  justify-content: space-between;
+}
+.vc-language select {
+  max-width: 60%;
+  height: 28px;
+  padding: 0 8px;
+  border: var(--s-field-border, 0);
+  border-radius: var(--s-field-radius, 9px);
+  background: var(--s-field-bg, var(--vc-wash));
+  box-shadow: var(--s-field-shadow, none);
+  color: var(--text, #dedede);
+  font: 400 12.5px/17px var(--font, system-ui, sans-serif);
+  cursor: pointer;
+}
+
+/* --------------------------------------------- a call in the timeline */
+
+/* Closed, one discreet centred line: the waveform, what the call was about, its length.
+   A press opens it in place into a card with the call's transcript. */
+.call-card {
+  /* In the timeline the person's bubbles are the chat's own (the Bot's colour where it has one). */
+  --vc-own: var(--bot-bubble-own, var(--vc-wash-strong));
+  --vc-own-ink: var(--bot-bubble-own-text, var(--bot-bubble-text, var(--text, #dedede)));
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  color: var(--text, #dedede);
+  font: 400 13px/18px var(--font, system-ui, sans-serif);
+}
+/* Among a Bot's messages the row is the column's whole width, so the line sits at its centre. */
+.bot-item.bot-item-call {
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+.call-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted, #969696);
+  font: 400 12.5px/18px var(--font, system-ui, sans-serif);
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.call-line:hover {
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+}
+.call-line-wave {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.call-line-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-line-title[data-pending],
+.call-card-note[data-pending] {
+  animation: vc-breathe 1.6s ease-in-out infinite;
+}
+@keyframes vc-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+.call-line-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.call-card[data-status="declined"] .call-line-wave,
+.call-card[data-status="missed"] .call-line-wave,
+.call-card[data-status="failed"] .call-line-wave {
+  color: var(--vc-end);
+}
+
+/* Open: a rounded card with a thin rim, the line as its head between «···» and «×». */
+.call-card[data-fold="open"],
+.call-card[data-fold="closing"] {
+  width: min(100%, 640px);
+  border: var(--s-card-border, 0);
+  border-radius: 18px;
+  background: var(--s-card-bg, color-mix(in srgb, var(--text, #dedede) 2.5%, transparent));
+  box-shadow: var(--s-card-shadow, inset 0 0 0 1px var(--vc-hair));
+  animation: call-rim 0.26s ease-out both;
+}
+@keyframes call-rim {
+  from {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+.call-card-head {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px 3px;
+}
+.call-line.is-head {
+  justify-self: center;
+}
+.call-card-menu {
+  position: relative;
+  display: grid;
+}
+.call-card-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #969696);
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
+  animation: call-fade 0.2s ease-out both;
+}
+.call-card-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+.call-card-btn:hover,
+.call-card-btn[aria-expanded="true"] {
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+}
+@keyframes call-fade {
+  from {
+    opacity: 0;
+  }
+}
+.call-card-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px;
+  border: var(--vc-surface-border);
+  border-radius: 12px;
+  background: var(--vc-surface);
+  box-shadow: var(--vc-surface-shadow);
+  animation: vc-drop 0.16s var(--vc-spring) both;
+}
+.call-card-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text, #dedede);
+  font: 400 13px/18px var(--font, system-ui, sans-serif);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.call-card-item .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--muted, #969696);
+}
+.call-card-item:hover:not(:disabled) {
+  background: var(--vc-wash);
+}
+.call-card-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* The transcript unfolds from the line: its height grows from nothing, smoothly. */
+.call-card-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: call-unfold 0.28s var(--vc-spring) both;
+}
+@keyframes call-unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.call-card[data-fold="closing"] {
+  animation: call-rim 0.18s ease-in reverse both;
+}
+.call-card[data-fold="closing"] .call-card-fold {
+  animation: call-fold 0.18s ease-in both;
+}
+.call-card[data-fold="closing"] .call-card-btn {
+  animation: call-fade 0.14s ease-in reverse both;
+}
+@keyframes call-fold {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.call-card-body {
+  min-height: 0;
+  overflow: hidden;
+}
+.call-card-log {
+  gap: 8px;
+  max-height: 320px;
+  padding: 10px 14px 14px;
+}
+.call-card-log .vc-bubble {
+  max-width: min(82%, 480px);
+  padding: 8px 14px;
+  border-radius: 18px;
+  /* The voice's sentences in the chat's own message material, rim included. */
+  border: var(--s-message-border, 0 solid transparent);
+  background: var(--s-message-bg, var(--bot-bubble, var(--vc-wash)));
+  font: 400 14px/20px var(--font, system-ui, sans-serif);
+}
+.call-card-log .vc-bubble[data-role="user"] {
+  border-color: transparent;
+  background: var(--vc-own);
+  color: var(--vc-own-ink);
+}
+.call-card-note {
+  margin: 0;
+  padding: 16px 16px 20px;
+  color: var(--faint, #656565);
+  font: 400 12.5px/18px var(--font, system-ui, sans-serif);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The chat's own stage (VoiceStage.tsx) makes way for the pill: what is hidden takes no room. */
+.voice-stage[hidden],
+.voice-orb-box[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------- Chat vocale in a Bot's panel */
+
+/* Two plain rows, as Grok Bot's: «Voce» with the voice's name, and whether the Bot may call. */
+.vc-bot-row {
+  width: 100%;
+  box-sizing: border-box;
+}
+.vc-bot-row .ba-x {
+  flex: 1;
+}
+.vc-bot-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--text, #dedede);
+  font: 400 14px/19px var(--font, system-ui, sans-serif);
+  white-space: nowrap;
+}
+.vc-bot-value.is-plain {
+  color: var(--bp-text2, var(--muted, #969696));
+  font-size: 13.5px;
+}
+.vc-bot .vc-bot-value .vc-bot-chev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--bp-text3, var(--faint, #656565));
+  transition: scale 0.18s var(--vc-spring);
+}
+.vc-bot .vc-bot-value .vc-bot-chev.is-open {
+  /* Turned over in place (a flip, not a turn: nothing sweeps outside its box). */
+  scale: 1 -1;
+}
+.vc-chip.is-small {
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: 13px;
+  font-size: 12px;
+}
+.vc-chip.is-small .icon {
+  width: 13px;
+  height: 13px;
+}
+.vc-bot-note {
+  margin: 0;
+  padding: 0 6px;
+  color: var(--bp-text3, var(--muted, #969696));
+  font: 400 12px/16.5px var(--font, system-ui, sans-serif);
+}
+/* The voice mixer, floating over the panel from its row (drawn on the body: its own tokens). */
+.vc-bot-pop {
+  position: fixed;
+  z-index: 4200;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: var(--vc-surface-border);
+  border-radius: 18px;
+  background: var(--vc-surface);
+  box-shadow: var(--vc-surface-shadow);
+  overflow: hidden;
+  animation: vc-drop 0.22s var(--vc-spring) both;
+}
+.vc-bot-pop .vc-voices {
+  max-height: 232px;
+}
+
+/* ---------------------------------- an old «Voce» tab, kept readable */
+
+.vct {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--s-page-solid, var(--bg, #141414));
+  color: var(--text, #dedede);
+  font: 400 13px/18px var(--font, system-ui, sans-serif);
+}
+.vct-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--s-divider-color, var(--border, #242424));
+}
+.vct-wave {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--muted, #969696);
+}
+.vct-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 500 13.5px/19px var(--font, system-ui, sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vct-sub {
+  color: var(--muted, #969696);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.vct-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #969696);
+  cursor: pointer;
+}
+.vct-close:hover {
+  background: var(--vc-wash);
+  color: var(--text, #dedede);
+}
+.vct-close .icon {
+  width: 15px;
+  height: 15px;
+}
+.vct-note {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px 2px;
+  color: var(--faint, #656565);
+  font: 400 12px/16.5px var(--font, system-ui, sans-serif);
+}
+.vct-log {
+  flex: 1 1 0;
+  padding: 10px 16px 16px;
+}
+.vct-rest {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: var(--faint, #656565);
+  font: 400 12.5px/18px var(--font, system-ui, sans-serif);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* --------------------------------------------- the native shell's surface */
+
+/* The `call` surface (CallSurface.tsx): clear over the whole window; the shell gives it
+   the pointer only where the pill and its open pieces are (`call.takes`). */
+html:has(body.surface-call),
+body.surface-call,
+body.surface-call #root,
+#shell.surface-call {
+  background: transparent !important;
+}
+#shell.surface-call {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+body #shell.surface-call::before {
+  display: none !important;
+}
+
+/* Reduced motion: nothing springs, breathes or pulses; what comes and goes does it at once
+   (the page drops the leaving pill without waiting, FloatingCallPill.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .vc-pill,
+  .vc-layer[data-leaving] > *,
+  .vc-pop,
+  .vc-tag,
+  .vc-bot-pop,
+  .vc-dots i,
+  .vc-tag-dot,
+  .vc-ring-halo,
+  .vc-ring-actions .vc-btn.is-answer,
+  .vc-live-mark i,
+  .vc-bubble[data-partial]::after,
+  .vc-dot.is-pending,
+  .call-line-title[data-pending],
+  .call-card-note[data-pending],
+  .call-card[data-fold],
+  .call-card-fold,
+  .call-card-btn,
+  .call-card-pop {
+    animation: none !important;
+  }
+  .vc-avatar,
+  .vc-btn,
+  .vc-bot-chev {
+    transition: none;
+  }
+}

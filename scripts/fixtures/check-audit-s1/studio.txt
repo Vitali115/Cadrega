@@ -1,0 +1,8 @@
+shield pid 90002: verified cadrega-shield-image-v3 [cadrega-shield-root=0123456789abcdef;]
+helper shield pid 90052: command line contains --use-mock-keychain
+shield pid 90002: shield.armed helper pid 90052
+shield pid 90002: window opened, Prohibited, active false, key false, main false (1 windows, ignore pointer)
+helper shield pid 8001: command line contains --use-mock-keychain
+shield pid 90002: shield.armed helper pid 8001
+helper shield pid 11001: command line contains --use-mock-keychain
+shield pid 90002: shield.armed helper pid 11001

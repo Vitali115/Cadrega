@@ -1,0 +1,5 @@
+Non limitati dal relay: quanti abbinamenti si possono aprire (un oggetto per codice), quante stanze
+esistono in tutto (ogni Computer che si registra ne lascia una, con la sua chiave pubblica e la sua
+scadenza a 90 giorni: un tetto globale chiederebbe un contatore comune, che non c'è), e quanto il
+runtime di Cloudflare accoda per una presa lenta (non documentato; i due computer non accodano
+niente: prendono quando leggono).

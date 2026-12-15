@@ -1,0 +1,4 @@
+shield pid 91003: verified cadrega-shield-image-v3 [cadrega-shield-root=0123456789abcdef;]
+helper shield pid 91053: command line contains --use-mock-keychain
+shield pid 91003: shield.armed helper pid 91053
+shield pid 91003: window opened, Prohibited, active false, key false, main false (1 windows, ignore pointer)

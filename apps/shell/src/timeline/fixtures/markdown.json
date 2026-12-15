@@ -1,0 +1,1183 @@
+{
+ "cases": [
+  {
+   "name": "paragraphs",
+   "markdown": "One paragraph\nwith a soft break.\n\nAnother, with a hard break  \nhere and a backslash\\\nthere.",
+   "html": "<p>One paragraph\nwith a soft break.</p>\n<p>Another, with a hard break<br/>\nhere and a backslash<br/>\nthere.</p>",
+   "streaming": [
+    {
+     "text": "One paragraph\nwith a soft break.\n"
+    },
+    {
+     "text": "Another, with a hard break  \nhere and a backslash\\\nthere."
+    }
+   ]
+  },
+  {
+   "name": "emphasis",
+   "markdown": "**strong** *em* _em_ __strong__ ***both*** **strong *nested em* strong** ~~strike~~ ~single~ a*b*c snake_case_word",
+   "html": "<p><strong>strong</strong> <em>em</em> <em>em</em> <strong>strong</strong> <em><strong>both</strong></em> <strong>strong <em>nested em</em> strong</strong> <del>strike</del> <del>single</del> a<em>b</em>c snake_case_word</p>",
+   "streaming": [
+    {
+     "text": "**strong** *em* _em_ __strong__ ***both*** **strong *nested em* strong** ~~strike~~ ~single~ a*b*c snake_case_word"
+    }
+   ]
+  },
+  {
+   "name": "code",
+   "markdown": "Inline `code` and ``code with ` tick`` and `  spaced  ` and `a  b`.",
+   "html": "<p>Inline <code>code</code> and <code>code with ` tick</code> and <code> spaced </code> and <code>a  b</code>.</p>",
+   "streaming": [
+    {
+     "text": "Inline `code` and ``code with ` tick`` and `  spaced  ` and `a  b`."
+    }
+   ]
+  },
+  {
+   "name": "headings",
+   "markdown": "# H1\n## H2\n### H3\n#### H4\n##### H5\n###### H6\n\nSetext\n===\n\nTwo\n---\n\n####### seven",
+   "html": "<h1>H1</h1>\n<h2>H2</h2>\n<h3>H3</h3>\n<h4>H4</h4>\n<h5>H5</h5>\n<h6>H6</h6>\n<h1>Setext</h1>\n<h2>Two</h2>\n<p>####### seven</p>",
+   "streaming": [
+    {
+     "text": "# H1\n## H2\n### H3\n#### H4\n##### H5\n###### H6\n"
+    },
+    {
+     "text": "Setext\n===\n"
+    },
+    {
+     "text": "Two\n---\n"
+    },
+    {
+     "text": "####### seven"
+    }
+   ]
+  },
+  {
+   "name": "lists",
+   "markdown": "- a\n- b\n  - c\n    - d\n- e\n\n1. one\n2. two\n10. ten\n\n7. seven\n8. eight\n\n* star\n+ plus",
+   "html": "<ul>\n<li>a</li>\n<li>b\n<ul>\n<li>c\n<ul>\n<li>d</li>\n</ul>\n</li>\n</ul>\n</li>\n<li>e</li>\n</ul>\n<ol>\n<li>\n<p>one</p>\n</li>\n<li>\n<p>two</p>\n</li>\n<li>\n<p>ten</p>\n</li>\n<li>\n<p>seven</p>\n</li>\n<li>\n<p>eight</p>\n</li>\n</ol>\n<ul>\n<li>star</li>\n</ul>\n<ul>\n<li>plus</li>\n</ul>",
+   "streaming": [
+    {
+     "text": "- a\n- b\n  - c\n    - d\n- e\n\n1. one\n2. two\n10. ten\n\n7. seven\n8. eight\n\n* star\n+ plus"
+    }
+   ]
+  },
+  {
+   "name": "loose",
+   "markdown": "- a\n\n- b\n\n  para in b\n- c",
+   "html": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n<p>para in b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ul>",
+   "streaming": [
+    {
+     "text": "- a\n\n- b\n\n  para in b\n- c"
+    }
+   ]
+  },
+  {
+   "name": "tasks",
+   "markdown": "- [x] done\n- [ ] todo\n- [X] upper\n- not a task\n\n1. [x] ordered task",
+   "html": "<ul class=\"contains-task-list\">\n<li class=\"task-list-item\"><input type=\"checkbox\" disabled=\"\" checked=\"\"/> done</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" disabled=\"\"/> todo</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" disabled=\"\" checked=\"\"/> upper</li>\n<li>not a task</li>\n</ul>\n<ol class=\"contains-task-list\">\n<li class=\"task-list-item\"><input type=\"checkbox\" disabled=\"\" checked=\"\"/> ordered task</li>\n</ol>",
+   "streaming": [
+    {
+     "text": "- [x] done\n- [ ] todo\n- [X] upper\n- not a task\n\n1. [x] ordered task"
+    }
+   ]
+  },
+  {
+   "name": "looseTasks",
+   "markdown": "- [x] done\n\n- [ ] todo",
+   "html": "<ul class=\"contains-task-list\">\n<li class=\"task-list-item\">\n<p><input type=\"checkbox\" disabled=\"\" checked=\"\"/> done</p>\n</li>\n<li class=\"task-list-item\">\n<p><input type=\"checkbox\" disabled=\"\"/> todo</p>\n</li>\n</ul>",
+   "streaming": [
+    {
+     "text": "- [x] done\n\n- [ ] todo"
+    }
+   ]
+  },
+  {
+   "name": "quotes",
+   "markdown": "> quote **strong**\n> line two\n>\n> > nested\n\n> lazy\ncontinuation",
+   "html": "<blockquote>\n<p>quote <strong>strong</strong>\nline two</p>\n<blockquote>\n<p>nested</p>\n</blockquote>\n</blockquote>\n<blockquote>\n<p>lazy\ncontinuation</p>\n</blockquote>",
+   "streaming": [
+    {
+     "text": "> quote **strong**\n> line two\n>\n> > nested\n\n> lazy\ncontinuation"
+    }
+   ]
+  },
+  {
+   "name": "fences",
+   "markdown": "```ts\nconst a = 1;\n```\n\n~~~\ntilde\n~~~\n\n    indented\n    code\n\n```\nno lang\n\n\nblank lines\n```",
+   "html": "<pre><code class=\"language-ts\">const a = 1;\n</code></pre>\n<pre><code>tilde\n</code></pre>\n<pre><code>indented\ncode\n</code></pre>\n<pre><code>no lang\n\n\nblank lines\n</code></pre>",
+   "streaming": [
+    {
+     "text": "```ts\nconst a = 1;\n```\n"
+    },
+    {
+     "text": "~~~\ntilde\n~~~\n\n    indented\n    code\n"
+    },
+    {
+     "text": "```\nno lang\n\n\nblank lines\n```"
+    }
+   ]
+  },
+  {
+   "name": "table",
+   "markdown": "| a | b | c |\n| :- | :-: | -: |\n| 1 | **2** | `3` |\n| x \\| y | | z |",
+   "html": "<table><thead><tr><th style=\"text-align:left\">a</th><th style=\"text-align:center\">b</th><th style=\"text-align:right\">c</th></tr></thead><tbody><tr><td style=\"text-align:left\">1</td><td style=\"text-align:center\"><strong>2</strong></td><td style=\"text-align:right\"><code>3</code></td></tr><tr><td style=\"text-align:left\">x | y</td><td style=\"text-align:center\"></td><td style=\"text-align:right\">z</td></tr></tbody></table>",
+   "streaming": [
+    {
+     "text": "| a | b | c |\n| :- | :-: | -: |\n| 1 | **2** | `3` |\n| x \\| y | | z |"
+    }
+   ]
+  },
+  {
+   "name": "tableNoBody",
+   "markdown": "| h1 | h2 |\n| --- | --- |",
+   "html": "<table><thead><tr><th>h1</th><th>h2</th></tr></thead></table>",
+   "streaming": [
+    {
+     "text": "| h1 | h2 |\n| --- | --- |"
+    }
+   ]
+  },
+  {
+   "name": "links",
+   "markdown": "[text](https://example.com \"Title\") <https://auto.link> [ref][r] [local](/Users/a/b.ts#L3) [file](file:///tmp/x.md) [js](javascript:alert(1)) [rel](docs/a.md)\n\n[r]: https://ref.example",
+   "html": "<p><a href=\"https://example.com\" title=\"Title\">text</a> <a href=\"https://auto.link\">https://auto.link</a> <a href=\"https://ref.example\">ref</a> <a href=\"/Users/a/b.ts#L3\">local</a> <a href=\"file:///tmp/x.md\">file</a> <a href=\"\">js</a> <a href=\"docs/a.md\">rel</a></p>",
+   "streaming": [
+    {
+     "text": "[text](https://example.com \"Title\") <https://auto.link> [ref][r] [local](/Users/a/b.ts#L3) [file](file:///tmp/x.md) [js](javascript:alert(1)) [rel](docs/a.md)\n"
+    },
+    {
+     "text": "[r]: https://ref.example"
+    }
+   ]
+  },
+  {
+   "name": "autolinks",
+   "markdown": "Visit https://example.com/path?q=1. Or www.example.com, or http://localhost:5173/x and mail a.b@example.com! (https://paren.example/x) https://example.com/a_(b)",
+   "html": "<p>Visit <a href=\"https://example.com/path?q=1\">https://example.com/path?q=1</a>. Or <a href=\"http://www.example.com\">www.example.com</a>, or <a href=\"http://localhost:5173/x\">http://localhost:5173/x</a> and mail <a href=\"mailto:a.b@example.com\">a.b@example.com</a>! (<a href=\"https://paren.example/x\">https://paren.example/x</a>) <a href=\"https://example.com/a_(b)\">https://example.com/a_(b)</a></p>",
+   "streaming": [
+    {
+     "text": "Visit https://example.com/path?q=1. Or www.example.com, or http://localhost:5173/x and mail a.b@example.com! (https://paren.example/x) https://example.com/a_(b)"
+    }
+   ]
+  },
+  {
+   "name": "html",
+   "markdown": "Inline <span class=\"x\">html</span> and <br> and &lt;escaped&gt; &amp; &copy; &#169; &nbsp;x\n\n<div>\nblock html\n</div>\n\nafter",
+   "html": "<p>Inline &lt;span class=&quot;x&quot;&gt;html&lt;/span&gt; and &lt;br&gt; and &lt;escaped&gt; &amp; © ©  x</p>\n&lt;div&gt;\nblock html\n&lt;/div&gt;\n<p>after</p>",
+   "streaming": [
+    {
+     "text": "Inline <span class=\"x\">html</span> and <br> and &lt;escaped&gt; &amp; &copy; &#169; &nbsp;x\n"
+    },
+    {
+     "text": "<div>\nblock html\n</div>\n"
+    },
+    {
+     "text": "after"
+    }
+   ]
+  },
+  {
+   "name": "rule",
+   "markdown": "a\n\n---\n\n***\n\nb",
+   "html": "<p>a</p>\n<hr/>\n<hr/>\n<p>b</p>",
+   "streaming": [
+    {
+     "text": "a\n"
+    },
+    {
+     "text": "---\n"
+    },
+    {
+     "text": "***\n"
+    },
+    {
+     "text": "b"
+    }
+   ]
+  },
+  {
+   "name": "images",
+   "markdown": "![alt text](https://example.com/a.png) and text",
+   "html": "<link rel=\"preload\" as=\"image\" href=\"https://example.com/a.png\"/><p><img src=\"https://example.com/a.png\" alt=\"alt text\"/> and text</p>",
+   "streaming": [
+    {
+     "text": "![alt text](https://example.com/a.png) and text"
+    }
+   ]
+  },
+  {
+   "name": "breaks",
+   "markdown": "line one\\\nline two  \nline three",
+   "html": "<p>line one<br/>\nline two<br/>\nline three</p>",
+   "streaming": [
+    {
+     "text": "line one\\\nline two  \nline three"
+    }
+   ]
+  },
+  {
+   "name": "entities",
+   "markdown": "AT&T 4 < 5 > 3 \"quoted\" 'single'",
+   "html": "<p>AT&amp;T 4 &lt; 5 &gt; 3 &quot;quoted&quot; &#x27;single&#x27;</p>",
+   "streaming": [
+    {
+     "text": "AT&T 4 < 5 > 3 \"quoted\" 'single'"
+    }
+   ]
+  },
+  {
+   "name": "nestedList",
+   "markdown": "1. step\n   - sub a\n   - sub b\n2. step two\n   1. inner\n   2. inner two",
+   "html": "<ol>\n<li>step\n<ul>\n<li>sub a</li>\n<li>sub b</li>\n</ul>\n</li>\n<li>step two\n<ol>\n<li>inner</li>\n<li>inner two</li>\n</ol>\n</li>\n</ol>",
+   "streaming": [
+    {
+     "text": "1. step\n   - sub a\n   - sub b\n2. step two\n   1. inner\n   2. inner two"
+    }
+   ]
+  },
+  {
+   "name": "listParagraphs",
+   "markdown": "- item\n\n  ```\n  code in item\n  ```\n- next",
+   "html": "<ul>\n<li>\n<p>item</p>\n<pre><code>code in item\n</code></pre>\n</li>\n<li>\n<p>next</p>\n</li>\n</ul>",
+   "streaming": [
+    {
+     "text": "- item\n\n  ```\n  code in item\n  ```\n- next"
+    }
+   ]
+  },
+  {
+   "name": "footnote",
+   "markdown": "Text with a note[^1].\n\n[^1]: The note.",
+   "html": "<p>Text with a note<sup><a href=\"#user-content-fn-1\" id=\"user-content-fnref-1\" data-footnote-ref=\"true\" aria-describedby=\"footnote-label\">1</a></sup>.</p>\n<section data-footnotes=\"true\" class=\"footnotes\"><h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n<ol>\n<li id=\"user-content-fn-1\">\n<p>The note. <a href=\"#user-content-fnref-1\" data-footnote-backref=\"\" aria-label=\"Back to reference 1\" class=\"data-footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>",
+   "streaming": [
+    {
+     "text": "Text with a note[^1].\n"
+    },
+    {
+     "text": "[^1]: The note."
+    }
+   ]
+  },
+  {
+   "name": "emptyItems",
+   "markdown": "-\n- b\n-",
+   "html": "<ul>\n<li></li>\n<li>b</li>\n<li></li>\n</ul>",
+   "streaming": [
+    {
+     "text": "-\n- b\n-"
+    }
+   ]
+  },
+  {
+   "name": "longWord",
+   "markdown": "averyveryverylongwordwithoutanyspacesatallthatneverends",
+   "html": "<p>averyveryverylongwordwithoutanyspacesatallthatneverends</p>",
+   "streaming": [
+    {
+     "text": "averyveryverylongwordwithoutanyspacesatallthatneverends"
+    }
+   ]
+  }
+ ],
+ "prefixes": [
+  {
+   "text": "#",
+   "blocks": [
+    {
+     "text": "#"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo ",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo "
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo liv",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo liv"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quin",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quin"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn ",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un "
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo pun",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo pun"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanz",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanz"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una v",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una v"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - ",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - "
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n ",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n "
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo c",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo c"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo ",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo "
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco pun",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco pun"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da control",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da control"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controlla",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controlla"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sotto",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sotto"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, p",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, p"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve alline",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve alline"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sot",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sot"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sett",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sett"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript."
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timel",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timel"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza ",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza "
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casel",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casel"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragr",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragr"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che dive",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che dive"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stess",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stess"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grass",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grass"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa andare a capo in una colonna stretta",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa andare a capo in una colonna stretta"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa andare a capo in una colonna stretta.\n>\n> > Una citazione annidata.\n\n---\n",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa andare a capo in una colonna stretta.\n>\n> > Una citazione annidata.\n"
+    },
+    {
+     "text": "---\n"
+    }
+   ]
+  },
+  {
+   "text": "# Titolo di primo livello\n\n## Secondo livello, il più comune\n\n### Terzo livello\n\n#### Quarto livello\n\n##### Quinto livello\n\n###### Sesto livello\n\nUn paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa andare a capo in una colonna stretta.\n>\n> > Una citazione annidata.\n\n---\n\nDopo la riga orizzontale.\n\n\n```ts\nco",
+   "blocks": [
+    {
+     "text": "# Titolo di primo livello\n"
+    },
+    {
+     "text": "## Secondo livello, il più comune\n"
+    },
+    {
+     "text": "### Terzo livello\n"
+    },
+    {
+     "text": "#### Quarto livello\n"
+    },
+    {
+     "text": "##### Quinto livello\n"
+    },
+    {
+     "text": "###### Sesto livello\n"
+    },
+    {
+     "text": "Un paragrafo dopo i titoli.\n\n- Primo punto, breve.\n- Secondo punto, abbastanza lungo da andare a capo almeno una volta quando la colonna è stretta, con un `percorso/del/file.ts` in mezzo.\n  - Annidato al secondo livello.\n  - Un altro, con **grassetto** dentro.\n    - Terzo livello, il più profondo che una risposta usa davvero.\n- Terzo punto.\n\n1. Il primo passo numerato.\n2. Il secondo passo, con un elenco puntato dentro:\n   - una cosa da controllare;\n   - un'altra cosa da controllare.\n3. Il terzo passo:\n   1. il sottopasso uno;\n   2. il sottopasso due, più lungo, che va a capo e deve allinearsi sotto il proprio testo e non sotto il numero.\n10. Il decimo.\n\n7. sette\n8. otto\n\n- [x] Leggere `Transcript.tsx`.\n- [ ] Disegnare lo stesso timeline in GPUI, con un testo abbastanza lungo da andare a capo sotto la casella.\n\n* Un elenco largo.\n\n* Con paragrafi separati da righe vuote, che diventano paragrafi veri dentro le voci.\n\n  E un secondo paragrafo nella stessa voce.\n\n> Una citazione, con **grassetto** e un secondo periodo che la fa andare a capo in una colonna stretta.\n>\n> > Una citazione annidata.\n"
+    },
+    {
+     "text": "---\n"
+    },
+    {
+     "text": "Dopo la riga orizzontale.\n\n"
+    },
+    {
+     "text": "```ts\nco",
+     "openFence": "co"
+    }
+   ]
+  }
+ ]
+}

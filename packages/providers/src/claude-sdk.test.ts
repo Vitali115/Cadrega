@@ -1,0 +1,116 @@
+/**
+ * Claude's Agent SDK is optional (scripts/package-core.mjs never ships it): when it cannot be
+ * resolved, the modules that read Claude still load, and Claude reports itself unavailable with a
+ * clean, explicit error, never a crash at import time.
+ */
+import { afterEach, expect, it, vi } from "vitest";
+
+const missing = () =>
+  Object.assign(new Error("Cannot find package '@anthropic-ai/claude-agent-sdk' imported from claude-sdk.ts"), {
+    code: "ERR_MODULE_NOT_FOUND",
+  });
+
+afterEach(() => {
+  vi.doUnmock("@anthropic-ai/claude-agent-sdk");
+  vi.resetModules();
+});
+
+it("turns a missing SDK (ERR_MODULE_NOT_FOUND / MODULE_NOT_FOUND) into ClaudeSdkUnavailableError", async () => {
+  const { importClaudeSdk, ClaudeSdkUnavailableError, isModuleNotFound } = await import("./claude-sdk");
+  for (const code of ["ERR_MODULE_NOT_FOUND", "MODULE_NOT_FOUND"]) {
+    const failure = Object.assign(new Error("not found"), { code });
+    expect(isModuleNotFound(failure)).toBe(true);
+    const state = await importClaudeSdk(() => Promise.reject(failure));
+    expect(state.available).toBe(false);
+    if (state.available) continue;
+    expect(state.error).toBeInstanceOf(ClaudeSdkUnavailableError);
+    expect((state.error as InstanceType<typeof ClaudeSdkUnavailableError>).code).toBe("CLAUDE_SDK_UNAVAILABLE");
+    expect(state.error.message).toContain("@anthropic-ai/claude-agent-sdk");
+    expect(state.error.cause).toBe(failure);
+  }
+  // Any other failure is kept as it is (thrown where Claude is used, not at boot).
+  const broken = new SyntaxError("broken SDK");
+  const state = await importClaudeSdk(() => Promise.reject(broken));
+  expect(state).toEqual({ available: false, error: broken });
+  expect(isModuleNotFound(broken)).toBe(false);
+  // A loader that wraps the resolution failure (Vitest, a bundler) is still a missing SDK.
+  expect(isModuleNotFound(new Error("wrapped", { cause: missing() }))).toBe(true);
+  const loaded = await importClaudeSdk(async () => ({ query: () => "q" }));
+  expect(loaded.available).toBe(true);
+});
+
+it("without the SDK the providers load, Claude is unavailable and the other providers are untouched", async () => {
+  vi.resetModules();
+  vi.doMock("@anthropic-ai/claude-agent-sdk", () => {
+    throw missing();
+  });
+  const sdk = await import("./claude-sdk");
+  expect(await sdk.claudeSdkAvailable()).toBe(false);
+  await expect(sdk.claudeSdk()).rejects.toBeInstanceOf(sdk.ClaudeSdkUnavailableError);
+  expect(() => sdk.loadedClaudeSdk()).toThrow(sdk.ClaudeSdkUnavailableError);
+
+  // The modules that used to import the SDK statically load without it.
+  const { ClaudeSession } = await import("./claude-session");
+  const { readClaudeUsage } = await import("./claude-usage");
+  const { forkNative } = await import("./fork");
+  await import("./catalog");
+  await import("./claude-accounts");
+
+  // Claude itself fails cleanly and explicitly.
+  await expect(ClaudeSession.open({ cwd: "/tmp", env: {}, instruction: "", permissionMode: "ask" }, "hello")).rejects.toBeInstanceOf(
+    sdk.ClaudeSdkUnavailableError,
+  );
+  expect(() => new ClaudeSession({ cwd: "/tmp", env: {}, instruction: "", permissionMode: "ask" }, "hello")).toThrow(
+    sdk.ClaudeSdkUnavailableError,
+  );
+  await expect(readClaudeUsage({}, 50)).rejects.toBeInstanceOf(sdk.ClaudeSdkUnavailableError);
+  await expect(
+    forkNative(
+      { provider: "claude", sourceSessionId: "s", sourceWorkspace: "/tmp", checkpoint: { kind: "claude-assistant", id: "u" } } as never,
+      "/tmp",
+    ),
+  ).rejects.toBeInstanceOf(sdk.ClaudeSdkUnavailableError);
+  // Another provider's path does not touch the SDK.
+  await expect(forkNative({ provider: "demo" } as never, "/tmp")).resolves.toMatch(/^[0-9a-f-]{36}$/);
+});
+
+it("dictation reports the Claude engine unavailable without the SDK", async () => {
+  vi.resetModules();
+  vi.doMock("@anthropic-ai/claude-agent-sdk", () => {
+    throw missing();
+  });
+  const { claudeCleaner } = await import("../../core/src/dictation/cleaners");
+  const catalog = vi.fn();
+  const cleaner = claudeCleaner({ catalog, root: "/tmp", claudeEnv: () => ({}) } as never);
+  const status = await cleaner.status();
+  expect(status).toMatchObject({ engine: "claude", available: false, models: [] });
+  expect(status.reason).toContain("@anthropic-ai/claude-agent-sdk");
+  expect(catalog).not.toHaveBeenCalled();
+});
+
+it("loads the SDK at its first use, never at import, and only once", async () => {
+  vi.resetModules();
+  const loads = vi.fn();
+  vi.doMock("@anthropic-ai/claude-agent-sdk", () => {
+    loads();
+    return { query: () => "q" };
+  });
+  const sdk = await import("./claude-sdk");
+  // The modules that read Claude load without touching the SDK: the Core's boot never waits for it.
+  await import("./claude-session");
+  await import("./claude-usage");
+  await import("./fork");
+  await import("./catalog");
+  await import("./claude-accounts");
+  await import("../../core/src/dictation/cleaners");
+  expect(loads).not.toHaveBeenCalled();
+  // Using it synchronously before anything awaited it is a caller's bug, not a missing SDK.
+  expect(() => sdk.loadedClaudeSdk()).toThrow(/not loaded yet/);
+  expect(() => sdk.loadedClaudeSdk()).not.toThrow(sdk.ClaudeSdkUnavailableError);
+
+  const [first, second, available] = await Promise.all([sdk.claudeSdk(), sdk.claudeSdk(), sdk.claudeSdkAvailable()]);
+  expect(first).toBe(second);
+  expect(available).toBe(true);
+  expect(sdk.loadedClaudeSdk()).toBe(first);
+  expect(loads).toHaveBeenCalledOnce();
+});

@@ -1,0 +1,2334 @@
+{
+  "about": "Wire 4, the continuity between two Computers (packages/contracts/src/continuity.ts): one case per outcome of the design's table «Contratto 4». `request` is what a window sends; `answer` a full sample of what the core answers (fields of time and generated ids are a sample's); `refusal` the code of a 409 (`current`: the row as it is, when of the chat named); `invalid` a request no schema reads; `door` whether the embedded page's door (packages/connect/src/helper-table.ts) lets it through. `published`: the chat, its catalog row and an Outbox row as wire 4 publishes them, and the one-time migration's rule. Read by the contracts' tests, the core's, the door's and crates/core-client.",
+  "wire": 4,
+  "ids": {
+    "chat": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+    "other": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+    "launch": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+    "row": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+    "otherRow": "7d6c5b4a-3928-4172-8a69-584736251403",
+    "runA": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+    "runB": "2c3d4e5f-6071-4829-93a4-b5c6d7e8f901",
+    "turnA": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3",
+    "turnB": "5f607182-93a4-45b6-87d8-e9f0a1b2c3d4",
+    "approval": "perm-7f3a",
+    "child": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+    "childB": "8b2c3d4e-5f60-4172-8384-95a6b7c8d9e0",
+    "execution": "call_7f3a9c",
+    "activation": "item-7f3a9c-1",
+    "activationB": "item-7f3a9c-2",
+    "command": "call_bg_42"
+  },
+  "cases": [
+    {
+      "name": "create.first",
+      "given": "no chat carries the launchId",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "title": "New chat",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "fast": false,
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1000,
+        "updatedAt": 1000,
+        "outcome": 0,
+        "seen": 0,
+        "launch": {
+          "id": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+          "chat": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "subject": {
+            "cwd": "/work/project",
+            "nameHint": "",
+            "title": "New chat",
+            "provider": "codex",
+            "providerInstanceId": null,
+            "selection": {
+              "provider": "codex",
+              "providerInstanceId": null,
+              "model": "gpt-6.2-sol",
+              "effort": "high",
+              "fast": false
+            },
+            "permissions": null
+          }
+        }
+      }
+    },
+    {
+      "name": "create.replay",
+      "given": "create.first answered (or its answer was lost)",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "title": "New chat",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "fast": false,
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1000,
+        "updatedAt": 1000,
+        "outcome": 0,
+        "seen": 0,
+        "launch": {
+          "id": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+          "chat": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "subject": {
+            "cwd": "/work/project",
+            "nameHint": "",
+            "title": "New chat",
+            "provider": "codex",
+            "providerInstanceId": null,
+            "selection": {
+              "provider": "codex",
+              "providerInstanceId": null,
+              "model": "gpt-6.2-sol",
+              "effort": "high",
+              "fast": false
+            },
+            "permissions": null
+          }
+        }
+      },
+      "note": "the same chat, reconfigured in nothing"
+    },
+    {
+      "name": "create.replay_after_model_changed",
+      "given": "create.first, then conversation.configure to another model",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "title": "New chat",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "model": "gpt-6.2-astra",
+        "effort": "high",
+        "fast": false,
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1000,
+        "updatedAt": 1000,
+        "outcome": 0,
+        "seen": 0,
+        "launch": {
+          "id": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+          "chat": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "subject": {
+            "cwd": "/work/project",
+            "nameHint": "",
+            "title": "New chat",
+            "provider": "codex",
+            "providerInstanceId": null,
+            "selection": {
+              "provider": "codex",
+              "providerInstanceId": null,
+              "model": "gpt-6.2-sol",
+              "effort": "high",
+              "fast": false
+            },
+            "permissions": null
+          }
+        }
+      },
+      "note": "compared with the subject kept, never with the chat's current model; the model stays the person's later choice"
+    },
+    {
+      "name": "create.replay_after_rename",
+      "given": "create.first, then conversation.rename",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "title": "Renamed",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "fast": false,
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1000,
+        "updatedAt": 1000,
+        "outcome": 0,
+        "seen": 0,
+        "launch": {
+          "id": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+          "chat": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "subject": {
+            "cwd": "/work/project",
+            "nameHint": "",
+            "title": "New chat",
+            "provider": "codex",
+            "providerInstanceId": null,
+            "selection": {
+              "provider": "codex",
+              "providerInstanceId": null,
+              "model": "gpt-6.2-sol",
+              "effort": "high",
+              "fast": false
+            },
+            "permissions": null
+          }
+        }
+      }
+    },
+    {
+      "name": "create.conflict_folder",
+      "given": "create.first",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/other",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "conflict"
+    },
+    {
+      "name": "create.conflict_model",
+      "given": "create.first",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "conflict"
+    },
+    {
+      "name": "create.conflict_projectless",
+      "given": "create.first",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "projectless": true,
+        "nameHint": "First message",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "conflict"
+    },
+    {
+      "name": "create.projectless",
+      "given": "no chat carries the launchId",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "8b7a6958-4736-4251-8031-2f1e0d9c8b7a",
+        "projectless": true,
+        "nameHint": "First message",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "c-projectless",
+        "title": "New chat",
+        "cwd": "/chats/First message",
+        "provider": "codex",
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "fast": false,
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1000,
+        "updatedAt": 1000,
+        "outcome": 0,
+        "seen": 0,
+        "projectless": true,
+        "launch": {
+          "id": "8b7a6958-4736-4251-8031-2f1e0d9c8b7a",
+          "chat": "c-projectless",
+          "subject": {
+            "cwd": null,
+            "nameHint": "First message",
+            "title": "New chat",
+            "provider": "codex",
+            "providerInstanceId": null,
+            "selection": {
+              "provider": "codex",
+              "providerInstanceId": null,
+              "model": "gpt-6.2-sol",
+              "effort": "high",
+              "fast": false
+            },
+            "permissions": null
+          }
+        }
+      }
+    },
+    {
+      "name": "create.launch_index_missing",
+      "given": "the archive's launch index could not be made at this open (the core said so in its start log); no chat carries the launchId",
+      "door": "admitted",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "9c4d2e1f-3a5b-4c6d-8e7f-0a1b2c3d4e5f",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "state"
+    },
+    {
+      "name": "create.local_without_launch",
+      "given": "a local caller outside the recoverable path",
+      "door": "refused",
+      "request": {
+        "method": "conversation.create",
+        "cwd": "/work/project",
+        "provider": "codex"
+      },
+      "answer": {
+        "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "title": "New chat",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "model": "",
+        "state": "idle",
+        "runId": null,
+        "createdAt": 1000,
+        "updatedAt": 1000,
+        "outcome": 0,
+        "seen": 0
+      },
+      "note": "a new chat at every create, as before wire 4; the embedded page always names its attempt"
+    },
+    {
+      "name": "create.embedded_with_permissions",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "conversation.create",
+        "launchId": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "cwd": "/work/project",
+        "provider": "codex",
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "permissions": {
+          "codex": "fullAccess"
+        }
+      },
+      "note": "a chat made from another Computer is born at its own level"
+    },
+    {
+      "name": "queue.add.new",
+      "given": "the chat exists, the id is new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.add",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "queued",
+        "revision": 1,
+        "updatedAt": 1000
+      }
+    },
+    {
+      "name": "queue.add.same",
+      "given": "queue.add.new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.add",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "queued",
+        "revision": 1,
+        "updatedAt": 1000
+      },
+      "note": "the same row"
+    },
+    {
+      "name": "queue.add.same_terminal",
+      "given": "queue.add.new then queue.send.queued: the row is sent",
+      "door": "admitted",
+      "request": {
+        "method": "queue.add",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "sent",
+        "revision": 3,
+        "updatedAt": 1000,
+        "sendingRevision": 2,
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "delivery": "new_turn"
+      },
+      "note": "the row and its state, terminal too"
+    },
+    {
+      "name": "queue.add.conflict_text",
+      "given": "queue.add.new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.add",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "text": "Changed",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "conflict"
+    },
+    {
+      "name": "queue.add.conflict_chat",
+      "given": "queue.add.new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.add",
+        "conversationId": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "conflict",
+      "note": "never the other chat's row"
+    },
+    {
+      "name": "queue.add.other_chat_attached",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "queue.add",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "chats": [
+          "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f"
+        ]
+      },
+      "note": "the door's refusal of chats of this Mac stays"
+    },
+    {
+      "name": "queue.send.queued",
+      "given": "queue.add.new, no turn running",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "mode": "next_turn"
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "sent",
+        "revision": 3,
+        "updatedAt": 1000,
+        "sendingRevision": 2,
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "delivery": "new_turn"
+      },
+      "note": "the row alone is admitted"
+    },
+    {
+      "name": "queue.send.sent_again",
+      "given": "queue.send.queued",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "mode": "next_turn"
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "sent",
+        "revision": 3,
+        "updatedAt": 1000,
+        "sendingRevision": 2,
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "delivery": "new_turn"
+      },
+      "note": "the outcome already known, no second admission"
+    },
+    {
+      "name": "queue.send.wrong_chat",
+      "given": "queue.send.queued: the row is sent",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "mode": "next_turn"
+      },
+      "refusal": "wrong_chat",
+      "note": "checked before the fast answer for a row already sent"
+    },
+    {
+      "name": "queue.send.missing",
+      "given": "no such row",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "7d6c5b4a-3928-4172-8a69-584736251403",
+        "revision": 1,
+        "mode": "next_turn"
+      },
+      "refusal": "wrong_chat"
+    },
+    {
+      "name": "queue.send.revision",
+      "given": "queue.add.new then queue.edit.ok: revision 2",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "mode": "next_turn"
+      },
+      "refusal": "revision",
+      "current": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "Edited",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "queued",
+        "revision": 2,
+        "updatedAt": 1000
+      }
+    },
+    {
+      "name": "queue.send.uncertain",
+      "given": "a restart found the row sending without its turn",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 3,
+        "mode": "next_turn"
+      },
+      "refusal": "state",
+      "current": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "uncertain",
+        "revision": 3,
+        "updatedAt": 1000,
+        "sendingRevision": 2,
+        "error": "Cadrega restarted before delivery was confirmed. Check the run before sending again."
+      },
+      "note": "never resent without retryUncertain"
+    },
+    {
+      "name": "queue.send.removed",
+      "given": "queue.remove.ok",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 2,
+        "mode": "next_turn"
+      },
+      "refusal": "state",
+      "current": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "removed",
+        "revision": 2,
+        "updatedAt": 1000
+      }
+    },
+    {
+      "name": "queue.send.busy",
+      "given": "queue.add.new while another turn runs",
+      "door": "admitted",
+      "request": {
+        "method": "queue.send",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "mode": "next_turn"
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "queued",
+        "revision": 3,
+        "updatedAt": 1000,
+        "sendingRevision": 2,
+        "error": "The turn is still running. Choose Steer to send to this turn."
+      },
+      "note": "stays queued with its reason; never steered"
+    },
+    {
+      "name": "queue.edit.ok",
+      "given": "queue.add.new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.edit",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "text": "Edited",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "Edited",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "queued",
+        "revision": 2,
+        "updatedAt": 1000
+      }
+    },
+    {
+      "name": "queue.edit.wrong_chat",
+      "given": "queue.add.new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.edit",
+        "conversationId": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "text": "Edited",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "wrong_chat"
+    },
+    {
+      "name": "queue.edit.revision",
+      "given": "queue.edit.ok",
+      "door": "admitted",
+      "request": {
+        "method": "queue.edit",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1,
+        "text": "Again",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        }
+      },
+      "refusal": "revision",
+      "current": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "Edited",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "queued",
+        "revision": 2,
+        "updatedAt": 1000
+      }
+    },
+    {
+      "name": "queue.remove.ok",
+      "given": "queue.add.new",
+      "door": "admitted",
+      "request": {
+        "method": "queue.remove",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "removed",
+        "revision": 2,
+        "updatedAt": 1000
+      }
+    },
+    {
+      "name": "queue.remove.again",
+      "given": "queue.remove.ok",
+      "door": "admitted",
+      "request": {
+        "method": "queue.remove",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1
+      },
+      "answer": {
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "text": "First message",
+        "attachments": [],
+        "selection": {
+          "provider": "codex",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "fast": false
+        },
+        "state": "removed",
+        "revision": 2,
+        "updatedAt": 1000
+      },
+      "note": "a removal is the person's last word: twice is once"
+    },
+    {
+      "name": "queue.remove.wrong_chat",
+      "given": "queue.remove.ok",
+      "door": "admitted",
+      "request": {
+        "method": "queue.remove",
+        "conversationId": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+        "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+        "revision": 1
+      },
+      "refusal": "wrong_chat",
+      "note": "checked before the idempotent success"
+    },
+    {
+      "name": "read.through_latest",
+      "given": "outcome 2, seen 0",
+      "before": {
+        "outcome": 2,
+        "seen": 0
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": 2
+      },
+      "answer": {
+        "outcome": 2,
+        "seen": 2
+      }
+    },
+    {
+      "name": "read.delayed",
+      "given": "outcome 2, seen 0; the visit saw outcome 1",
+      "before": {
+        "outcome": 2,
+        "seen": 0
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": 1
+      },
+      "answer": {
+        "outcome": 2,
+        "seen": 1
+      }
+    },
+    {
+      "name": "read.duplicate",
+      "given": "read.delayed",
+      "before": {
+        "outcome": 2,
+        "seen": 1
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": 1
+      },
+      "answer": {
+        "outcome": 2,
+        "seen": 1
+      }
+    },
+    {
+      "name": "read.late_after_newer",
+      "given": "outcome 2, seen 2",
+      "before": {
+        "outcome": 2,
+        "seen": 2
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": 1
+      },
+      "answer": {
+        "outcome": 2,
+        "seen": 2
+      },
+      "note": "never lowers what was seen"
+    },
+    {
+      "name": "read.beyond",
+      "given": "outcome 2, seen 0",
+      "before": {
+        "outcome": 2,
+        "seen": 0
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": 9
+      },
+      "answer": {
+        "outcome": 2,
+        "seen": 2
+      }
+    },
+    {
+      "name": "read.unread",
+      "given": "outcome 2, seen 2",
+      "before": {
+        "outcome": 2,
+        "seen": 2
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "unread": true
+      },
+      "answer": {
+        "outcome": 2,
+        "seen": 1
+      }
+    },
+    {
+      "name": "read.unread_nothing",
+      "given": "outcome 0, seen 0",
+      "before": {
+        "outcome": 0,
+        "seen": 0
+      },
+      "door": "admitted",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "unread": true
+      },
+      "answer": {
+        "outcome": 0,
+        "seen": 0
+      }
+    },
+    {
+      "name": "read.neither",
+      "given": "any",
+      "door": "refused",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61"
+      },
+      "invalid": true
+    },
+    {
+      "name": "read.both",
+      "given": "any",
+      "door": "refused",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": 1,
+        "unread": true
+      },
+      "invalid": true
+    },
+    {
+      "name": "read.negative",
+      "given": "any",
+      "door": "refused",
+      "request": {
+        "method": "conversation.read",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "through": -1
+      },
+      "invalid": true
+    },
+    {
+      "name": "pin.ok",
+      "given": "the chat neither pinned nor archived",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.pin",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "pinned": true
+          }
+        ]
+      },
+      "answer": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "pin.already",
+      "given": "pin.ok",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.pin",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "pinned": true
+          }
+        ]
+      },
+      "answer": {
+        "revision": 1
+      },
+      "note": "a value already there: success, nothing written"
+    },
+    {
+      "name": "pin.archived",
+      "given": "the chat archived",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.pin",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "pinned": true
+          }
+        ]
+      },
+      "refusal": "pin_archived",
+      "note": "refused for local pages too"
+    },
+    {
+      "name": "pin.full",
+      "given": "500 other chats pinned",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.pin",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "pinned": true
+          }
+        ]
+      },
+      "refusal": "pins_full"
+    },
+    {
+      "name": "archive.ok",
+      "given": "the chat pinned",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.archive",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "archived": true
+          }
+        ]
+      },
+      "answer": {
+        "revision": 1
+      },
+      "note": "archived and unpinned in one write"
+    },
+    {
+      "name": "archive.full",
+      "given": "5,000 other chats archived, the chat pinned",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.archive",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "archived": true
+          }
+        ]
+      },
+      "refusal": "archived_full",
+      "note": "both flags stay as they were"
+    },
+    {
+      "name": "archive.restore",
+      "given": "archive.ok",
+      "door": "admitted",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.archive",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "archived": false
+          }
+        ]
+      },
+      "answer": {
+        "revision": 2
+      },
+      "note": "restored, not pinned again"
+    },
+    {
+      "name": "later.archived",
+      "given": "the chat archived",
+      "door": "refused",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.later",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "later": true,
+            "at": 1764547200000
+          }
+        ]
+      },
+      "refusal": "later_archived",
+      "note": "«Per dopo» is this Computer's own: refused for local pages, and never sent from a window elsewhere"
+    },
+    {
+      "name": "later.full",
+      "given": "500 other chats saved «Per dopo»",
+      "door": "refused",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.remind",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "until": 1764583200000,
+            "at": 1764547200000
+          }
+        ]
+      },
+      "refusal": "later_full",
+      "note": "«Ricordamelo» saves a chat not saved: refused past the limit, every flag left as it was"
+    },
+    {
+      "name": "later.unsaveable",
+      "given": "the chat a Bot, a group, or one an agent started that is no row",
+      "door": "refused",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.later",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "later": true,
+            "at": 1764547200000
+          }
+        ]
+      },
+      "refusal": "later_unsaveable",
+      "note": "«Per dopo» would never list it: the core, which knows the chat, refuses the save"
+    },
+    {
+      "name": "sidebar.two_ops",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.pin",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "pinned": true
+          },
+          {
+            "type": "chat.archive",
+            "id": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+            "archived": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "sidebar.numbered",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "chat.pin",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "pinned": true
+          }
+        ],
+        "seq": 1,
+        "clientId": "page"
+      }
+    },
+    {
+      "name": "sidebar.other_op",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "sidebar.apply",
+        "ops": [
+          {
+            "type": "family.open",
+            "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+            "open": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "stop.run",
+      "given": "run A running",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "run",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "cancelled": true,
+        "stop": "requested"
+      }
+    },
+    {
+      "name": "stop.run_already",
+      "given": "stop.run, A still ending",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "run",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "cancelled": true,
+        "stop": "already"
+      }
+    },
+    {
+      "name": "stop.run_gone",
+      "given": "A ended, B started from the queue",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "run",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "cancelled": false,
+        "stop": "gone"
+      },
+      "note": "B's adapter receives no abort; no admission, child or session is touched"
+    },
+    {
+      "name": "stop.run_other_chat",
+      "given": "run A running in the other chat",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "run",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "cancelled": false,
+        "stop": "gone"
+      }
+    },
+    {
+      "name": "stop.admission",
+      "given": "the row being admitted at sending revision 2",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "admission",
+          "queueId": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+          "sendingRevision": 2
+        }
+      },
+      "answer": {
+        "cancelled": true,
+        "stop": "requested"
+      }
+    },
+    {
+      "name": "stop.admission_other_revision",
+      "given": "the row's second admission, at sending revision 4",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "admission",
+          "queueId": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+          "sendingRevision": 2
+        }
+      },
+      "answer": {
+        "cancelled": false,
+        "stop": "gone"
+      },
+      "note": "the Stop of the first admission never stops the second"
+    },
+    {
+      "name": "stop.background",
+      "given": "turn A ended, its agents still at work in its session",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "background",
+          "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+        }
+      },
+      "answer": {
+        "cancelled": true,
+        "stop": "requested"
+      }
+    },
+    {
+      "name": "stop.background_mixed",
+      "given": "the session holds work of turns A and B",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "background",
+          "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+        }
+      },
+      "answer": {
+        "cancelled": false,
+        "stop": "unavailable"
+      }
+    },
+    {
+      "name": "stop.background_gone",
+      "given": "nothing of turn A runs",
+      "door": "admitted",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "target": {
+          "kind": "background",
+          "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+        }
+      },
+      "answer": {
+        "cancelled": false,
+        "stop": "gone"
+      }
+    },
+    {
+      "name": "stop.chat_only",
+      "given": "any",
+      "door": "refused",
+      "request": {
+        "method": "run.cancel",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61"
+      },
+      "invalid": true,
+      "note": "no Stop of the chat as a whole"
+    },
+    {
+      "name": "childStop.run",
+      "given": "the child's turn at work is runA, under the chat drawn",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "stopped": [
+          "7a1b2c3d-4e5f-4061-8273-849506a7b8c9"
+        ],
+        "cancelled": true,
+        "stop": "requested"
+      },
+      "note": "that child and what is under it; its parent and the parent's other chats go on"
+    },
+    {
+      "name": "childStop.queued",
+      "given": "the child waits for a place since 1000",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "queued",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "since": 1000
+        }
+      },
+      "answer": {
+        "stopped": [
+          "7a1b2c3d-4e5f-4061-8273-849506a7b8c9"
+        ],
+        "cancelled": true,
+        "stop": "requested"
+      }
+    },
+    {
+      "name": "childStop.held",
+      "given": "the child's turn turnA ended while its own chats still work",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "held",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+        }
+      },
+      "answer": {
+        "stopped": [
+          "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+          "8b2c3d4e-5f60-4172-8384-95a6b7c8d9e0"
+        ],
+        "cancelled": true,
+        "stop": "requested"
+      }
+    },
+    {
+      "name": "childStop.already",
+      "given": "a stop of the child is under way",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "stopped": [],
+        "cancelled": true,
+        "stop": "already"
+      }
+    },
+    {
+      "name": "childStop.gone",
+      "given": "nothing of the child is at work now (it ended)",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "answer": {
+        "stopped": [],
+        "cancelled": false,
+        "stop": "gone"
+      }
+    },
+    {
+      "name": "childStop.another_run",
+      "given": "the child's turn at work is runB now",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "refusal": "state",
+      "note": "nothing stopped"
+    },
+    {
+      "name": "childStop.another_parent",
+      "given": "the child is no started chat of that parent (detached, or another's)",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "refusal": "state"
+    },
+    {
+      "name": "childStop.unknown",
+      "given": "no chat of that Computer has that id",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        }
+      },
+      "refusal": "wrong_chat"
+    },
+    {
+      "name": "childStop.bare",
+      "given": "the embedded page: «Ferma tutte» on a starter",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61"
+      }
+    },
+    {
+      "name": "childStop.extra_field",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9"
+        },
+        "self": true
+      }
+    },
+    {
+      "name": "childStop.loose_subject",
+      "given": "the embedded page: a subject with a field of no form",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "7a1b2c3d-4e5f-4061-8273-849506a7b8c9",
+        "subject": {
+          "kind": "run",
+          "parent": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+          "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+          "all": true
+        }
+      },
+      "invalid": true
+    },
+    {
+      "name": "agentStop.requested",
+      "given": "the execution is an agent of the chat at work, its last activation the one drawn",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "answer": {
+        "accepted": true,
+        "cancelled": true,
+        "stop": "requested"
+      },
+      "note": "that subagent alone, by its provider; never the run"
+    },
+    {
+      "name": "agentStop.already",
+      "given": "a stop of it was asked and it still runs",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "answer": {
+        "accepted": true,
+        "cancelled": true,
+        "stop": "already"
+      }
+    },
+    {
+      "name": "agentStop.gone",
+      "given": "it is not at work",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "answer": {
+        "accepted": false,
+        "reason": "Execution is not running",
+        "cancelled": false,
+        "stop": "gone"
+      }
+    },
+    {
+      "name": "agentStop.unavailable",
+      "given": "its provider cannot stop one subagent alone",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "answer": {
+        "accepted": false,
+        "reason": "This provider cannot stop one subagent alone",
+        "cancelled": false,
+        "stop": "unavailable"
+      },
+      "note": "said in the page; the run is never stopped instead"
+    },
+    {
+      "name": "agentStop.another_activation",
+      "given": "it was activated again: its last activation is another",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "refusal": "state"
+    },
+    {
+      "name": "agentStop.command",
+      "given": "the execution is a background command",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_bg_42",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "refusal": "state"
+    },
+    {
+      "name": "agentStop.other_chat",
+      "given": "no execution of that chat has that id",
+      "door": "admitted",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "refusal": "wrong_chat"
+    },
+    {
+      "name": "agentStop.bare",
+      "given": "the embedded page: any execution, commands included",
+      "door": "refused",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_bg_42"
+      }
+    },
+    {
+      "name": "agentStop.extra_field",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_7f3a9c",
+        "subject": {
+          "kind": "agent",
+          "activationId": "item-7f3a9c-1"
+        },
+        "all": true
+      }
+    },
+    {
+      "name": "agentStop.not_agent",
+      "given": "the embedded page: a subject of another kind",
+      "door": "refused",
+      "request": {
+        "method": "execution.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "executionId": "call_bg_42",
+        "subject": {
+          "kind": "command",
+          "activationId": "item-7f3a9c-1"
+        }
+      },
+      "invalid": true
+    },
+    {
+      "name": "stopStarted.own",
+      "given": "the chat named has no active run and its last turn is turnA (its published lastTurnId when the control was drawn); it started chats that work",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stopStarted",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+      },
+      "answer": {
+        "stopped": [
+          "c-started"
+        ]
+      },
+      "note": "what this chat started, at every level; never the chat itself nor a run of its own, nor another chat's; the person's Stop is marked on the chat"
+    },
+    {
+      "name": "stopStarted.active_run",
+      "given": "the press was drawn on turnA; before it arrived the chat started a turn of its own (another window wrote, a started chat's answer woke it), and it is at work",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stopStarted",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+      },
+      "refusal": "state",
+      "note": "nothing is stopped, nothing is marked"
+    },
+    {
+      "name": "stopStarted.newer_turn",
+      "given": "the press was drawn on turnA; the chat's last turn is turnB now, ended, and it is idle again",
+      "door": "admitted",
+      "request": {
+        "method": "orchestra.stopStarted",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3"
+      },
+      "refusal": "state",
+      "note": "nothing is stopped, nothing is marked: turnB's started chats are not the press's"
+    },
+    {
+      "name": "stopStarted.without_turn",
+      "given": "a press that names no turn (a page of before the published lastTurnId)",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stopStarted",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61"
+      },
+      "invalid": true
+    },
+    {
+      "name": "stopStarted.with_of",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stopStarted",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3",
+        "of": [
+          "c-started"
+        ]
+      }
+    },
+    {
+      "name": "stopStarted.with_self",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stopStarted",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "turnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3",
+        "self": true
+      }
+    },
+    {
+      "name": "stopStarted.without_chat",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stopStarted"
+      },
+      "invalid": true
+    },
+    {
+      "name": "orchestra.stop.old_form",
+      "given": "the embedded page",
+      "door": "refused",
+      "request": {
+        "method": "orchestra.stop",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61"
+      },
+      "note": "on a chat another agent started it stops the chat too: never from this window"
+    },
+    {
+      "name": "approval.ok",
+      "given": "request perm-7f3a open in run A",
+      "door": "admitted",
+      "request": {
+        "method": "approval.resolve",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "id": "perm-7f3a",
+        "allow": true,
+        "optionId": "once"
+      },
+      "answer": {
+        "resolved": true
+      }
+    },
+    {
+      "name": "approval.wrong_chat",
+      "given": "request perm-7f3a open in run A",
+      "door": "admitted",
+      "request": {
+        "method": "approval.resolve",
+        "conversationId": "0c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "id": "perm-7f3a",
+        "allow": true,
+        "optionId": "once"
+      },
+      "refusal": "wrong_chat"
+    },
+    {
+      "name": "approval.wrong_run",
+      "given": "request perm-7f3a open in run A",
+      "door": "admitted",
+      "request": {
+        "method": "approval.resolve",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "runId": "2c3d4e5f-6071-4829-93a4-b5c6d7e8f901",
+        "id": "perm-7f3a",
+        "allow": true,
+        "optionId": "once"
+      },
+      "refusal": "wrong_run"
+    },
+    {
+      "name": "approval.gone",
+      "given": "approval.ok",
+      "door": "admitted",
+      "request": {
+        "method": "approval.resolve",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "id": "perm-7f3a",
+        "allow": false
+      },
+      "refusal": "gone"
+    },
+    {
+      "name": "approval.option",
+      "given": "request perm-7f3a open in run A",
+      "door": "admitted",
+      "request": {
+        "method": "approval.resolve",
+        "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "runId": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+        "id": "perm-7f3a",
+        "allow": true,
+        "optionId": "forever"
+      },
+      "refusal": "option"
+    },
+    {
+      "name": "approval.without_subject",
+      "given": "any",
+      "door": "refused",
+      "request": {
+        "method": "approval.resolve",
+        "id": "perm-7f3a",
+        "allow": true
+      },
+      "invalid": true
+    }
+  ],
+  "published": {
+    "conversation": {
+      "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+      "title": "New chat",
+      "cwd": "/work/project",
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "fast": false,
+      "state": "completed",
+      "runId": null,
+      "createdAt": 1000,
+      "updatedAt": 1000,
+      "outcome": 3,
+      "seen": 2,
+      "readAt": 1500,
+      "turnEndedAt": 2000,
+      "backgroundTurnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3",
+      "launch": {
+        "id": "3a1f5e2d-7b4c-4d8e-a9f0-1b2c3d4e5f60",
+        "chat": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+        "subject": {
+          "cwd": "/work/project",
+          "nameHint": "",
+          "title": "New chat",
+          "provider": "codex",
+          "providerInstanceId": null,
+          "selection": {
+            "provider": "codex",
+            "providerInstanceId": null,
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "fast": false
+          },
+          "permissions": null
+        }
+      },
+      "lastTurnId": "5f607182-93a4-45b6-87d8-e9f0a1b2c3d4"
+    },
+    "catalogRow": {
+      "id": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+      "title": "New chat",
+      "cwd": "/work/project",
+      "provider": "codex",
+      "state": "completed",
+      "updatedAt": 2000,
+      "createdAt": 1000,
+      "readAt": 1500,
+      "turnEndedAt": 2000,
+      "outcome": 3,
+      "seen": 2,
+      "backgroundTurnId": "4e5f6071-8293-44a5-b6c7-d8e9f0a1b2c3",
+      "waiting": false,
+      "pinned": true
+    },
+    "outboxRow": {
+      "id": "9e8d7c6b-5a49-4382-a1b0-c9d8e7f6a5b4",
+      "conversationId": "6f2b1c4e-8a1d-4c3e-9b7a-1d2e3f405a61",
+      "text": "First message",
+      "attachments": [],
+      "selection": {
+        "provider": "codex",
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "fast": false
+      },
+      "state": "sending",
+      "revision": 2,
+      "updatedAt": 1000,
+      "sendingRevision": 2
+    },
+    "migration": [
+      {
+        "record": {
+          "readAt": 50
+        },
+        "read": {
+          "outcome": 0,
+          "seen": 0
+        },
+        "why": "no earlier outcome"
+      },
+      {
+        "record": {
+          "turnEndedAt": 100
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "an end never read"
+      },
+      {
+        "record": {
+          "turnEndedAt": 100,
+          "readAt": 99
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "an end after the read"
+      },
+      {
+        "record": {
+          "turnEndedAt": 100,
+          "readAt": 100
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 1
+        },
+        "why": "an end read"
+      },
+      {
+        "record": {
+          "turnEndedAt": 100,
+          "readAt": 150,
+          "preview": {
+            "text": "Hi",
+            "at": 200
+          }
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "a Bot spoke after the read"
+      },
+      {
+        "record": {
+          "preview": {
+            "text": "Hi",
+            "at": 200
+          },
+          "readAt": 300
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 1
+        },
+        "why": "a Bot's words read"
+      },
+      {
+        "record": {
+          "outcome": 4,
+          "seen": 2,
+          "turnEndedAt": 100
+        },
+        "read": {
+          "outcome": 4,
+          "seen": 2
+        },
+        "why": "a record of wire 4 is its own"
+      },
+      {
+        "record": {
+          "bot": {
+            "name": "B",
+            "label": "B"
+          },
+          "turnEndedAt": 300,
+          "readAt": 150,
+          "preview": {
+            "text": "Ciao",
+            "at": 100
+          }
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 1
+        },
+        "why": "a Bot: its words read; a later end without words never lit its tile"
+      },
+      {
+        "record": {
+          "bot": {
+            "name": "B",
+            "label": "B"
+          },
+          "readAt": 150,
+          "preview": {
+            "text": "Ciao",
+            "at": 200
+          }
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "a Bot: its words past the read"
+      },
+      {
+        "record": {
+          "bot": {
+            "name": "B",
+            "label": "B"
+          },
+          "turnEndedAt": 300
+        },
+        "read": {
+          "outcome": 0,
+          "seen": 0
+        },
+        "why": "a Bot that never said a word, though its turns ended"
+      },
+      {
+        "record": {
+          "bot": {
+            "name": "B",
+            "label": "B"
+          },
+          "preview": {
+            "text": "Ciao",
+            "at": 200
+          }
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "a Bot's words never read"
+      },
+      {
+        "record": {
+          "turnEndedAt": {
+            "toString": 1,
+            "valueOf": 1
+          }
+        },
+        "read": {
+          "outcome": 0,
+          "seen": 0
+        },
+        "why": "a date that is no number is none (never a throw at the start)"
+      },
+      {
+        "record": {
+          "turnEndedAt": 100,
+          "readAt": {
+            "toString": 1,
+            "valueOf": 1
+          }
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "a read date that is no number is none"
+      },
+      {
+        "record": {
+          "preview": {
+            "text": "x",
+            "at": {
+              "toString": 1,
+              "valueOf": 1
+            }
+          },
+          "readAt": 5
+        },
+        "read": {
+          "outcome": 0,
+          "seen": 0
+        },
+        "why": "a preview date that is no number is none"
+      },
+      {
+        "record": {
+          "turnEndedAt": "100",
+          "readAt": 50
+        },
+        "read": {
+          "outcome": 0,
+          "seen": 0
+        },
+        "why": "a date written as text is none"
+      },
+      {
+        "record": {
+          "outcome": "3",
+          "seen": -1,
+          "turnEndedAt": 100,
+          "readAt": 50
+        },
+        "read": {
+          "outcome": 1,
+          "seen": 0
+        },
+        "why": "a pair that is no count reads as the migration says"
+      },
+      {
+        "record": {
+          "outcome": 2,
+          "seen": 5
+        },
+        "read": {
+          "outcome": 2,
+          "seen": 2
+        },
+        "why": "seen above outcome is outcome"
+      }
+    ],
+    "refusalBody": {
+      "error": "Questa riga è di un'altra chat.",
+      "conflict": {
+        "code": "wrong_chat"
+      }
+    },
+    "page": {
+      "items": [],
+      "before": null,
+      "turns": [],
+      "state": {
+        "outcome": 3,
+        "seen": 2
+      }
+    }
+  }
+}

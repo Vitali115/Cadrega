@@ -1,0 +1,365 @@
+/* The Notes (stashed prompts): the pill in the composer's row, the panel it opens and the card
+   beside a row. The panel has the measures of the app's menus (cx.css): rows of 33 px
+   in 14 px type, on the menus' surface. Timings are Cadrega-2's exactly.
+
+   The panel and the card are the Search palette's glass (its tint and blur)
+   inside the composer's own 1px #303030 border, like the permission menu: the
+   composer's floating surfaces read as one family. Rows sit 8px inside the
+   edge with their text 10px further in, the permission menu's measures. */
+
+/* The pill: in a chat, the last segment of the model's and the permission's, in their
+   measures; shapes.css joins it to them. A new chat has it in its bar (.stash-chip). */
+.chat-composer .stash-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--s-run-bg,var(--s-field-bg,#292929));
+  box-shadow: var(--s-run-shadow,var(--s-field-shadow,none));
+  color: #b6b6b6;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.chat-composer .stash-pill:hover,
+.chat-composer .stash-pill[aria-expanded="true"] {
+  background: var(--s-run-bg-hover,var(--s-field-bg-hover,#313131));
+  color: #eee;
+}
+.chat-composer .stash-pill .icon {
+  width: 16px;
+  height: 16px;
+}
+/* Very narrow, the lens of the row: only its icon. */
+@container (max-width: 520px) {
+  .chat-composer .stash-pill__count {
+    display: none;
+  }
+}
+/* The compact row orders its controls: after the permission, before the microphone. */
+.chat-composer.is-compact .stash-pill {
+  order: 5;
+}
+.stash-pill__count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The panel: Popover places it on the composer's right edge, 504 × 456 at most.
+   Colours are literals, as the composer's context menu has them: the light theme
+   restates literals, and only a restated rule outranks its .menu. */
+.menu.stash-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1px;
+  padding: 5px;
+  border: var(--s-menu-border,var(--s-panel-border,1px solid #303030));
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,14px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,0 10px 28px rgb(0 0 0 / 34%)));
+  font-size: 14px;
+  line-height: 20px;
+}
+.menu.stash-panel:focus {
+  outline: none;
+}
+.stash-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 2px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.stash-panel__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stash-panel__title small {
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.stash-panel__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.stash-panel__close:hover,
+.stash-panel__close:focus-visible {
+  background: rgb(255 255 255 / 6%);
+  color: var(--text);
+  outline: none;
+}
+.stash-panel__close .icon {
+  width: 14px;
+  height: 14px;
+}
+/* Positioned: the rows' offsetTop, which the drag measures, is taken from here. */
+.stash-panel__list {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+.stash-panel__empty {
+  margin: 0;
+  padding: 4px 10px 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* A row: text, age, up to two tiles and "+N", then the archive button, which
+   opens its own column only on hover or focus. */
+.stash-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  min-width: 0;
+  min-height: 33px;
+  padding: 0 7px 0 10px;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+.stash-row[data-has-media="false"] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+/* The Search palette's highlight, which reads the same on any glass. */
+.stash-row:hover,
+.stash-row:focus-visible,
+.stash-row[data-keyboard-active="true"] {
+  background: rgb(255 255 255 / 6%);
+  outline: none;
+}
+.stash-row[data-dragging="true"] {
+  background: rgb(255 255 255 / 6%);
+  cursor: grabbing;
+  opacity: 0.75;
+}
+.stash-row__preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A prompt that is only pictures: no words to read, its tiles say what it is. */
+.stash-row__preview[data-untitled] {
+  color: var(--muted);
+}
+.stash-row__age {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stash-row__media {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.stash-row__overflow {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.stash-row__archive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 7px;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(7px);
+  transition:
+    width 120ms ease,
+    margin-left 120ms ease,
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.stash-row:not([data-dragging="true"]):hover .stash-row__archive,
+.stash-row:not([data-dragging="true"]):focus-within .stash-row__archive,
+.stash-row:not([data-dragging="true"])[data-keyboard-active="true"]
+  .stash-row__archive {
+  width: 24px;
+  margin-left: 6px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.stash-row__archive:hover {
+  background: rgb(255 255 255 / 8%);
+  color: var(--text);
+}
+.stash-row__archive .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* The landing slot while a row is dragged: the sidebar's hairline and hollow cap. */
+.stash-drop-line {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 6;
+  height: 2px;
+  border-radius: 999px;
+  background: #fcfcfc;
+  box-shadow: 0 0 0 3px rgba(252, 252, 252, 0.14);
+  pointer-events: none;
+}
+.stash-drop-line::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  border: 1.5px solid #fcfcfc;
+  border-radius: 999px;
+  background: #161616;
+  transform: translate(-1px, -50%);
+}
+
+/* Tiles: an image, a blank while it loads, a dashed cross when its file is gone,
+   or the extension of anything that is not an image. */
+.stash-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid #303030;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.stash-row .stash-tile {
+  width: 22px;
+  height: 22px;
+  border-color: rgb(255 255 255 / 8%);
+  border-radius: 6px;
+}
+.stash-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stash-tile[data-tile-state="loading"] img {
+  opacity: 0;
+}
+.stash-tile[data-tile-state="unavailable"] {
+  border-style: dashed;
+}
+.stash-tile[data-tile-state="unavailable"] .icon {
+  width: 13px;
+  height: 13px;
+}
+.stash-tile--large {
+  width: 115px;
+  height: 115px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+.stash-tile--large[data-tile-state="unavailable"] .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* The card beside a hovered row: the whole prompt, as it was typed, and every
+   attachment. Above the panel, which Popover puts at z-index 300. */
+.stash-preview {
+  position: fixed;
+  z-index: 310;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: min(432px, calc(100vw - 16px));
+  max-height: min(624px, calc(100vh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 16px;
+  border: var(--s-menu-border,var(--s-panel-border,1px solid #303030));
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,14px));
+  background: var(--s-menu-bg,var(--s-panel-bg,#1d1d1d));
+  box-shadow: var(--s-menu-shadow,var(--s-panel-shadow,inset 0 0 0 1px #ffffff02,
+    0 20px 60px rgb(0 0 0 / 40%),
+    0 4px 12px rgb(0 0 0 / 24%)));
+  color: var(--text);
+  transform-origin: right top;
+  animation: stash-preview-in 120ms ease both;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+@keyframes stash-preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stash-preview__text {
+  margin: 0;
+  color: #c8c8c8;
+  font-size: 18px;
+  line-height: 28px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stash-preview__media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid #303030;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stash-preview {
+    animation: none;
+  }
+  .stash-row__archive {
+    transition: none;
+  }
+}

@@ -1,0 +1,711 @@
+/* «Segno» (Proposta A), the capsule's look (segno/Segno.tsx, segno/marks.tsx): a 28 px mark of
+   who speaks, and the words that open out of it. The colours are the island's own tokens
+   (--isl-*, island.css), which follow the theme and the style in use; where a capsule is drawn
+   outside an island they fall back to the same values, dark and light. Nothing is tinted but
+   text, ticks and the badge: no coloured border, no pill inside the pill.
+
+   The tinted inks (--sg-warn, --sg-danger, --sg-info) reach 4.5:1 on the ground in Flat and
+   Fumé, light and dark (segno.contrast.test.ts). */
+
+.sg,
+.sg-rest {
+  /* Outside an island: the theme look's values (island.css `.isl[data-look="theme"]`). */
+  --sg-fb-text: #dedede;
+  --sg-fb-sub: #969696;
+  --sg-fb-faint: #656565;
+  --sg-fb-ground: #1d1d1d;
+  --sg-fb-edge: #303030;
+  --sg-fb-well: #232323;
+  --sg-fb-warn: #f0b96f;
+  --sg-fb-danger: #ff7569;
+  --sg-fb-info: #66a3f6;
+  --sg-fb-on: #e7e7e7;
+  --sg-fb-on-ink: #262626;
+  --sg-fb-shadow: 0 8px 20px -10px rgb(0 0 0 / 55%);
+
+  --sg-text: var(--isl-text, var(--text, var(--sg-fb-text)));
+  --sg-sub: var(--isl-sub, var(--muted, var(--sg-fb-sub)));
+  --sg-faint: var(--isl-faint, var(--faint, var(--sg-fb-faint)));
+  --sg-ground: var(--isl-body, var(--s-menu-solid, var(--s-panel-solid, var(--sg-fb-ground))));
+  --sg-edge: var(--isl-edge, var(--s-menu-edge, var(--s-panel-edge, var(--sg-fb-edge))));
+  --sg-well: var(--isl-well, var(--s-field-solid, var(--sg-fb-well)));
+  --sg-warn: var(--isl-warn, var(--sg-fb-warn));
+  --sg-danger: var(--isl-danger, var(--sg-fb-danger));
+  --sg-info: var(--isl-info, var(--sg-fb-info));
+  --sg-on: var(--isl-on, var(--s-primary-solid, var(--sg-fb-on)));
+  --sg-on-ink: var(--isl-on-ink, var(--s-primary-ink, var(--sg-fb-on-ink)));
+  --sg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  box-sizing: border-box;
+  font: 400 12.5px/18px var(--isl-font, var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif));
+  letter-spacing: normal;
+  color: var(--sg-text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+body.synara-light .sg,
+body.synara-light .sg-rest {
+  --sg-fb-text: #292929;
+  --sg-fb-sub: #777777;
+  --sg-fb-faint: #a3a3a3;
+  --sg-fb-ground: #f7f7f7;
+  --sg-fb-edge: #dddddd;
+  --sg-fb-well: #ececec;
+  --sg-fb-warn: #854f00;
+  --sg-fb-danger: #a62e26;
+  --sg-fb-info: #2758b1;
+  --sg-fb-on: #262626;
+  --sg-fb-on-ink: #f5f5f5;
+  --sg-fb-shadow: 0 8px 20px -10px rgb(0 0 0 / 28%);
+}
+.sg *,
+.sg-rest * {
+  box-sizing: border-box;
+}
+.sg :where(button),
+:where(.sg-rest) {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sg :where(button):disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.sg-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The capsule ─────────────────────────────────────────────────────────── */
+
+.sg {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  width: max-content;
+  padding: 3px;
+  border: var(--s-menu-border, var(--s-panel-border, 1px solid var(--sg-edge)));
+  border-radius: 18px;
+  background: var(--s-menu-bg, var(--s-panel-bg, var(--sg-ground)));
+  box-shadow: var(--s-menu-shadow, var(--s-panel-shadow, var(--sg-fb-shadow)));
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.sg[data-gone] {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+.sg-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* ── The mark: who speaks, its badge, its ring ───────────────────────────── */
+
+.sg-mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--sg-text);
+}
+.sg-glyph {
+  display: block;
+  flex: none;
+}
+/* Updated in place (a count that grew): one small pulse, there and back, never past its size. */
+.sg-mark[data-bump] {
+  animation: sg-bump 0.2s ease-in-out;
+}
+@keyframes sg-bump {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.sg-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.sg-ring circle {
+  fill: none;
+  stroke: var(--sg-faint);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  opacity: 0.75;
+  /* From whole to empty over the time it is given; its length, where it stands, its steps and
+     whether it runs come with it (marks.tsx `SegnoRing`). */
+  animation-name: sg-ring;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes sg-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+/* Under the pointer time stands still, and the ring says so. */
+.sg:hover .sg-ring circle {
+  stroke: var(--sg-text);
+  animation-play-state: paused !important;
+}
+.sg-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--sg-ground);
+  color: var(--sg-ground);
+}
+.sg-badge[data-badge="error"] {
+  background: var(--sg-danger);
+}
+.sg-badge[data-badge="ask"] {
+  background: var(--sg-warn);
+}
+
+/* ── The words, which open out of the mark ───────────────────────────────── */
+
+.sg-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.28s var(--sg-ease),
+    opacity 0.18s ease 0.04s;
+}
+.sg[data-open] .sg-fold {
+  max-width: var(--sg-w, 640px);
+  opacity: 1;
+}
+.sg[data-settled] .sg-fold {
+  max-width: none;
+}
+.sg-fold > :first-child {
+  margin-left: 8px;
+}
+.sg-fold > :last-child {
+  margin-right: 5px;
+}
+.sg-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sg[data-card] .sg-text {
+  white-space: normal;
+}
+.sg-text b,
+.sg-seg b {
+  font-weight: 600;
+}
+.sg-what {
+  color: var(--sg-sub);
+}
+.sg-word {
+  font-weight: 600;
+}
+.sg-word[data-tone="danger"] {
+  color: var(--sg-danger);
+}
+.sg-word[data-tone="warn"],
+.sg-said[data-tone="warn"],
+.sg-what [data-level="near"] {
+  color: var(--sg-warn);
+}
+.sg-what [data-level="near"],
+.sg-what [data-level="reached"] {
+  font-weight: 500;
+}
+.sg-what [data-level="reached"] {
+  color: var(--sg-danger);
+}
+
+/* The limits: a segment per account, five ticks each. */
+.sg-segs {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* In a narrow column the last segment gives way from its end: the reset, then the share; its
+   name and ticks stay whole as long as there is room at all. What is cut is whole in the card. */
+.sg-seg {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+.sg-seg:last-child {
+  flex-shrink: 1;
+}
+.sg-seg > * {
+  flex: none;
+}
+.sg-seg > .sg-what {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sg-seg .sg-glyph {
+  color: var(--sg-sub);
+}
+.sg-ticks {
+  display: inline-flex;
+  gap: 2px;
+}
+.sg-ticks i {
+  width: 3px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--sg-edge);
+}
+.sg-ticks i[data-tick="on"] {
+  background: var(--sg-sub);
+}
+.sg-ticks i[data-tick="warn"] {
+  background: var(--sg-warn);
+}
+.sg-ticks i[data-tick="danger"] {
+  background: var(--sg-danger);
+}
+
+/* What can be done, as text: the one action, the count, the close. */
+.sg .sg-act {
+  flex: none;
+  padding: 4px 3px;
+  color: var(--sg-info);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sg .sg-act:not(:disabled):hover,
+.sg .sg-act:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sg[data-card] .sg-act {
+  display: none;
+}
+.sg .sg-count {
+  flex: none;
+  padding: 0 2px;
+  color: var(--sg-sub);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+.sg .sg-count:hover,
+.sg .sg-count:focus-visible {
+  color: var(--sg-text);
+}
+.sg .sg-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--sg-sub);
+  opacity: 0.55;
+}
+.sg:hover .sg-close,
+.sg .sg-close:focus-visible {
+  opacity: 1;
+}
+.sg .sg-close:hover {
+  background: var(--sg-well);
+  color: var(--sg-text);
+}
+.sg :where(button):focus-visible {
+  outline: 1.5px solid var(--sg-info);
+  outline-offset: 1px;
+}
+
+/* ── The card: opens under the line, only when the body is clicked ────────── */
+
+.sg-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* As wide as the line above, never wider. */
+  width: 0;
+  min-width: 100%;
+  transition: grid-template-rows 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.sg[data-card] .sg-more {
+  grid-template-rows: 1fr;
+}
+.sg-more-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.sg-more-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 8px 8px 6px;
+  white-space: normal;
+  cursor: default;
+}
+.sg-more-pad:empty {
+  display: none;
+}
+.sg-detail {
+  margin: 0;
+  color: var(--sg-sub);
+}
+.sg-code {
+  display: block;
+  padding: 7px 9px;
+  border: 1px solid var(--sg-edge);
+  border-radius: 8px;
+  background: var(--sg-well);
+  font: 12px/1.4 var(--mono, ui-monospace, "SF Mono", Menlo, monospace);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.sg-use {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid var(--sg-edge);
+  border-radius: 8px;
+  background: var(--sg-well);
+}
+.sg-use-row {
+  display: grid;
+  /* In a narrow card the words give way, never the meter. */
+  grid-template-columns: auto minmax(28px, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.sg-use-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sg-use-name .sg-glyph {
+  color: var(--sg-sub);
+}
+.sg-meter {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sg-edge);
+  overflow: hidden;
+}
+.sg-meter i {
+  display: block;
+  height: 100%;
+  background: var(--sg-sub);
+}
+.sg-meter i[data-level="near"] {
+  background: var(--sg-warn);
+}
+.sg-meter i[data-level="reached"] {
+  background: var(--sg-danger);
+}
+.sg-use-said {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sg-sub);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Full buttons, here only: the first one filled, the others with a hairline. */
+.sg-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sg .sg-button {
+  flex: 1 1 auto;
+  height: 29px;
+  padding: 0 12px;
+  border: 1px solid var(--sg-edge);
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sg .sg-button:not(:disabled):hover {
+  background: var(--sg-well);
+}
+.sg .sg-button[data-face="primary"] {
+  border-color: transparent;
+  background: var(--s-primary-bg, var(--sg-on));
+  color: var(--sg-on-ink);
+  font-weight: 600;
+}
+.sg .sg-button[data-face="primary"]:not(:disabled):hover {
+  background: var(--s-primary-bg-hover, var(--s-primary-bg, var(--sg-on)));
+  opacity: 0.9;
+}
+
+/* A permission's request: its parts as the chat shows them; one too long is cut and only opened. */
+.sg-request {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sg-request .sg-code {
+  white-space: pre-wrap;
+}
+.sg-request.is-cut .sg-code {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.sg-note {
+  margin: 0;
+  color: var(--sg-sub);
+  font-size: 12px;
+}
+.sg-progress {
+  display: block;
+}
+/* A request short enough to be read whole on the line, beside the «Consenti» that answers it:
+   as it is, in the text's own ink, and never cut (the words before it give way instead). */
+.sg-inline {
+  flex: none;
+  font: 12px/18px var(--mono, ui-monospace, "SF Mono", Menlo, monospace);
+  white-space: pre;
+  color: var(--sg-text);
+  user-select: text;
+}
+.sg-act-slot {
+  flex: none;
+  display: inline-flex;
+}
+
+/* ── At rest: the mark alone, and how many wait ──────────────────────────── */
+
+.sg-rest {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 1px;
+  border: var(--s-menu-border, var(--s-panel-border, 1px solid var(--sg-edge)));
+  border-radius: 999px;
+  background: var(--s-menu-bg, var(--s-panel-bg, var(--sg-ground)));
+  box-shadow: var(--s-menu-shadow, var(--s-panel-shadow, var(--sg-fb-shadow)));
+  color: var(--sg-sub);
+  font-size: 11.5px;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: sg-rest-in 0.2s ease both;
+}
+.sg-rest .sg-mark {
+  transform: scale(0.86);
+}
+.sg-rest b {
+  padding-right: 8px;
+  font-weight: 600;
+}
+.sg-rest:focus-visible {
+  outline: 1.5px solid var(--sg-info);
+  outline-offset: 1px;
+}
+@keyframes sg-rest-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* ── In the island (Island.tsx): the capsule is the island's own outline ────
+   One layer for a notification in all its sizes, laid out at the mark's edge. The outline (the
+   island's body: its ground, hairline, shade and springs) takes the layer's size: at rest the
+   mark alone, then the line, then the line and what the card adds. So the words open out of the
+   mark and close back onto it with the outline, and only fade themselves. */
+
+.isl-layer.sgi {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: none;
+  width: max-content;
+  max-width: var(--sgi-max, 100%);
+  padding: 3px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+.isl-layer.sgi[data-state="in"] {
+  animation: isl-fade 0.18s ease both;
+}
+.isl-layer.sgi[data-state="out"] {
+  animation: isl-fade 0.12s ease reverse both;
+}
+/* Leaving with nothing after it: the words fade while the outline closes onto the mark, and the
+   mark goes with the outline (island.css, the body's own fade). */
+.isl[data-mode="hidden"] .isl-layer.sgi[data-state="out"] {
+  animation: none;
+}
+.isl[data-mode="hidden"] .isl-layer.sgi[data-state="out"] .sg-fold {
+  animation: isl-fade 0.18s ease reverse both;
+}
+.sgi-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.sgi .sg-mark {
+  transition: transform 0.2s ease;
+}
+.sgi .sg-fold {
+  max-width: none;
+  opacity: 1;
+  transition: opacity 0.18s ease 0.04s;
+}
+/* At rest: the mark alone, a little smaller, and how many wait when more than one. The words
+   stay laid out beside it, out of the measure, so they are there to fade in. */
+.sgi[data-mode="minimal"] {
+  padding: 0 1px;
+}
+.sgi[data-mode="minimal"] .sg-mark {
+  transform: scale(0.86);
+}
+.sgi[data-mode="minimal"] .sg-fold {
+  position: absolute;
+  top: 0;
+  left: 29px;
+  height: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.sg-rest-n {
+  flex: none;
+  padding: 0 9px 0 4px;
+  color: var(--sg-sub);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+/* The card: under the line, as wide as the line and never narrower than a card reads. */
+.sgi-more {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  visibility: hidden;
+  cursor: default;
+  transition:
+    opacity 0.12s ease,
+    visibility 0s linear 0.12s;
+}
+.sgi[data-mode="expanded"] {
+  min-width: min(var(--sgi-card, 300px), var(--sgi-max, 100%));
+}
+.sgi[data-mode="expanded"] .sgi-more {
+  position: static;
+  width: 0;
+  min-width: 100%;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.18s ease 0.06s;
+}
+.sgi[data-mode="expanded"] .sg-text {
+  white-space: normal;
+}
+.sgi[data-mode="expanded"] .sg-fold {
+  flex: 1;
+}
+.sgi[data-mode="expanded"] .sg-act-slot,
+.sgi[data-mode="expanded"] .sg-inline {
+  display: none;
+}
+/* The words take the room: the count and the × keep to the right edge. */
+.sgi[data-mode="expanded"] .sg-text,
+.sgi[data-mode="expanded"] .sg-segs {
+  flex: 1 1 auto;
+}
+.isl[data-reduced] .sgi .sg-fold,
+.isl[data-reduced] .sgi .sgi-more {
+  transition: opacity 0.12s ease;
+}
+.isl[data-reduced] .sgi .sg-mark {
+  transition: none;
+  animation: none;
+}
+
+/* ── Reduced motion: the words only fade, nothing grows, nothing pulses ───── */
+
+.sg[data-reduced] .sg-fold {
+  transition: opacity 0.18s ease;
+}
+.sg[data-reduced] {
+  transform: none;
+}
+.sg[data-reduced] .sg-more {
+  transition: none;
+}
+.sg[data-reduced] .sg-mark[data-bump] {
+  animation: none;
+}
+.sg-rest[data-reduced] {
+  animation-name: sg-rest-fade;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg .sg-fold {
+    transition: opacity 0.18s ease;
+  }
+  .sg,
+  .sg[data-gone] {
+    transform: none;
+  }
+  .sg .sg-more {
+    transition: none;
+  }
+  .sg .sg-mark[data-bump] {
+    animation: none;
+  }
+  .sg-rest {
+    animation-name: sg-rest-fade;
+  }
+}
+@keyframes sg-rest-fade {
+  from {
+    opacity: 0;
+  }
+}

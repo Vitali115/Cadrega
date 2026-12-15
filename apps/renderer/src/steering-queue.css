@@ -1,0 +1,179 @@
+/* Layout reference: user screenshot 2026-09-21 01.57.02, queue above composer. */
+.steering-queue {
+  border: var(--s-card-border,1px solid #343434);
+  border-radius: var(--s-card-radius,16px);
+  padding: 6px;
+  margin: 0 0 10px;
+  background: var(--s-card-bg,#191919);
+  color: #b2b2b2;
+  font: 14px/1.4 var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+}
+.steering-queue button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.steering-queue button:disabled {
+  cursor: default;
+}
+.steering-queue button:focus-visible {
+  outline: 2px solid #aaa;
+  outline-offset: 2px;
+}
+.steering-queue-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 28px;
+  padding: 0 5px 4px 6px;
+}
+.steering-queue-count {
+  margin-right: auto;
+}
+/* One message per line, stacked; a long one never widens the column. */
+.steering-queue-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  max-height: 230px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.steering-entry {
+  position: relative;
+  min-width: 0;
+  border-radius: 8px;
+  background: var(--s-field-bg,#282828);
+}
+.steering-row {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 5px 5px 10px;
+}
+/* The text scrolls sideways on its own; the buttons beside it stay put. */
+.steering-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  white-space: nowrap;
+  color: #e3e3e3;
+  font-size: 15px;
+}
+.steering-preview::-webkit-scrollbar {
+  display: none;
+}
+.steering-preview[data-fade="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.steering-preview[data-fade="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+}
+.steering-preview[data-fade="start end"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent
+  );
+}
+/* Steer and Modifica read as buttons, like "Invia ora" under a message;
+   the trash and ⋯ are square icon buttons. None of them ever moves. */
+.steering-row {
+  gap: 4px;
+}
+.steering-queue .steering-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 7%);
+  color: #e3e3e3;
+  white-space: nowrap;
+}
+.steering-queue .steering-chip:hover:not(:disabled) {
+  background: rgb(255 255 255 / 11%);
+}
+.steering-row .steering-send {
+  margin-left: 6px;
+}
+.steering-chip .icon {
+  width: 16px;
+  height: 16px;
+}
+.steering-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+}
+.steering-queue .steering-icon:hover:not(:disabled) {
+  background: rgb(255 255 255 / 6%);
+}
+.steering-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+.steering-icon:disabled,
+.steering-chip:disabled {
+  opacity: 0.45;
+}
+.steering-media {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 12px !important;
+}
+.steering-media .icon {
+  width: 13px;
+  height: 13px;
+}
+.steering-attachments {
+  padding: 4px 8px 8px;
+}
+.steering-attachments .attachment-list {
+  margin: 0;
+}
+.steering-error {
+  font-size: 12px;
+  color: #d6b488;
+  padding: 0 8px 8px;
+}
+.steering-menu {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-top: 1px solid #383838;
+}
+.steering-menu button {
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 4px;
+}
+.steering-menu button:hover:not(:disabled) {
+  background: #383838;
+}
+@media (max-width: 480px) {
+  .steering-queue {
+    font-size: 12px;
+  }
+  .steering-preview {
+    font-size: 13px;
+  }
+  .steering-row {
+    gap: 3px;
+  }
+}

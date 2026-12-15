@@ -1,0 +1,510 @@
+/* A page of Spazio (docs/spazio.md) in Cadrega's own words: the tools' boxes
+   (--tool-fill in a 1 px --tool-edge, design.css), the menus of cx.css, the chat's
+   prose (.markdown) for the text. Every colour is a token, so the light theme
+   follows by itself. */
+
+.spz-page,
+.spz-pmenu {
+  --spz-pick: rgba(69, 156, 255, 0.16);
+  --spz-agent: #459cff;
+  --spz-danger: #ef6b63;
+  --spz-prompt: #c6c8dc;
+}
+body.synara-light .spz-page,
+body.synara-light .spz-pmenu {
+  --spz-pick: rgba(37, 120, 230, 0.12);
+  --spz-agent: #2578e6;
+  --spz-danger: #d93a2f;
+  --spz-prompt: #5b5e8c;
+}
+
+/* ── The toolbar: the arrow back on the left; Cronologia and ⋯ on the right, as the canvas has them ── */
+.spz-pageview { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.spz-ptoolbar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  height: 52px;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+.spz-ptoolbar-space { flex: 1; }
+.spz-ptoolbar { gap: 2px; padding: 0 12px; }
+
+/* ── The page: the chat's prose ───────────────────────────────────────── */
+.spz-docscroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; cursor: text; }
+.spz-doc {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 48px 0;
+  box-sizing: content-box;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 30px;
+}
+.spz-doc-tail { height: 50vh; min-height: 160px; }
+.spz-doc-title {
+  margin: 0 0 24px;
+  color: var(--text);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  outline: none;
+  word-break: break-word;
+}
+.spz-doc-title:empty::before,
+.spz-edit:empty::before {
+  content: attr(data-placeholder);
+  color: var(--faint);
+  pointer-events: none;
+}
+.spz-edit:empty::before { opacity: 0; }
+.spz-edit:empty:focus::before,
+.spz-block.t-h1 .spz-edit:empty::before,
+.spz-block.t-h2 .spz-edit:empty::before,
+.spz-block.t-h3 .spz-edit:empty::before,
+.spz-block.t-h4 .spz-edit:empty::before,
+.spz-block.t-h5 .spz-edit:empty::before,
+.spz-block.t-h6 .spz-edit:empty::before,
+.spz-agentbox .spz-edit:empty::before { opacity: 1; }
+
+.spz-blocks { display: flex; flex-direction: column; }
+.spz-block { position: relative; padding: 1px 0; border-radius: 6px; scroll-margin-top: 24px; }
+.spz-block.is-picked { background: var(--spz-pick); }
+.spz-block.by-agent { box-shadow: inset 2px 0 0 var(--spz-agent); padding-left: 10px; margin-left: -12px; }
+.spz-edit { min-height: 30px; outline: none; white-space: pre-wrap; word-break: break-word; caret-color: var(--text); }
+.spz-handle {
+  position: absolute;
+  top: 3px;
+  left: -32px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--faint);
+  opacity: 0;
+  cursor: grab;
+}
+.spz-block:hover > .spz-handle,
+.spz-handle:focus-visible,
+.spz-block.is-picked > .spz-handle { opacity: 1; }
+.spz-handle:hover { background: var(--tool-hover); color: var(--text); }
+
+/* Headings: the chat's h2 (23/32) and h3 (19/30), a Titolo 1 above them. */
+.spz-block.t-h1 { padding-top: 20px; }
+.spz-block.t-h2 { padding-top: 14px; }
+.spz-block.t-h3 { padding-top: 10px; }
+.spz-block.t-h4,
+.spz-block.t-h5,
+.spz-block.t-h6 { padding-top: 6px; }
+.spz-blocks > .spz-block:first-child { padding-top: 1px; }
+.spz-block.t-h1 .spz-edit { font-size: 27px; line-height: 36px; font-weight: 600; }
+.spz-block.t-h2 .spz-edit { font-size: 23px; line-height: 32px; font-weight: 600; }
+.spz-block.t-h3 .spz-edit { font-size: 19px; line-height: 30px; font-weight: 600; }
+.spz-block.t-h4 .spz-edit,
+.spz-block.t-h5 .spz-edit { font-weight: 600; }
+.spz-block.t-h6 .spz-edit { font-weight: 600; color: var(--muted); }
+.spz-block.t-h1 .spz-handle { top: 26px; }
+.spz-block.t-h2 .spz-handle { top: 18px; }
+.spz-block.t-h3 .spz-handle { top: 13px; }
+
+.spz-li,
+.spz-todo { display: flex; align-items: flex-start; gap: 6px; }
+.spz-li > .spz-edit,
+.spz-todo > .spz-edit { flex: 1; min-width: 0; }
+.spz-marker { flex: none; width: 22px; text-align: center; color: var(--muted); user-select: none; }
+.spz-marker.is-number { width: auto; min-width: 22px; text-align: right; padding-right: 2px; font-variant-numeric: tabular-nums; }
+.spz-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin: 6.5px 5px 0 2px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px;
+  background: none;
+  color: var(--bg);
+  cursor: default;
+}
+.spz-check.is-on { border-color: var(--text); background: var(--text); }
+.spz-edit.is-done { color: var(--faint); text-decoration: line-through; }
+
+.spz-block.t-quote .spz-edit { padding: 0 16px; box-shadow: inset 2px 0 0 var(--faint); color: var(--muted); }
+.spz-callout {
+  display: flex;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: var(--s-card-radius,10px);
+  background: var(--s-card-bg,var(--tool-fill));
+  box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
+}
+.spz-callout > .spz-icon { margin-top: 6px; color: var(--muted); }
+.spz-callout > .spz-edit { flex: 1; min-width: 0; }
+.spz-block.t-code .spz-code {
+  padding: 15px 17px;
+  border-radius: var(--s-code-radius,var(--s-field-radius,10px));
+  background: var(--s-code-bg,var(--s-field-bg,var(--tool-fill)));
+  box-shadow: var(--s-code-shadow,var(--s-field-shadow,inset 0 0 0 1px var(--tool-edge)));
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 14px;
+  line-height: 24px;
+}
+.spz-agentbox {
+  padding: 9px 16px 11px;
+  border-radius: var(--s-card-radius,10px);
+  background: var(--s-card-bg,var(--tool-fill));
+  box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
+}
+.spz-agentbox-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  user-select: none;
+}
+.spz-divider { height: 1px; margin: 14px 0; border: 0; background: var(--tool-rule); }
+.spz-pagelink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 32px;
+  margin-left: -6px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+  cursor: default;
+}
+.spz-pagelink:hover { background: var(--tool-hover); }
+.spz-pagelink > .spz-icon { color: var(--muted); }
+.spz-pagelink > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.spz-table-wrap { overflow-x: auto; padding: 4px 0; }
+.spz-table { border-collapse: separate; border-spacing: 0; min-width: 50%; border: 1px solid var(--tool-rule); border-radius: 12px; font-size: 16px; line-height: 26px; overflow: hidden; }
+.spz-table td { min-width: 120px; padding: 7px 12px; border-right: 1px solid var(--tool-rule); border-bottom: 1px solid var(--tool-rule); vertical-align: top; }
+.spz-table td:last-child { border-right: 0; }
+.spz-table tr:last-child td { border-bottom: 0; }
+.spz-table tr.is-head td { font-weight: 600; }
+.spz-cell { min-height: 26px; }
+.spz-table-tools { display: flex; gap: 6px; margin-top: 6px; opacity: 0; }
+.spz-block:hover .spz-table-tools,
+.spz-table-wrap:focus-within .spz-table-tools { opacity: 1; }
+.spz-table-tools > button {
+  height: 26px;
+  padding: 0 10px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,8px);
+  background: var(--s-button-bg,var(--tool-fill));
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: default;
+}
+.spz-table-tools > button:hover { background: var(--s-button-bg-hover,var(--tool-fill-hover)); color: var(--text); }
+
+/* ── Menus: Cadrega's (cx.css), above the panel ───────────────────────── */
+.cx-menu.spz-pmenu { z-index: 2000; overscroll-behavior: contain; }
+.spz-pmenu .cx-item.is-danger { color: var(--spz-danger); }
+.spz-pmenu .cx-item .cx-note { flex: none; }
+.spz-pmenu .cx-item-label { display: flex; align-items: baseline; min-width: 0; }
+.spz-pmenu-footer { padding: 5px 11px 6px; color: var(--muted); font-size: 13px; line-height: 19px; }
+
+/* ── A Pagina tab beside a chat (PageTab) ─────────────────────────────── */
+.spz-page.is-tab { flex: 1; min-height: 0; min-width: 0; }
+.spz-page.is-tab .spz-docscroll { scrollbar-gutter: stable; }
+/* Left of the text there is room for a block's handle (32 px) and, when the
+   outline shows (two headings up), for its ticks too (46 px), so the two never
+   overlap; a page without it does not sit pushed to the middle. */
+@container (max-width: 1060px) {
+  .spz-pageview.has-outline .spz-doc { padding-left: 84px; padding-right: 40px; }
+}
+@container (max-width: 760px) {
+  /* A narrow panel: the page keeps its measure in proportion. */
+  .spz-doc { padding: 24px 24px 0 44px; }
+  .spz-pageview.has-outline .spz-doc { padding-left: 82px; }
+  .spz-doc-title { font-size: 26px; line-height: 34px; margin-bottom: 20px; }
+}
+/* The chat's own narrow size: 16/27. */
+@container (max-width: 500px) {
+  .spz-doc { font-size: 16px; line-height: 27px; }
+  .spz-edit { min-height: 27px; }
+  .spz-block.t-h1 .spz-edit { font-size: 23px; line-height: 32px; }
+  .spz-block.t-h2 .spz-edit { font-size: 20px; line-height: 28px; }
+  .spz-block.t-h3 .spz-edit { font-size: 17px; line-height: 27px; }
+}
+.spz-empty-actions { display: flex; gap: 8px; margin-top: 14px; }
+.spz-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: var(--s-button-border,0);
+  border-radius: var(--s-button-radius,9px);
+  background: var(--s-button-bg,var(--tool-fill));
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: default;
+}
+.spz-chip-btn:hover { background: var(--s-button-bg-hover,var(--tool-fill-hover)); }
+
+/* ── Prompt: a link that sends itself to the chat (↳, dotted) ─────────── */
+.spz-prompt { display: flex; align-items: flex-start; gap: 8px; }
+.spz-prompt-arrow { flex: none; margin-top: 6px; color: var(--spz-prompt); opacity: 0.9; }
+.spz-prompt-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--spz-prompt);
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: pointer;
+  outline: none;
+  transition: color 160ms ease-out;
+}
+.spz-prompt-text:hover,
+.spz-prompt-text:focus-visible { color: var(--text); }
+.spz-prompt.is-editing .spz-prompt-text { text-decoration: none; cursor: text; color: var(--text); }
+.spz-prompt.is-sent .spz-prompt-text { color: var(--text); text-decoration-style: solid; }
+
+/* ── The outline on the left edge: the canvas's page gutter (canvas.css) ── */
+.spz-outline { position: absolute; left: 0; top: 52px; bottom: 0; width: 360px; pointer-events: none; z-index: 4; }
+.spz-outline .pg-gutter { position: absolute; left: 0; top: 0; bottom: 0; width: 46px; }
+.spz-outline .pg-rail { position: absolute; left: 0; width: 46px; pointer-events: auto; outline: none; cursor: default; }
+.spz-outline .pg-rail:focus-visible { box-shadow: inset 2px 0 0 var(--spz-agent); }
+.spz-outline .pg-tick { position: absolute; left: 12px; width: 24px; height: 2px; border-radius: 1px; background: var(--text); opacity: 0.19; transform: scaleX(0.5833); transform-origin: left center; will-change: transform, opacity; }
+.spz-outline .pg-card { position: absolute; left: 54px; top: 0; box-sizing: border-box; max-width: 296px; padding: 7px 12px; border-radius: var(--s-card-radius,12px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,0 0 0 1px var(--tool-edge), 0 10px 28px rgba(0, 0, 0, 0.34)); color: var(--text); font: 400 15px/20px var(--font); opacity: 0; scale: 0.985; transform-origin: left center; pointer-events: none; transition: opacity 90ms ease-out, scale 90ms ease-out; }
+.spz-outline .pg-card.is-open { opacity: 1; scale: 1; transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1), scale 120ms cubic-bezier(0.16, 1, 0.3, 1); }
+.spz-outline .pg-card-head { display: flex; align-items: baseline; gap: 10px; }
+.spz-outline .pg-card-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge), 0 10px 28px rgba(0, 0, 0, 0.08); }
+@media (prefers-reduced-motion: reduce) { .spz-outline .pg-card { transition: none; } }
+
+/* ── An icon alone (Cronologia, a panel's close) ───────────────────────── */
+/* The home's filters' box (spazio.css): the hover's fill, kept while its menu
+   or panel is open; no ring, that marks a chosen filter. */
+.spz-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  cursor: default;
+}
+.spz-icon-btn:hover,
+.spz-icon-btn.is-on { background: var(--tool-hover); color: var(--text); }
+
+/* ── Immagine: photos side by side, Immagini's composer under them ─────── */
+.spz-image { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
+.spz-image-grid { position: relative; display: grid; gap: 6px; }
+.spz-image-grid.n-2 { grid-template-columns: 1fr 1fr; }
+.spz-image-grid.n-3 { grid-template-columns: 1fr 1fr 1fr; }
+.spz-image-grid.n-4 { grid-template-columns: 1fr 1fr; }
+.spz-image-frame { position: relative; margin: 0; overflow: hidden; border-radius: var(--s-card-radius,10px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge)); }
+.spz-image-frame img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; }
+.spz-image-grid:not(.n-1) .spz-image-frame { aspect-ratio: 1; }
+.spz-image-grid:not(.n-1) .spz-image-frame img { height: 100%; max-height: none; object-fit: cover; }
+.spz-image-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity 120ms ease-out; }
+.spz-block:hover .spz-image-tools,
+.spz-image-tools:focus-within { opacity: 1; }
+.spz-image-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(24 24 24 / 0.62);
+  backdrop-filter: blur(10px);
+  color: #fafafa;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: default;
+}
+.spz-image-tool:hover { background: rgb(24 24 24 / 0.8); }
+.spz-image-making { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--s-card-radius,10px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge)); }
+.spz-image-compose { font-size: 15px; line-height: 20px; cursor: auto; }
+.spz-image-error { color: var(--spz-danger); font-size: 14px; line-height: 20px; }
+.spz-image-caption .spz-edit { min-height: 22px; color: var(--muted); font-size: 14px; line-height: 22px; text-align: center; }
+.spz-block.t-image:hover .spz-caption:empty::before { opacity: 0.7; }
+
+/* ── File: a box to download ──────────────────────────────────────────── */
+.spz-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  height: 40px;
+  margin: 2px 0;
+  padding: 0 14px 0 10px;
+  box-sizing: border-box;
+  border-radius: var(--s-card-radius,10px);
+  background: var(--s-card-bg,var(--tool-fill));
+  box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: default;
+}
+.spz-file:hover { background: var(--s-card-bg-hover,var(--tool-fill-hover)); }
+.spz-file-icon { display: grid; place-items: center; color: var(--muted); }
+.spz-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spz-file-size { flex: none; color: var(--muted); font-size: 13px; }
+.spz-file.is-missing { color: var(--muted); }
+
+/* ── Cronologia: a panel on the right; a version shown read only ──────── */
+.spz-history {
+  position: absolute;
+  top: 52px;
+  right: 10px;
+  z-index: 6;
+  /* Clear of the floating chat at the bottom of the full view. */
+  max-height: calc(100% - 52px - 110px);
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-width: calc(100% - 20px);
+  border-radius: var(--s-panel-radius,14px);
+  background: var(--s-panel-bg,var(--tool-fill));
+  box-shadow: var(--s-panel-shadow,inset 0 0 0 1px var(--tool-edge), 0 12px 32px rgba(0, 0, 0, 0.28));
+  font-size: 15px;
+  line-height: 20px;
+}
+.spz-history-head { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 8px 0 16px; color: var(--text); font-weight: 500; }
+.spz-history-list { flex: 1; min-height: 0; overflow: auto; padding: 0 6px 6px; scrollbar-width: thin; }
+.spz-history-row {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.spz-history-row:hover { background: var(--tool-hover); }
+.spz-history-row.is-on { background: var(--tool-fill-hover); }
+.spz-history-who { color: var(--muted); font-size: 13px; line-height: 18px; }
+.spz-history-note { padding: 10px; color: var(--muted); font-size: 13px; line-height: 19px; }
+.spz-version-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 6px 8px 6px 14px;
+  border-radius: var(--s-panel-radius,999px);
+  background: var(--s-panel-bg,var(--tool-fill));
+  box-shadow: var(--s-panel-shadow,inset 0 0 0 1px var(--tool-edge));
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.spz-version-bar button { height: 26px; padding: 0 12px; border: var(--s-button-border,0); border-radius: var(--s-button-radius,999px); background: var(--s-button-bg,var(--tool-fill-hover)); color: var(--text); font: inherit; cursor: default; }
+.spz-version-bar button.is-primary { background: var(--text); color: var(--bg); font-weight: 500; }
+.spz-version-bar button + button { margin-left: -6px; }
+.spz-doc.is-version { cursor: default; user-select: text; }
+.spz-doc.is-version .spz-edit:empty::before { content: none; }
+
+/* The side handles of an Immagine: hover shows them, a drag resizes, centred. */
+.spz-image-grid { margin: 0 auto; width: 100%; }
+.spz-image-handle {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 6px;
+  height: 48px;
+  max-height: 40%;
+  margin-top: -24px;
+  border-radius: 999px;
+  background: rgb(250 250 250 / 0.85);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 2px 6px rgb(0 0 0 / 0.3);
+  opacity: 0;
+  cursor: ew-resize;
+  transition: opacity 120ms ease-out;
+}
+.spz-image-handle::before { content: ""; position: absolute; inset: -10px -8px; }
+.spz-image-handle.is-left { left: 8px; }
+.spz-image-handle.is-right { right: 8px; }
+.spz-block:hover .spz-image-handle,
+.spz-image-grid.is-resizing .spz-image-handle { opacity: 1; }
+body.spz-resizing,
+body.spz-resizing * { cursor: ew-resize !important; user-select: none !important; }
+
+
+/* ── Project and tags beside the arrow back (PageTags), as the home's filters ── */
+.spz-meta { display: flex; align-items: center; gap: 2px; min-width: 0; margin-left: 4px; overflow: hidden; }
+.spz-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 7px;
+  max-width: 200px;
+  height: 31px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+.spz-tag:hover,
+.spz-tag.is-open { background: var(--tool-hover); color: var(--text); }
+.spz-tag.is-add { width: 31px; padding: 0; justify-content: center; }
+.spz-tag-icon { flex: none; }
+.spz-tag-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 520px) {
+  .spz-tag.is-tag { display: none; }
+}
+.spz-tag.is-color { width: 31px; padding: 0; justify-content: center; }
+.spz-color-dot { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--spz-tint, var(--faint)); }
+/* The colours at the top of «+»'s menu, a row of the Bots' swatches, with the
+   neutral one first; the ring marks the page's. */
+.spz-colors { display: grid; grid-template-columns: repeat(10, 1fr); padding: 0 6px 5px; }
+.spz-color { display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: default; }
+.spz-color .spz-color-dot { width: 14px; height: 14px; }
+.spz-color:hover .spz-color-dot { outline: 1px solid var(--tool-edge); outline-offset: 2px; }
+.spz-color[aria-checked="true"] .spz-color-dot { outline: 1px solid var(--muted); outline-offset: 2px; }
+/* «Nuovo tag» at the foot of «+»'s menu, as Immagini's row (imagine.css). */
+.spz-newtag { margin: 4px 0 0; padding: 8px 12px 6px; border-top: 1px solid var(--tool-edge); color: var(--muted); }
+.spz-newtag-form { display: flex; align-items: center; gap: 10px; }
+.spz-newtag-form input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 15px; line-height: 22px; }
+.spz-newtag-form input::placeholder { color: var(--muted); }

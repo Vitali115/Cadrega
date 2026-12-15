@@ -1,0 +1,221 @@
+/* «Risonanza» (ResonanceScene.tsx): the scene of «Senza limiti» in Settings › Orchestra. The
+   scene is a canvas that fills its stage edge to edge, frameless, nothing over it but the
+   «+N» of Max's rings; they take their colours from the scene, which the engine says as
+   --rs-* while it darkens from the theme's ground to its own night. Before the engine speaks,
+   and where the scene cannot be drawn, they are the night's: the still picture under them is
+   the scene at rest. */
+.rs-stage {
+  --rs-ink: #fcfcff;
+  --rs-muted: rgba(252, 252, 255, 0.67);
+  --rs-line: rgba(252, 252, 255, 0.14);
+  --rs-chip: #05060a;
+  --rs-pill: rgba(14, 15, 18, 0.79);
+  /* Settings' own controls, drawn here, read on the scene whatever the theme. */
+  --st-text: var(--rs-ink);
+  --st-muted: var(--rs-muted);
+  --st-faint: var(--rs-muted);
+  --st-line: var(--rs-line);
+  --st-line-strong: var(--rs-line);
+  --st-hover: color-mix(in srgb, var(--rs-ink) 13%, transparent);
+  position: relative;
+  width: 100%;
+  height: clamp(346px, 56cqw, 470px);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--rs-ink);
+}
+.rs-host,
+.rs-still,
+.rs-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rs-canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.rs-canvas:active {
+  cursor: grabbing;
+}
+/* Orchestra off: the scene dimmed and held, as the Costellazione is; nothing to turn. */
+.rs-stage[data-off] .rs-host,
+.rs-stage[data-off] .rs-still {
+  opacity: 0.4;
+  filter: saturate(0.3);
+  pointer-events: none;
+}
+
+/* The «+N» of Max's rings, while the change still shows them. */
+.rs-chip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rs-chip);
+  color: var(--rs-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.rs-chip:empty {
+  display: none;
+}
+
+/* The pill, over the scene's foot: glass in the scene's colours, its parts as everywhere. */
+.rs-stage > .st-state-pill {
+  position: absolute;
+  z-index: 3;
+  bottom: 16px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 24px);
+  height: 36px;
+  margin: 0;
+  padding: 0 15px;
+  border: 1px solid var(--rs-line);
+  background: var(--rs-pill);
+  box-shadow: none;
+  color: var(--rs-ink);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.rs-stage > .st-state-pill .st-status {
+  font-size: 13.5px;
+}
+
+/* In the banner (OrchestraSize.tsx `OrchestraHero`): the stage is the whole card. The scene's own
+   stage is as tall as makes its first and last frame Max's Costellazione at the hero's width
+   (--oc-hero, `heroWidth`): the engine draws Max at (h − 127) / 89 times its unit
+   (resonanceEngine.ts `resonanceView`), the Costellazione at --oc-hero / 160. Its core, at 48.3 %
+   of that height, sits in the middle of the room over the dock (--oc-room, orchestra-settings.css),
+   where the Costellazione's is; what overflows the card is cut by its rounded edge.
+   Around its stage the scene's ground goes on to the card's edges (the engine says it as
+   --rs-chip: the card's own ground at either end of the change, the night once open), so the
+   night has the whole card and nothing of the card shows beside or under it. */
+.oc-stage.is-resonance > .rs-stage {
+  --rs-h: calc(127px + 0.55625 * var(--oc-hero, 428px));
+  /* How far down its own stage the card's top edge is. */
+  --rs-over: calc(0.483 * var(--rs-h) - var(--oc-room, 266px) / 2);
+  position: absolute;
+  top: calc(-1 * var(--rs-over));
+  left: 0;
+  height: var(--rs-h);
+  background: var(--rs-chip);
+  box-shadow: 0 0 0 400px var(--rs-chip);
+}
+/* The picture fades into that ground behind the dock, so no grain or orbit shows under it or
+   past its foot, and under the name and the legend, so the words always read. */
+.oc-stage.is-resonance .rs-host,
+.oc-stage.is-resonance .rs-still {
+  -webkit-mask-image:
+    linear-gradient(to top, transparent 0, #000 max(1px, calc(var(--rs-h) - var(--rs-over) - var(--oc-room, 266px)))),
+    radial-gradient(ellipse 330px 104px at 0 var(--rs-over), transparent 46%, #000 100%);
+  mask-image:
+    linear-gradient(to top, transparent 0, #000 max(1px, calc(var(--rs-h) - var(--rs-over) - var(--oc-room, 266px)))),
+    radial-gradient(ellipse 330px 104px at 0 var(--rs-over), transparent 46%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Over the night, what the banner draws on the scene wears the scene's colours: its name and
+   legend, the switch's glass, the dock. The engine says them as the scene darkens and
+   ResonanceScene.tsx (`tint`) hands them to the banner, so in a light theme the words turn with
+   the ground under them; where no scene can be drawn, the still's night and its colours. */
+.oc-hero.is-resonant {
+  --st-text: var(--rs-ink, #fcfcff);
+  --st-soft: color-mix(in srgb, var(--rs-ink, #fcfcff) 86%, transparent);
+  --st-muted: var(--rs-muted, rgba(252, 252, 255, 0.67));
+  --st-faint: color-mix(in srgb, var(--rs-ink, #fcfcff) 52%, transparent);
+  --st-line-strong: var(--rs-line, rgba(252, 252, 255, 0.14));
+  --st-off: color-mix(in srgb, var(--rs-ink, #fcfcff) 17%, transparent);
+}
+.oc-hero.is-resonant h1 {
+  color: var(--st-text);
+}
+.oc-hero.is-resonant .st-glass,
+.oc-hero.is-resonant .st-mhero-dock {
+  background: var(--rs-pill, rgba(14, 15, 18, 0.79));
+}
+
+/* The still picture: the scene at rest, on its own night. */
+.rs-still-orbit {
+  fill: none;
+  stroke: #a9c4ff;
+  stroke-width: 1.1;
+  stroke-dasharray: 0.6 5;
+  stroke-linecap: round;
+}
+.rs-still-pearl {
+  fill: #8fa3c8;
+}
+.rs-still-pearl.is-main {
+  fill: #f1f6ff;
+}
+.rs-still-rim {
+  fill: none;
+  stroke: #96bbff;
+  stroke-width: 7;
+  stroke-opacity: 0.2;
+}
+.rs-still-ring {
+  fill: none;
+  stroke: #d6e4ff;
+  stroke-width: 1.5;
+}
+.rs-still-core {
+  fill: #ffffff;
+}
+
+/* The tile's picture: the same, small, in the theme's own colours. */
+.rs-tile {
+  display: block;
+  flex: none;
+  --rs-tile-glow: rgba(110, 170, 255, 0.9);
+  --rs-tile-ring: #8fbcff;
+}
+body.synara-light .rs-tile {
+  --rs-tile-glow: rgba(30, 110, 230, 0.55);
+  --rs-tile-ring: #2f7fe6;
+}
+.rs-tile-orbit {
+  fill: none;
+  stroke: var(--st-muted);
+  stroke-width: 1.3;
+  stroke-dasharray: 0.4 3.2;
+  stroke-linecap: round;
+}
+.rs-tile-pearl {
+  fill: var(--st-muted);
+}
+.rs-tile-halo {
+  fill: var(--rs-tile-glow);
+  opacity: 0.14;
+}
+.rs-tile-ring {
+  fill: none;
+  stroke: var(--rs-tile-ring);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px var(--rs-tile-glow));
+}
+.rs-tile-core {
+  fill: var(--st-text);
+}
+
+/* The way back to Max (OrchestraSize.tsx, `exiting`): the stage keeps its size, the engine
+   closes the scene into Max's Costellazione at the hero's width, and the Costellazione under it
+   takes over in place. Nothing on the way back is turned by hand. */
+.rs-stage[data-exiting] .rs-canvas {
+  cursor: default;
+  pointer-events: none;
+}

@@ -1,0 +1,59 @@
+{
+ "rule": "packages/contracts/src/computer-media.ts and the shell's Rust mirror read these names: each `valid` one parses to its parts, each `invalid` one is refused. The query a valid name opens with is {surface: \"tab\", tab: \"media\", conversation: <chat>}. The chat follows the catalog's own rule for a chat id (contracts/projects.ts CHAT_ID, the shell's ChatKey): 1 to 128 letters, digits, - or _. A generation (#<n>) is a positive safe integer, 1 to 2^53 - 1, with no leading zero.",
+ "valid": [
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "chat": "c-studio-1"
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#7",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "chat": "c-studio-1",
+   "generation": 7
+  },
+  {
+   "name": "tab@LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL/c_2/media#1",
+   "pin": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+   "chat": "c_2",
+   "generation": 1
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/media#2",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "chat": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "generation": 2
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/media",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "chat": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  {
+   "name": "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#9007199254740991",
+   "pin": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+   "chat": "c-studio-1",
+   "generation": 9007199254740991
+  }
+ ],
+ "invalid": [
+  "tab:0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/0b7c6a4e-1d2f-4a3b-9c8d-7e6f5a4b3c2d",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#0",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/Media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media/x",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/chat/c-studio-1/media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c studio/media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK//media",
+  "composer@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+  "media@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c.1/media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c#1/media",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#9007199254740992",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#9007199254740993",
+  "tab@KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK/c-studio-1/media#9999999999999999"
+ ]
+}

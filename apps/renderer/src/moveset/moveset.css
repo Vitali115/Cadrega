@@ -1,0 +1,397 @@
+/* The moveset (docs/moveset.md). It moves the real #workspace; the Panoramica lays
+   out the real chat and tab bodies as windows, under a bar of chats drawn as the
+   strip's tabs. The window's own ground shows wherever the chat moves away (never
+   a black of our own). */
+.mv-root {
+  --mv-text: #dedede;
+  --mv-muted: #969696;
+  --mv-ring: #dedede;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+body.synara-light .mv-root {
+  --mv-text: #292929;
+  --mv-muted: #777;
+  --mv-ring: #292929;
+}
+/* The real chat while it moves: one layer, its own ground under it, shrinking
+   about its centre as a picture-in-picture card does. */
+.cc-main > main#workspace {
+  transform-origin: 50% 50%;
+  /* Always its own layer: promoted only while moving, it would be drawn again from
+     nothing at every gesture's start and end. `opacity`, because `transform` would
+     make it the containing block of everything fixed inside it, at rest too. */
+  will-change: opacity;
+}
+.cc-main > main#workspace[data-moveset] {
+  will-change: opacity, transform;
+}
+.cc-main > main#workspace[data-moveset] > .workspace-resizer {
+  display: none;
+}
+/* One chat crossing into the next (`cross` in Moveset.tsx): the two pictures live in the
+   workspace's box, clipped as it is, and only the compositor moves them. The app stays
+   as it is, and takes the pointer. */
+html.mv-crossing::view-transition {
+  pointer-events: none;
+}
+html.mv-crossing::view-transition-group(mv-workspace) {
+  animation: none;
+  overflow: clip;
+}
+html.mv-crossing::view-transition-image-pair(mv-workspace) {
+  animation: none;
+}
+html.mv-crossing::view-transition-old(mv-workspace),
+html.mv-crossing::view-transition-new(mv-workspace) {
+  animation: none;
+  transform-origin: 50% 50%;
+  /* What the browser's own crossfade adds: their opacities add up to one, and what is the
+     same in both stays as bright as it is. */
+  mix-blend-mode: plus-lighter;
+}
+/* The band of spaces, as Mission Control's (2026-10-28 04.49.14): the chats'
+   names; under the pointer it opens into each space's picture, as the chat looks
+   at full size, with its name below. */
+.mv-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 60px;
+  pointer-events: auto;
+}
+.mv-band-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.035);
+  opacity: 0;
+  pointer-events: none;
+}
+body.synara-light .mv-band-ground {
+  background: rgba(0, 0, 0, 0.035);
+}
+.mv-spaces {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  opacity: 0;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.mv-space {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mv-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: var(--s-card-border,0);
+  border-radius: var(--s-card-radius,10px);
+  overflow: hidden;
+  background: var(--s-card-bg,var(--tool-fill, #1d1d1d));
+  box-shadow: var(--s-card-shadow,0 0 0 1px var(--tool-edge, #303030));
+  transition: box-shadow 90ms ease-out;
+}
+.mv-thumb:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mv-ring) 70%, transparent);
+}
+.mv-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+}
+.mv-thumb-empty .icon {
+  width: 22px;
+  height: 22px;
+  color: #6f6f6f;
+}
+.mv-space > .mv-chip {
+  margin-top: 6px;
+  max-width: calc(100% + 16px);
+}
+/* The new chat's ×, at the picture's corner under the pointer, as Spaces' is. */
+.mv-space-close {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tool-fill, #1d1d1d);
+  box-shadow: 0 0 0 1px var(--tool-edge, #303030);
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+}
+.mv-space:hover > .mv-space-close {
+  opacity: 1;
+}
+.mv-space-close .icon {
+  width: 11px;
+  height: 11px;
+}
+/* Open, the Panoramica lies over the chrome's outline: the island's top edge (the
+   Bots in the rail) never cuts through a window or a picture on their way. */
+#shell .cc-main.mv-expose {
+  z-index: 5;
+}
+/* The Panoramica's chats, in the titlebar's row, on their own ground: the strip's
+   tabs, rectangles with their hairline, the one in front in white. A Bot at work
+   is its face and name. Each name leads with its
+   state, as Activity's rows do (running, failed, stopped, waiting for input), then
+   the title, then project | agent | how long ago, all on one line: the title gives
+   way first. Under the spaces' pictures the same names are bare text. */
+.mv-bar {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 0;
+  height: 50px;
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  opacity: 0;
+}
+.mv-bar::-webkit-scrollbar {
+  display: none;
+}
+.mv-chip {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 320px;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #8a8a8a;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.mv-chip:hover {
+  color: #c8c8c8;
+}
+.mv-chip.is-current {
+  color: #fafbfa;
+}
+/* About 200 to 300 px each, the strip's tab with its hairline; past what the row
+   holds, it scrolls sideways rather than squeezing them. */
+.mv-bar .mv-chip {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  width: 260px;
+  min-width: 200px;
+  max-width: 300px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--s-button-radius,6px);
+  background: var(--s-button-bg,var(--tool-fill, #1d1d1d));
+  box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge, #303030));
+}
+.mv-bar .mv-chip:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tool-edge, #303030) 50%, #8a8a8a);
+}
+/* A Bot at work: a tab as the others, its face and its whole name. */
+.mv-bar .mv-chip.is-bot {
+  width: auto;
+  min-width: 0;
+  max-width: 320px;
+}
+.mv-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+}
+.mv-label-lead {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.mv-label-lead.is-face {
+  width: 22px;
+  height: 22px;
+}
+.mv-label.is-bot-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mv-label.is-bot-label .mv-label-title {
+  flex: 0 1 auto;
+  font-weight: 500;
+}
+.mv-bar .mv-chip > .mv-label {
+  width: 100%;
+}
+.mv-bar .mv-chip.is-bot > .mv-label {
+  width: auto;
+}
+.mv-label-lead > .icon {
+  width: 14px;
+  height: 14px;
+  color: #6f6f6f;
+}
+.mv-label-text {
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+}
+.mv-label-title {
+  flex: 0 1 auto;
+  min-width: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+}
+.mv-label-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  max-width: 100%;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: #6f6f6f;
+}
+.mv-label-project {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mv-label-age {
+  font-variant-numeric: tabular-nums;
+}
+body.synara-light .mv-chip {
+  color: #777;
+}
+body.synara-light .mv-chip:hover,
+body.synara-light .mv-chip.is-current {
+  color: #040504;
+}
+body.synara-light .mv-label-meta,
+body.synara-light .mv-label-lead > .icon {
+  color: #8a8a8a;
+}
+/* Spaces' "+", at the top right: a new chat, the last space. */
+.mv-new {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  pointer-events: auto;
+  opacity: 0;
+}
+.mv-new .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* The Panoramica: the chat and every tab are the real components, each laid out
+   on one screen size (the one in front's own, or 1020 × 720 beside the panel) and
+   scaled into its place (moveset/Moveset.tsx). */
+.cc-main.mv-expose > main#workspace {
+  position: relative;
+  overflow: visible;
+}
+.cc-main.mv-expose #tools-panel {
+  position: absolute !important;
+  inset: 0;
+  width: auto !important;
+  max-width: none !important;
+  flex: none !important;
+  display: block !important;
+  visibility: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+.cc-main.mv-expose #tools-panel > *:not(.workspace-panel-frame),
+.cc-main.mv-expose #tools-panel .tools-header {
+  display: none !important;
+}
+.cc-main.mv-expose #tools-panel .workspace-panel-frame,
+.cc-main.mv-expose #tools-panel .tools-body {
+  position: static !important;
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+.cc-main.mv-expose #agents,
+.cc-main.mv-expose .tools-body > .tool-tab-body:not([data-parked]) {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  z-index: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  display: flex !important;
+  flex-direction: column;
+  transform-origin: 0 0;
+  /* `opacity` too: a window not showing yet is still drawn, ahead of its motion. */
+  will-change: transform, opacity;
+  overflow: hidden;
+  background: var(--bg, #141414);
+  box-shadow:
+    0 0 0 1px var(--tool-edge, #303030),
+    0 18px 44px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  visibility: visible !important;
+}
+/* The chat floating over a tool is its own window here. */
+.cc-main.mv-expose .floating-chat {
+  visibility: hidden !important;
+}
+body.synara-light .cc-main.mv-expose #agents,
+body.synara-light .cc-main.mv-expose .tools-body > .tool-tab-body:not([data-parked]) {
+  box-shadow:
+    0 0 0 1px #dddddd,
+    0 18px 44px rgba(0, 0, 0, 0.12);
+}
+/* Over each window: where the pointer and the click land. */
+.mv-window {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: transparent;
+  pointer-events: auto;
+  opacity: 0;
+  transition: box-shadow 90ms ease-out;
+}
+/* Only under the pointer, once the windows are laid out: no ring on the one in
+   front, no names. */
+.mv-window:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mv-ring) 70%, transparent);
+}

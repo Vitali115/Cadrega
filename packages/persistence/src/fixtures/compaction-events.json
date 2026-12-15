@@ -1,0 +1,31 @@
+{
+  "priorCount": 0,
+  "events": [
+    {
+      "type": "conversation",
+      "conversation": {
+        "id": "chat",
+        "cwd": "/fixture",
+        "title": "fixture",
+        "model": "fixture",
+        "provider": "demo",
+        "createdAt": 1,
+        "state": "idle",
+        "runId": null,
+        "scores": [
+          {
+            "id": "score",
+            "title": "ended score",
+            "tasks": [],
+            "endedAt": 8,
+            "createdAt": 9007199254740990,
+            "onFailure": "continue",
+            "tell": "end"
+          }
+        ],
+        "canSteer": false
+      },
+      "schemaVersion": 2
+    }
+  ]
+}

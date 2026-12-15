@@ -1,0 +1,469 @@
+{
+  "about": "Delivery 4, work entrusted to another Computer (packages/contracts/src/delegation.ts). Synthetic: two Computers by key (`macbook`, `mini`), chats and delegations by made-up ids; nothing of the owner's. `rows`: DelegationRow as delegation.list gives them, one per phase and stop state; `origin`: a job chat's mark and its catalog projection; `peer`: the bodies of peer.job.* and their answers, `invalid` ones no schema reads; `old`: a catalog row and a chat record written before delivery 4, which parse as before.",
+  "computers": {
+    "macbook": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "mini": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  },
+  "rows": [
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "phase": "asked",
+      "since": 1764340000000,
+      "reach": "unknown",
+      "delivered": false,
+      "createdAt": 1764340000000,
+      "stopSubject": {
+        "kind": "job",
+        "parent": "chat-asker-1",
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "phase": "asked",
+        "since": 1764340000000
+      }
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "jobChatId": "job-chat-1",
+      "jobTitle": "Prova del giro",
+      "phase": "working",
+      "since": 1764340005000,
+      "reach": "reachable",
+      "lastHeardAt": 1764340006000,
+      "delivered": false,
+      "createdAt": 1764340000000,
+      "usage": {
+        "tokens": 1200,
+        "cost": 0.01
+      },
+      "stopSubject": {
+        "kind": "job",
+        "parent": "chat-asker-1",
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "phase": "working",
+        "since": 1764340005000
+      },
+      "reachSince": 1764340006000
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "jobChatId": "job-chat-1",
+      "jobTitle": "Prova del giro",
+      "phase": "waitingForPerson",
+      "since": 1764340009000,
+      "reach": "reachable",
+      "lastHeardAt": 1764340009000,
+      "delivered": false,
+      "createdAt": 1764340000000,
+      "asked": {
+        "since": 1764340009000,
+        "permission": true
+      },
+      "stopSubject": {
+        "kind": "job",
+        "parent": "chat-asker-1",
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "phase": "waitingForPerson",
+        "since": 1764340009000
+      },
+      "reachSince": 1764340009000
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "jobChatId": "job-chat-1",
+      "jobTitle": "Prova del giro",
+      "phase": "working",
+      "since": 1764340005000,
+      "reach": "unreachable",
+      "lastHeardAt": 1764340006000,
+      "delivered": false,
+      "createdAt": 1764340000000,
+      "stopAskedAt": 1764340020000,
+      "stopSubject": {
+        "kind": "job",
+        "parent": "chat-asker-1",
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "phase": "working",
+        "since": 1764340005000
+      },
+      "reachSince": 1764340006000
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "jobChatId": "job-chat-1",
+      "jobTitle": "Prova del giro",
+      "phase": "done",
+      "since": 1764340030000,
+      "reach": "reachable",
+      "lastHeardAt": 1764340030000,
+      "delivered": false,
+      "createdAt": 1764340000000,
+      "usage": {
+        "tokens": 5400,
+        "cost": 0.05,
+        "unpriced": 0
+      },
+      "reachSince": 1764340030000
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "jobChatId": "job-chat-1",
+      "jobTitle": "Prova del giro",
+      "phase": "done",
+      "since": 1764340030000,
+      "reach": "reachable",
+      "lastHeardAt": 1764340031000,
+      "delivered": true,
+      "createdAt": 1764340000000,
+      "reachSince": 1764340031000
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "phase": "failed",
+      "since": 1764340001000,
+      "reach": "reachable",
+      "lastHeardAt": 1764340001000,
+      "delivered": true,
+      "createdAt": 1764340000000,
+      "refusal": "jobs-off",
+      "reachSince": 1764340001000
+    },
+    {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "targetPin": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "targetName": "Mac mini",
+      "jobChatId": "job-chat-1",
+      "phase": "stopped",
+      "since": 1764340040000,
+      "reach": "reachable",
+      "lastHeardAt": 1764340040000,
+      "delivered": true,
+      "createdAt": 1764340000000,
+      "reachSince": 1764340040000
+    }
+  ],
+  "origin": {
+    "mark": {
+      "askingPin": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+      "askingChatId": "chat-asker-1",
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "askingName": "MacBook",
+      "askingTitle": "Una chat che affida",
+      "at": 1764340002000
+    },
+    "catalog": {
+      "askingPin": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+      "askingChatId": "chat-asker-1",
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "askingName": "MacBook",
+      "askingTitle": "Una chat che affida"
+    },
+    "invalid": [
+      {
+        "askingPin": "MacBook",
+        "askingChatId": "chat-asker-1",
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001"
+      },
+      {
+        "askingPin": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "askingChatId": "chat-asker-1"
+      },
+      {
+        "askingPin": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        "askingChatId": "chat-asker-1",
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "extra": 1
+      }
+    ]
+  },
+  "peer": {
+    "peer.job.start": {
+      "ask": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "askingChatId": "chat-asker-1",
+        "askingTitle": "Una chat che affida",
+        "task": "Rispondi con il marcatore T4-PROVA-1.",
+        "selection": {
+          "provider": "demo"
+        }
+      },
+      "answer": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "jobChatId": "job-chat-1",
+        "title": "Prova del giro",
+        "phase": "accepted",
+        "since": 1764340002000,
+        "lastSeq": 0,
+        "created": true
+      },
+      "invalid": [
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "askingChatId": "chat-asker-1",
+          "askingTitle": "x",
+          "task": "t",
+          "askingPin": "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM"
+        },
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "askingChatId": "chat-asker-1",
+          "askingTitle": "x",
+          "task": ""
+        },
+        {
+          "delegationId": "short",
+          "askingChatId": "chat-asker-1",
+          "askingTitle": "x",
+          "task": "t"
+        }
+      ]
+    },
+    "peer.job.state": {
+      "ask": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "afterSeq": 0
+      },
+      "answer": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "jobChatId": "job-chat-1",
+        "title": "Prova del giro",
+        "phase": "done",
+        "since": 1764340030000,
+        "lastSeq": 1,
+        "usage": {
+          "tokens": 5400,
+          "cost": 0.05
+        },
+        "reports": [
+          {
+            "seq": 1,
+            "turnId": "turn-1",
+            "status": "completed",
+            "startedAt": 1764340005000,
+            "at": 1764340030000,
+            "text": "Fatto: T4-PROVA-1."
+          }
+        ],
+        "sends": []
+      },
+      "invalid": [
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001"
+        },
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "afterSeq": -1
+        },
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "afterSeq": 0,
+          "jobChatId": "job-chat-1"
+        }
+      ]
+    },
+    "peer.job.send": {
+      "ask": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "sendId": "s1a2b3c4-0000-4000-8000-000000000002",
+        "text": "Ancora una cosa."
+      },
+      "answer": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+        "jobChatId": "job-chat-1",
+        "title": "Prova del giro",
+        "phase": "working",
+        "since": 1764340050000,
+        "lastSeq": 1
+      },
+      "invalid": [
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "text": "senza id"
+        }
+      ]
+    },
+    "peer.job.stop": {
+      "ask": {
+        "delegationId": "d1a2b3c4-0000-4000-8000-000000000001"
+      },
+      "answer": {
+        "stop": "requested",
+        "state": {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "jobChatId": "job-chat-1",
+          "title": "Prova del giro",
+          "phase": "stopped",
+          "since": 1764340040000,
+          "lastSeq": 1
+        }
+      },
+      "invalid": [
+        {
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "conversationId": "job-chat-1"
+        }
+      ]
+    },
+    "peer.job.changed": {
+      "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+      "jobChatId": "job-chat-1",
+      "title": "Prova del giro",
+      "phase": "working",
+      "since": 1764340005000,
+      "lastSeq": 0
+    }
+  },
+  "pages": {
+    "delegation.list": {
+      "request": {
+        "method": "delegation.list",
+        "conversationId": "chat-asker-1"
+      }
+    },
+    "delegation.stop": {
+      "request": {
+        "method": "delegation.stop",
+        "conversationId": "chat-asker-1",
+        "subject": {
+          "kind": "job",
+          "parent": "chat-asker-1",
+          "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+          "phase": "working",
+          "since": 1764340005000
+        }
+      },
+      "answer": {
+        "stop": "asked"
+      },
+      "invalid": [
+        {
+          "method": "delegation.stop",
+          "conversationId": "chat-asker-1"
+        },
+        {
+          "method": "delegation.stop",
+          "conversationId": "chat-asker-1",
+          "subject": {
+            "kind": "job",
+            "parent": "chat-asker-1",
+            "delegationId": "d1a2b3c4-0000-4000-8000-000000000001",
+            "phase": "working"
+          }
+        }
+      ]
+    },
+    "delegation.changed": {
+      "type": "delegation.changed",
+      "conversationId": "chat-asker-1",
+      "revision": 7
+    }
+  },
+  "old": {
+    "catalogRow": {
+      "id": "job-chat-1",
+      "title": "Una chat",
+      "cwd": "/x",
+      "provider": "demo",
+      "state": "idle",
+      "updatedAt": 1764340000000,
+      "waiting": false
+    },
+    "conversation": {
+      "id": "chat-asker-1",
+      "title": "Una chat"
+    }
+  },
+  "catalog": {
+    "you": {
+      "name": "MacBook"
+    },
+    "me": {
+      "name": "Mac mini",
+      "release": "3.0",
+      "wire": 4
+    },
+    "verbs": [
+      "peer.catalog",
+      "peer.job.send",
+      "peer.job.start",
+      "peer.job.state",
+      "peer.job.stop"
+    ],
+    "jobs": {
+      "accepted": true,
+      "setOn": "Impostazioni › Computer › Lavori da altri Computer"
+    },
+    "providers": [
+      {
+        "provider": "demo",
+        "label": "Diagnostico",
+        "models": [
+          {
+            "model": "demo",
+            "efforts": [
+              "low",
+              "high"
+            ]
+          }
+        ]
+      }
+    ],
+    "defaultSelection": {
+      "provider": "demo",
+      "model": "demo",
+      "effort": null
+    },
+    "folders": {
+      "defaultCwd": "/Users/example/Lavori",
+      "projects": [
+        {
+          "cwd": "/Users/example/Progetto",
+          "name": "Progetto"
+        }
+      ]
+    }
+  },
+  "refused": {
+    "selection": {
+      "code": "refused",
+      "words": "Mac mini non ha quel modello.",
+      "reason": "selection",
+      "detail": {
+        "offered": {
+          "providers": [
+            {
+              "provider": "demo",
+              "label": "Diagnostico",
+              "models": [
+                {
+                  "model": "demo",
+                  "efforts": [
+                    "low",
+                    "high"
+                  ]
+                }
+              ]
+            }
+          ],
+          "defaultSelection": {
+            "provider": "demo",
+            "model": "demo",
+            "effort": null
+          }
+        }
+      }
+    }
+  }
+}

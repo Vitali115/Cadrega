@@ -1,0 +1,89 @@
+# Changelog
+
+All notable changes to Cadrega are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [3.5.0] - 2026-12-15
+
+Initial public open-source release, with the interface in English and Italian. Cadrega follows the operating system's language on first launch, falls back to English, and switches language without a restart, through one catalog shared by TypeScript (`@cadrega/i18n`) and Rust (`crates/i18n`). See the [README](README.md#known-limitations) for the known limitations of this release.
+
+### Added
+
+#### Desktop app
+
+- **Native macOS app**: a Rust/GPUI shell (`apps/shell`), drawn on the GPU with Apple Metal, with a native sidebar, tab strip, timeline and multiline composer (IME, dictation, attachments, model and effort controls, steering and interrupt-and-send). Bundles are built with `node scripts/shell/bundle.mjs`, signed ad hoc by default (see *Platforms* for Developer ID signing and notarization).
+- **Bilingual interface (English and Italian)**: the native shell, the macOS menu bar, the Electron helper, the React surfaces and the Core read their strings from one catalog of 8,025 keys in 7 namespaces (`packages/i18n/locales/{en,it}`). On first launch Cadrega takes the first of the system's preferred languages it supports (`CFLocaleCopyPreferredLanguages()` on macOS) and otherwise English. Settings › Appearance › Interface › Language switches every process at once, without a restart: the shell rebuilds its menus and its locale-keyed caches when `cadrega_i18n::locale_gen()` moves. TypeScript reads the catalog through `@cadrega/i18n`; Rust through `cadrega-i18n`, which embeds the `common` and `shell` namespaces at compile time. `pnpm check:i18n` enforces key and placeholder parity between the two locales and checks every static call against the catalog.
+- **Native surfaces**: the shell itself draws ⌘K, the image viewer, the common dialogs, the «Per dopo» forms, the notch (the island of notices), the Riepilogo card of a local chat, the card under a hovered tab, the timeline's message editor and diff preview, and the Picture-in-Picture deck of the agents' browser pages. None of them opens a web page. Repository runs can hand the window-wide layers and the notch back to their pages with `CADREGA_WEB_OVERLAY=1` and `CADREGA_WEB_NOTCH=1`.
+- **Electron helper on demand**: web surfaces (the bodies of Canvas, Spazio, Files, Review, Terminal and Settings, and the built-in browser) come from an Electron helper that the shell starts when the first one is needed, queueing the traffic meant for it until it is up. Electron is still part of the app: in a packaged bundle the Core's Node runtime is the bundled Electron binary running as Node. Repository runs can start the Core, the Connect client and the broker on a standalone Node with `CADREGA_NODE`.
+- **Native composer drafts**: the shell keeps the composer's drafts, with one writer per computer; they survive chat switches, and quitting waits for edits still being saved.
+- **Riepilogo**: a summary card for each chat, with the project and its branch (searchable branch switch and create, fork navigation, upstream ahead and behind counts), the goal, the turn plan, Orchestra and subagents, jobs entrusted to other computers (a section of their own), pull requests with their state, servers with their ports, background processes, routines, artifacts and apps. Sections can be reordered and hidden («Personalizza sezioni»), and the layout is remembered. In a wide window the timeline and the composer move aside for the open card instead of being covered by it. The card stays bound to its chat: it moves with the chat in a swipe and into the Panoramica, also for a chat not yet loaded, and a swipe reversed half way continues from where the card is on screen.
+- **Top fade under the tab strip**: in full-screen and side chats, text scrolling under the tab strip fades out at the top, as it does in the chat column.
+- **Update notice**: the Core checks GitHub Releases (`Vitali115/Cadrega`) once on startup and every six hours (never in demo or offline mode). When a newer release is published, a dismissible pill («Update · vX.Y.Z» / «Aggiorna · vX.Y.Z») appears at the bottom of the sidebar on both macOS (native GPUI) and Windows/Linux (React) and opens the release page.
+- **First-run defaults**: **Cadrega Dark Pro** (`#0a0a0a`) with the **Fumé** style, Panoramica quality at **Max** (`16 / 30 / 120`), chat transcript view on **Reasoning** with timeline icons off, notifications and the floating Voice Pill off by default, Settings › App opening directly on **My Apps** (agent-built and folder/Git installs), and Settings › Connect featuring direct one-click OAuth MCP services.
+- **Notifications**: Settings › Notifications (*Notifiche*) — categories, the usage-limit threshold, per-window mutes, duration, do not disturb — stored by the Core, with every notice drawn as one capsule.
+
+#### Providers
+
+- **Multi-provider Core**: one conversation across native Codex, Claude Code, Grok, Meta Code, Antigravity and OpenCode sessions, with per-account profiles, usage and limits. The Claude Agent SDK is an optional dependency, loaded dynamically and excluded from the redistributable Core package.
+- **OpenCode (1.x)**: each turn of a chat runs on its own `opencode serve` on the loopback interface, never shared between chats and protected by a random password (HTTP Basic). Cadrega's tools reach it as per-session HTTP MCP servers, so no token is shared between chats. Supported: the three permission modes (ask, accept edits, full access), questions, steering a running turn, native subagents, inline diffs, image attachments, the model catalog with each model's reasoning variants, native session forks, and context usage. Tool sets too large to declare on every request are reached through one small server, `cadrega_tools`, and OpenCode's own context compaction shows as a single row. See [OpenCode](docs/providers/opencode.md).
+- **Antigravity on Google's `agy acp` (1.5.x)**: Cadrega installs Google's official CLI from its release manifest, verifying its checksum, and keeps it and its sign-ins apart from the person's own `agy`. Supported: steering a running turn (CLI 1.5.0 or later), the three permission modes, HTTP MCP servers, and `cadrega_tools` for the tools `agy` would otherwise drop. See [Antigravity](docs/providers/antigravity.md).
+- **GPT-6.3 Astra** (Codex): listed once the Codex CLI offers it, with its own reasoning level past Ultra, shown as «Persistente», and bundled list prices for usage estimates.
+
+#### Workspace
+
+- **Artifacts**: one gallery («Artefatti») for what chats make: canvases, Spazio pages, widgets and pinned media. Any of them can be pinned; a canvas exports as a zip and a page as Markdown; and an artifact can be attached to a message, where it shows as a tile in the composer and on the sent message. The agent receives a pointer to read it on demand, never a copy of its contents. See [artifacts](docs/features/artifacts.md).
+- **Workspace tools**: Canvas, Spazio pages, managed terminals, the built-in browser, review and file editing, Git checkpoint forks, pull requests attached to chats, voice input and styles.
+- **Local persistence and history**: a SQLite journal with paged history, and the read-only `cadrega-history` command that lets agents read past chats on demand, with secret redaction.
+- **Turn plan and durable goals**: a visible per-turn plan and multi-turn goals that survive provider switches.
+
+#### Bots, Routines, Wallet and apps
+
+- **Bots and Routines**: Bot chats and groups, and routines triggered by time or by other chats.
+- **Bot Cubo**: every Bot's avatar is an animated cube with one of three faces. The native shell plays it through the dependency-free `cadrega-bot-cubo` crate, whose output CI compares with the web engine's.
+- **Wallet**: connections to external MCP services through a loopback credential proxy, so providers never hold the credentials. On macOS the native shell seals the secrets with an AES-256-GCM key kept in the Keychain, also while the Electron helper is not running.
+- **App Store** *(external apps: Experimental)*: Settings › App, separate from the Wallet's services in Settings › Connect. It holds the twelve apps included with Cadrega and the apps you install from a local folder or from a Git repository over HTTPS; there is no central cloud catalog. A package is read as text and shown before anything of it runs, and an app's page is displayed in a sandboxed frame. The local servers an installed app brings run with the user's permissions, outside any operating-system sandbox. Agents see an app as `app_<slug>` and a Wallet service as `wallet_<slug>`. An app's section in the Riepilogo shows only on the chats that use it.
+
+#### Early Access and Experimental
+
+- **Connect and Cloudflare relay** *(Early Access / Experimental)*: end-to-end encrypted access to the Core of another paired computer, and jobs between computers. Off by default. It works without deploying anything through the default public relay, `wss://relay.cadrega.app` (best effort; EU jurisdiction, no accounts, no logs), which forwards only bytes the two computers sealed for each other; a relay you deploy yourself can replace it in Settings › Computer › Advanced (*Avanzate*) or with `CADREGA_RELAY_URL`.
+- **iOS companion** *(Early Access / Experimental)*: a native iPhone client for the chats of paired Macs.
+- **Orchestra** *(Early Access / Experimental, off by default)*: chats that start and coordinate other chats, with scores, budgets and priorities. Messages between chats appear in the timeline as cards: the provider's mark with an arrow for sent or received, a head that opens the chat, and a sheet that expands to the whole message; the card's menu is reachable from the keyboard and from VoiceOver.
+
+#### Platforms
+
+- **Windows and Linux desktop** *(Experimental)*: a thin Electron app with one window for the local computer and every paired one, ConPTY terminals on Windows, and provider CLIs installed as `.cmd` shims started without `cmd.exe`. `.github/workflows/release-desktop.yml` builds downloadable packages and boot-tests them: a `.deb` and an `.AppImage` for Linux (`x64`, `arm64`), the headless `cadrega-core` tarball for Linux, and a per-user NSIS `Setup.exe` and a portable `.zip` for Windows (`x64`), with one `SHA256SUMS`. Windows builds are unsigned unless Azure Trusted Signing is configured. See [cross-platform](docs/cross-platform.md).
+- **macOS release bundles**: `scripts/shell/bundle.mjs` signs with a Developer ID identity (`CADREGA_SIGN_IDENTITY`) under the hardened runtime, submits to Apple's notary service with `--notarize <profile>`, staples the ticket and verifies the unpacked archive with Gatekeeper. `--check` runs `scripts/shell/bundle-check.mjs` on the archive.
+- **Headless Core**: `cadrega-core` for macOS (`arm64`) and Linux (`x64`, `arm64`), plus the portable Rust crates `cadrega-history`, `cadrega-core-client`, `cadrega-sidebar`, `cadrega-transcript`, `cadrega-bot-cubo` and `cadrega-i18n`.
+
+#### Project
+
+- **Licensing**: Apache License 2.0, with `NOTICE` and `THIRD_PARTY_NOTICES.md`.
+
+### Changed
+
+These entries matter to people who ran builds made before this release.
+
+- **Antigravity**: the retired Python runtime is replaced by Google's CLI. Upgrading takes one new installation and one new sign-in per account.
+- **Wallet secrets**: secrets sealed earlier with Electron's `safeStorage` are sealed again with the Keychain key when they are next read.
+- **Composer drafts**: drafts kept by the Electron helper are moved into the native shell's store.
+- **Riepilogo**: the former «Media» and «Widget» sections are one section, «Artefatti».
+- **Settings › App**: a full-width bar with the sections, search and a link to Connect replaces the Store's side rail.
+- **Bundles**: macOS bundles leave out node-pty's Windows sources and a duplicate ONNX Runtime library.
+
+### Fixed
+
+- **Antigravity lost Cadrega's largest tools**: `agy acp` declares MCP tools smallest schema first, up to about 57 KB, and drops the rest. With a large Wallet service in the session, `orchestra_start`, `browser` and `set_goals` were never offered to the model. Cadrega now gives `agy` the servers that fit, its own first, and reaches the others through `cadrega_tools`.
+- **OpenCode compacted without end with large tool sets**: OpenCode sends every declared tool schema with every request. The same `cadrega_tools` gate keeps the declared set small, and a turn whose context fills again right after a compaction is stopped with an explanation instead of compacting forever.
+- **Riepilogo across chat switches**: the card reads its data in parallel, remembers each chat's content and height, and no longer replays its entrance animation when switching chats.
+- **Draft errors on a fast send followed by a swipe**: draft writes are ordered per composer, so an older save can no longer be reported as a failure of a newer one.
+- **Repeated Keychain prompts**: the shell reads its draft and Wallet keys from the Keychain once per session.
+- **Native shell**: Panoramica and ⌘-tap edge cases, a grey flash on new tabs, leaked file descriptors of paired-computer windows, slow drawing of tall expanded Orchestra cards, and panics on non-ASCII chat ids and input-method ranges.
+- **Wallet and helper**: secret cache fills are fenced across a credential rotation, truncated draft archives are rejected, and the helper's pending requests are drained before it retires.
+- **Windows and Linux desktop**: the caption buttons no longer cover the page's controls, a paired computer's page follows the host's theme, and the always-on-top pill is hidden unless `CADREGA_PILL=1`.
+
+[Unreleased]: https://github.com/Vitali115/Cadrega/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/Vitali115/Cadrega/releases/tag/v3.5.0
