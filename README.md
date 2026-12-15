@@ -1,20 +1,17 @@
 # Cadrega
 
+![Cadrega — desktop workspace for coding agents](docs/media/hero.png)
+
 Cadrega is a desktop workspace for coding agents. One conversation can move between native Codex, Claude Code, Grok, Meta Code, Antigravity and OpenCode sessions, and every chat comes with the tools agents and people need around it: terminals, a built-in browser, Canvas, Spazio pages, file review, Git checkpoint forks, pull requests, Bots and Routines.
 
-**Cadrega 3.5** (`v3.5.0`) is the first public open-source release, with the interface in **English and Italian**. See the [changelog](CHANGELOG.md), the [releases](https://github.com/Vitali115/Cadrega/releases) and the [documentation](docs/README.md).
+**Cadrega 3.5** (`v3.5.0`) is the first public open-source release, with the interface in **English and Italian**. Visit [cadrega.ai](https://cadrega.ai), or see the [changelog](CHANGELOG.md), the [releases](https://github.com/Vitali115/Cadrega/releases) and the [documentation](docs/README.md).
 
 <!--
-  MEDIA SLOTS. Nothing is linked here until the files exist, so no link is broken.
-  Record from the 3.5.0 release candidate, save under docs/media/, then replace this comment with
-  the three screenshots and the clip, in this order:
-
+  ADDITIONAL MEDIA SLOTS (optional follow-ups under docs/media/):
     1. docs/media/workspace.png   A chat with the native timeline, the composer and the Riepilogo card.
     2. docs/media/artifacts.png   The Artefatti gallery: canvases, pages, widgets and pinned media.
     3. docs/media/orchestra.png   An Orchestra tree with its message cards.
     4. docs/media/demo.mp4        A 60-90 second walkthrough (or a link to where the clip is hosted).
-
-  Give every image alt text in English. Record one set with the interface in English.
 -->
 
 **Contents:** [Why Cadrega](#why-cadrega) · [What ships in 3.5](#what-ships-in-35) · [Interface languages](#interface-languages) · [Architecture](#architecture-native-macos-and-thin-electron) · [Download](#download) · [Build from source](#build-from-source) · [Navigating the repository](#navigating-the-repository-for-humans-and-coding-agents) · [What has been validated](#what-has-been-validated) · [Early Access and roadmap](#early-access-experimental-and-roadmap) · [Known limitations](#known-limitations)
