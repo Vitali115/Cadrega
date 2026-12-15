@@ -468,17 +468,34 @@ pub(crate) fn section(bots: &Section, look: Look, model: Option<&Model>, ink: &I
         })
         .child(div().flex().flex_col().gap(px(1.)).children(row_elements))
         .when(invite, |d| {
-            d.child(
-                div()
-                    .id("bots-first")
-                    .relative()
-                    .pl(px(37.))
+            let cube = div()
+                .flex_none()
+                .size(px(m::BOT_FACE))
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_color(t.side.idle)
+                .child(crate::kit::icon("inline/bot-empty").size(px(m::BOT_FACE)));
+            let label = div()
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .typeset(Type::ROW.line(20.), t.font)
+                .text_color(t.side.label)
+                .child(cadrega_i18n::t("shell.sidebar.createYourFirstBot"));
+            d.child(ink.edge(
+                row_lit("bots-first", t, false, !look.inert)
+                    .h(px(m::BOT_ROW))
+                    .gap(px(10.))
+                    .pl(px(6.))
                     .pr(px(8.))
-                    .line_height(px(m::ROW))
-                    .text_color(t.side.section)
-                    .child(cadrega_i18n::t("shell.sidebar.createYourFirstBot"))
-                    .when(!look.inert, |d| d.child(placed(placed_at, "bots-first")).on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "bot.create" }))))),
-            )
+                    .child(cube)
+                    .child(label)
+                    .when(!look.inert, |d| {
+                        d.child(placed(placed_at, "bots-first"))
+                            .on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "bot.create" }))))
+                    }),
+            ))
         })
         .into_any_element()
 }

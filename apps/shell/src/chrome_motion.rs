@@ -387,7 +387,7 @@ impl ChromeMotion {
         self.run?;
         let t = self.ms(now);
         if self.sample(t) {
-            let state = self.state.unwrap_or(State { rail: true, collapsed: false });
+            let state = self.state.unwrap_or(State { rail: false, collapsed: false });
             self.settle(state);
             return None;
         }

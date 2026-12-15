@@ -21,7 +21,7 @@ const narrowQuery = "(max-width: 900px)";
 const matches = (query: string) => !!window.matchMedia?.(query).matches;
 
 export const chromeState = new Cell<ChromeState>({
-  mode: "rail",
+  mode: "sidebar",
   collapsed: matches(narrowQuery),
 });
 /** True while the chrome moves: hover cards and tips wait for it to settle. */

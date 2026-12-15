@@ -128,7 +128,7 @@ it("starts each core's revisions past the last one's", async () => {
 it("keeps the sidebar's arrangement, its width and whether it is put away", async () => {
   const disk = file<SidebarState>({ pinned: ["x"] }),
     doc = sidebarDocument(disk);
-  expect((await doc.get()).doc).toMatchObject({ pinned: ["x"], bots: "rail" });
+  expect((await doc.get()).doc).toMatchObject({ pinned: ["x"], bots: "sidebar" });
   await doc.apply({
     ops: [
       { type: "chat.pin", id: "y", pinned: true },

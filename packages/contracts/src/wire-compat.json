@@ -393,6 +393,10 @@
     {
       "fingerprint": "6c84adfea7d9592fc62ceb38c3da8968",
       "reason": "Only the first-run default for transcriptView changes (reasoning instead of compact). All existing wire 4 transcriptView values remain valid."
+    },
+    {
+      "fingerprint": "b9e8f29960457b000a05e971d26f5e73",
+      "reason": "Only the first-run default for sidebarState.bots changes (sidebar instead of rail). Explicit rail and sidebar values remain valid on wire 4."
     }
   ]
 }

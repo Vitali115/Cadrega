@@ -497,9 +497,9 @@ pub struct SidebarSnapshot {
 #[serde(rename_all = "lowercase")]
 pub enum BotsPlace {
     /// Codex's left rail.
-    #[default]
     Rail,
     /// A section of the sidebar.
+    #[default]
     Sidebar,
 }
 

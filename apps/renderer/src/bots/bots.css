@@ -172,6 +172,17 @@
   width: 100%;
   text-align: left;
 }
+.sb-bot-row:hover .bot-create-empty,
+.sb-bot-row:has(:focus-visible) .bot-create-empty {
+  padding-right: 8px;
+}
+.bot-create-empty-icon {
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  color: var(--sb-fg-idle);
+}
 .bot-optional,
 .bot-hint {
   color: var(--muted);

@@ -1086,12 +1086,12 @@ mod tests {
         cx.simulate_input("Piano b");
         frames(cx, &shell, 2);
         assert_eq!(renaming(&shell, cx), Some(("alpha".into(), "Piano b".into(), true)));
-        // ⌥→ stays in the field: the Bots do not move to the sidebar under what is typed.
+        // ⌥← stays in the field: the Bots do not move to the rail under what is typed.
         let bots = |shell: &Entity<Shell>, cx: &mut VisualTestContext| shell.read_with(cx, |shell, _| shell.model.as_ref().and_then(|m| m.sidebar.as_ref()).map(|s| s.bots).unwrap_or_default());
         let before = bots(&shell, cx);
-        cx.simulate_keystrokes("alt-right");
+        cx.simulate_keystrokes("alt-left");
         frames(cx, &shell, 2);
-        assert_eq!(bots(&shell, cx), before, "the window's ⌥→ is not taken from the field");
+        assert_eq!(bots(&shell, cx), before, "the window's ⌥← is not taken from the field");
         assert_eq!(renaming(&shell, cx), Some(("alpha".into(), "Piano b".into(), true)));
         // Asked again while it is edited: what is typed stays.
         cx.simulate_keystrokes("alt-cmd-r");
@@ -1104,9 +1104,9 @@ mod tests {
         assert_eq!(title_of(&shell, cx, "alpha"), "Alpha plan");
         assert!(no_layer(&shell, cx));
         // Without the field the same key is the window's again.
-        cx.simulate_keystrokes("alt-right");
+        cx.simulate_keystrokes("alt-left");
         frames(cx, &shell, 2);
-        assert_ne!(bots(&shell, cx), before, "⌥→ moves the Bots once the field is gone");
+        assert_ne!(bots(&shell, cx), before, "⌥← moves the Bots once the field is gone");
         // The same title, Invio: closed, the core asked nothing (no notice of a failed save).
         cx.simulate_keystrokes("alt-cmd-r");
         frames(cx, &shell, 3);

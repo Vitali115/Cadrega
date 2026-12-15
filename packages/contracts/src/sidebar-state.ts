@@ -86,7 +86,7 @@ export const sidebarStateSchema = z.object({
   /** Chats moved out of the sidebar with "Archivia"; the search still finds them. */
   archived: z.array(z.string().max(64)).max(SIDEBAR_ARCHIVED).default([]),
   /** Where the Bots live: Codex's left rail, or a section of the sidebar. */
-  bots: z.enum(["rail", "sidebar"]).default("rail"),
+  bots: z.enum(["rail", "sidebar"]).default("sidebar"),
   /** Project folders kept at the head of the list ("Fissa progetto"). */
   pinnedProjects: z.array(z.string().max(4096)).max(500).default([]),
   /** Project folders taken out of the sidebar ("Rimuovi progetto"); their chats stay searchable. */

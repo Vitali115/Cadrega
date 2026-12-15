@@ -336,7 +336,7 @@ mod tests {
         assert_eq!(inside[9].said().2, Some("Unread, Ciao"));
         // No Bot anywhere: the invitation, pressable.
         let (_, inside) = bot_nodes(&listed(None, Vec::new()), &Plus::Anywhere, true, None, None);
-        assert_eq!(inside.last().map(|n| n.said()), Some(("bots-first", "Crea il tuo primo Bot", None, p, false, true)));
+        assert_eq!(inside.last().map(|n| n.said()), Some(("bots-first", "Crea un bot", None, p, false, true)));
     }
 
     #[test]

@@ -666,7 +666,7 @@ impl Shell {
             accessibility: Accessibility::new(),
             checks: Default::default(),
             theme: Theme::new(&crate::kit::Appearance::default(), crate::kit::style::StyleDoc::fume(), crate::kit::Mode::Dark),
-            frame: Frame { width: 0., height: 0., sidebar: 300., sidebar_open: true, rail: true, panel: 600., panel_open: false, view: View::Side, swapped: false, aside: 0., moving: None, chrome: None },
+            frame: Frame { width: 0., height: 0., sidebar: 300., sidebar_open: true, rail: false, panel: 600., panel_open: false, view: View::Side, swapped: false, aside: 0., moving: None, chrome: None },
             current: Front::new_chat(),
             launch: Default::default(),
             order: Vec::new(),

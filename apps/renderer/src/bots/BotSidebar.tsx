@@ -400,14 +400,21 @@ export function BotSidebar({
           <RemoteBotRow key={bot.text} bot={bot} paused={hidden} onOpen={onRemote} />
         ))}
         {!bots.length && !remote.length && (
-          <button
-            type="button"
-            className="sb-empty-row bot-create-empty"
-            disabled={creating}
-            onClick={onNewBot}
-          >
-            {t("bots.sidebar.createFirst")}
-          </button>
+          <div className="sb-thread-row sb-bot-row">
+            <button
+              type="button"
+              className="sb-row sb-bot bot-create-empty"
+              disabled={creating}
+              onClick={onNewBot}
+            >
+              <span className="sb-bot-avatar bot-create-empty-icon" aria-hidden="true">
+                <BotEmptyIcon />
+              </span>
+              <span className="sb-bot-text">
+                <span>{t("bots.sidebar.createFirst")}</span>
+              </span>
+            </button>
+          </div>
         )}
       </div>
     </section>
@@ -415,6 +422,23 @@ export function BotSidebar({
 }
 
 const NO_REMOTE: readonly RemoteBot[] = [];
+
+/** Stylized Bot Cubo wireframe shown when the user has no Bots yet (matches apps/shell/assets/inline/bot-empty.svg). */
+function BotEmptyIcon() {
+  return (
+    <svg viewBox="0 0 36 36" width={36} height={36} fill="none" aria-hidden="true">
+      <path d="M4.58 7.63A3.39 3.39 0 0 0 2.15 11.64L5.83 28.41A3.39 3.39 0 0 0 8.03 30.89L13.22 32.67A3.39 3.39 0 0 0 15.19 32.73L31.42 28.37A3.39 3.39 0 0 0 33.85 24.36L30.17 7.59A3.39 3.39 0 0 0 27.97 5.11L22.78 3.33A3.39 3.39 0 0 0 20.81 3.27Z" fill="currentColor" fillOpacity="0.09" />
+      <path d="M9.0 11.49L3.15 9.45A3.39 3.39 0 0 1 4.58 7.63L20.81 3.27A3.39 3.39 0 0 1 22.78 3.33L27.97 5.11A3.39 3.39 0 0 1 29.45 6.0Z" fill="currentColor" fillOpacity="0.12" />
+      <path d="M9.0 11.49L3.15 9.45A3.39 3.39 0 0 0 2.15 11.64L5.83 28.41A3.39 3.39 0 0 0 8.03 30.89L13.22 32.67A3.39 3.39 0 0 0 13.65 32.7Z" fill="currentColor" fillOpacity="0.05" />
+      <path d="M3.15 9.45L9.0 11.49L29.45 6.0M9.0 11.49L13.65 32.7" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4.58 7.63A3.39 3.39 0 0 0 2.15 11.64L5.83 28.41A3.39 3.39 0 0 0 8.03 30.89L13.22 32.67A3.39 3.39 0 0 0 15.19 32.73L31.42 28.37A3.39 3.39 0 0 0 33.85 24.36L30.17 7.59A3.39 3.39 0 0 0 27.97 5.11L22.78 3.33A3.39 3.39 0 0 0 20.81 3.27Z" stroke="currentColor" strokeOpacity="0.58" strokeWidth="1.35" strokeLinejoin="round" />
+      <g transform="matrix(11.265 -3.025 -2.553 -11.652 21.606 19.234)" fill="currentColor" fillOpacity="0.76">
+        <rect x="-0.518" y="-0.193" width="0.365" height="0.527" rx="0.075" />
+        <rect x="0.154" y="-0.193" width="0.365" height="0.527" rx="0.075" />
+      </g>
+    </svg>
+  );
+}
 
 /**
  * A Bot of a paired Computer (the one window): its face as its Computer draws it (shape and colour;

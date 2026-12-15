@@ -595,7 +595,7 @@
         "projectOrder": [],
         "collapsed": [],
         "archived": [],
-        "bots": "rail",
+        "bots": "sidebar",
         "pinnedProjects": [],
         "hiddenProjects": [],
         "view": {
@@ -734,7 +734,7 @@
             }
           },
           "bots": {
-            "default": "rail",
+            "default": "sidebar",
             "type": "string",
             "enum": [
               "rail",
