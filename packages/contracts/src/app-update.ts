@@ -1,11 +1,23 @@
 import { z } from "zod";
 
+export type AppUpdatePhase = "idle" | "available" | "downloading" | "verifying" | "ready" | "installing" | "error";
+
 export interface AppUpdateStatus {
   currentVersion: string;
   latestVersion: string | null;
   available: boolean;
   releaseUrl: string | null;
   assetUrl: string | null;
+  assetName: string | null;
+  assetSize: number | null;
+  sha256Url: string | null;
+  phase: AppUpdatePhase;
+  downloadedBytes?: number;
+  totalBytes?: number | null;
+  progress?: number | null;
+  stagedVersion?: string | null;
+  stagedPath?: string | null;
+  stagedSha256?: string | null;
   dismissedVersion: string | null;
   checkedAt: number | null;
   checking: boolean;
@@ -18,8 +30,10 @@ export interface AppUpdatePush {
 }
 
 export const appUpdateCommands = [
-  z.object({ method: z.literal("app.update.status"), check: z.boolean().optional() }),
+  z.object({ method: z.literal("app.update.status"), check: z.boolean().optional(), force: z.boolean().optional() }),
   z.object({ method: z.literal("app.update.dismiss"), version: z.string().min(1).max(64) }),
+  z.object({ method: z.literal("app.update.download") }),
+  z.object({ method: z.literal("app.update.cancel") }),
 ] as const;
 
 /** Release precedence ignores build metadata and ranks a final release above its candidates. */

@@ -1734,54 +1734,98 @@ body.synara-light .sb-run.sb-still.tone-red i {
 
 /* Release notice above Settings, only when a new release is available. */
 .sb-update {
-  position: relative;
+  --update-tone: 8%;
+  --update-fill: color-mix(in srgb, var(--sb-fg) var(--update-tone), transparent);
+  --update-track: color-mix(in srgb, var(--sb-fg) 12%, transparent);
   display: flex;
+  position: relative;
+  isolation: isolate;
   flex: none;
+  height: 28px;
+  min-width: 0;
   margin: 6px 10px 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--st-accent, #339cff) 10%, transparent);
+  border-radius: 14px;
+  background: var(--update-fill);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--sb-fg) 3%, transparent);
+  color: var(--sb-fg-idle);
+  font: 500 12.5px/17.5px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.sb-update[data-phase="ready"] {
+  --update-tone: 14%;
+  color: var(--sb-fg);
+  font-weight: 570;
+}
+.sb-update[data-phase="downloading"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--update-track);
+  clip-path: inset(0 calc(100% - clamp(0%, var(--update-progress, 0%), 100%)) 0 0);
+  transition: clip-path 120ms linear;
 }
 .sb-update button {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 28px;
+  min-width: 0;
   width: 28px;
+  height: 28px;
   padding: 0;
   border: none;
   border-radius: inherit;
   background: transparent;
   color: var(--sb-muted);
-  font: 500 12.5px/1.4 var(--font);
+  font: inherit;
+  font-variant-numeric: inherit;
   cursor: pointer;
+  transition: background-color 120ms, color 120ms;
 }
 .sb-update button:first-child {
   flex: 1;
-  min-width: 0;
+  gap: 11px;
   justify-content: flex-start;
-  padding: 0 10px;
-  color: var(--sb-fg-idle);
+  padding: 0 8px;
+  color: inherit;
 }
 .sb-update span {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .sb-update .icon {
   flex: none;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+  color: inherit;
 }
-.sb-update [data-icon="download"] {
-  color: var(--st-accent, #339cff);
+.sb-update button:first-child .icon {
+  width: 18px;
+  height: 18px;
 }
-.sb-update button:hover {
+.sb-update button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.sb-update button:enabled:hover {
   background: var(--sb-hover);
   color: var(--sb-fg);
 }
+.sb-update button:enabled:active {
+  background: var(--update-fill);
+}
 .sb-update button:focus-visible {
-  outline: 2px solid var(--sb-ring);
+  outline: 2px solid var(--sb-muted);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-update button, .sb-update[data-phase="downloading"]::before {
+    transition: none;
+  }
 }
 
 /* Footer */

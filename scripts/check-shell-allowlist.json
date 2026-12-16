@@ -18,6 +18,8 @@
     "openComputerWindow(actor()) 4d914d3fc7fe78c6d9dcc36ab0b849beb9dee9d4070b97925043d140bbedf9fd"
   ],
   "apps/desktop/powers.ts": [
+    "spawn(process.execPath) 16804c767cc0e4865f612c537e3abc8116a2896d9f17919995222a73ab87dfce",
+    "spawn(staged) dce2049463c0c82d3767d31067fe8ca89e6377809aa957e9a546a56a246aa0b5",
     "execFile(\"open\") 7bf6dc9a2afb6bde63de83e866ae59dc166040b3cbd8676054018c9c266254c9",
     "spawn(plan.command) a7f59b8d35733a58e300906ddc937284d4b695dd4e52be61bd0aa2ec5b21febe",
     "spawn(shell) 28a6224520d10b39ac0ae92dbfe93b229cca5ae6097fde884368594c3afc8a2c",

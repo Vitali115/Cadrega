@@ -28,6 +28,8 @@ import { installAppZoom } from "./app-zoom";
 import { WindowHost, dialogs, type AppHost } from "./app-host";
 import { trackAdmittedShell, ShellHost } from "./shell-host";
 import { installConsoleRedaction, loadFailure } from "./redact";
+import { armDesktopUpdate, detectDesktopUpdateMode } from "./updater";
+import type { AppUpdateStatus } from "@cadrega/contracts";
 import { UnsavedFiles } from "./unsaved-files";
 import { CanvasRenderer, connectCanvasRenderer } from "./canvas-renderer";
 import { CanvasPreviewer, connectCanvasPreviewer } from "./canvas-previewer";
@@ -734,7 +736,12 @@ if (!app.requestSingleInstanceLock()) {
             draftsStore(dirname(app.getPath("userData")), electronSealer, (line) => console.error(`helper: ${line}`), quietDrafts(inBackground), { bot: true }),
           ))
         : arbiter();
+    let update: AppUpdateStatus | undefined;
     core.on("message", (value: unknown) => {
+      if (forked && value && typeof value === "object" && "type" in value && value.type === "app.update" && "update" in value) {
+        update = value.update as AppUpdateStatus;
+        return;
+      }
       // The local core announces successful saves over the private desktop link.
       if (value && typeof value === "object" && "type" in value && value.type === "appearance.language") {
         if (!remoteComputer() && "language" in value && typeof value.language === "string") applyLanguagePreference(value.language);
@@ -918,6 +925,40 @@ if (!app.requestSingleInstanceLock()) {
             t("desktop.core.stoppedDetail", { code: code ?? "null" }),
           ), "show core shutdown error");
         app.quit();
+      }
+    });
+    const install = { platform: process.platform, execPath: process.execPath, appImageEnv: process.env.APPIMAGE, isHelper: !!helper };
+    const updatePage = (event: Electron.IpcMainInvokeEvent) =>
+      !helper && !!forked && !remoteComputer() && !isShielded() && isApp(event.sender) && event.senderFrame === event.sender.mainFrame;
+    ipcMain.handle("appUpdate.capabilities", (event) => ({
+      mode: updatePage(event) ? detectDesktopUpdateMode({ ...install, assetName: update?.assetName }) : "external",
+    }));
+    let applying = false;
+    ipcMain.handle("appUpdate.apply", async (event, path: unknown, version: unknown) => {
+      if (!updatePage(event) || applying || quitting || unsaved.ending) throw new Error("Update unavailable");
+      applying = true;
+      try {
+        await armDesktopUpdate(install, app.getPath("userData"), update, path, version, async (apply) => {
+          // Settle before arming so a cancelled quit cannot silently install on a later exit.
+          if (!await unsaved.settle("quit") || quitting || unsaved.ending) return;
+          unsaved.ending = true;
+          await new Promise<void>((done) => {
+            app.once("will-quit", () => {
+              try {
+                if (forked?.exitCode !== 0) throw new Error("Core did not exit cleanly");
+                app.releaseSingleInstanceLock();
+                apply();
+              } catch (error) {
+                console.error("Could not install update", error);
+              } finally {
+                done();
+              }
+            });
+            app.quit();
+          });
+        });
+      } finally {
+        applying = false;
       }
     });
     // The window's blur material follows the native theme, so it must follow the app's.
@@ -1198,7 +1239,9 @@ if (!app.requestSingleInstanceLock()) {
     const closing = closeWindows();
     core.once("exit", () => void closing.then(() => app.quit()));
     // The forked core stops with the app; the shell's core is the shell's to stop.
-    if (forked) forked.kill("SIGTERM");
+    // On Windows kill(SIGTERM) terminates immediately. Disconnect asks Core to flush and release its lock.
+    if (process.platform === "win32" && forked?.connected) forked.disconnect();
+    else if (forked) forked.kill("SIGTERM");
     else void closing.then(() => link?.close());
     setTimeout(() => {
       forked?.kill("SIGKILL");

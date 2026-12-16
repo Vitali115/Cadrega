@@ -106,7 +106,12 @@ if (process.isMainFrame) {
   // The one window's host page says where its titlebar may draw beside the system's controls.
   if (UNIFIED_HOST) reportControls(ipcRenderer);
   const locale = ipcRenderer.sendSync("desktop.locale") as { systemLocales?: string[]; language?: string } | undefined;
+  const appUpdate = {
+    capabilities: () => ipcRenderer.invoke("appUpdate.capabilities"),
+    apply: (stagedPath: string, version: string) => ipcRenderer.invoke("appUpdate.apply", stagedPath, version),
+  };
   contextBridge.exposeInMainWorld("cadregaDesktop", {
+    appUpdate,
     systemLocales: locale?.systemLocales,
     language: locale?.language,
     openCodexLogin: (url: string) => ipcRenderer.invoke("codex.openLogin", url),
@@ -438,6 +443,7 @@ if (process.isMainFrame) {
       },
     },
   });
+  contextBridge.exposeInMainWorld("cadrega", { appUpdate });
 }
 
 type Ipc = {

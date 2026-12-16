@@ -157,6 +157,7 @@ mod timeline;
 mod tab_engine;
 mod tips;
 mod titlebar;
+mod update;
 mod window_state;
 mod windows;
 mod workspace;

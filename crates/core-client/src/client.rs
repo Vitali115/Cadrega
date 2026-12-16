@@ -20,10 +20,10 @@ use std::time::Duration;
 
 /// What /rpc reads at most, in JavaScript's characters (UTF-16 units).
 const RPC_LIMIT: usize = 256_000;
-/// As the web transport: a minute, and half an hour for a fork, which answers once a long
-/// chat's whole history is copied.
+/// As the web transport: a minute, and half an hour for a fork or an update
+/// download (the core allows 29 minutes for the latter).
 const TIMEOUT: Duration = Duration::from_secs(60);
-const FORK_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+const LONG_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /// A bootstrap of thousands of chats is a few megabytes; nothing the core sends comes close.
 const ANSWER_LIMIT: u64 = 1 << 30;
 
@@ -259,7 +259,7 @@ impl Client {
         if path == "/rpc" && body.len() > RPC_LIMIT && body.encode_utf16().count() > RPC_LIMIT {
             return Err(Error::TooLarge(format!("{method}: a command is limited to {RPC_LIMIT} characters")));
         }
-        let timeout = if method == "fork.create" { FORK_TIMEOUT } else { TIMEOUT };
+        let timeout = if matches!(method, "fork.create" | "app.update.download") { LONG_TIMEOUT } else { TIMEOUT };
         let endpoint = &self.inner.endpoint;
         let mut response = self
             .inner

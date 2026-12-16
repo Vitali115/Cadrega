@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-16
+
+Real one-click in-app auto-updater across macOS, Windows, and Linux, with cryptographic verification and clean restart.
+
+### Added
+
+- **One-click in-app auto-updater (`packages/core`, `apps/shell`, `apps/desktop`, `apps/renderer`)**: clicking **Update · vX.Y.Z** / **Aggiorna · vX.Y.Z** now streams the release asset inside Cadrega with live progress (`%`), cancel support, and mandatory SHA-256 verification against `SHA256SUMS` from the same pinned GitHub Release before staging.
+- **Native macOS bundle verification & atomic swap (`apps/shell/src/update.rs`)**: extracts and verifies `Info.plist` (`app.cadrega.desktop` + anti-downgrade semver), `codesign --verify --deep --strict`, signing `TeamIdentifier` pinning against the running app, `spctl --assess` Gatekeeper/notarization verification, and CDHash re-verification right before replacing `.app` with automatic rollback on failure after the normal `quit.rs` save preflight. Automatically moves `AppTranslocation` launches into `/Applications/Cadrega 3.app` (or `~/Applications/Cadrega 3.app`).
+- **macOS menu bar check (`Cadrega › Check for Updates…` / `Controlla aggiornamenti…`)**: forces an immediate release check on demand with live feedback if already up to date.
+- **Windows & Linux self-update**: silent NSIS upgrade (`/S /RELAUNCH`, waiting up to 15 s for app exit) on Windows, atomic `$APPIMAGE` swap with rollback on Linux AppImage, and verified `.deb` / portable installer handoff otherwise.
+
 ## [3.5.1] - 2026-12-16
 
 UI cohesion pass, composer modes & provider slash commands, native Codex Goal/Plan integration, and shell/composer reliability fixes.

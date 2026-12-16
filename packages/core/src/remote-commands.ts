@@ -88,6 +88,8 @@ export const NOT_YET_FROM_AFAR: ReadonlySet<string> = new Set([
   "github.status",
   "app.update.status",
   "app.update.dismiss",
+  "app.update.download",
+  "app.update.cancel",
   "device.status",
   "device.settings.get",
   "device.settings.set",

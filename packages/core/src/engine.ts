@@ -3361,8 +3361,14 @@ export class Engine {
         return this.outbox.command(cmd, undefined, actor === "remote");
       case "app.update.status":
       case "app.update.dismiss":
-        if (!this.options.appUpdate) throw new Error("App updates unavailable");
-        return cmd.method === "app.update.status" ? this.options.appUpdate.read(cmd.check) : this.options.appUpdate.dismiss(cmd.version);
+      case "app.update.download":
+      case "app.update.cancel": {
+        const updates = this.options.appUpdate;
+        if (!updates) throw new Error("App updates unavailable");
+        if (cmd.method === "app.update.status") return updates.read(cmd.check, cmd.force);
+        if (cmd.method === "app.update.dismiss") return updates.dismiss(cmd.version);
+        return cmd.method === "app.update.download" ? updates.download() : updates.cancel();
+      }
       case "provider.versions":
         return this.options.providerVersions ? await this.options.providerVersions.read(cmd.check) : { versions: [], checkedAt: null, checking: false };
       case "antigravity.status":

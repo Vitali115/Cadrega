@@ -1,6 +1,6 @@
 [package]
 name = "cadrega-shell"
-version = "3.5.1"
+version = "3.5.2"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/Vitali115/Cadrega"
@@ -20,6 +20,7 @@ frame-probe = ["gpui/frame-probe"]
 [dependencies]
 cadrega-i18n = { path = "../../crates/i18n" }
 gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
 futures = "0.3"

@@ -15,8 +15,8 @@ import {
   type WebContents,
 } from "electron";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
-import { accessSync, closeSync, constants as fsConstants, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, rmSync, statSync, watch } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { accessSync, chmodSync, createReadStream, realpathSync, closeSync, constants as fsConstants, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, rmSync, statSync, watch } from "node:fs";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { access, copyFile, open as openFile, readdir, realpath, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { createInterface } from "node:readline";
@@ -46,6 +46,91 @@ import { connectClientArguments, readClientReady, standaloneComputerLaunch, type
  */
 
 // ---- Files and folders of this Mac: the `files` row (refused for a Computer, whose files are there).
+
+/** Only this desktop's install and its private staging area can be used to update it. */
+export function updateFile(who: Actor, path: string, writableParent = false) {
+  localOnly("Aggiornare Cadrega", who);
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.nlink !== 1) throw new Error("Invalid update file");
+  if (writableParent) accessSync(dirname(path), fsConstants.W_OK | fsConstants.X_OK);
+  return { path: realpathSync(path), size: stat.size, changed: stat.ctimeMs, inode: stat.ino };
+}
+
+export function updateRoot(who: Actor, dataDir: string) {
+  localOnly("Aggiornare Cadrega", who);
+  return realpathSync(dataDir);
+}
+
+export async function verifyUpdateFile(who: Actor, path: string, sha256: string) {
+  localOnly("Aggiornare Cadrega", who);
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  if (!timingSafeEqual(hash.digest(), Buffer.from(sha256, "hex"))) throw new Error("Staged update SHA-256 mismatch");
+}
+
+// Run under Electron as Node. Only argv carries paths. A private directory on the
+// destination filesystem keeps rename atomic even when staging lives on another disk.
+export const APPIMAGE_INSTALL = `
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { spawn } = require("node:child_process");
+const [parent, image, staged, expected] = process.argv.slice(1);
+(async () => {
+  const deadline = Date.now() + 30000;
+  for (;;) {
+    try { process.kill(Number(parent), 0); }
+    catch (error) { if (error.code === "ESRCH") break; throw error; }
+    if (Date.now() >= deadline) throw new Error("Cadrega is still running");
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (!fs.lstatSync(image).isFile() || !fs.lstatSync(staged).isFile()) throw new Error("Invalid AppImage");
+  const work = fs.mkdtempSync(path.join(path.dirname(image), ".cadrega-update-"));
+  const next = path.join(work, "next");
+  const prev = path.join(work, "app.AppImage.prev");
+  let replaced = false;
+  try {
+    fs.copyFileSync(staged, next, fs.constants.COPYFILE_EXCL);
+    const hash = crypto.createHash("sha256");
+    for await (const bytes of fs.createReadStream(next)) hash.update(bytes);
+    if (!crypto.timingSafeEqual(hash.digest(), Buffer.from(expected, "hex"))) throw new Error("AppImage SHA-256 mismatch");
+    fs.chmodSync(next, 0o755);
+    try { fs.linkSync(image, prev); }
+    catch { fs.copyFileSync(image, prev, fs.constants.COPYFILE_EXCL); }
+    fs.renameSync(next, image);
+    replaced = true;
+    const env = { ...process.env };
+    for (const key of ["ELECTRON_RUN_AS_NODE", "APPIMAGE", "APPDIR", "OWD", "ARGV0"]) delete env[key];
+    await new Promise((resolve, reject) => {
+      const child = spawn(image, [], { env, detached: true, stdio: "ignore" });
+      child.once("error", reject);
+      child.once("spawn", () => { child.unref(); resolve(); });
+    });
+  } catch (error) {
+    // If restoration itself fails, leave the backup in place for recovery.
+    if (replaced) fs.renameSync(prev, image);
+    fs.rmSync(work, { recursive: true, force: true });
+    throw error;
+  }
+  fs.rmSync(work, { recursive: true, force: true });
+  fs.unlinkSync(staged);
+})()
+`;
+
+export function launchDesktopUpdate(who: Actor, staged: string, sha256: string, appImage?: string) {
+  localOnly("Aggiornare Cadrega", who);
+  nativeInteraction(() => {
+    const options = { detached: true, stdio: "ignore", windowsHide: true } as const;
+    if (appImage) chmodSync(staged, 0o755);
+    const child = appImage
+      ? spawn(process.execPath, ["-e", APPIMAGE_INSTALL, String(process.pid), appImage, staged, sha256], {
+          ...options, env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+        })
+      : spawn(staged, ["/S", "/RELAUNCH"], options);
+    child.once("error", error => console.error("Update launch failed", error));
+    child.unref();
+  }, "install verified update");
+}
 
 /** A file or folder of this Mac opened with its default app (a folder in the Finder). */
 export async function openPath(who: Actor, path: string) {

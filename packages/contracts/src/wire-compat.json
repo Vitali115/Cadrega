@@ -405,6 +405,10 @@
     {
       "fingerprint": "9e630feb880af6ec41f6e577a90dc688",
       "reason": "Optional conversation goal and timeline modes/completion fields are ignored by older readers. New goal.set and goal.clear requests are refused by older doors."
+    },
+    {
+      "fingerprint": "513b85f332d35a0d4e830f50c2f56082",
+      "reason": "Update downloads, cancellation, forced checks and progress are local only. Paired Computers receive the same wire 4 payloads."
     }
   ]
 }

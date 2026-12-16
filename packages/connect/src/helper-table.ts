@@ -351,7 +351,7 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
       "history.log", "history.map", "history.map.measure", "history.semantic.benchmark", "history.semantic.cancel", "history.semantic.forget", "history.semantic.rebuild", "history.semantic.status", "history.settings.get", "history.settings.save",
       "imagine.cancel", "imagine.delete", "imagine.generate", "imagine.library", "imagine.like", "imagine.list", "imagine.outputs.delete", "imagine.tag.assign", "imagine.tag.create", "imagine.tag.delete",
       "import.list", "import.plan", "import.resume", "import.start", "import.status", "import.stop", "import.thread",
-      "loadout.save", "orchestra.settings.patch", "provider.versions", "app.update.status", "app.update.dismiss",
+      "loadout.save", "orchestra.settings.patch", "provider.versions", "app.update.status", "app.update.dismiss", "app.update.download", "app.update.cancel",
       // Settings › Notifiche are this Computer's own (what its island says, its mutes, its «Non disturbare»):
       // a page from afar neither reads nor changes them; it has its own.
       "notifications.settings.read", "notifications.settings.patch",

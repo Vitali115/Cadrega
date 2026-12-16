@@ -31,6 +31,7 @@ actions!(
     app,
     [
         About,
+        CheckForUpdates,
         Settings,
         Hide,
         HideOthers,
@@ -211,6 +212,7 @@ fn menus(t: &Titles) -> Vec<Menu> {
             name: name().into(),
             items: vec![
                 item(&tf("shell.menu.about", &[("app", name())]), &About),
+                item(cadrega_i18n::t("shell.menu.checkForUpdates"), &CheckForUpdates),
                 MenuItem::separator(),
                 item(cadrega_i18n::t("shell.menu.settings"), &Settings),
                 MenuItem::separator(),
@@ -310,6 +312,7 @@ struct State {
     quitting: bool,
     quit_queued: bool,
     core_exit: Option<(Option<i32>, bool)>,
+    pending_update: Option<crate::update::VerifiedUpdate>,
     force: Option<ForceConsent>,
     sheet: Option<u64>,
     attempt: Option<(u64, crate::quit::Mode)>,
@@ -363,6 +366,13 @@ pub fn init(cx: &mut App) {
     cx.bind_keys(bindings());
     cx.on_action(|_: &crate::Quit, cx| person_quit(cx));
     cx.on_action(|_: &About, _| about());
+    cx.on_action(|_: &CheckForUpdates, cx| {
+        if crate::shield::enabled() || crate::collaudo::background() { return; }
+        if let Some(window) = shell_window(cx) {
+            show(cx);
+            let _ = window.update(cx, |shell, _, cx| shell.check_for_updates(cx));
+        }
+    });
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
@@ -375,6 +385,10 @@ pub fn init(cx: &mut App) {
         state.quitting = true;
         state.core_exit = None;
         state.helper.take();
+        if let Some(update) = state.pending_update.take()
+            && let Err(error) = crate::update::launch_armed_applier(update) {
+            eprintln!("update: {error}");
+        }
         async {}
     })
     .detach();
@@ -399,6 +413,14 @@ pub fn shell_window(cx: &App) -> Option<WindowHandle<Shell>> {
 pub fn request_quit(cx: &mut App) {
     cx.global_mut::<State>().quit_queued = true;
     cx.quit();
+}
+
+/// Arm one ordinary quit only. The window retains its verified copy on cancellation.
+pub fn request_update_restart(update: crate::update::VerifiedUpdate, cx: &mut App) {
+    let state = cx.global_mut::<State>();
+    if state.quitting || state.quit_queued || state.attempt.is_some() || state.sheet.is_some() || state.flush_only { return; }
+    state.pending_update = Some(update);
+    person_quit(cx);
 }
 
 /// A quit the person asked for (⌘Q, the menu, the window's close): theirs to answer, whatever
@@ -568,6 +590,7 @@ fn report_core_exit_after_quit_turn(cx: &mut App) {
 
 /// Signals also settle the pages, including when a personal quit is already waiting.
 pub fn flush_quit(cx: &mut App) {
+    cx.global_mut::<State>().pending_update = None;
     // A signal is no Collaudo script's quit: it decides as a signal does, whatever was asked before.
     cx.global_mut::<State>().unattended = false;
     let pending = cx.global::<State>().attempt.is_some();
@@ -639,6 +662,7 @@ fn preflight(cx: &mut App) -> bool {
             cx.global_mut::<State>().sheet = Some(0);
             stalled(window, consent, Some(shown), cx);
         }
+        cx.global_mut::<State>().pending_update = None;
         cx.spawn(async |cx| { let _ = cx.update(|cx| cx.finish_quit_request(false)); }).detach();
         return false;
     }
@@ -670,6 +694,7 @@ fn preflight(cx: &mut App) -> bool {
             if committed {
                 cx.global_mut::<State>().core_exit = None;
             } else {
+                cx.global_mut::<State>().pending_update = None;
                 report_core_exit_after_quit_turn(cx);
             }
             return committed;
@@ -685,6 +710,7 @@ fn preflight(cx: &mut App) -> bool {
         cx.spawn(async |cx| { let _ = cx.update(|cx| cx.finish_quit_request(false)); }).detach();
         return false;
     }
+    if replaced { cx.global_mut::<State>().pending_update = None; }
     if mode == Mode::FlushOnly && helper.quit_deadline().is_some_and(|d| std::time::Instant::now() >= d.end) {
         // No time remains to wait for a receipt. Request the flush and exit on
         // the timeout policy using the latest known inventory.
@@ -774,6 +800,7 @@ fn preflight(cx: &mut App) -> bool {
                 cx.global_mut::<State>().sheet = Some(id);
                 stalled(window, consent, None, cx);
             } else if !matches!(result, Outcome::Allow) {
+                cx.global_mut::<State>().pending_update = None;
                 report_core_exit_after_quit_turn(cx);
             }
         });
@@ -869,6 +896,43 @@ fn stalled_actions(unconfirmed: bool) -> [gpui::PromptButton; 4] {
 }
 
 #[test]
+fn cancelling_the_unsaved_file_sheet_disarms_only_the_pending_install() {
+    let dir = tempfile::tempdir().unwrap();
+    let verified = crate::update::tests::verified_fixture(dir.path());
+    let mut app = gpui::TestAppContext::single();
+    app.update(init_test);
+    let window = app.add_window(|_, cx| Shell::new(crate::helper::Helper::none().0, cx));
+    app.update(|cx| {
+        window.update(cx, |shell, _, _| {
+            let mut banner = crate::sidebar::AppUpdateBanner::read(&json!({
+                "available":true, "latestVersion":"3.5.2", "releaseUrl":"https://github.com/Vitali115/Cadrega/releases/tag/v3.5.2"
+            })).unwrap();
+            banner.can_self_update = true;
+            banner.verified = Some(verified.clone());
+            banner.phase = crate::sidebar::UpdatePhase::ReadyToRestart;
+            shell.sidebar.app_update = Some(banner);
+        }).unwrap();
+        let state = cx.global_mut::<State>();
+        state.flush_only = false;
+        state.sheet = Some(1);
+        state.pending_update = Some(verified);
+        stalled(window, ForceConsent { shown: vec![], seal_id: None, deadline: None }, None, cx);
+        assert!(cx.global::<State>().pending_update.is_none());
+    });
+    app.simulate_prompt_answer(cadrega_i18n::t("common.cancel"));
+    app.run_until_parked();
+    app.update(|cx| {
+        let state = cx.global::<State>();
+        assert!(state.sheet.is_none() && state.pending_update.is_none() && !state.quit_queued);
+        window.update(cx, |shell, _, _| {
+            let update = shell.sidebar.app_update.as_ref().unwrap();
+            assert!(update.verified.is_some() && update.phase == crate::sidebar::UpdatePhase::ReadyToRestart);
+        }).unwrap();
+    });
+    app.quit();
+}
+
+#[test]
 fn an_unconfirmed_tab_uses_cancel_for_return_and_escape() {
     use gpui::PromptButton;
     let actions = stalled_actions(true);
@@ -924,6 +988,9 @@ fn stalled(window: WindowHandle<Shell>, consent: ForceConsent,
         }
         return eprintln!("quit: in the background no question is shown; the app stays open");
     }
+    // AppKit has refused this attempt. Only Retry or Quit Anyway can re-arm
+    // the update. Cancel, Open File, a dropped sheet or a signal leave it disarmed.
+    let pending = cx.global_mut::<State>().pending_update.take();
     let files = crate::quit::descriptions(&consent.shown);
     let detail = if edits.is_some() {
         cadrega_i18n::t("shell.quit.theDraftSaveWasntConfirmed").to_owned()
@@ -943,7 +1010,9 @@ fn stalled(window: WindowHandle<Shell>, consent: ForceConsent,
             let answer = answer.await;
             let _ = cx.update(|cx| {
                 if cx.global::<State>().sheet != sheet { return; }
-                cx.global_mut::<State>().sheet = None;
+                let state = cx.global_mut::<State>();
+                state.sheet = None;
+                if !state.flush_only && matches!(answer, Ok(1 | 2)) { state.pending_update = pending; }
                 if let Some(edits) = &edits {
                     if matches!(answer, Ok(2)) && let Some(helper) = &cx.global::<State>().helper {
                         helper.discard_revisions(edits);
@@ -1717,7 +1786,7 @@ mod tests {
     #[test]
     fn every_menu_item_has_a_binding_or_needs_none() {
         // Menu actions intentionally available without a keyboard shortcut.
-        let keyless = ["app::About", "app::ShowAll", "app::CloseWindow", "app::ZoomWindow", "app::BringAllToFront", "app::Device"];
+        let keyless = ["app::About", "app::CheckForUpdates", "app::ShowAll", "app::CloseWindow", "app::ZoomWindow", "app::BringAllToFront", "app::Device"];
         let keymap = Keymap::new(bindings());
         fn actions(items: &[MenuItem], out: &mut Vec<Box<dyn Action>>) {
             for item in items {

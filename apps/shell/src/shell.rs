@@ -1533,7 +1533,7 @@ impl Shell {
                                 Push::Other { kind, value } if kind == "app.update" && crate::core::computer_name().is_none() => {
                                     // A push supersedes the cached status requested at connection.
                                     update_read.take();
-                                    this.sidebar.app_update = crate::sidebar::AppUpdateBanner::read(&value["update"]);
+                                    this.receive_app_update(&value["update"], cx);
                                 }
                                 _ => {}
                             }
@@ -1592,11 +1592,147 @@ impl Shell {
         Some(cx.spawn(async move |this, cx| {
             if let Ok(status) = call.await {
                 let _ = this.update(cx, |shell, cx| {
-                    shell.sidebar.app_update = crate::sidebar::AppUpdateBanner::read(&status);
+                    shell.receive_app_update(&status, cx);
                     cx.notify();
                 });
             }
         }))
+    }
+
+    fn receive_app_update(&mut self, status: &serde_json::Value, cx: &mut Context<Self>) {
+        use crate::sidebar::{AppUpdateBanner, UpdatePhase};
+        let Some(mut banner) = AppUpdateBanner::read(status) else {
+            self.sidebar.app_update = None;
+            return;
+        };
+        if !banner.can_self_update {
+            // Developer and owner launchers can only open the release page.
+            banner.phase = UpdatePhase::Available;
+        } else if let UpdatePhase::Ready { staged_path } = &banner.phase {
+            let version = banner.version.clone();
+            let current = status["currentVersion"].as_str().unwrap_or_default().to_owned();
+            let digest = status["stagedSha256"].as_str().unwrap_or_default().to_owned();
+            let path = staged_path.clone();
+            let key = (path.clone(), digest.clone());
+            if status["stagedVersion"] != version || digest.len() != 64 {
+                banner.phase = UpdatePhase::Error("Invalid staged update metadata".into());
+            } else {
+                if self.sidebar.app_update.as_ref().is_some_and(|u| u.version == version && u.verification.as_ref() == Some(&key)) {
+                    return;
+                }
+                banner.verification = Some(key.clone());
+                banner.phase = UpdatePhase::Verifying;
+                cx.spawn(async move |this, cx| {
+                    let result = cx.background_spawn(async move {
+                        crate::update::prepare(crate::installation::layout(), path.as_ref(), &digest, &version, &current)
+                    }).await;
+                    let _ = this.update(cx, |shell, cx| {
+                        let Some(update) = &mut shell.sidebar.app_update else { return };
+                        if update.verification.as_ref() != Some(&key) { return; }
+                        match result {
+                            Ok(verified) => {
+                                update.verified = Some(verified);
+                                update.phase = UpdatePhase::ReadyToRestart;
+                            }
+                            Err(error) => update.phase = UpdatePhase::Error(error),
+                        }
+                        cx.notify();
+                    });
+                }).detach();
+            }
+        }
+        if let Some(previous) = &self.sidebar.app_update {
+            banner.continue_fill(previous, Instant::now());
+        }
+        self.sidebar.app_update = Some(banner);
+    }
+
+    pub(crate) fn transfer_update(&mut self, cancel: bool, cx: &mut Context<Self>) {
+        use crate::sidebar::UpdatePhase;
+        if crate::core::computer_name().is_some() { return; }
+        let Some(update) = &mut self.sidebar.app_update else { return };
+        let method = if cancel {
+            if !matches!(update.phase, UpdatePhase::Downloading { .. }) { return; }
+            "app.update.cancel"
+        } else {
+            if !matches!(update.phase, UpdatePhase::Available | UpdatePhase::Error(_)) { return; }
+            if !update.downloadable() { return crate::panel::activity::open_outside(&update.url, cx); }
+            update.verification = None;
+            update.phase = UpdatePhase::Downloading { progress: None, downloaded: 0, total: None };
+            "app.update.download"
+        };
+        let Some(model) = &self.model else {
+            update.phase = UpdatePhase::Error(cadrega_i18n::t("common.update.checkFailed").into());
+            return cx.notify();
+        };
+        let version = update.version.clone();
+        let call = model.client.call(method, json!({}));
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = call.await;
+            let _ = this.update(cx, |shell, cx| {
+                let Some(update) = &mut shell.sidebar.app_update else { return };
+                if update.version != version || update.verification.is_some() { return; }
+                match result {
+                    Ok(status) => shell.receive_app_update(&status, cx),
+                    Err(error) => update.phase = UpdatePhase::Error(error.to_string()),
+                }
+                cx.notify();
+            });
+        }).detach();
+    }
+
+    fn update_notice(&mut self, message: String, cx: &mut Context<Self>) {
+        self.browser_notice(&message, cx);
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(Duration::from_secs(4)).await;
+            let _ = this.update(cx, |shell, cx| {
+                if shell.sidebar.notice.as_ref().is_some_and(|(key, text)| key.is_none() && *text == message) {
+                    shell.sidebar.notice = None;
+                    cx.notify();
+                }
+            });
+        }).detach();
+    }
+
+    pub fn check_for_updates(&mut self, cx: &mut Context<Self>) {
+        use cadrega_i18n::{t, tf};
+        let Some(model) = self.model.as_ref().filter(|_| crate::core::computer_name().is_none()) else {
+            return self.update_notice(t("common.update.checkFailed").into(), cx);
+        };
+        let call = model.client.call("app.update.status", json!({ "check": true, "force": true }));
+        self.update_notice(t("common.update.checking").into(), cx);
+        cx.spawn(async move |this, cx| {
+            let result = call.await;
+            let _ = this.update(cx, |shell, cx| {
+                let status = match result {
+                    Ok(status) => status,
+                    Err(error) => return shell.update_notice(format!("{} · {error}", t("common.update.checkFailed")), cx),
+                };
+                if let Some(error) = status["error"].as_str() {
+                    return shell.update_notice(format!("{} · {error}", t("common.update.checkFailed")), cx);
+                }
+                shell.receive_app_update(&status, cx);
+                if shell.sidebar.app_update.is_none() {
+                    shell.sidebar.app_update = crate::sidebar::AppUpdateBanner::dismissed_release(&status);
+                }
+                if let Some(update) = &shell.sidebar.app_update {
+                    let shown = format!("v{}", update.version);
+                    if !shell.frame.sidebar_open {
+                        crate::sidebar::arrange(shell, cadrega_sidebar::SidebarOp::SetHidden { hidden: false }, cx);
+                        shell.update_notice(tf("common.update.button", &[("version", &shown)]), cx);
+                    } else if shell.sidebar.notice.as_ref().is_some_and(|(_, text)| text == t("common.update.checking")) {
+                        shell.sidebar.notice = None;
+                    }
+                    cx.notify();
+                } else if status["available"] == true || status["checkedAt"].is_null() {
+                    shell.update_notice(t("common.update.checkFailed").into(), cx);
+                } else {
+                    let shown = format!("v{}", status["currentVersion"].as_str().unwrap_or(env!("CARGO_PKG_VERSION")));
+                    shell.update_notice(tf("common.update.upToDate", &[("version", &shown)]), cx);
+                }
+            });
+        }).detach();
     }
 
     // The stream keeps reading fatal resets while a request or its retry timer is outstanding.

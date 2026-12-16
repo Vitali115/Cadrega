@@ -194,6 +194,18 @@ function SidebarBotLight({ client, conversations }: { client: Client; conversati
 function SidebarUpdate({ client }: { client: Client }) {
   const t = useT();
   const [update, setUpdate] = useState<AppUpdateStatus | null>(null);
+  const desktop = typeof window === "undefined" ? undefined : window.cadrega?.appUpdate ?? window.cadregaDesktop?.appUpdate;
+  const [mode, setMode] = useState<"external" | "self" | "installer">("external");
+  const [installing, setInstalling] = useState(false);
+  const asset = update?.assetName;
+  useEffect(() => {
+    let live = true;
+    setMode("external");
+    if (desktop && asset) void desktop.capabilities().then(({ mode }) => {
+      if (live) setMode(mode);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [desktop, asset]);
   const revision = useRef(0);
   useEffect(() => {
     // A push or a dismissal supersedes any earlier status request.
@@ -221,20 +233,69 @@ function SidebarUpdate({ client }: { client: Client }) {
   const latest = update?.latestVersion, url = update?.releaseUrl;
   if (!update?.available || !latest || !url?.startsWith("https://github.com/Vitali115/Cadrega/releases/")) return null;
   const version = "v" + latest;
+  const supported = mode !== "external" && !!update.assetUrl && !!update.sha256Url && !!asset && !/\.zip$/i.test(asset);
+  const phase = installing ? "installing" : update.phase;
+  const downloading = phase === "downloading";
+  const busy = downloading || phase === "verifying" || phase === "installing";
+  const ready = phase === "ready" && supported;
+  let icon = "updateDownload";
+  let label = t("common.update.button", { version });
+  let title = supported ? t("common.update.downloadTooltip", { version }) : t("common.update.tooltip", { version });
+  if (downloading) {
+    icon = "updateTransfer";
+    label = update.progress == null
+      ? t("common.update.downloadingUnknown", { version })
+      : t("common.update.downloading", { progress: update.progress });
+  } else if (phase === "verifying") {
+    icon = "shield";
+    label = t("common.update.verifying", { version });
+  } else if (phase === "installing") {
+    icon = "clock";
+    label = t("common.update.installing", { version });
+  } else if (ready) {
+    icon = mode === "installer" ? "updatePackage" : "refresh";
+    label = mode === "installer" ? t("common.update.openInstaller", { version }) : t("common.update.restart", { version });
+    title = mode === "installer" ? t("common.update.installerTooltip", { version }) : t("common.update.restartTooltip", { version });
+  } else if (phase === "error") {
+    icon = "alert";
+    label = t("common.update.retry", { version });
+    title = t("common.update.errorTooltip", { error: update.error || t("common.update.checkFailed") });
+  }
+
+  const run = async (method: "app.update.download" | "app.update.cancel" | "apply") => {
+    const request = ++revision.current;
+    try {
+      if (method === "apply" && desktop && update.stagedPath && update.stagedVersion) {
+        setInstalling(true);
+        await desktop.apply(update.stagedPath, update.stagedVersion);
+      } else {
+        const status = await client.request<AppUpdateStatus>({ method: method === "apply" ? "app.update.download" : method });
+        if (revision.current === request) setUpdate(status);
+      }
+    } catch (error) {
+      if (revision.current === request) setUpdate({ ...update, phase: "error", error: String(error) });
+    } finally {
+      if (method === "apply") setInstalling(false);
+    }
+  };
   const dismiss = () => {
+    if (downloading) return void run("app.update.cancel");
     revision.current++;
     setUpdate(null);
     void client.request({ method: "app.update.dismiss", version: latest }).catch(() => {});
   };
+  const secondary = downloading ? t("common.update.cancel") : t("common.update.dismiss");
   return (
-    <div className="sb-update">
-      <button type="button" title={t("common.update.tooltip", { version })} onClick={() => openOnGitHub(client, url)}>
-        <Icon name="download" />
-        <span>{t("common.update.button", { version })}</span>
+    <div className="sb-update" data-phase={phase === "ready" && !ready ? "available" : phase}
+      style={downloading ? { "--update-progress": (update.progress ?? 0) + "%" } as CSSProperties : undefined}>
+      <button type="button" disabled={busy} title={busy ? label : title}
+        onClick={() => supported ? void run(ready ? "apply" : "app.update.download") : openOnGitHub(client, url)}>
+        <Icon name={icon} />
+        <span aria-live="polite">{label}</span>
       </button>
-      <button type="button" aria-label={t("common.update.dismiss")} title={t("common.update.dismiss")} onClick={dismiss}>
+      {(!busy || downloading) && <button type="button" aria-label={secondary} title={secondary} onClick={dismiss}>
         <Icon name="close" />
-      </button>
+      </button>}
     </div>
   );
 }

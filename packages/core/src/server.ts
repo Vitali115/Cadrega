@@ -370,7 +370,7 @@ const providerVersions = new ProviderVersionService({
   antigravityVersion: async () => (await antigravityService.status()).version,
 });
 providerVersions.start();
-const appUpdate = new AppUpdateService({ dataDir, offline: versionsOffline || shielded });
+const appUpdate = new AppUpdateService({ dataDir, offline: versionsOffline || shielded, runningAppImage: !!process.env.APPIMAGE });
 appUpdate.start();
 // An account changed, in any of its services: the catalog made anew, then every window told
 // (the engine's, once made): `followAccounts`, the one hook for all of them.
@@ -1522,8 +1522,15 @@ if (desktopSocket) {
   const announced: CoreReady = { url: origin, token, link: { path: desktopSocket.path, token: desktopSocket.token } };
   // A resident core's output goes to a log no shell reads: its tokens stay in core.json alone.
   if (!resident) console.log(CORE_READY_PREFIX + JSON.stringify(announced));
-} else if (process.send) process.send(ready);
-else if (!resident) console.log(`Cadrega 3: ${origin}/#${token}`);
+} else if (process.send) {
+  process.send(ready);
+  // Only the standalone desktop needs the verified identity directly from its own fork.
+  const sendUpdate = (push: import("@cadrega/contracts").AppUpdatePush) => {
+    if (process.connected) process.send?.(push, () => {});
+  };
+  appUpdate.listeners.add(sendUpdate);
+  void appUpdate.read().then(update => sendUpdate({ type: "app.update", update }));
+} else if (!resident) console.log(`Cadrega 3: ${origin}/#${token}`);
 // Where a resident core runs, for a shell that attaches later and for the Connect host beside
 // it. Only a resident core writes it: a core that is the shell's alone keeps its tokens off disk.
 let recordFailed: unknown;

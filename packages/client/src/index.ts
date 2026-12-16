@@ -1319,7 +1319,7 @@ export function httpTransport(): Transport {
       return id === activeId && source ? ready : connect(id);
     },
     async request<T>(command: Command, signal?: AbortSignal): Promise<T> {
-      const deadline = AbortSignal.timeout(command.method === "fork.create" ? 30 * 60_000 : 60000);
+      const deadline = AbortSignal.timeout(command.method === "fork.create" || command.method === "app.update.download" ? 30 * 60_000 : 60000);
       // A saved file can outgrow the /rpc body limit: it has its own route.
       const response = await fetch(command.method === "files.write" ? "/files" : "/rpc", {
         method: "POST",

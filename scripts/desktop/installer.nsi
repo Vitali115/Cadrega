@@ -87,15 +87,27 @@ VIAddVersionKey "LegalCopyright" "Apache-2.0 License"
 ; Guard against replacing files while Cadrega 3.exe is still running.
 !macro CHECK_NOT_RUNNING UN
 Function ${UN}CheckNotRunning
+  StrCpy $3 30
   retry:
-  nsExec::ExecToStack 'cmd.exe /C tasklist /FI "IMAGENAME eq ${APP_EXE}" /NH | find /I "${APP_EXE}" >NUL'
+  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXE}" /FO CSV /NH'
   Pop $0
   Pop $1
-  ${If} $0 == 0
-    IfSilent abort_silent
+  ${If} $0 != 0
+    Abort
+  ${EndIf}
+  StrCpy $4 '"${APP_EXE}"'
+  StrLen $2 $4
+  StrCpy $1 $1 $2
+  ${If} $1 == $4
+    IfSilent wait_silent
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${APP_NAME} è ancora in esecuzione. Chiudilo e premi Riprova per continuare." IDRETRY retry
     Abort
-    abort_silent:
+    wait_silent:
+    ${If} $3 > 0
+      IntOp $3 $3 - 1
+      Sleep 500
+      Goto retry
+    ${EndIf}
     DetailPrint "${APP_EXE} is running; aborting silent operation."
     Abort
   ${EndIf}
@@ -113,6 +125,16 @@ Function .onInit
     ${EndIf}
   !endif
   Call CheckNotRunning
+FunctionEnd
+
+Function .onInstSuccess
+  IfSilent 0 done
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/RELAUNCH" $1
+  IfErrors done
+  Exec '"$INSTDIR\${APP_EXE}"'
+  done:
 FunctionEnd
 
 Function un.onInit

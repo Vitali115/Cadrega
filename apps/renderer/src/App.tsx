@@ -80,9 +80,15 @@ const NOTCH_SCENE = typeof location === "undefined" ? null : new URLSearchParams
  * fake helper under Settings › Computer, at that state, and opens it there. */
 const COMPUTER_SCENE = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("computer-scene");
 const COMPUTER_SCENE_ON = !!COMPUTER_SCENE && installComputerScene(COMPUTER_SCENE);
+interface DesktopUpdates {
+  capabilities(): Promise<{ mode: "external" | "self" | "installer" }>;
+  apply(stagedPath: string, version: string): Promise<void>;
+}
 declare global {
   interface Window {
+    cadrega?: { appUpdate?: DesktopUpdates };
     cadregaDesktop?: {
+      appUpdate?: DesktopUpdates;
       systemLocales?: readonly string[];
       language?: string;
       browser?: import("../../../packages/contracts/src/browser").BrowserBridge;

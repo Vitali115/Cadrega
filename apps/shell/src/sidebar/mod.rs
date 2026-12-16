@@ -83,6 +83,9 @@ pub enum Event {
     ToggleSidebar,
     /// Settings, at a section ("" where it opens).
     Settings(&'static str),
+    StartUpdate,
+    CancelUpdate,
+    RestartToUpdate,
     DismissUpdate(String),
     /// A window-wide layer of the overlay surface: search, a new Bot, a rename…
     Overlay(serde_json::Value),
@@ -157,20 +160,100 @@ const SWIPE_DISTANCE: f32 = 12.;
 
 pub(crate) type Placed = Rc<RefCell<HashMap<String, Bounds<Pixels>>>>;
 
+#[derive(Debug, PartialEq)]
+pub enum UpdatePhase {
+    Available,
+    Downloading { progress: Option<u8>, downloaded: u64, total: Option<u64> },
+    Verifying,
+    Ready { staged_path: String },
+    ReadyToRestart,
+    Installing,
+    Error(String),
+}
+
+impl UpdatePhase {
+    fn dismissible(&self) -> bool {
+        matches!(self, Self::Available | Self::ReadyToRestart | Self::Error(_))
+    }
+}
+
 pub struct AppUpdateBanner {
     pub version: String,
     pub url: String,
+    pub asset_url: Option<String>,
+    pub sha256_url: Option<String>,
+    pub phase: UpdatePhase,
+    pub can_self_update: bool,
+    pub verified: Option<crate::update::VerifiedUpdate>,
+    /// A ready push and its RPC reply describe the same archive.
+    pub verification: Option<(String, String)>,
+    fill_from: Option<(Instant, f32)>,
 }
 
 impl AppUpdateBanner {
     pub fn read(status: &serde_json::Value) -> Option<Self> {
         let version = status["latestVersion"].as_str()?;
         let url = status["releaseUrl"].as_str()?;
-        if status["available"] != true || version.is_empty() || version.len() > 64
-            || !url.starts_with("https://github.com/Vitali115/Cadrega/releases/") {
+        let releases = "https://github.com/Vitali115/Cadrega/releases/";
+        if status["available"] != true || status["dismissedVersion"] == version || version.is_empty() || version.len() > 64
+            || !url.starts_with(releases) || !url::Url::parse(url).ok()?.as_str().starts_with(releases) {
             return None;
         }
-        Some(Self { version: version.into(), url: url.into() })
+        let phase = match status["phase"].as_str() {
+            Some("downloading") => UpdatePhase::Downloading {
+                progress: status["progress"].as_u64().map(|n| n.min(100) as u8),
+                downloaded: status["downloadedBytes"].as_u64().unwrap_or_default(),
+                total: status["totalBytes"].as_u64(),
+            },
+            Some("verifying") => UpdatePhase::Verifying,
+            Some("ready") => UpdatePhase::Ready { staged_path: status["stagedPath"].as_str()?.into() },
+            Some("installing") => UpdatePhase::Installing,
+            Some("error") => UpdatePhase::Error(status["error"].as_str().unwrap_or_else(|| cadrega_i18n::t("common.update.checkFailed")).into()),
+            Some("available") | None => UpdatePhase::Available,
+            _ => return None,
+        };
+        Some(Self {
+            version: version.into(), url: url.into(), phase,
+            asset_url: status["assetUrl"].as_str().filter(|s| !s.is_empty()).map(str::to_owned),
+            sha256_url: status["sha256Url"].as_str().filter(|s| !s.is_empty()).map(str::to_owned),
+            can_self_update: crate::update::can_self_update(crate::installation::layout()),
+            verified: None, verification: None, fill_from: None,
+        })
+    }
+
+    /// A manual check should never claim the current version is the latest
+    /// merely because the newer one was dismissed. Core will not download a
+    /// dismissed release, so offer its validated GitHub page for this check.
+    pub fn dismissed_release(status: &serde_json::Value) -> Option<Self> {
+        let version = status["latestVersion"].as_str()?;
+        if status["dismissedVersion"] != version { return None; }
+        let latest = semver::Version::parse(version).ok()?;
+        let current = semver::Version::parse(status["currentVersion"].as_str()?).ok()?;
+        if !latest.cmp_precedence(&current).is_gt() { return None; }
+        let mut link = Self::read(&serde_json::json!({
+            "available":true, "latestVersion":version, "releaseUrl":status["releaseUrl"]
+        }))?;
+        link.can_self_update = false;
+        Some(link)
+    }
+
+    pub fn continue_fill(&mut self, previous: &Self, now: Instant) {
+        if self.version == previous.version && let UpdatePhase::Downloading { progress: Some(to), .. } = self.phase
+            && let Some(from) = previous.fill(now) && from < f32::from(to) {
+            self.fill_from = Some((now, from));
+        }
+    }
+
+    fn fill(&self, now: Instant) -> Option<f32> {
+        let UpdatePhase::Downloading { progress: Some(percent), .. } = self.phase else { return None };
+        let to = f32::from(percent);
+        let Some((at, from)) = self.fill_from else { return Some(to) };
+        let t = now.duration_since(at).as_secs_f32() / 0.12;
+        Some(if t >= 1. { to } else { from + (to - from) * crate::motion::smooth(t) })
+    }
+
+    pub fn downloadable(&self) -> bool {
+        self.can_self_update && self.asset_url.is_some() && self.sha256_url.is_some()
     }
 }
 
@@ -839,8 +922,8 @@ impl Sidebar {
         // footer (drawn over it): its content keeps clear of both, so its first row at the top
         // and its last at the end are whole, in sight.
         let (nav_top, nav_h) = nav_box(scene.rail);
-        let update = self.app_update.as_ref().filter(|_| !scene.rail);
-        let footer_h = if scene.rail { 0. } else if update.is_some() { FOOTER + UPDATE_BAR } else { FOOTER };
+        let update = self.app_update.as_ref();
+        let footer_h = if scene.rail { 0. } else { FOOTER } + if update.is_some() { UPDATE_BAR } else { 0. };
         let content = div()
             .relative()
             .flex()
@@ -1027,7 +1110,7 @@ impl Sidebar {
                 .on_click(cx.listener(|shell: &mut Shell, _, _, cx| { shell.sidebar.notice = None; cx.notify(); }))))
             .when_some(update, |d, u| {
                 let (dy, fade) = k.footer.unwrap_or((0., 1.));
-                d.child(update_bar(u, &ink.t, &self.placed, cx).top(px(dy)).opacity(fade).occlude())
+                d.child(update_bar(u, &ink.t, &self.placed, window, cx).top(px(dy)).opacity(fade).occlude())
             })
             .children(footer)
             // New Chat over the list's top, which goes on under it; nothing under it is reached.
@@ -1862,31 +1945,75 @@ pub(crate) fn brand(width: f32, t: &Theme) -> impl IntoElement {
         .child(div().min_w_0().truncate().child(crate::core::computer_name().unwrap_or("Cadrega")))
 }
 
-fn update_bar(update: &AppUpdateBanner, t: &Theme, placed: &Placed, cx: &mut Context<Shell>) -> gpui::Div {
-    let url = update.url.clone();
+fn update_bar(update: &AppUpdateBanner, t: &Theme, placed: &Placed, window: &mut Window, cx: &mut Context<Shell>) -> gpui::Div {
+    use cadrega_i18n::tf;
     let version = update.version.clone();
-    let shown = format!("v{version}");
-    let label = cadrega_i18n::tf("common.update.button", &[("version", &shown)]);
-    let tooltip = cadrega_i18n::tf("common.update.tooltip", &[("version", &shown)]);
+    let actual = update.verified.as_ref().and_then(|u| u.version.split('+').next()).unwrap_or(&version);
+    let shown = format!("v{actual}");
+    let vars = &[("version", shown.as_str())];
+    let release = tf("common.update.tooltip", vars);
+    let restart = matches!(update.phase, UpdatePhase::ReadyToRestart);
+    let progress = update.fill(Instant::now());
+    let (label, tooltip, action) = match &update.phase {
+        UpdatePhase::Available => (tf("common.update.button", vars),
+            if update.downloadable() { tf("common.update.downloadTooltip", vars) } else { release.clone() }, Some(Event::StartUpdate)),
+        UpdatePhase::Downloading { progress: percent, .. } => {
+            if progress < percent.map(f32::from) { window.request_animation_frame(); }
+            let label = match percent {
+                Some(n) => tf("common.update.downloading", &[("progress", &n.to_string())]),
+                None => tf("common.update.downloadingUnknown", vars),
+            };
+            (label.clone(), label, None)
+        }
+        UpdatePhase::Verifying | UpdatePhase::Ready { .. } => {
+            let label = tf("common.update.verifying", vars);
+            (label.clone(), label, None)
+        }
+        UpdatePhase::Installing => {
+            let label = tf("common.update.installing", vars);
+            (label.clone(), label, None)
+        }
+        UpdatePhase::ReadyToRestart => (tf("common.update.restart", vars), tf("common.update.restartTooltip", vars), Some(Event::RestartToUpdate)),
+        UpdatePhase::Error(reason) => (tf("common.update.retry", vars), tf("common.update.errorTooltip", &[("error", reason)]), Some(Event::StartUpdate)),
+    };
+    let glyph = match &update.phase {
+        UpdatePhase::Available => "updateDownload",
+        UpdatePhase::Downloading { .. } => "updateTransfer",
+        UpdatePhase::Verifying | UpdatePhase::Ready { .. } => "shield",
+        UpdatePhase::ReadyToRestart => "refresh",
+        UpdatePhase::Installing => "clock",
+        UpdatePhase::Error(_) => "alert",
+    };
     let open = div().id("sb-update").relative().flex_1().min_w_0().flex().items_center()
-        .h(px(28.)).px(px(10.)).gap(px(6.)).rounded(px(14.)).cursor_pointer()
-        .typeset(Type::FOOTER, t.font).text_color(t.side.idle)
-        .hover(|s| s.bg(t.side.hover).text_color(t.side.fg))
-        .child(icon("download").size(px(15.)).color(t.accent))
+        .h(px(28.)).px(px(8.)).gap(px(11.)).rounded(px(14.))
+        .typeset(Type::FOOTER, t.font).text_color(if restart { t.side.fg } else { t.side.idle })
+        .child(lead(icon(glyph).size(px(m::LEAD))))
         .child(div().min_w_0().truncate().child(label))
-        .on_click(move |_, _, cx| crate::panel::activity::open_outside(&url, cx));
-    let dismiss = div().id("sb-dismiss-update").relative().flex_none().size(px(28.)).rounded(px(14.))
+        .when_some(action, |d, event| d.cursor_pointer().hover(|s| s.bg(t.side.hover).text_color(t.side.fg))
+            .on_click(cx.listener(move |shell: &mut Shell, _, _, cx| shell.sidebar_event(event.clone(), cx))));
+    let mut pill = div().relative().flex().items_center().rounded(px(14.)).overflow_hidden()
+        .bg(t.side.fg.opacity(if restart { 0.14 } else { 0.08 }))
+        .when_some(progress, |d, n| d.child(div().absolute().left_0().top_0().h_full()
+            .w(gpui::relative(n / 100.)).bg(t.side.fg.opacity(0.12))))
+        .child(tipped(open, "sb-update", Tip::new(tooltip).board(), placed, cx));
+    let button = |id, name| div().id(id).relative().flex_none().size(px(28.)).rounded(px(14.))
         .flex().items_center().justify_center().text_color(t.side.muted).cursor_pointer()
-        .hover(|s| s.bg(t.side.hover).text_color(t.side.fg))
-        .child(icon("close").size(px(14.)))
-        .on_click(cx.listener(move |shell: &mut Shell, _, _, cx| {
+        .hover(|s| s.bg(t.side.hover).text_color(t.side.fg)).child(icon(name).size(px(14.)));
+    if matches!(update.phase, UpdatePhase::Error(_)) && update.downloadable() {
+        let url = update.url.clone();
+        let link = button("sb-update-release", "external").on_click(move |_, _, cx| crate::panel::activity::open_outside(&url, cx));
+        pill = pill.child(tipped(link, "sb-update-release", Tip::new(release).board(), placed, cx));
+    }
+    let cancel = matches!(update.phase, UpdatePhase::Downloading { .. });
+    if cancel || update.phase.dismissible() {
+        let tip = if cancel { cadrega_i18n::t("common.update.cancel") } else { cadrega_i18n::t("common.update.dismiss") };
+        let dismiss = button("sb-dismiss-update", "close").on_click(cx.listener(move |shell: &mut Shell, _, _, cx| {
             cx.stop_propagation();
-            shell.sidebar_event(Event::DismissUpdate(version.clone()), cx);
+            shell.sidebar_event(if cancel { Event::CancelUpdate } else { Event::DismissUpdate(version.clone()) }, cx);
         }));
-    div().relative().flex_none().h(px(UPDATE_BAR)).px(px(m::SIDE)).pt(px(6.)).bg(t.footer.ground)
-        .child(div().flex().items_center().rounded(px(14.)).bg(t.accent.opacity(0.10))
-            .child(tipped(open, "sb-update", Tip::new(tooltip).board(), placed, cx))
-            .child(tipped(dismiss, "sb-dismiss-update", Tip::new(cadrega_i18n::t("common.update.dismiss")).board(), placed, cx)))
+        pill = pill.child(tipped(dismiss, "sb-dismiss-update", Tip::new(tip).board(), placed, cx));
+    }
+    div().relative().flex_none().h(px(UPDATE_BAR)).px(px(m::SIDE)).pt(px(6.)).bg(t.footer.ground).child(pill)
 }
 
 /// Settings, Immagini and Connect, in the sidebar layout (in the other the rail has Settings
@@ -2075,8 +2202,16 @@ impl Shell {
             }
             Event::Arrange(op) => arrange(self, op, cx),
             Event::ToggleSidebar => self.shortcut("b", true, false, false, false, cx),
+            Event::StartUpdate => self.transfer_update(false, cx),
+            Event::CancelUpdate => self.transfer_update(true, cx),
+            Event::RestartToUpdate => {
+                if let Some(update) = &self.sidebar.app_update && update.can_self_update
+                    && matches!(update.phase, UpdatePhase::ReadyToRestart) && let Some(verified) = &update.verified {
+                    crate::app::request_update_restart(verified.clone(), cx);
+                }
+            }
             Event::DismissUpdate(version) => {
-                if crate::core::computer_name().is_some() || !self.sidebar.app_update.as_ref().is_some_and(|u| u.version == version) { return }
+                if crate::core::computer_name().is_some() || !self.sidebar.app_update.as_ref().is_some_and(|u| u.version == version && u.phase.dismissible()) { return }
                 self.sidebar.app_update = None;
                 cx.notify();
                 if let Some(model) = &self.model {
@@ -2238,6 +2373,57 @@ fn app_update_requires_an_available_release_of_cadrega() {
     status["releaseUrl"] = json!("https://github.com/Vitali115/Cadrega/releases-other/latest");
     assert!(AppUpdateBanner::read(&status).is_none());
     assert!(AppUpdateBanner::read(&json!(null)).is_none());
+}
+
+#[test]
+fn app_update_banner_tracks_transfers_and_dismissal() {
+    use serde_json::json;
+    use UpdatePhase::*;
+    let mut status = json!({
+        "available":true, "latestVersion":"3.5.2", "releaseUrl":"https://github.com/Vitali115/Cadrega/releases/tag/v3.5.2",
+        "assetUrl":"https://github.com/Vitali115/Cadrega/releases/download/v3.5.2/Cadrega-3.zip",
+        "sha256Url":"https://github.com/Vitali115/Cadrega/releases/download/v3.5.2/SHA256SUMS",
+        "phase":"available", "progress":42, "downloadedBytes":420, "totalBytes":1000,
+        "error":"bad digest", "stagedPath":"/stage/app.zip"
+    });
+    let mut banner = AppUpdateBanner::read(&status).unwrap();
+    banner.can_self_update = true;
+    assert!(banner.downloadable());
+    banner.sha256_url = None;
+    assert!(!banner.downloadable());
+    for (name, phase, dismiss) in [
+        ("available", Available, true),
+        ("downloading", Downloading { progress: Some(42), downloaded: 420, total: Some(1000) }, false),
+        ("verifying", Verifying, false),
+        ("ready", Ready { staged_path: "/stage/app.zip".into() }, false),
+        ("installing", Installing, false),
+        ("error", Error("bad digest".into()), true),
+    ] {
+        status["phase"] = json!(name);
+        let parsed = AppUpdateBanner::read(&status).unwrap().phase;
+        assert_eq!(parsed, phase);
+        assert_eq!(parsed.dismissible(), dismiss);
+    }
+    assert!(ReadyToRestart.dismissible());
+    status["phase"] = json!("downloading");
+    status["progress"] = json!(null);
+    status["totalBytes"] = json!(null);
+    assert_eq!(AppUpdateBanner::read(&status).unwrap().phase, Downloading { progress: None, downloaded: 420, total: None });
+    let now = Instant::now();
+    status["progress"] = json!(0);
+    let from = AppUpdateBanner::read(&status).unwrap();
+    status["progress"] = json!(42);
+    let mut to = AppUpdateBanner::read(&status).unwrap();
+    to.continue_fill(&from, now);
+    assert_eq!(to.fill(now), Some(0.));
+    assert_eq!(to.fill(now + Duration::from_millis(60)), Some(21.));
+    assert_eq!(to.fill(now + Duration::from_millis(120)), Some(42.));
+    status["dismissedVersion"] = json!("3.5.2");
+    status["currentVersion"] = json!("3.5.1");
+    assert!(AppUpdateBanner::read(&status).is_none());
+    assert!(!AppUpdateBanner::dismissed_release(&status).unwrap().downloadable());
+    status["currentVersion"] = json!("3.5.2");
+    assert!(AppUpdateBanner::dismissed_release(&status).is_none());
 }
 
 #[cfg(test)]

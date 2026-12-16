@@ -525,6 +525,7 @@
   "shell.menu.artifacts": "Artifacts",
   "shell.menu.bringAllToFront": "Bring All to Front",
   "shell.menu.chat": "Chat",
+  "shell.menu.checkForUpdates": "Check for Updates…",
   "shell.menu.closeTab": "Close Tab",
   "shell.menu.closeWindow": "Close Window",
   "shell.menu.copy": "Copy",
