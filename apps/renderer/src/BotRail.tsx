@@ -7,6 +7,7 @@ import type { CxItem } from "./CxMenu";
 import { chromeMotion, chromeState } from "./chromeMotion";
 import { BotFace, CC, hoverCards, rowMenu, toggleRowMenu } from "./SidebarCards";
 import { botMenuItems, orderedBots, unread, type BotActions } from "./bots/BotSidebar";
+import { EmptyGlyph } from "./EmptyState";
 import { useT } from "./i18n";
 
 /* Codex's rail (recording 16.31.59): squares of 43 from 10 px under the
@@ -71,6 +72,7 @@ export function BotRail({
   const shown = bots.slice(0, fits),
     more = bots.slice(fits);
   const actions: BotActions = { client, pinned, onSelect, onTogglePin, onBotSettings };
+  const addLabel = bots.length ? t("bots.newBot") : t("bots.sidebar.createFirst");
   const deletedItem: CxItem = { label: t("bots.rail.deletedBots"), onSelect: onDeletedBots };
   const moveToSidebar = () => chromeMotion.setMode("sidebar");
 
@@ -167,15 +169,15 @@ export function BotRail({
           type="button"
           className="cc-ri cc-add"
           style={{ top: TOP + (fits + (more.length ? 1 : 0)) * PITCH }}
-          aria-label={t("bots.newBot")}
-          data-tip={t("bots.newBot")}
+          aria-label={addLabel}
+          data-tip={addLabel}
           data-tip-style="cc"
           data-tip-place="right"
           data-tip-gap="2"
           disabled={creating}
           onClick={onNewBot}
         >
-          {CC.plus}
+          {bots.length ? CC.plus : <EmptyGlyph kind="bot" size={34} />}
         </button>
       )}
       {h > 0 && onImagine && (

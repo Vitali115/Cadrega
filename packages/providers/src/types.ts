@@ -3,6 +3,8 @@ import {
   MAX_ITEM_LENGTH,
   type Approval,
   type PermissionMode,
+  type TurnMode,
+  type ConversationGoal,
   type Answers,
   type Attachment,
   type Event,
@@ -110,7 +112,18 @@ export function sessionLostContext(c: ProviderContext, recovery: SessionLostReco
     sessionUnreadable: undefined,
   };
 }
+export type GoalChange = { objective?: string; status?: "active" | "paused" | "complete" };
+export interface GoalControl {
+  setGoal(change: GoalChange): Promise<ConversationGoal>;
+  clearGoal(): Promise<void>;
+}
 export interface ProviderContext {
+  /** The person's goal, without history bridges or other context. */
+  goalObjective?: () => string | undefined;
+  /** A fresh /goal on a thread whose previous native goal still exists. */
+  replaceGoal?: boolean;
+  goalUpdated?: (goal: ConversationGoal | null) => void;
+  registerGoalControl?: (control: GoalControl) => () => void;
   codexLaunch?: import("./codex-instance").CodexLaunch;
   claudeLaunch?: import("./claude-instance").ClaudeLaunch;
   /** Enables the simplified Bot interaction capabilities for this turn. */
@@ -172,6 +185,7 @@ export interface ProviderContext {
   model: string;
   effort?: string;
   fastTier?: string;
+  modes?: TurnMode[];
   permissionMode?: PermissionMode;
   permissionsReady?(mode: PermissionMode): void;
   /** Return false when a native process restart (the next turn) is required. */
@@ -282,6 +296,7 @@ export interface KnownAgent {
  * continuation turn when it speaks again, and closes it explicitly.
  */
 export interface SessionRuntime {
+  goalControl?: GoalControl;
   /**
    * Provider, workspace, model and policy, as the session itself writes them. The
    * core attaches a turn by the key it computed when it kept the session, not by

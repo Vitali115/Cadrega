@@ -22,8 +22,10 @@ export function followUp(
   chat: Pick<Conversation, "runId" | "state" | "canSteer" | "provider" | "runningProvider" | "runningProviderInstanceId"> | undefined,
   selection: ModelSelection,
   skipQuestion: boolean,
+  modes?: QueuedMessage["modes"],
 ): Pick<Attempt, "mode" | "expectedRunId"> {
   if (!chat?.runId) return { mode: "next_turn" };
+  if (modes?.length) return { mode: "queue" };
   if (skipQuestion || (chat.canSteer && chat.state !== "cancelling" && sameInstance(selection, {
     provider: chat.runningProvider ?? chat.provider,
     providerInstanceId: chat.runningProviderInstanceId,
@@ -32,6 +34,7 @@ export function followUp(
 }
 
 export interface Attempt {
+  modes?: QueuedMessage["modes"];
   /** The message's identifier in that Computer's queue (its Outbox), made by this page. */
   id: string;
   /** The launcher only: the creation's identifier (another UUID), so a second create finds the same chat. */

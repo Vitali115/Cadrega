@@ -397,6 +397,14 @@
     {
       "fingerprint": "b9e8f29960457b000a05e971d26f5e73",
       "reason": "Only the first-run default for sidebarState.bots changes (sidebar instead of rail). Explicit rail and sidebar values remain valid on wire 4."
+    },
+    {
+      "fingerprint": "62f2c872189efe256ccd53f4aa30b5e6",
+      "reason": "Composer discovery is optional and an older door refuses it. Modes on run.start, queue rows and parked drafts are optional, absent on older senders and ignored by older readers."
+    },
+    {
+      "fingerprint": "9e630feb880af6ec41f6e577a90dc688",
+      "reason": "Optional conversation goal and timeline modes/completion fields are ignored by older readers. New goal.set and goal.clear requests are refused by older doors."
     }
   ]
 }

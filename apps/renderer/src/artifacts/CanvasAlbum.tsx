@@ -140,7 +140,8 @@ export function CanvasAlbum({
         ? {
             segments: {
               label: t("artifacts.album.pagesLabel"),
-              menuBelow: pages.length > 3 || pages.some((p) => p.name?.length > 10) ? Infinity : 850,
+              // Many pages, or long names: one capsule with a menu whatever the room. Otherwise the row folds by its own measure.
+              ...(pages.length > 3 || pages.some((p) => p.name?.length > 10) ? { menuBelow: Infinity } : {}),
               value: activePage,
               onChange: setPage,
               options: [

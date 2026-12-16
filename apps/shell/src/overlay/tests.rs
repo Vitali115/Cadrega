@@ -1634,3 +1634,96 @@ fn overlay_cmd_k_open_artifacts_is_idempotent_and_brings_artifacts_in_front() {
     });
     app.quit();
 }
+
+// ── The dialogs as the confirmation sheet (kit/confirm.rs) ───────────────────────
+
+/// A drawn thing's edges: left, top, right, bottom.
+fn drawn(cx: &mut VisualTestContext, part: &'static str) -> Option<(f32, f32, f32, f32)> {
+    cx.debug_bounds(part).map(|b| {
+        let (x, y) = (f32::from(b.origin.x), f32::from(b.origin.y));
+        (x, y, x + f32::from(b.size.width), y + f32::from(b.size.height))
+    })
+}
+
+#[test]
+fn a_dialog_is_the_confirmation_sheet_as_tall_as_its_words() {
+    use crate::kit::confirm;
+    let near = |a: f32, b: f32| (a - b).abs() <= 0.5;
+    let mut app = TestAppContext::single();
+    app.update(crate::kit::init);
+    let long = "Le 4 chat del progetto vanno nel Cestino. I file su disco non vengono toccati, e il progetto si può ripristinare dal Cestino finché non lo si svuota.";
+    let cases = [
+        // What destroys: the red signal, a red capsule.
+        (dialog::of("confirm", &json!({ "title": "Eliminare il progetto?", "body": long, "action": "Elimina progetto", "danger": true }), &[]).unwrap(), Some((confirm::Tone::Danger, "alert"))),
+        // A Bot's deletion: the bin.
+        (dialog::of("bot.delete", &json!({ "conversationId": "bot" }), &chats()).unwrap(), Some((confirm::Tone::Danger, "trash"))),
+        // A plain choice: neutral, the pearl confirms.
+        (dialog::of("confirm", &json!({ "title": "Sicuro?" }), &[]).unwrap(), Some((confirm::Tone::Neutral, "info"))),
+        // What went wrong: amber, one capsule.
+        (dialog::of("error", &json!({ "message": "Il core non risponde." }), &[]).unwrap(), Some((confirm::Tone::Caution, "alert"))),
+    ];
+    for (dialog, signal) in cases {
+        assert_eq!(dialog.signal(), signal, "{}", dialog.title);
+        let (said, has_body, has_cancel) = (dialog.title.clone(), dialog.body.is_some(), dialog.cancel.is_some());
+        let (layer, cx, _) = layer_in_window(&mut app, Content::Dialog(dialog), Theme::flat_dark());
+        let window = layer.read_with(cx, |layer, _| layer.size);
+        let sheet = drawn(cx, "dialog-sheet").expect("the sheet");
+        // 440 wide (or the window less its margins), in the middle of the window.
+        let width = confirm::WIDTH.min(window.0 - 32.);
+        assert!(near(sheet.2 - sheet.0, width) && near((sheet.0 + sheet.2) / 2., window.0 / 2.) && near((sheet.1 + sheet.3) / 2., window.1 / 2.), "{said}: {sheet:?} in {window:?}");
+        // The signal: 28 square in the margin of 20; the title beside it.
+        let tile = drawn(cx, "confirm-signal").expect("the signal");
+        assert!(near(tile.0, sheet.0 + 20.) && near(tile.1, sheet.1 + 20.) && near(tile.2 - tile.0, 28.) && near(tile.3 - tile.1, 28.), "{said}: {tile:?}");
+        let title = drawn(cx, "confirm-title").expect("the title");
+        assert!(near(title.0, sheet.0 + 60.) && title.1 >= tile.1 - 0.5, "{said}: {title:?}");
+        // The capsules: 36 high, the one that confirms at the right margin, «Annulla» 8 before it.
+        let action = drawn(cx, "dialog-action").expect("the action");
+        assert!(near(action.3 - action.1, 36.) && near(action.2, sheet.2 - 20.), "{said}: {action:?}");
+        match drawn(cx, "dialog-cancel") {
+            Some(cancel) => {
+                assert!(has_cancel && near(cancel.1, action.1) && near(cancel.3 - cancel.1, 36.) && near(cancel.2 + 8., action.0), "{said}: {cancel:?} {action:?}");
+            }
+            None => assert!(!has_cancel, "{said}"),
+        }
+        // As tall as its words: under the capsules the margin, over them the gap of 20 and
+        // what the words came to. No height of its own.
+        assert!(near(sheet.3 - action.3, 20.), "{said}: {} under the capsules", sheet.3 - action.3);
+        let over = match drawn(cx, "confirm-body") {
+            Some(body) => {
+                assert!(has_body && near(body.0, sheet.0 + 60.) && near(body.2, sheet.2 - 20.) && near(body.1, title.1.max(tile.3).max(title.3) + 6.), "{said}: {body:?} under {title:?}");
+                body.3
+            }
+            None => {
+                assert!(!has_body, "{said}");
+                tile.3.max(title.3)
+            }
+        };
+        assert!(near(action.1, over + 20.), "{said}: the capsules {action:?} 20 under {over}");
+    }
+}
+
+#[test]
+fn a_dialog_with_a_field_keeps_the_field_where_the_shell_s_window_has_it() {
+    use crate::kit::confirm;
+    let near = |a: f32, b: f32| (a - b).abs() <= 0.5;
+    let mut app = TestAppContext::single();
+    app.update(crate::kit::init);
+    let renamed = dialog::of("rename", &json!({ "conversationId": "alpha" }), &chats()).unwrap();
+    assert_eq!(renamed.signal(), None, "a form, not a confirmation: no signal");
+    for error in [None, Some("Titolo non valido".to_string())] {
+        let (layer, cx, _) = layer_in_window(&mut app, Content::Dialog(Dialog { error: error.clone(), ..renamed.clone() }), Theme::flat_dark());
+        let field = layer.read_with(cx, |layer, _| super::view::field_rect(layer)).expect("its field");
+        let sheet = drawn(cx, "dialog-sheet").expect("the sheet");
+        assert!(drawn(cx, "confirm-signal").is_none());
+        assert!(near(sheet.2 - sheet.0, confirm::WIDTH.min(layer.read_with(cx, |layer, _| layer.size.0) - 32.)));
+        // The field's text band: under the margin, the title's line of 22 and its gap of 14,
+        // inside the field's border and padding.
+        assert!(near(field[0], sheet.0 + 20. + 12.) && near(field[1], sheet.1 + 20. + 22. + 14.) && near(field[3], dialog::FIELD), "{field:?} in {sheet:?}");
+        // The sheet drawn is the one the field was laid for: the capsules 20 under the field
+        // (and what went wrong), the margin under them.
+        let (cancel, action) = (drawn(cx, "dialog-cancel").expect("«Annulla»"), drawn(cx, "dialog-action").expect("«Salva»"));
+        let under_field = field[1] + field[3] + if error.is_some() { 8. + 18. } else { 0. };
+        assert!(near(action.1, under_field + 20.) && near(cancel.1, action.1), "{action:?} under {under_field}");
+        assert!(near(action.3 - action.1, 36.) && near(action.2, sheet.2 - 20.) && near(cancel.2 + 8., action.0) && near(sheet.3 - action.3, 20.), "{cancel:?} {action:?} in {sheet:?}");
+    }
+}

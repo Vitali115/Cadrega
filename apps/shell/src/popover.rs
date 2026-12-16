@@ -7,6 +7,7 @@
 //! vendor/CADREGA.md): the pointer on it is away from the window, so nothing under it is
 //! hovered through it and what was hovered stops being, as a page's menu covers what is under it.
 use cocoa::base::{BOOL, NO, YES, id, nil};
+use cocoa::foundation::{NSPoint, NSRect, NSSize};
 use gpui::{
     AnyView, AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, IntoElement, InteractiveElement, ParentElement, Pixels, Render, Styled, Window,
     WindowBackgroundAppearance, WindowBounds, WindowKind, WindowOptions, div, point, px, size,
@@ -193,7 +194,7 @@ fn open_with<V: Render + 'static>(
         })
         .ok()?;
     let handle: AnyWindowHandle = handle.into();
-    OPEN.with(|open| open.borrow_mut().push(Open { handle, rect, pad, owner, covers: interactive, alpha, vetro: None }));
+    OPEN.with(|open| open.borrow_mut().push(Open { handle, rect, pad, owner, covers: interactive, alpha, vetro: None, pending_frame: None }));
     cover(owner, cx);
     Some(handle)
 }
@@ -314,39 +315,61 @@ fn vetro_frame(handle: AnyWindowHandle, parent: &Window, next: Place, below: boo
     place(handle, parent, next, cx);
 }
 
+/// AppKit counts from the bottom left, in screen points. The shell's content
+/// fills its window. Include the transparent margins in the child frame only.
+fn screen_frame(parent: NSRect, place: Place, pad: [f32; 4], zoom: f64) -> NSRect {
+    let [left, top, right, bottom] = pad.map(f64::from);
+    let x = parent.origin.x + (place.at.0 as f64 - left) * zoom;
+    let y = parent.origin.y + parent.size.height - (place.at.1 as f64 + place.size.1 as f64 + bottom) * zoom;
+    NSRect::new(NSPoint::new(x, y), NSSize::new(
+        (place.size.0 as f64 + left + right) * zoom,
+        (place.size.1 as f64 + top + bottom) * zoom,
+    ))
+}
+
+fn frame_changed(now: NSRect, to: NSRect, backing_scale: f64) -> bool {
+    let tolerance = 0.5 / backing_scale.max(1.);
+    (now.origin.x - to.origin.x).abs() > tolerance || (now.origin.y - to.origin.y).abs() > tolerance
+        || (now.size.width - to.size.width).abs() > tolerance || (now.size.height - to.size.height).abs() > tolerance
+}
+
 /// Moves an open popover to another place over its window, as what it belongs to moves (the
 /// divider's swap button while the divider is dragged).
 pub fn place(handle: AnyWindowHandle, parent: &Window, place: Place, cx: &mut App) {
-    use cocoa::foundation::{NSPoint, NSRect, NSSize};
-    let parent_window = parent;
-    let parent = ns_window(parent);
-    if parent == nil {
-        return;
-    }
+    sync_frame(handle, parent, place, true, cx);
+}
+
+/// An attached card's local rectangle can stay unchanged while AppKit moves
+/// the parent or one of its edges. Check the actual child on every such frame.
+pub(crate) fn sync_frame(handle: AnyWindowHandle, parent_window: &Window, place: Place, local_changed: bool, cx: &mut App) {
+    let parent = ns_window(parent_window);
+    if parent == nil { return; }
     let frame: NSRect = unsafe { msg_send![parent, frame] };
     let z = parent_window.zoom() as f64;
     let pad = OPEN.with(|open| open.borrow().iter().find(|o| o.handle == handle).map_or([0.; 4], |o| o.pad));
-    // AppKit counts from the bottom left, in points; the shell's content fills its window.
-    let wx = place.at.0 - pad[0];
-    let wy = place.at.1 - pad[1];
-    let ww = place.size.0 + pad[0] + pad[2];
-    let wh = place.size.1 + pad[1] + pad[3];
-    let to = NSRect::new(
-        NSPoint::new(frame.origin.x + wx as f64 * z, frame.origin.y + frame.size.height - (wy + wh) as f64 * z),
-        NSSize::new(ww as f64 * z, wh as f64 * z),
-    );
+    let to = screen_frame(frame, place, pad, z);
     let ns = handle.update(cx, |_, window, _| {
         if window.zoom() != z as f32 { window.set_zoom(z as f32); }
         ns_window(window)
     }).unwrap_or(nil);
     if ns != nil {
         let now: NSRect = unsafe { msg_send![ns, frame] };
-        if now.size.width == to.size.width && now.size.height == to.size.height {
+        let settled = !local_changed && !frame_changed(now, to, unsafe { msg_send![ns, backingScaleFactor] });
+        let resize = !settled && (now.size.width != to.size.width || now.size.height != to.size.height);
+        // Keep only the most recent request. A pure move or a return to the
+        // original size cancels a stale resize, including on the release frame.
+        let queued = OPEN.with(|open| {
+            let mut open = open.borrow_mut();
+            let Some(card) = open.iter_mut().find(|o| o.handle == handle) else { return false };
+            std::mem::replace(&mut card.pending_frame, resize.then_some(to)).is_some()
+        });
+        if settled { return; }
+        if !resize {
             // A move: at once, as the control it follows moves.
             unsafe {
                 let _: () = msg_send![ns, setFrame: to display: YES];
             }
-        } else {
+        } else if !queued {
             // A new size: AppKit tells GPUI through the window's resize callback, which updates
             // the window through the app. Called inside an update, as here (a sheet that grows as
             // what it lists grows: the Orchestra menu), that update cannot happen, the callback
@@ -358,13 +381,17 @@ pub fn place(handle: AnyWindowHandle, parent: &Window, place: Place, cx: &mut Ap
             let ns = ns as usize;
             cx.spawn(async move |_| unsafe {
                 let ns = ns as id;
-                let _: () = msg_send![ns, setFrame: to display: YES];
-                let _: () = msg_send![ns, invalidateShadow];
+                let latest = OPEN.with(|open| open.borrow_mut().iter_mut().find(|o| o.handle == handle)?.pending_frame.take());
+                if let Some(to) = latest {
+                    let _: () = msg_send![ns, setFrame: to display: YES];
+                    let _: () = msg_send![ns, invalidateShadow];
+                }
                 let _: () = msg_send![ns, release];
             })
             .detach();
         }
     }
+    if !local_changed { return; }
     let rect = [place.at.0, place.at.1, place.size.0, place.size.1];
     OPEN.with(|open| open.borrow_mut().iter_mut().filter(|o| o.handle == handle).for_each(|o| o.rect = rect));
     cover(parent_window.window_handle(), cx);
@@ -657,6 +684,8 @@ const NS_WINDOW_ANIMATION_BEHAVIOR_NONE: i64 = 2;
 struct Open {
     handle: AnyWindowHandle,
     vetro: Option<vetro::Vetro>,
+    /// A later layout can supersede a queued AppKit resize before GPUI yields.
+    pending_frame: Option<NSRect>,
     rect: [f32; 4],
     pad: [f32; 4],
     owner: AnyWindowHandle,
@@ -788,6 +817,41 @@ pub fn edges(bounds: Bounds<Pixels>) -> (f32, f32, f32, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn attached_card_follows_the_parents_top_in_screen_pixels_at_every_zoom() {
+        use crate::poses::{Pose, summary_place};
+        use crate::motion::Rect;
+        let parent = |y, h| NSRect::new(NSPoint::new(-1200., y), NSSize::new(1200., h));
+        let column = Rect { x: 300., y: 50., w: 440., h: 700. };
+        let workspace = Rect { w: 900., ..column };
+        let pad = crate::panel::activity::card::SHADOW_PAD;
+        for pose in [Pose::NormalFull, Pose::Split, Pose::FullChat] {
+            let p = summary_place(pose, column, workspace, Some(Rect { y: 0., h: 50., ..workspace }), 760.);
+            let place = Place { at: (p.x, p.y), size: (p.w, 170.), interactive: true, glass: None };
+            for zoom in [0.8, 1., 1.25, 1.5] {
+                let frame = |y, h| screen_frame(parent(y, h), place, pad, zoom);
+                let now = frame(100., 760.);
+                assert!((now.origin.x + 1200. - (p.x as f64 - 24.) * zoom).abs() < 1e-6);
+                assert!((now.origin.y + now.size.height - (860. - (p.y as f64 - 8.) * zoom)).abs() < 1e-6);
+                assert_eq!(now.size.height, (170. + 8. + 36.) * zoom);
+                assert_eq!(now.size.width, (p.w as f64 + 24. + 8.) * zoom);
+                for delta in [-155., 90.] {
+                    let top = frame(100., 760. + delta);
+                    assert!(frame_changed(now, top, 2.));
+                    assert!((top.origin.y - now.origin.y - delta).abs() < 1e-6);
+                    let bottom = frame(100. - delta, 760. + delta);
+                    assert!(!frame_changed(now, bottom, 2.));
+                    // AppKit may have carried the child along with the new bottom.
+                    assert!(frame_changed(frame(100. - delta, 760.), bottom, 2.));
+                }
+                for scale in [1., 2.] {
+                    assert!(!frame_changed(now, frame(100., 760. + 0.5 / scale), scale));
+                    assert!(frame_changed(now, frame(100., 760. + 0.51 / scale), scale));
+                }
+            }
+        }
+    }
 
     #[test]
     fn vetro_fog_stays_inside_the_parent_when_the_catalog_resizes() {

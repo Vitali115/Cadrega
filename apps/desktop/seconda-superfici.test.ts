@@ -66,6 +66,31 @@ function fixture(realProbe = false) {
 }
 
 
+it.each(["new", "new:1", "ordinary"])("Panoramica keeps %s drawing through blur and ends its preview on landing", async (front) => {
+  const t = fixture();
+  const invalidate = vi.fn();
+  t.surface.contents.invalidate = invalidate;
+  t.surface.contents.debugger = { sendCommand: vi.fn(async () => {}) };
+  t.host.letGo = (ShellHost.prototype as any).letGo;
+  t.surface.context.composer = composer(front, 1);
+  t.surface.confirmed = front;
+  if (front !== "new:1") {
+    t.send("surface.focus", { focused: true });
+    await step();
+  }
+  t.send("surface.context", { context: { composerPreview: true } });
+  if (front !== "new:1") t.send("surface.focus", { focused: false });
+  await step();
+  const emulation = () => t.calls.filter(c => c.method === "Emulation.setFocusEmulationEnabled").map(c => c.enabled);
+  expect(emulation()).toEqual([true]);
+  expect(invalidate).toHaveBeenCalled();
+  if (front !== "new:1") expect(t.surface.watching).toBeNull();
+  t.send("surface.context", { context: { composerPreview: false } });
+  await step();
+  expect(emulation()).toEqual([true, false]);
+  expect(t.surface.devtools).toBe(false);
+});
+
 it("review2: missing epoch is rejected instead of authorizing input in the current chat", async () => {
   const t = fixture();
   t.send("surface.context", { context: { composer: composer("B", 2) } }); await step();

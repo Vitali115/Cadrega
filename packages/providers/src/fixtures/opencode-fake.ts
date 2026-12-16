@@ -355,6 +355,10 @@ export class FakeOpencode {
           return this.json(res, 200, s);
         }
       }
+      if ((m = path.match(/^\/session\/([^/]+)\/summarize$/))) {
+        this.emit("session.compacted", { sessionID: decodeURIComponent(m[1]!) });
+        return this.json(res, 200, true);
+      }
       if ((m = path.match(/^\/session\/([^/]+)\/prompt_async$/))) {
         const id = decodeURIComponent(m[1]!);
         this.json(res, 204);

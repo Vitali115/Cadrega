@@ -410,7 +410,7 @@ fn status_of(id: &str) -> SidebarStatus {
 }
 
 fn signs(has: SignsCase) -> EndSigns {
-    EndSigns { later: has.later, pull_request: has.pull_request, computer: has.computer, orchestra: has.orchestra, tail: has.tail }
+    EndSigns { goal: false, later: has.later, pull_request: has.pull_request, computer: has.computer, orchestra: has.orchestra, tail: has.tail }
 }
 
 fn names(signs: &[EndSign]) -> Vec<String> {

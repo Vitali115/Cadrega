@@ -119,9 +119,9 @@ struct Fog {
 impl Fog {
     fn new(blur: Option<f32>, light: bool, zoom: f32, pad: [f32; 4]) -> Self {
         Self {
-            // Vetro's text has its own contrast. Keep the chat legible in
-            // the gaps instead of spreading its colours across the window.
-            radius: blur.map(|b| b.clamp(0., 1.25) * zoom),
+            // Bound the native blur before zoom. The feather mask keeps it
+            // inside the panel, including when a screen edge trims its padding.
+            radius: blur.map(|b| b.clamp(0., 22.) * zoom),
             rgb: if light { [246, 246, 249] } else { [14, 14, 17] },
             pad: pad.map(|p| p * zoom),
             resize_only: false,
@@ -183,7 +183,7 @@ unsafe fn feather(host: id, frame: NSRect, fog: &Fog) {
 
         let [r, g, b] = fog.rgb.map(|n| f64::from(n) / 255.);
         // Also used when the OS cannot supply the blur filter.
-        let opacity = 0.14_f64;
+        let opacity = if fog.radius.is_some() { 0.025_f64 } else { 0. };
         let tint: id = msg_send![class!(NSColor), colorWithSRGBRed: r green: g blue: b alpha: opacity];
         let color: id = msg_send![tint, CGColor];
         let scrim: id = msg_send![class!(CALayer), layer];
@@ -377,8 +377,8 @@ mod tests {
         let pad = crate::popover::VETRO_PAD;
         for light in [true, false] {
             let on = super::Fog::new(Some(10.), light, 1.5, pad);
-            assert_eq!(on.radius, Some(1.875));
-            assert_eq!(super::Fog::new(Some(40.), light, 1., pad).radius, Some(1.25));
+            assert_eq!(on.radius, Some(15.));
+            assert_eq!(super::Fog::new(Some(40.), light, 1., pad).radius, Some(22.));
             assert_eq!(super::Fog::new(Some(0.5), light, 1., pad).radius, Some(0.5));
             assert_eq!(on.pad, pad.map(|p| p * 1.5));
             let off = super::Fog::new(None, light, 1., pad);
@@ -412,7 +412,7 @@ mod tests {
                 let background: id = msg_send![scrim, backgroundColor];
                 let tint: id = msg_send![class!(NSColor), colorWithCGColor: background];
                 let actual: f64 = msg_send![tint, alphaComponent];
-                assert!((actual - 0.14).abs() < 0.001, "the ambient tint stays light even without filters");
+                assert!((actual - if blur.is_some() { 0.025 } else { 0. }).abs() < 0.001);
                 let first: id = msg_send![layers, firstObject];
                 if blur.is_some() {
                     let filters: id = msg_send![first, filters];
@@ -421,7 +421,7 @@ mod tests {
                     let gaussian: id = msg_send![filters, firstObject];
                     let radius: id = msg_send![gaussian, valueForKey: ns("inputRadius")];
                     let value: f64 = msg_send![radius, doubleValue];
-                    assert_eq!(value, 1.25);
+                    assert_eq!(value, fog.radius.unwrap() as f64);
                 }
                 let _: () = msg_send![host, setFrame: NSRect::new(NSPoint::new(0., 0.), NSSize::new(566., 212.))];
                 fog.resize_only = true;

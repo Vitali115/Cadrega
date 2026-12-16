@@ -48,7 +48,21 @@
         <div id="preview-toolbar" hidden></div>
         <div id="preview-stage" hidden></div>
         <div id="grid-stage" hidden></div>
-        <div id="empty-state" hidden><div class="empty-icon">{{frame}}</div><h2>Una pagina, tutte le possibilità.</h2><p>Aggiungi una tavola, un testo o una nota dalla toolbar.</p><button class="primary-button" data-action="add-board">New artboard</button></div>
+        <!-- «Il primo tratto»: the empty page. It lets every pointer through but the browse link's. -->
+        <div id="empty-state" hidden>
+          <div class="es-start">
+            <svg class="es-art" viewBox="0 0 116 88" aria-hidden="true">
+              <g class="es-back"><g transform="rotate(12 76 35)"><rect class="es-note" x="57" y="12" width="38" height="38" rx="6"/><path class="es-scribble" d="M65 30c2-9 3-10 5-6l3 7 6-9c2-3 1 9 5 5l3-3"/></g></g>
+              <g class="es-front"><g transform="rotate(-8 48 45)"><rect class="es-frame" x="20" y="22" width="59" height="46" rx="7"/><path class="es-hill" d="m29 55 11-13q2-2.4 4 .2l7 8 6-6q1.6-1.6 3.5.6l9 11.6H29Z"/><path class="es-peak es-mount" d="m28.7 56 11.4-13.2q2-2.5 4 0L56 56"/><path class="es-peak" d="m51.3 50.8 6-6q1.7-1.8 3.8.8L69.5 56"/><circle class="es-sun" cx="55" cy="35.5" r="4.25"/></g></g>
+              <g class="es-ticks"><path d="M15 22 8.5 18M22 16l-3.1-9M30 14l2.4-5.3"/></g>
+              <g class="es-pointer"><path class="es-halo" d="M69 52q-.3-1.8 1.4-1L93 62.9q1.8 1-.2 1.6l-9.2 2.2-5.4 8.7q-1 1.4-1.6-.2Z"/><path class="es-cursor" d="M69 52q-.3-1.8 1.4-1L93 62.9q1.8 1-.2 1.6l-9.2 2.2-5.4 8.7q-1 1.4-1.6-.2Z"/></g>
+            </svg>
+            <h2 class="es-title">Ancora nessuna tavola</h2>
+            <p class="es-sub"><span class="es-idle"><span class="es-lead">Trascina qui un’immagine o </span><button type="button" class="es-browse" data-action="import-assets">sfoglia i file</button><span class="es-tail"></span></span><span class="es-release">Rilascia qui l’immagine</span></p>
+          </div>
+          <div class="es-hint es-draw" hidden><svg class="es-curl" viewBox="0 0 85 67" aria-hidden="true"><path d="M79 55C49 61 11 45 9.2 6.8M1.8 20Q5.3 9.5 9.2 5.3C12 9 15 13.5 20.7 16.7"/></svg><span class="es-words" role="img" aria-label="Disegna a mano libera"></span></div>
+          <div class="es-hint es-ask" hidden><svg class="es-curl" viewBox="0 0 94 68" aria-hidden="true"><path d="M88 60C49 59 44 28 59 32C76 36 53 60 8 8M9 23Q8 16 6.5 7Q15 7 23 10"/></svg><span class="es-words" role="img" aria-label="Oppure chiedi all’agente"></span></div>
+        </div>
       </main>
     </div>
   </div>

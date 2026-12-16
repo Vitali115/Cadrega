@@ -434,10 +434,10 @@ describe.skipIf(!headless.binary)("Vetro · Lista in Chromium", () => {
       expect(await run(`(() => {
         const wash = getComputedStyle($(".model-picker"),"::before");
         const paper = getComputedStyle($(".mp-catalog"),"::before");
-        return [wash.opacity, wash.maskImage.startsWith("linear-gradient"), wash.backdropFilter,
+        return [wash.opacity, wash.maskImage.startsWith("linear-gradient"), wash.backdropFilter, paper.backdropFilter,
           paper.borderRadius, paper.pointerEvents, paper.getPropertyValue("--mp-core").trim()];
-      })()`)).toEqual(["1",true,glass ? "blur(1.25px)" : "none","13px","none",
-        !glass || surface ? "99%" : light ? "96%" : "94%"]);
+      })()`)).toEqual(["1",true,"none",glass ? "blur(22px)" : "none","13px","none",
+        !glass || surface ? "100%" : light ? "84%" : "76%"]);
       // Sample actual text contrast away from the picker, just outside the
       // list and under the gap between the model and account columns.
       const { data } = await page.send("Page.captureScreenshot", {

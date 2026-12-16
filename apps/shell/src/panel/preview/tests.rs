@@ -93,7 +93,7 @@ fn a_canvas_shows_its_counts_once_the_core_has_said_them() {
     let t = tab(json!({ "id": "c1", "type": "canvas", "title": "Canvas", "canvas": { "artifactId": "art" } }));
     let card = tab_card(of(&t, &Facts::default())).unwrap();
     assert_eq!((card.title.as_str(), card.meta.as_str()), ("Canvas", "Canvas"));
-    assert_eq!(thumb(&card), &Thumb::Placeholder { icon: "brush", label: "Canvas".into() });
+    assert_eq!(thumb(&card), &Thumb::Placeholder { icon: "palette", label: "Canvas".into() });
     let facts = Facts { key: "c1".into(), canvas: Some(json!([{ "id": "other", "title": "No", "pages": 9, "boards": 9, "notes": 9 }, { "id": "art", "title": "Onboarding", "pages": 2, "boards": 1, "notes": 3 }])), ..Facts::default() };
     let card = tab_card(of(&t, &facts)).unwrap();
     assert_eq!((card.title.as_str(), card.meta.as_str()), ("Onboarding", "2 pagine · 1 tavola · 3 note"));

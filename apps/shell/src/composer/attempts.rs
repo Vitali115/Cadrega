@@ -28,6 +28,8 @@ impl WorktreeLaunch {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AttemptContent {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<TurnMode>,
     pub text: String,
     pub attachments: Vec<Attachment>,
     #[serde(default)]
@@ -58,6 +60,7 @@ pub struct AttemptContent {
 impl AttemptContent {
     pub fn message(&self) -> Message {
         Message {
+            modes: self.modes.clone(),
             text: self.text.clone(),
             attachments: self.attachments.iter().map(|a| a.id.clone()).collect(),
             chats: self

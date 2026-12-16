@@ -788,7 +788,7 @@ export function ContextBar({
           <ContextGlyph name={open ? "projectOpen" : "project"} place="chip" />
         )}
         className={project ? button : `${button} is-muted`}
-        label={project || t("composer.contextBar.chooseProject")}
+        label={project || (isNoProject(directory) ? t("activity.activityPanel.noProject") : t("composer.contextBar.chooseProject"))}
         attrs={place ? placeAttrs(place) : undefined}
         opened={back ? place!.open : undefined}
         tip={project ? directory : t("composer.contextBar.selectAProjectToRunTheChat")}

@@ -1,10 +1,11 @@
 /**
  * The toolbar's pieces (docs/galleria.md, «La barra»): capsules 36 px high, fully round, icon
- * buttons 36 wide inside them with hairlines between, a segmented control whose chosen segment is a
- * lighter pill that slides, a search field, the zoom steps and the detail's zoom slider. Our Fumé
- * materials (the `button` and `field` families), Photos' places.
+ * buttons that are circles of 36 inside them (their target the circle of 28 at 4 from the edge), a
+ * segmented control as wide as its words whose cursor takes the measure of the chosen one and
+ * slides, a search field, the zoom steps and the detail's zoom slider. The app's materials (the
+ * `button` and `field` families), Photos' places.
  */
-import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { useT } from "../i18n";
 import { Icon } from "../ui";
 import type { GallerySegment, Proportions } from "./types";
@@ -81,16 +82,76 @@ export function ZoomSteps({ canSmaller, canLarger, onStep }: { canSmaller: boole
   );
 }
 
-/** The panel's filter as Photos' segmented control: equal segments, the chosen one a lighter pill that slides. */
+/**
+ * The panel's filter as a segmented control, the one implementation for every panel: each segment
+ * as wide as its word (and its count), the cursor measured on the chosen one so it hugs it with the
+ * same air on both sides, and slides. Counts say something only when something is there: with
+ * nothing in any segment no zero is shown, and a segment with nothing in it steps back a little.
+ * One stop in the tab order; the arrows move the choice.
+ */
 export function Segmented({ label, options, value, onChange }: { label: string; options: GallerySegment[]; value: string; onChange: (value: string) => void }) {
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const root = useRef<HTMLDivElement>(null);
+  // Where the cursor is, and whether it got there by a choice (it slides) or by the layout (it is simply there).
+  const [cursor, setCursor] = useState<{ x: number; w: number; slides: boolean } | null>(null);
+  const chosen = Math.max(0, options.findIndex((o) => o.value === value));
+  const last = useRef<number | null>(null);
+  const counted = options.some((o) => (o.count ?? 0) > 0);
+  // Whatever changes a segment's width or the chosen one: measured again.
+  const shape = options.map((o) => `${o.label}\u0001${counted ? (o.count ?? "") : ""}`).join("\u0000");
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const place = (slides: boolean) => {
+      const segment = el.querySelector<HTMLElement>('[aria-checked="true"]');
+      // Folded away (no box): the cursor keeps its last place for when the segments come back.
+      if (!segment?.offsetWidth) return;
+      const x = segment.offsetLeft,
+        w = segment.offsetWidth;
+      setCursor((now) => (now && now.x === x && now.w === w ? now : { x, w, slides }));
+    };
+    place(last.current !== null && last.current !== chosen);
+    last.current = chosen;
+    if (typeof ResizeObserver === "undefined") return;
+    // The track's own width (its words, its counts leaving) and the chosen segment's: the cursor
+    // stays on its segment, with no slide of its own.
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(el);
+    const segment = el.querySelector('[aria-checked="true"]');
+    if (segment) observer.observe(segment);
+    return () => observer.disconnect();
+  }, [shape, chosen]);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step || !options.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next = (chosen + step + options.length) % options.length;
+    onChange(options[next]!.value);
+    root.current?.querySelectorAll<HTMLElement>(".gl-segment")[next]?.focus();
+  };
   return (
-    <div className="gl-segmented" role="radiogroup" aria-label={label} style={{ "--n": options.length, "--i": index } as CSSProperties}>
+    <div
+      ref={root}
+      className={`gl-segmented ${cursor ? "is-measured" : ""} ${cursor?.slides ? "" : "is-still"}`}
+      role="radiogroup"
+      aria-label={label}
+      style={cursor ? ({ "--x": `${cursor.x}px`, "--w": `${cursor.w}px` } as CSSProperties) : undefined}
+      onKeyDown={onKeyDown}
+    >
       <span className="gl-segmented-pill" aria-hidden="true" />
-      {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} className="gl-segment" onClick={() => onChange(o.value)}>
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          tabIndex={i === chosen ? 0 : -1}
+          className={`gl-segment ${o.count === 0 ? "is-empty" : ""}`}
+          onClick={() => onChange(o.value)}
+        >
           <span className="gl-segment-label">{o.label}</span>
-          {o.count !== undefined && <span className="gl-segment-count">{o.count}</span>}
+          {counted && o.count !== undefined && <span className="gl-segment-count">{o.count}</span>}
         </button>
       ))}
     </div>
@@ -98,7 +159,7 @@ export function Segmented({ label, options, value, onChange }: { label: string; 
 }
 
 /**
- * The search field: a capsule with the magnifier. Narrow (gallery.css), a round button stands in
+ * The search field: a capsule with the magnifier. Folded (gallery.css), a round button stands in
  * for it and opens the field over the row.
  */
 export function SearchField({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {

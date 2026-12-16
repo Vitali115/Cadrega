@@ -220,6 +220,13 @@ body.synara-light .cc-tbtn:hover {
 .cc-ri:hover {
   background: var(--sq);
 }
+.cc-add .empty-glyph {
+  color: inherit;
+  opacity: 0.55;
+}
+.cc-add:hover .empty-glyph {
+  opacity: 1;
+}
 .cc-ri.is-active,
 .cc-ri.is-open {
   background: var(--sq);

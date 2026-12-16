@@ -216,6 +216,11 @@ export class OpenCodeClient {
   promptAsync(id: string, body: OpenCodePromptBody, signal?: AbortSignal) {
     return this.request<void>("POST", `/session/${encodeURIComponent(id)}/prompt_async`, { body, signal, timeoutMs: 60_000 });
   }
+  summarize(id: string, model: { providerID: string; modelID: string }, signal?: AbortSignal) {
+    return this.request<boolean>("POST", `/session/${encodeURIComponent(id)}/summarize`, {
+      body: { ...model, auto: false }, signal, timeoutMs: 300_000,
+    });
+  }
   abort(id: string, signal?: AbortSignal) {
     return this.request<boolean>("POST", `/session/${encodeURIComponent(id)}/abort`, { signal, timeoutMs: 10_000 });
   }

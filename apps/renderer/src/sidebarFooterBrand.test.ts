@@ -22,7 +22,7 @@ vi.hoisted(() => {
 });
 vi.mock("@numeric-text/react", () => ({ default: () => null }));
 
-import { BrandMark, BrandName, Sidebar } from "./Sidebar";
+import { BrandMark, BrandName, Sidebar, VIEW_BUTTON_MIN_WIDTH, viewHeaderFits } from "./Sidebar";
 import { brandMark } from "./device/scene3d/parts";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
@@ -168,6 +168,18 @@ describe("Immagini in the footer, between Settings and Connect", () => {
     expect(css).toMatch(/\.sb-footer \{\s+container: sb-footer \/ inline-size;\s+\}/);
     expect(css).toMatch(/@container sb-footer \(max-width: 224px\) \{\s+\.sb-new-images \{\s+width: 28px;\s+\}\s+\.sb-connect \{\s+padding-right: 8px;\s+\}\s+\.sb-connect > svg \{\s+display: none;/);
   });
+  it("shows the empty Bot in both rails until the first Bot, and centers both native empty-state lines", () => {
+    const rail = read("./BotRail.tsx");
+    expect(rail).toContain('bots.length ? CC.plus : <EmptyGlyph kind="bot" size={34} />');
+    expect(rail).toContain('bots.length ? t("bots.newBot") : t("bots.sidebar.createFirst")');
+    const native = read("../../shell/src/rail.rs");
+    expect(native).toMatch(/if bots\.is_empty\(\) \{\s+\(rail_square\("rail-add", "inline\/bot-empty", Some\(34\.\)/);
+    expect(native).toContain('button("rail-add", "inline/cc/plus")');
+    expect(native).toContain('add.on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "bot.create" }))');
+    const empty = part(read("../../shell/src/sidebar/mod.rs"), "fn sidebar_empty_view", "pub(crate) fn lead");
+    expect(empty).toContain(".flex_col().items_center()");
+    expect(empty).not.toContain(".w_full().max_w(");
+  });
   it("in the rail layout, a square over the move arrow, the Bots' room one step shorter (rail.rs)", () => {
     const rail = read("./BotRail.tsx");
     expect(rail).toMatch(/const bottomTop = h - 90 - 21\.5 - \(onImagine \? PITCH : 0\);/);
@@ -183,5 +195,20 @@ describe("Immagini in the footer, between Settings and Connect", () => {
     const preview = read("./settings/StylePreview.tsx");
     const row = preview.slice(preview.indexOf('<div className="sb-new-chat">'), preview.indexOf("{bots.length > 0"));
     expect(row).not.toContain("sb-new-images");
+  });
+});
+
+describe("«Organizza chat» in the view header, as the native shell's `fit_header`", () => {
+  it("is offered only from 380 px, with «Per dopo» in full, and goes before the tabs tighten", () => {
+    expect(VIEW_BUTTON_MIN_WIDTH).toBe(380);
+    expect(viewHeaderFits(380)).toEqual(["wide", "full", "compact", "narrow", "tight", "minimum"]);
+    // Everyday widths (the default 320 included) start from «full»: no «Organizza chat».
+    for (const width of [244, 320, 379]) expect(viewHeaderFits(width)).toEqual(["full", "compact", "narrow", "tight", "minimum"]);
+  });
+  it("hides the button on every fit but «wide», and keeps «Per dopo» in full on «wide» and «full»", () => {
+    const css = read("./sidebar.css");
+    expect(css).toMatch(/\.sb-view-header:not\(\[data-fit="wide"\]\) \.sb-view-button \{\s*display: none;/);
+    expect(css).toContain('.sb-view-header[data-fit]:not([data-fit="wide"], [data-fit="full"]) .sb-view-later-label {');
+    expect(css).toContain('.sb-view-header[data-fit]:not([data-fit="wide"], [data-fit="full"]) .sb-view-later-compact {');
   });
 });

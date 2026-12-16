@@ -33,7 +33,8 @@ export function codexTurnPermissions(mode: PermissionMode = "ask") {
           },
   };
 }
-export function claudePermissionConfig(mode: PermissionMode = "ask") {
+export function claudePermissionConfig(mode: PermissionMode = "ask", plan = false) {
+  if (plan) return { permissionMode: "plan" as const };
   return {
     permissionMode:
       mode === "ask"

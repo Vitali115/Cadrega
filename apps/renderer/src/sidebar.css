@@ -718,6 +718,16 @@ body.glass-sidebar #sidebar {
 }
 /* Orchestra: its square 12 to its ink, its number 4 after; amber while something waits for the
    person. Always the last sign before the tail. */
+.fr-goal {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:var(--sb-fr-gap-in);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.fr-goal svg { width:14px; height:14px }
+[data-give~="goal-time"] .fr-goal span, [data-give~="goal"] .fr-goal { display:none }
 .fr-orch {
   display: flex;
   align-items: center;
@@ -1312,7 +1322,9 @@ body.glass-sidebar .sb-deck-edge.e3 {
   align-items: center;
   gap: 2px;
 }
-.sb-view-header:is([data-fit="narrow"], [data-fit="tight"], [data-fit="minimum"]) .sb-view-button {
+/* «Organizza chat» only on a wide header (380 px and more, as the native shell): everyday widths,
+   the default 320 included, start from «full» without it. */
+.sb-view-header:not([data-fit="wide"]) .sb-view-button {
   display: none;
 }
 .sb-view-header[data-fit="narrow"] .sb-icon-button {
@@ -1403,10 +1415,10 @@ body.glass-sidebar .sb-deck-edge.e3 {
   align-items: center;
   gap: var(--sb-fr-gap-in);
 }
-.sb-view-header[data-fit]:not([data-fit="full"]) .sb-view-later-label {
+.sb-view-header[data-fit]:not([data-fit="wide"], [data-fit="full"]) .sb-view-later-label {
   display: none;
 }
-.sb-view-header[data-fit]:not([data-fit="full"]) .sb-view-later-compact {
+.sb-view-header[data-fit]:not([data-fit="wide"], [data-fit="full"]) .sb-view-later-compact {
   display: inline-flex;
 }
 .sb-view-later .sb-icon {

@@ -1,4 +1,4 @@
-import { EmptyGlyph } from "../EmptyState";
+import { IllustratedEmpty } from "../EmptyState";
 import { useMemo, useState } from "react";
 import { useKeptState } from "../tabView";
 import type { Client } from "@cadrega/client";
@@ -329,13 +329,12 @@ function MediaGrid({
         </div>
       ) : (
         <div className="media-empty">
-          <EmptyGlyph kind="media" size={46} />
-          <strong>
-            {media.length
-              ? t("media.empty.filtered")
-              : t("media.empty.title")}
-          </strong>
-          <span>{t("media.empty.text")}</span>
+          <IllustratedEmpty
+            kind="media"
+            title={media.length ? t("media.empty.filtered") : t("media.empty.title")}
+            text={t("media.empty.text")}
+            filtered={media.length > 0}
+          />
         </div>
       )}
     </div>

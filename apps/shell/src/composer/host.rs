@@ -2,7 +2,7 @@
 use super::*;
 use super::editor::ComposerEditor;
 use crate::{column::ColumnPlace, front::Front, motion::Rect, shell::Shell};
-use cadrega_core_client::{Client, Endpoint, EventStream, StreamEvent};
+use cadrega_core_client::{Client, Endpoint, EventStream, Push, StreamEvent};
 use futures::StreamExt;
 use gpui::{AnyElement, Context, Entity, Focusable, Subscription, Window, div, prelude::*, px};
 use serde_json::Value;
@@ -34,6 +34,7 @@ struct Mounted {
     closed: bool,
     last_used: std::time::Instant,
     arbiter: Option<gpui::Task<()>>,
+    accounts_revision: Option<u64>,
     chat_revision: Option<(u64, usize)>,
     /// The chats' revision this composer's facts (above.rs `ChatFacts`) were read at.
     facts_revision: Option<(u64, usize)>,
@@ -55,6 +56,8 @@ pub(crate) struct PendingWorktree {
 
 #[derive(Default)]
 pub struct Host {
+    #[cfg(test)]
+    held_model_reads: Option<Vec<ComposerEffect>>,
     store: ComposerStore,
     takes: HashMap<ComposerTarget, dictation::DictationTake>,
     mounted: HashMap<ComposerTarget, Mounted>,
@@ -165,7 +168,7 @@ impl Host {
 /// chat's page `.new-agent-wrap`: 100 px less than the column up to 754 (32 less in a narrow
 /// window), centred. The floating card's composer is the card's width.
 pub fn footer_span(placement: Placement, launcher: bool, column_w: f32, window_w: f32) -> (f32, f32) {
-    use crate::timeline::style::{row_center, row_width};
+    use crate::timeline::style::{NARROW_COLUMN, row_center, row_width};
     match placement {
         Placement::Floating => (0., column_w),
         _ if launcher => {
@@ -173,7 +176,10 @@ pub fn footer_span(placement: Placement, launcher: bool, column_w: f32, window_w
             ((column_w - w) / 2., w)
         }
         _ => {
-            let w = row_width(column_w).max(1.).min(column_w);
+            // The chapter gutter appears at 501 pt. Grow it out of the extra room
+            // instead of jumping 64 pt wider as the column shrinks past 500.
+            let narrow = row_width(column_w.min(NARROW_COLUMN));
+            let w = row_width(column_w).max(narrow).max(1.).min(column_w);
             (row_center(column_w) - w / 2., w)
         }
     }
@@ -352,7 +358,19 @@ impl Shell {
             carried = waiting.cancel().is_some();
             self.composer.deferred.remove(&target);
         }
+        let stamp = self.composer.store.catalog_stamp(&target.computer);
         let mut effects = self.composer.store.dispatch(target.clone(), intent);
+        if stamp != self.composer.store.catalog_stamp(&target.computer) {
+            // A side chat may have the picker open when another chat finishes the read.
+            let peers: Vec<_> = self.composer.mounted.keys()
+                .filter(|t| t.computer == target.computer && **t != target).cloned().collect();
+            for peer in peers {
+                let snapshot = self.composer.store.snapshot_seeded(&peer, self.conversation_for_target(&peer), false);
+                let slot = self.composer.mounted.get_mut(&peer).unwrap();
+                slot.picture.dirty = true;
+                slot.view.update(cx, |v, cx| v.set_snapshot(snapshot, cx));
+            }
+        }
         if carried {
             self.composer.store.touch(&target);
         }
@@ -389,6 +407,13 @@ impl Shell {
         // note taken back, a queued message being edited): read from this composer's Computer.
         self.read_wanted_previews(&target, cx);
         for effect in effects {
+            #[cfg(test)]
+            if let Some(reads) = &mut self.composer.held_model_reads
+                && matches!(effect.action, Effect::Rpc { method: "models.list", .. })
+            {
+                reads.push(effect);
+                continue;
+            }
             let dest = effect.operation.target.clone();
             let effect = match self.defer_save(effect, typing, &binding, cx) {
                 Some(effect) => effect,
@@ -632,6 +657,9 @@ impl Shell {
             self.composer.mounted.get_mut(dest).unwrap().feed = Some(cx.spawn(async move |this, cx| {
                 let mut feed = state::footer::FooterFeed::new(chat.clone());
                 while let Some(event) = events.next().await {
+                    // The client decodes needs-only account notices as Push::Other.
+                    let reread = target.paired() && matches!(&event,
+                        StreamEvent::Push(Push::Accounts { .. } | Push::Reset));
                     match event {
                         StreamEvent::Opened { .. } => {
                             let b = binding.clone();
@@ -661,6 +689,9 @@ impl Shell {
                         .update(cx, |s, cx| {
                             if s.composer_binding(&target).is_none_or(|b| b.generation != generation) {
                                 return false;
+                            }
+                            if reread {
+                                s.composer_dispatch(target.clone(), ComposerIntent::ReadModels { refresh: false }, cx);
                             }
                             s.composer_dispatch(
                                 target.clone(),
@@ -749,6 +780,7 @@ impl Shell {
                     closed: false,
                     last_used: std::time::Instant::now(),
                     arbiter: None,
+                    accounts_revision: None,
                     chat_revision: None,
                     facts_revision: None,
                     picture: Default::default(),
@@ -757,6 +789,7 @@ impl Shell {
             );
         }
         let binding = self.composer_binding(&dest);
+        let accounts_revision = self.model.as_ref().map(|m| m.state.accounts_revision());
         let slot = self.composer.mounted.get_mut(&dest).unwrap();
         let view = slot.view.clone();
         slot.visible = true;
@@ -768,6 +801,7 @@ impl Shell {
             slot.feed.take();
             slot.arbiter.take();
             slot.connection = binding.clone();
+            slot.accounts_revision = accounts_revision;
             if let Some(binding) = binding {
                 if !view.read(cx).snapshot().store_ready {
                     view.update(cx, |v, cx| v.begin_loading(cx));
@@ -780,6 +814,9 @@ impl Shell {
                     v.set_snapshot(snap, cx);
                 });
             }
+        } else if !dest.paired() && accounts_revision.is_some() && slot.accounts_revision != accounts_revision {
+            slot.accounts_revision = accounts_revision;
+            self.composer_dispatch(dest.clone(), ComposerIntent::ReadModels { refresh: false }, cx);
         }
         let revision = self.model.as_ref().map(|m| m.chats_rev());
         // The chat's facts also follow what the call layer knows of its calls (call.rs).
@@ -831,6 +868,7 @@ impl Shell {
             let directory = folder.as_ref().map(|p| p.directory().to_owned()).filter(|d| d != cadrega_sidebar::NO_PROJECT);
             let worktree = self.pending_worktree(&dest).filter(|p| directory.as_deref() == Some(p.cwd.as_str()));
             TraySpec {
+                projectless: folder.as_ref().is_some_and(|p| p.directory() == cadrega_sidebar::NO_PROJECT),
                 project: directory.as_deref().map(|d| std::path::Path::new(d).file_name().map_or_else(|| d.into(), |n| n.to_string_lossy().to_string())),
                 // «Locale» for this Mac, the Computer's name for another.
                 machine: self.launcher_on().then(|| machine.clone().unwrap_or_else(|| cadrega_i18n::t("shell.composer.local").into())),
@@ -881,12 +919,14 @@ impl Shell {
         let watch = local.then(|| self.composer.dictation(&dest).watch());
         let voice_host = local && self.call_voice_host();
         let gap = self.composer.float_gap.get(&dest).copied().unwrap_or(0.);
+        let command_client = self.composer.core_client(&dest);
         let (layout, visual_changed) = view.update(cx, |v, cx| {
             let mut changed = false;
             if let Some(facts) = facts {
                 changed |= v.chat != facts;
                 v.set_chat(facts, cx);
             }
+            if let Some(client) = command_client { v.load_commands(client, window, cx); }
             changed |= v.voice != local || v.voice_host != voice_host || v.tray != tray;
             v.voice = local;
             v.voice_host = voice_host;
@@ -1083,6 +1123,7 @@ impl Shell {
                 let v = view.read(cx);
                 let name: String = match control {
                     Control::Field => cadrega_i18n::t("shell.composer.message").into(),
+                    Control::Plan | Control::Goal => picker::commands::label(control.mode().unwrap()).into(),
                     Control::Attach => cadrega_i18n::t("shell.composer.addContext").into(),
                     Control::Send => v.round_words(layout.send).0,
                     Control::Model => cadrega_i18n::t("shell.composer.selectModel").into(),
@@ -1156,7 +1197,9 @@ impl Shell {
             && footer.y >= -0.5
             && footer.x + footer.w <= window_size.0 + 0.5
             && footer.y + footer.h <= window_size.1 + 0.5;
-        let content = if unclipped {
+        // Draw the editor directly during a drag. A Panoramica capture at an
+        // intermediate width would already be stale on the next pointer move.
+        let content = if unclipped && !self.resizing_columns() {
             self.live_picture(dest, view, footer, window, cx)
         } else {
             view.into_any_element()
@@ -1226,10 +1269,12 @@ impl Shell {
             if p.card {
                 self.floating.foot.insert(format!("chat:{}", front.text()), height);
             }
+            let reserve = if p.card || p.floating { 0. } else { self.summary_top(&front, column.w, column.h - height) };
             let area = &mut self.column.areas[index];
             area.timeline.h = (column.h - height).max(0.) * p.scale;
             area.home_timeline.h = (area.home_column.h - height).max(0.);
             area.clip = crate::column::intersect(area.clip, area.timeline);
+            area.reserve_summary(reserve);
             if area.ground && p.within.is_none() {
                 area.footer_under = height * p.scale;
             }
@@ -1594,7 +1639,7 @@ pub(crate) fn layout_above_holes(
         use super::layout::Band;
         let (pad, radius) = match band {
             Band::LiveDiff => (RING, chip_radius.max(0.).min(r.h / 2.) + RING),
-            Band::Asks | Band::OrchestraBanner => (RING, ask_radius.max(0.) + RING),
+            Band::Asks | Band::OrchestraBanner | Band::Goal => (RING, ask_radius.max(0.) + RING),
             Band::Approval(_) => (RING, 12. + RING),
             Band::Working => (4., 12.),
             Band::Queue | Band::Attempt | Band::Notice => (RING, band_radius.max(0.) + RING),

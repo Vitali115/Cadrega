@@ -304,7 +304,7 @@ function CanvasPreview({ client, tab }: { client: Client; tab: WorkspaceTab }) {
   return (
     <Card title={title} meta={meta}>
       <Thumb still={still} anchor="center">
-        <Placeholder icon="brush" label={title} />
+        <Placeholder icon="palette" label={title} />
       </Thumb>
     </Card>
   );

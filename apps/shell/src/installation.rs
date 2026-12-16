@@ -1129,6 +1129,7 @@ pub const COLLAUDO_ENVIRONMENT: &[(&str, &str)] = &[
     ("LANG", "kept when the start had one, else en_US.UTF-8"),
     ("CLAUDE_CONFIG_DIR", "the installation's `home/.claude`: Claude's default account in a folder of the Collaudo's, so a sign-in there is a Keychain item of its own, never the person's «Claude Code-credentials»"),
     ("CADREGA_DOWNLOADS_DIR", "the installation's `home/Downloads`: the helper's browser saves there, never in the person's Downloads (Electron finds that one from the user record, not from HOME)"),
+    ("CADREGA_NATIVE_COMPOSER", "1, as the bundle's LSEnvironment"),
     ("CADREGA_NATIVE_TIMELINE", "1, as the bundle's LSEnvironment"),
     ("CADREGA_DEMO", "1, as the bundle's LSEnvironment: the diagnostic provider, the Collaudo's agents without any account"),
     ("CADREGA_PULL_REQUESTS", "0: no GitHub command to follow pull requests with"),
@@ -1237,6 +1238,7 @@ fn collaudo_environment(layout: &Layout, root: &Path) {
         std::env::set_var("LANG", lang);
         std::env::set_var("CLAUDE_CONFIG_DIR", layout.home.join(".claude"));
         std::env::set_var("CADREGA_DOWNLOADS_DIR", layout.home.join("Downloads"));
+        std::env::set_var("CADREGA_NATIVE_COMPOSER", "1");
         std::env::set_var("CADREGA_NATIVE_TIMELINE", "1");
         std::env::set_var("CADREGA_DEMO", "1");
         std::env::set_var("CADREGA_PULL_REQUESTS", "0");
@@ -3043,7 +3045,7 @@ mod collaudo_tests {
     #[test]
     fn the_collaudo_environment_is_its_list() {
         let names: Vec<&str> = COLLAUDO_ENVIRONMENT.iter().map(|(name, _)| *name).collect();
-        for name in ["HOME", "PATH", "TMPDIR", "CLAUDE_CONFIG_DIR", "CADREGA_DEMO"] {
+        for name in ["HOME", "PATH", "TMPDIR", "CLAUDE_CONFIG_DIR", "CADREGA_NATIVE_COMPOSER", "CADREGA_DEMO"] {
             assert!(names.contains(&name), "{name}");
         }
         let source = include_str!("installation.rs");

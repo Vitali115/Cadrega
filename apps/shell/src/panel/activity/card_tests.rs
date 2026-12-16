@@ -1416,3 +1416,26 @@ fn no_voice_section_and_a_layout_saved_with_one_still_reads() {
     assert_eq!(saved.order.len(), Section::ALL.len());
     assert!(!saved.visible().contains(&Section::Apps));
 }
+
+#[test]
+fn the_cards_corners_follow_one_law() {
+    // R = r + pad. The sheet's corner is 12; a row's is the sheet's less its rim and padding
+    // (12 = 6.5 + 5.5), the dragged band's own, so a row lit in the card's corner is concentric
+    // with it; the branch menu's lines are 3 inside their well (10 = 7 + 3). A small button is a
+    // circle, one size for both axes; a tile that stands free is the sheet's inner tile.
+    let solid = Appearance { menus: Glass { enabled: false, intensity: 50. }, ..Appearance::cadrega() };
+    for style in StyleDoc::certified() {
+        for mode in [Mode::Dark, Mode::Light] {
+            let t = Theme::new(&solid, &style, mode);
+            let ground = windowed(&t.panel.summary.card);
+            let pad = card::grid::PAD + ground.inset();
+            let row = card::inner_radius(&ground, pad);
+            assert_eq!((ground.radius, pad, row), (12., 5.5, 6.5), "{} {mode:?}", style.id);
+            assert_eq!(ground.radius, row + pad, "{} {mode:?}", style.id);
+            assert_eq!(t.panel.summary.well.radius, 7. + 3., "{} {mode:?}", style.id);
+        }
+    }
+    assert_eq!((card::grid::BUTTON / 2., card::grid::TILE), (12., 8.));
+    // The card's own edges did not move: the content starts at 5.5, the glyph column at 14.
+    assert_eq!((1. + card::grid::PAD, 1. + card::grid::PAD + card::grid::INSET), (5.5, card::grid::EDGE));
+}

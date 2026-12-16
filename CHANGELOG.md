@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-16
+
+UI cohesion pass, composer modes & provider slash commands, native Codex Goal/Plan integration, and shell/composer reliability fixes.
+
+### Added
+
+- **Unified Design System across native macOS shell & React surfaces**: aligned 52 px toolbars, 36 px capsule controls, 32 px circular icon buttons (`24 px` tab close buttons), unified confirmation sheets («Abilitare Accesso completo?», confirmations, destructive actions), redesigned **Pagina** (Spazio) library view, and a single unified **Nuovo Bot** creation flow with empty-rail Bot Cubo cue.
+- **Six adaptive monochrome empty-state illustrations**: **Canvas** («Il primo tratto»), **Pagina**, **Subagenti / Orchestra**, **Widget**, **File**, **Artefatti**, and **Media**, adapting automatically across Light/Dark and Flat/Fumé styles.
+- **Composer modes & real provider slash commands**: **Plan** and **Goal** modes wired directly into the composer `+` / `/` menus and native Codex `0.177.1` Goal/Plan protocol, with sidebar Goal timer badges, live GPUI model catalog sync across accounts, and **Senza progetto** as the default for fresh local chats.
+- **Canvas palette icon**: replaced the generic brush icon with the painter's palette icon across Strumenti, Artefatti, tabs, Panoramica, `⌘K`, and Connect.
+
+### Fixed
+
+- **Composer reliability in Panoramica & under low memory**: prevented the composer from disappearing inside Panoramica (both web focus-emulation preview handoff and native Metal capture fallback + automatic retry), aligned `Cadrega Collaudo` with `CADREGA_NATIVE_COMPOSER=1`, and hardened automatic recovery when the composer renderer stalls or the helper process restarts under memory pressure.
+- **Empty-tabs horizontal swipe**: swiping sideways with zero open chats or past list ends now applies rubber-band resistance, springs back cleanly to `0`, and clips the sliding header cleanly behind the sidebar edge.
+- **Riepilogo & sidebar polish**: fixed vertical anchoring during window live-resize, restored empty-sidebar spacing and narrow-width button layout, removed the static orange orb from the floating voice call pill for non-Bot calls, and fixed a double-`.hover()` panic on the empty Bot rail in debug builds.
+
 ## [3.5.0] - 2026-12-15
 
 Initial public open-source release, with the interface in English and Italian. Cadrega follows the operating system's language on first launch, falls back to English, and switches language without a restart, through one catalog shared by TypeScript (`@cadrega/i18n`) and Rust (`crates/i18n`). See the [README](README.md#known-limitations) for the known limitations of this release.

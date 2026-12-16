@@ -1,3 +1,4 @@
+import { visibleGoal } from "./Goal";
 import { t } from "./i18n";
 import {
   Component,
@@ -16,7 +17,7 @@ import { ActivityClock } from "./activityClock";
 import { ProviderMark } from "./ModelPicker";
 import { MarqueeText } from "./MarqueeText";
 import { RowFrame, RowMenuButton, type RowHost } from "./SidebarChatRow";
-import { EndLater, EndOrchestra, EndPullRequest, PROJECT_SHARE, RowEnd, fitGiveWay, refitRow, useFit, type LaterMark } from "./SidebarEnd";
+import { EndGoal, EndLater, EndOrchestra, EndPullRequest, PROJECT_SHARE, RowEnd, fitGiveWay, refitRow, useFit, type LaterMark } from "./SidebarEnd";
 import { CHEVRON_INK, SideIcon } from "./sidebarIcons";
 import { drawnTops, moveRows, cardIn, reducedMotion, EASE, T, type MotionMode } from "./sidebarMotion";
 import { SidebarRows } from "./SidebarRows";
@@ -188,8 +189,9 @@ export function ActivityRow({
   line?: { note?: string; time: ReactNode } | undefined;
   host: RowHost;
 }) {
+  const goal = visibleGoal(c.goal);
   // The second line's end in the shared order: the bookmark, the pull request, then Orchestra, always last.
-  const second = activityEnds({ later: !!later, pullRequest: !!pr, computer: false, orchestra: !!orchestra }, false).second;
+  const second = activityEnds({ goal: !!goal, later: !!later, pullRequest: !!pr, computer: false, orchestra: !!orchestra }, false).second;
   const row = useRef<HTMLDivElement>(null);
   const project = line?.note ?? (c.projectless ? "Chat" : basename(c.cwd));
   const provider = c.runningProvider ?? c.provider;
@@ -201,7 +203,7 @@ export function ActivityRow({
       if (two && name)
         fitGiveWay(two, ACTIVITY_GIVE_WAY, () => name.scrollWidth > name.clientWidth + 0.5 && name.clientWidth < two.clientWidth * PROJECT_SHARE - 0.5);
     },
-    `${project}|${later ?? ""}|${pr?.number ?? ""}|${orchestra?.number ?? ""}|${status}`,
+    `${project}|${later ?? ""}|${pr?.number ?? ""}|${orchestra?.number ?? ""}|${!!goal}|${status}`,
   );
   return (
     <RowFrame
@@ -230,7 +232,7 @@ export function ActivityRow({
         {line ? line.time : <ActivityTime c={c} status={status} asked={asked} />}
         <span className="sb-act-grow" />
         {second.map((sign) =>
-          sign === "later" ? <EndLater key={sign} mark={later!} /> : sign === "pull-request" ? <EndPullRequest key={sign} pr={pr!} /> : <EndOrchestra key={sign} o={orchestra!} />,
+          sign === "later" ? <EndLater key={sign} mark={later!} /> : sign === "pull-request" ? <EndPullRequest key={sign} pr={pr!} /> : sign === "goal" ? <EndGoal key={sign} goal={goal!} /> : <EndOrchestra key={sign} o={orchestra!} />,
         )}
       </span>
     </RowFrame>

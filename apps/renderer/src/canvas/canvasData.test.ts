@@ -61,7 +61,7 @@ function editor(backend: unknown) {
   const document = { createElement: () => ({ dataset: {}, style: {}, className: "", set innerHTML(v: string) { html.push(v); } }) };
   const e: Record<string, any> = {
     backend, loaded: new Map(), selection: new Set(), world, options: {}, $: () => ({}),
-    finishEdit() {}, rememberCamera() {}, closeMenus() {}, restoreCamera() {}, renderHeader() {}, renderLabels() {}, renderSelection() {}, renderFormat() {}, toast() {},
+    finishEdit() {}, rememberCamera() {}, closeMenus() {}, restoreCamera() {}, renderHeader() {}, renderLabels() {}, renderSelection() {}, renderFormat() {}, toast() {}, updateEmpty() {},
     flush: async () => {}, pageBoards: () => [], pageNotes: () => [], allKeys: () => ["s"],
     pageShapes() { return Object.entries(this.config.shapes); },
   };

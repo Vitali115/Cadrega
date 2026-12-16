@@ -496,8 +496,8 @@ check("a model refusal rereads the owner's catalog even after the first catalog 
   expect((await observations()).modelRefusal).toEqual({ state: "refused", reads: 2 });
 });
 
-check("without a pairing the local form changes only by showing its home", async () => {
-  expect((await observations()).local).toEqual({ home: "Questo Mac", description: false });
+check("without a pairing the local form is the same «Nuovo Bot»: its home and its instructions", async () => {
+  expect((await observations()).local).toEqual({ home: "Questo Mac", description: true });
 });
 
 check("remote Crea waits for its owner's first catalog and saved default", async () => {

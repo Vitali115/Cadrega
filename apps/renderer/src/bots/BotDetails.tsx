@@ -324,6 +324,7 @@ export function BotDetails({
       </section>
       {!remote && deleting && (
         <Confirm
+          icon="trash"
           title={t("bots.delete.title", { name: c.bot!.name || c.title })}
           body={t("bots.delete.botBody")}
           action={busy ? t("bots.delete.deleting") : t("common.delete")}
@@ -380,6 +381,7 @@ export function GroupDetails({ client, conversation: c }: { client: Client; conv
       </section>
       {deleting && (
         <Confirm
+          icon="trash"
           title={t("bots.delete.title", { name: c.bot!.name || c.title })}
           body={t("bots.delete.groupBody")}
           action={busy ? t("bots.delete.deleting") : t("common.delete")}

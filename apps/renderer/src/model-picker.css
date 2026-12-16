@@ -43,7 +43,7 @@ body.synara-light .mp-menu-caption { color:#898192 }
   color-scheme:dark;
   --mp-ease:cubic-bezier(.21,.91,.27,1);
   --mp-spring:cubic-bezier(.22,1.12,.36,1);
-  --mp-paper:#0e0e11;
+  --mp-paper:var(--s-picker-solid,var(--s-panel-solid,#1e1e20));
   --mp-ink:#fafafc;
   --mp-soft:#c7c7cb;
   --mp-dim:#a3a3ab;
@@ -56,11 +56,11 @@ body.synara-light .mp-menu-caption { color:#898192 }
   --mp-glint:light-dark(#ffffffc9,#ffffff1a);
   --mp-fill:100%;
   --mp-capsule-blur:none;
-  --mp-core:99%;
+  --mp-core:100%;
 }
 body.synara-light .model-picker-layer {
   color-scheme:light;
-  --mp-paper:#f6f6f9;
+  --mp-paper:var(--s-picker-solid,var(--s-panel-solid,#ededef));
   --mp-ink:#141419;
   --mp-soft:#34343b;
   --mp-dim:#57575f;
@@ -68,22 +68,21 @@ body.synara-light .model-picker-layer {
   --mp-text-shadow:0 1px 4px #fffd;
 }
 body.glass-menus .model-picker-layer {
-  --mp-core:94%;
+  --mp-core:76%;
   --mp-fill:var(--glass-menus-fill,84%);
   --mp-capsule-blur:blur(22px);
 }
-body.synara-light.glass-menus .model-picker-layer { --mp-core:96% }
+body.synara-light.glass-menus .model-picker-layer { --mp-core:84% }
 /* Native timelines on another plane cannot be sampled with backdrop-filter. */
 body:is(.surface-composer,.surface-island,.surface-overlay) .model-picker-layer {
-  --mp-fill:100%; --mp-core:99%;
+  --mp-fill:100%; --mp-core:100%;
 }
-/* One light wash follows even a one-row result. The words get their
-   contrast from the surfaces immediately underneath them. */
+/* Keep the reveal area clear. Only the rounded surfaces blur what is beneath them. */
 .model-picker::before {
   content:""; position:absolute; pointer-events:none; z-index:-1;
   --mp-top:36px; --mp-bottom:8px;
   inset:calc(-1 * var(--mp-top)) -44px calc(-1 * var(--mp-bottom));
-  background:color-mix(in srgb,var(--mp-paper) 14%,transparent);
+  background:transparent;
   mask-image:
     linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent),
     linear-gradient(transparent,#000 var(--mp-top),#000 calc(100% - var(--mp-bottom)),transparent);
@@ -91,7 +90,7 @@ body:is(.surface-composer,.surface-island,.surface-overlay) .model-picker-layer 
   opacity:0; transition:opacity .15s var(--mp-ease);
 }
 .model-picker-layer[data-placement="below"] .model-picker::before { --mp-top:8px; --mp-bottom:36px }
-body.glass-menus .model-picker::before { backdrop-filter:blur(1.25px) }
+body.glass-menus :is(.mp-heading-row,.mp-context),body.glass-menus .mp-catalog::before { backdrop-filter:blur(22px) }
 .model-picker-layer[data-open="true"] .model-picker::before { opacity:1 }
 .model-picker {
   position:absolute; left:var(--mp-x); bottom:var(--mp-edge); translate:-50% 0;

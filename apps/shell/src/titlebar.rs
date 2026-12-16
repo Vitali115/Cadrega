@@ -13,7 +13,7 @@ use crate::tips::{Tip, tipped};
 use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Styled, div, prelude::FluentBuilder, px};
 
 /// One of the titlebar's buttons: its id and glyph, what a screen reader calls it, where it
-/// sits (from the window's left, 9 from its top, 32 square) and what pressing it says.
+/// sits (from the window's left, 9 from its top, a circle of 32) and what pressing it says.
 pub struct Tool {
     pub id: &'static str,
     pub glyph: &'static str,
@@ -23,7 +23,9 @@ pub struct Tool {
     pub says: Event,
 }
 
-/// The size of a titlebar button, and its top.
+/// The size of a titlebar button, a circle (`ButtonKind::Titlebar`, and `Panel` over the open
+/// sidebar: one shape), and its top: centred in the row, on the line the chat's header
+/// (`header::ACTION`) and the tabs' strip (`strip::on_line`) keep too.
 pub const TOOL: f32 = 32.;
 pub const TOOL_TOP: f32 = 9.;
 

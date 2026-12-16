@@ -146,6 +146,43 @@ import type {
 import type { Question, Answers } from "./questions";
 import type { ContextObservation, ContextView } from "./context";
 
+export const turnModeSchema = z.enum(["plan", "goal"]);
+export type TurnMode = z.infer<typeof turnModeSchema>;
+export const conversationGoalStatusSchema = z.enum(["active", "paused", "blocked", "usageLimited", "budgetLimited", "complete"]);
+export type ConversationGoalStatus = z.infer<typeof conversationGoalStatusSchema>;
+/** Wall timestamps are milliseconds. timeUsedSeconds excludes pauses through updatedAt. */
+export const conversationGoalSchema = z.object({
+  objective: z.string(),
+  status: conversationGoalStatusSchema,
+  createdAt: z.number(),
+  updatedAt: z.number(),
+  timeUsedSeconds: z.number().nonnegative(),
+  tokensUsed: z.number().nonnegative().optional(),
+  tokenBudget: z.number().nonnegative().nullable().optional(),
+  native: z.boolean().optional(),
+});
+export type ConversationGoal = z.infer<typeof conversationGoalSchema>;
+const turnModes = z.array(turnModeSchema).max(4).optional();
+export const slashCommandKindSchema = z.enum(["mode", "native", "skill"]);
+export type SlashCommandKind = z.infer<typeof slashCommandKindSchema>;
+export const slashCommandSchema = z.object({
+  id: z.string().max(128),
+  command: z.string().min(1).max(128),
+  title: z.string().max(128),
+  description: z.string().max(400),
+  kind: slashCommandKindSchema,
+  mode: turnModeSchema.optional(),
+  provider: z.string().max(64).optional(),
+  source: z.enum(["cadrega", "cli", "project", "user"]).optional(),
+  native: z.boolean().optional(),
+});
+export type SlashCommand = z.infer<typeof slashCommandSchema>;
+export const composerCommandsSchema = z.object({
+  provider: z.string().max(64),
+  commands: z.array(slashCommandSchema),
+});
+export type ComposerCommands = z.infer<typeof composerCommandsSchema>;
+
 export const permissionModeSchema = z.enum([
   "ask",
   "auto",
@@ -190,6 +227,10 @@ export interface BridgeReceipt {
 }
 declare module "./activity" {
   interface ItemDetail {
+    /** Modes selected for the person's message. */
+    modes?: TurnMode[];
+    /** Only the final assistant reply of the turn that achieved the goal. */
+    goalCompleted?: { elapsedSeconds: number };
     /** The session bridge this notice reports (Smart Continuity). Absent on every other item. */
     bridge?: BridgeReceipt;
   }
@@ -468,6 +509,7 @@ const attachedChats = attachedChatsSchema.optional();
 const attachedArtifacts = attachedArtifactsSchema.optional();
 /** A parked draft: its text and the attachments already on disk. */
 export const stashEntrySchema = z.object({
+  modes: turnModes,
   id: z.string().uuid(),
   text: z.string().max(100_000),
   attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS),
@@ -543,6 +585,7 @@ export function modelSwapWords(swap: Pick<ModelSwap, "askedName" | "gotNames">) 
   return `ha girato su ${swap.gotNames.join(", ")} invece di ${swap.askedName}`;
 }
 export interface Conversation {
+  goal?: ConversationGoal | null;
   linkedVoiceChatId?: string;
   voiceLinkOf?: string;
   /** Source project for a managed worktree. The chat itself always works in cwd. */
@@ -1063,6 +1106,7 @@ export interface QuestionCheckpoint {
   nativeSessionId: string;
 }
 export interface QueuedMessage {
+  modes?: TurnMode[];
   id: string;
   conversationId: string;
   text: string;
@@ -1328,6 +1372,7 @@ export const commandSchema = z.discriminatedUnion("method", [
   }),
   z.object({
     method: z.literal("queue.add"),
+    modes: turnModes,
     id: z.string().uuid(),
     conversationId: z.string(),
     text: z.string().trim().max(100_000),
@@ -1339,6 +1384,7 @@ export const commandSchema = z.discriminatedUnion("method", [
   }),
   z.object({
     method: z.literal("queue.edit"),
+    modes: turnModes,
     /** Wire 4: the chat of the row; another chat's row, or none, is refused (`wrong_chat`). */
     conversationId: z.string(),
     id: z.string().uuid(),
@@ -1366,6 +1412,12 @@ export const commandSchema = z.discriminatedUnion("method", [
     expectedRunId: z.string().min(1).max(128).optional(),
   }),
   z.object({ method: z.literal("bootstrap") }),
+  z.object({
+    method: z.literal("composer.commands"),
+    provider: z.string().min(1).max(64).optional(),
+    cwd: z.string().min(1).max(4096).optional(),
+    conversationId: z.string().min(1).max(128).optional(),
+  }),
   z.object({
     method: z.literal("models.list"),
     refresh: z.boolean().optional(),
@@ -1816,6 +1868,7 @@ export const commandSchema = z.discriminatedUnion("method", [
   }),
   z.object({
     method: z.literal("run.start"),
+    modes: turnModes,
     conversationId: z.string(),
     text: z.string().trim().max(100_000),
     attachments: z.array(z.string().uuid()).max(MAX_ATTACHMENTS).default([]),
@@ -1830,6 +1883,13 @@ export const commandSchema = z.discriminatedUnion("method", [
     /** The message of this chat the new one answers. */
     replyTo: z.string().uuid().optional(),
   }),
+  z.object({
+    method: z.literal("goal.set"),
+    conversationId: z.string(),
+    objective: z.string().trim().min(1).max(100_000).optional(),
+    status: z.enum(["active", "paused", "complete"]).optional(),
+  }),
+  z.object({ method: z.literal("goal.clear"), conversationId: z.string() }),
   z.object({
     method: z.literal("item.react"),
     conversationId: z.string(),

@@ -29,6 +29,8 @@ pub use state::*;
 #[cfg(test)]
 mod artifact_tests;
 #[cfg(test)]
+mod confirm_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod ui_tests;

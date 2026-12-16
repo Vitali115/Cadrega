@@ -10,6 +10,7 @@ import { SideIcon } from "../sidebarIcons";
 import { Icon } from "../ui";
 import { t, useT } from "../i18n";
 import { TOOL_CARDS } from "../workspaceState";
+import { ToolSheet } from "../BrowserTools";
 
 /** A piece of the window the preview lets you pick. */
 export type StylePart = "sidebar" | "row" | "message" | "events" | "turn" | "composer" | "menu" | "tabs";
@@ -213,13 +214,9 @@ export function StyleWindow({
                   <div className="browser-address" data-empty="" data-placeholder={t("settings.style.preview.address")} />
                 </div>
               </div>
-              <div className="newtab-tools st-preview-tools">
-                {TOOL_CARDS.slice(0, 4).map((card) => (
-                  <button key={card.type} type="button" className="newtab-card">
-                    <Icon name={card.icon} />
-                    <span className="newtab-card-label">{card.label}</span>
-                  </button>
-                ))}
+              {/* The tools' one sheet, as the new tab draws it (BrowserTools.tsx). */}
+              <div className="st-preview-tools">
+                <ToolSheet cards={TOOL_CARDS.slice(0, 4).map((card) => ({ key: card.type, label: card.label, icon: card.icon }))} />
               </div>
             </section>
             <div {...pick("menu", "st-sw-menu")}>

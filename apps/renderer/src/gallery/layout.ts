@@ -36,19 +36,34 @@ export const RADIUS_SHARE = 0.03;
 export const RADIUS_MIN = 3;
 export const RADIUS_MAX = 10;
 
-/** Below these pane widths the toolbar gives way (gallery.css holds the same numbers, a test checks). */
-export const FOLD = {
-  /** The search field becomes a round button. */
-  search: 1120,
-  /** The title block goes. */
-  title: 930,
-  /** The item capsule's actions move into «…» (info stays). */
-  actions: 720,
-  /** Narrower buttons and gaps, the segmented control's labels tighten. */
-  tight: 600,
-  /** The proportions switch moves into «…». */
-  shape: 470,
-} as const;
+/**
+ * What the toolbar folds away as its pane narrows, in this order, each only while the row still
+ * does not fit: whole pieces by priority, never a narrower control (gallery.css hides by these
+ * names, a test checks; GalleryToolbar.tsx measures the row).
+ */
+export const FOLDS = [
+  /** The search field becomes a round button that opens it over the row. */
+  "search",
+  /** The title block goes: the tab already says it. */
+  "title",
+  /** The segments keep their words and lose their counts. */
+  "counts",
+  /** The item capsule's actions move into «…» (info stays); the view's action keeps its icon. */
+  "actions",
+  /** The segments become one capsule with the chosen word and a menu. */
+  "segments",
+  /** The proportions switch and the filter move into «…». */
+  "view",
+  /** The info button moves into «…». */
+  "info",
+  /** «− | +» moves into «…». */
+  "zoom",
+] as const;
+export type Fold = (typeof FOLDS)[number];
+/** The names folded at a depth (how many of FOLDS), with those a panel asks for whatever the room. */
+export function foldsAt(depth: number, forced: readonly Fold[] = []): Fold[] {
+  return FOLDS.filter((name, i) => i < depth || forced.includes(name));
+}
 
 export interface Rect {
   x: number;

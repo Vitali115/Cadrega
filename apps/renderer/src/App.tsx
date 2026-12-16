@@ -273,7 +273,7 @@ function AppShell() {
     return () => client.dispose();
   }, [client]);
   useEffect(() => {
-    if (boot && !directory) setDirectory(computersSceneWants().projectless ? NO_PROJECT : boot.defaultCwd);
+    if (boot && !directory) setDirectory(isEmbeddedComputer() && !computersSceneWants().projectless ? boot.defaultCwd : NO_PROJECT);
   }, [boot, directory]);
   // The window's frame: where the Bots live, whether the sidebar is open, and the
   // motion between (chromeMotion.ts). The place is saved with the sidebar's arrangement.
@@ -327,6 +327,12 @@ function AppShell() {
   // Whether the pill over every app is on (Settings → Voice), for the palette.
   const pillShown = useCell(voiceSettings(client).state).pill;
   useEffect(() => void voiceSettings(client).load(), [client]);
+  const newChat = (cwd?: string) => {
+    if (cwd) setDirectory(cwd);
+    else if (conversation) setDirectory(conversation.projectless || conversation.bot || conversation.group
+      ? NO_PROJECT : conversation.projectCwd || conversation.cwd);
+    void select("");
+  };
   // A chat without a project, which goes to Recents (⌥⌘N, Recents' + button).
   const newRecent = () => {
     setDirectory(NO_PROJECT);
@@ -507,9 +513,7 @@ function AppShell() {
       }
       if (event.key === "n") {
         event.preventDefault();
-        // As in Codex, a new chat from a chat without a project has none either.
-        if (conversation?.projectless) setDirectory(NO_PROJECT);
-        void select("");
+        newChat();
       }
       if (event.key === "b") {
         event.preventDefault();
@@ -680,7 +684,7 @@ function AppShell() {
     if (event.type === "directory") setDirectory(event.cwd);
     if (event.type === "newProject") void chooseDirectory();
     if (event.type === "shortcut") {
-      if (event.key === "n") void select("");
+      if (event.key === "n") newChat();
       if (event.key === "b") chromeMotion.toggleSidebar();
       if (event.key === "k") setSearching((x) => !x);
       if (event.key === "i") openImagine();
@@ -830,7 +834,7 @@ function AppShell() {
           data-tip={t("chat.shared.newChat")}
           data-tip-keys="⌘N"
           tabIndex={sidebar ? -1 : undefined}
-          onClick={() => void select("")}
+          onClick={() => newChat()}
         >
           {CC.compose}
         </button>
@@ -863,10 +867,7 @@ function AppShell() {
           creatingBot={creatingBot}
           onNewBot={() => void newBot()}
           onBotSettings={openBotSettings}
-          onNewChat={(cwd) => {
-            if (cwd) setDirectory(cwd);
-            void select("");
-          }}
+          onNewChat={newChat}
           onNewRecent={newRecent}
           onToggle={() => chromeMotion.toggleSidebar()}
           usageOpen={!!usageAnchor}
@@ -1092,8 +1093,8 @@ function AppShell() {
             <input
               autoFocus
               aria-label={t("chat.app.absoluteProjectDirectory")}
-              value={directory}
-              onChange={(e) => setDirectory(e.target.value)}
+              value={realDirectory(directory)}
+              onChange={(e) => setDirectory(e.target.value || NO_PROJECT)}
               placeholder={t("chat.app.usersYouProject")}
             />
             <div className="dialog-actions">

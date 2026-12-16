@@ -392,9 +392,9 @@ impl State {
                     }
                     let content = &attempt["content"];
                     let mut d = json!({"text": content["text"].as_str().unwrap_or(""), "files":content["attachments"].as_array().cloned().unwrap_or_default()});
-                    for field in ["selection", "permissions", "chats", "artifacts"] {
+                    for field in ["selection", "permissions", "chats", "artifacts", "modes"] {
                         if !content[field].is_null()
-                            && (!matches!(field, "chats" | "artifacts")
+                            && (!matches!(field, "chats" | "artifacts" | "modes")
                                 || content[field].as_array().is_some_and(|a| !a.is_empty()))
                         {
                             d[field] = content[field].clone();
@@ -464,7 +464,7 @@ impl State {
         }
         let draft = &c["draft"];
         if draft["text"].as_str().unwrap_or("").is_empty()
-            && ["files", "chats", "artifacts"]
+            && ["files", "chats", "artifacts", "modes"]
                 .iter()
                 .all(|k| draft[k].as_array().is_none_or(Vec::is_empty))
         {

@@ -68,6 +68,15 @@ fn folder(path: &str) -> Option<Folder> {
     cadrega_core_client::project_path(path).then(|| Folder::Path {cwd:path.into()})
 }
 
+fn local_folder(directory: &str, chat: Option<&cadrega_core_client::Conversation>) -> Folder {
+    let path = match chat {
+        Some(c) if c.projectless || c.bot.is_some() || c.group.is_some() => cadrega_sidebar::NO_PROJECT,
+        Some(c) => c.project_folder(),
+        None => directory,
+    };
+    folder(path).unwrap_or(Folder::Projectless { projectless: true })
+}
+
 impl Shell {
     pub(crate) fn project_catalog(&self, on:&Computer) -> Option<&Projects> {
         match on {
@@ -85,13 +94,14 @@ impl Shell {
     }
 
     fn default_folder(&self, on:&Computer) -> Option<Folder> {
-        if on.is_here() { return folder(&self.model.as_ref()?.state.default_cwd); }
+        if on.is_here() { return Some(Folder::Projectless { projectless: true }); }
         folder(self.project_catalog(on)?.default_cwd.as_deref()?)
     }
 
     pub(crate) fn selected_folder(&self,on:&Computer) -> Option<Folder> {
-        if let Some(entry) = self.launch_entry(on) { return entry.folder.clone() }
-        if on.is_here() { return folder(&self.sidebar.directory).or_else(|| self.default_folder(on)); }
+        // A completed local launch no longer owns the next draft's choice.
+        if let Some(entry) = self.launch_entry(on).filter(|e| e.open || !on.is_here()) { return entry.folder.clone() }
+        if on.is_here() { return Some(local_folder(&self.sidebar.directory, None)); }
         self.default_folder(on)
     }
 
@@ -204,7 +214,10 @@ impl Shell {
                 matching=old.as_ref().and_then(|s|s.matching.clone());
                 self.selected_folder(&on)
             }
-            Intent::Front if on.is_here() => folder(&self.sidebar.directory).or_else(|| self.default_folder(&on)),
+            Intent::Front if on.is_here() => {
+                let chat = previous.chat().and_then(|k| self.model.as_ref()?.state.conversation(k.here_id()?));
+                Some(local_folder(&self.sidebar.directory, chat))
+            }
             Intent::Front => {
                 let entry=on.pin().and_then(|p|self.paired_entry(p));
                 let id=previous.chat().map(|k|k.id());
@@ -346,6 +359,21 @@ impl Shell {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_new_chat_follows_the_front_project_or_the_explicit_choice() {
+        for directory in ["", cadrega_sidebar::NO_PROJECT] {
+            assert_eq!(local_folder(directory, None).directory(), cadrega_sidebar::NO_PROJECT);
+        }
+        assert_eq!(local_folder("/chosen", None).directory(), "/chosen");
+        let mut c: cadrega_core_client::Conversation = serde_json::from_value(json!({
+            "id":"a", "title":"chat", "cwd":"/active", "provider":"codex",
+            "state":"idle", "runId":null, "updatedAt":1, "createdAt":1
+        })).unwrap();
+        assert_eq!(local_folder("", Some(&c)).directory(), "/active");
+        c.projectless = true;
+        assert_eq!(local_folder("/old", Some(&c)).directory(), cadrega_sidebar::NO_PROJECT);
+    }
 
     #[test]
     fn a_late_creation_closes_its_own_visit_once_even_after_leaving() {

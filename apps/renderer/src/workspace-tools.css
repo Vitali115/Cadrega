@@ -103,6 +103,9 @@
   color: var(--muted);
   text-align: center;
 }
+.tool-empty-state:has(> .illustrated-empty) {
+  container: empty-panel / size;
+}
 .tool-empty-state .empty-glyph {
   margin-bottom: 4px;
 }

@@ -372,6 +372,12 @@ describe("the gallery the view gives", () => {
     renderToStaticMarkup(createElement(ArtifactsView, { client, mode: "panel", conversationId: "chat-1", viewKey: "t4", onOpenChat: () => {} }));
     const props = given.props.at(-1)! as unknown as GalleryProps<ReturnType<typeof canvasItem>>;
     expect(props.title).toBe("Artefatti");
+    expect(props.empty).toMatchObject({
+      icon: "artifacts",
+      title: "Ancora nessun artefatto",
+      filtered: "Nessun artefatto qui",
+      text: expect.stringContaining("Orchestra e dei Bot"),
+    });
     expect(props.segments!.options.map((o) => [o.label, o.count])).toEqual([
       ["Tutti", 3],
       ["Canvas", 1],
@@ -487,6 +493,7 @@ describe("a canvas opened as its album, in the same gallery", () => {
     renderToStaticMarkup(view());
     const props = given.props.at(-1)! as unknown as GalleryProps<ReturnType<typeof albumBoards>[number]>;
     expect(props.title).toBe("Onboarding");
+    expect(props.empty.icon).toBe("codexCanvas");
     expect(props.keep).toBe(`artifacts:t6:album:${CANVAS}`);
     expect(props.onBack?.label).toBe("Tutti gli artefatti");
     expect(props.primaryAction?.label).toBe("Apri nel canvas");

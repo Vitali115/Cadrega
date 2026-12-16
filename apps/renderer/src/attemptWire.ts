@@ -29,6 +29,7 @@ export function wire4(client: Client, queue: MessageQueue): AttemptWire {
         conversationId,
         {
           text: attempt.text,
+          ...(attempt.modes?.length ? { modes: attempt.modes } : {}),
           attachments: attempt.attachments,
           chats: attempt.chats,
           selection: attempt.selection,

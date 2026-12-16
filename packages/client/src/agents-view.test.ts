@@ -156,6 +156,7 @@ const execution = (
 /** A chat's client as a Subagenti view reads it: its list, read or not yet (`listed`), and its lanes. */
 const reading = (executions: ExecutionSummary[], listed = true, lane?: LaneWindow, chats: Conversation[] | null = []) =>
   ({
+    connected: new Cell(true),
     executions: new Cell(executions),
     executionsListed: new Cell<string | null>(listed ? "c" : null),
     // The chats as read (null: not yet), with their links to the chat that started them.
@@ -276,14 +277,14 @@ it("draws a Claude subagent as a creature, any other as a shape, work as a tile"
 
 it("says nothing of a list it has not read: neither «none» before it arrives, nor the list in place of a lane asked for", () => {
   // The list not read yet: no word. Read and empty: «none».
-  expect(overview([], undefined, false)).not.toContain("Nessun subagente");
-  expect(overview([], undefined, true)).toContain("Nessun subagente o processo in background in questa chat.");
+  expect(overview([], undefined, false)).not.toContain("Ancora nessun subagente");
+  expect(overview([], undefined, true)).toContain("Qui puoi seguire anche le chat di Orchestra e i processi in background.");
   // A lane asked for before the list is read: its frame and its way back, and no word of the list.
   const waiting = overview([], "Ricerca", false);
   expect(waiting).toContain('data-lane="Ricerca"');
   expect(waiting).toContain("data-lane-wait");
   expect(waiting).toContain("Torna all&#x27;elenco");
-  expect(waiting).not.toContain("Nessun subagente");
+  expect(waiting).not.toContain("Ancora nessun subagente");
   // The list read without it: the list, as before.
   const gone = overview([execution("Altro", {})], "Ricerca", true);
   expect(gone).not.toContain("data-lane=");

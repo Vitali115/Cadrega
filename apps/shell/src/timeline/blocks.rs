@@ -1202,6 +1202,13 @@ fn lay_user(shaper: &mut GpuiShaper, look: &Look, log: &mut LogCx, feed: &Feed, 
         }
         y += h + 8.;
     }
+    if item.modes.contains(&cadrega_core_client::composer::TurnMode::Goal) {
+        let caption = label(shaper, look, cadrega_i18n::t("composer.goal.sent"), 14., 20., 400, look.muted, false);
+        let left = (row - caption.max_width - 4.).max(21.);
+        drawn.icons.push(Icon { name: "inline/command-goal", rect: Rect { x: left - 21., y: y + 2.5, w: 15., h: 15. }, color: look.muted, hover: false, button: None });
+        push_label(&mut laid, caption, left, y, "span");
+        y += 24.;
+    }
     // The actions: the receipt ("✓✓ 3 ore fa ·"), copy, fork; from the right, 4 px past the row.
     let top = y - 4.;
     drawn.hover_from = laid.texts.len();
@@ -1379,6 +1386,44 @@ mod tests {
     /// The blocks `specs` makes of a feed in a view, a column 700 px wide.
     fn blocks_of(feed: &Feed, view: TranscriptView, now: f64) -> Vec<Spec> {
         specs(feed, view, 700., &HashMap::new(), &mut Chunks::new(), now)
+    }
+
+    #[test]
+    fn goal_badges_are_drawn_on_the_user_and_the_completed_answer() {
+        struct Host;
+        impl gpui::Render for Host {
+            fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement { gpui::div() }
+        }
+        let mut app = gpui::TestAppContext::single();
+        app.update(crate::timeline::fonts::register);
+        let (_, cx) = app.add_window_view(|_, _| Host);
+        let mut feed = feed_of(3);
+        feed.timeline.items["user-1"].modes.push(cadrega_core_client::composer::TurnMode::Goal);
+        feed.timeline.items["user-0"].modes.push(cadrega_core_client::composer::TurnMode::Plan);
+        feed.timeline.items["answer-1"].goal_completed = serde_json::from_value(serde_json::json!({"elapsedSeconds":9})).unwrap();
+        let style = crate::kit::style::StyleDoc::certified_one("fume").unwrap();
+        let look = Look::new(crate::kit::Mode::Dark, &style, None);
+        let work = worklog::WorkLook::new(crate::kit::Mode::Dark, &style, None, false);
+        cx.update(|window, _| {
+            let mut shaper = GpuiShaper::new(window.text_system().clone());
+            for view in [TranscriptView::Reasoning, TranscriptView::Compact] {
+                let mut log = LogCx {
+                    references: &Default::default(), look: &work,
+                    data: worklog::Data { items: &feed.timeline.items, turns: &feed.timeline.turns, summaries: &HashMap::new(), executions: &[], extra: &Default::default(), tint: None, latest: None },
+                    settings: worklog::Settings { view, serves: Default::default(), viewport: 1000., reduced_motion: false, frozen: true, activity_at: None, plan_docked: false },
+                    disclosures: &mut Default::default(), states: &mut HashMap::new(), pictures: &HashMap::new(), wanted: &mut vec![], copied: &HashMap::new(), islands: &HashMap::new(), editing: None, artifact_tiles: None,
+                };
+                let specs = blocks_of(&feed, view, 5000.);
+                let mut draw = |id: &str| lay_out(&mut shaper, &look, &mut log, &feed, specs.iter().find(|s| s.key == id).unwrap(), 700., 900., 5000.);
+                let user = draw("user:user-1");
+                assert!(user.icons.iter().any(|i| i.name == "inline/command-goal" && !i.hover));
+                assert!(user.laid.texts[..user.hover_from].iter().any(|t| t.para.text.as_str() == cadrega_i18n::t("composer.goal.sent")));
+                assert!(!draw("user:user-0").icons.iter().any(|i| i.name == "inline/command-goal"));
+                let out = draw("actions:run-1").out.unwrap();
+                let block = out.blocks.iter().find(|b| b.role == "goal-completed").unwrap();
+                assert_eq!(out.texts[block.text.unwrap()].para.text.to_string(), cadrega_i18n::tf("composer.goal.achieved", &[("duration", "9s")]));
+            }
+        });
     }
 
     #[test]

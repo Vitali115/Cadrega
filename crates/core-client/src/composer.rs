@@ -7,6 +7,53 @@ use std::collections::BTreeMap;
 pub type ModelSelection = LaunchSelection;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TurnMode {
+    Plan,
+    Goal,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SlashCommandKind {
+    Mode,
+    Native,
+    Skill,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct SlashCommand {
+    pub id: String,
+    pub command: String,
+    pub title: String,
+    pub description: String,
+    pub kind: SlashCommandKind,
+    pub mode: Option<TurnMode>,
+    pub provider: Option<String>,
+    pub source: Option<String>,
+    pub native: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ComposerCommands {
+    pub provider: String,
+    pub commands: Vec<SlashCommand>,
+}
+
+#[test]
+fn reads_composer_commands_from_contracts() {
+    let fixtures: Value = serde_json::from_str(include_str!("../fixtures/contracts.json")).unwrap();
+    let answer: ComposerCommands = serde_json::from_value(fixtures["composer"].clone()).unwrap();
+    assert_eq!(answer.provider, "claude");
+    assert_eq!(answer.commands[0].mode, Some(TurnMode::Plan));
+    assert_eq!(answer.commands[1].mode, Some(TurnMode::Goal));
+    assert_eq!(answer.commands[2].kind, SlashCommandKind::Native);
+    assert_eq!(answer.commands[3].kind, SlashCommandKind::Skill);
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum PermissionMode {
     Ask,
@@ -79,6 +126,8 @@ pub struct ChatReference {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Message {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<TurnMode>,
     pub text: String,
     pub attachments: Vec<String>,
     pub chats: Vec<AttachedChat>,
@@ -132,6 +181,8 @@ pub struct Loadout {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StashEntry {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<TurnMode>,
     pub id: String,
     pub text: String,
     pub attachments: Vec<Attachment>,
@@ -197,7 +248,73 @@ pub struct ExecutionSummary {
     pub details: BTreeMap<String, Value>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum GoalAction {
+    Active,
+    Paused,
+    Complete,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct GoalAnswer {
+    pub goal: Option<crate::ConversationGoal>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct GoalCleared {
+    pub ok: bool,
+}
+
+fn goal_params(chat: &str, objective: Option<&str>, status: Option<GoalAction>) -> Value {
+    let mut params = json!({ "conversationId": chat });
+    if let Some(value) = objective { params["objective"] = json!(value); }
+    if let Some(value) = status { params["status"] = json!(value); }
+    params
+}
+
+#[test]
+fn goal_controls_and_timeline_match_the_contracts() {
+    let fixtures: Value = serde_json::from_str(include_str!("../fixtures/contracts.json")).unwrap();
+    let fixture = &fixtures["goal"];
+    let mut set = fixture["set"].clone();
+    assert_eq!(set.as_object_mut().unwrap().remove("method"), Some(json!("goal.set")));
+    let chat = set["conversationId"].as_str().unwrap();
+    assert_eq!(goal_params(chat, Some("Ship"), Some(GoalAction::Paused)), set);
+    assert_eq!(fixture["clear"], json!({ "method": "goal.clear", "conversationId": chat }));
+    let answer: GoalAnswer = serde_json::from_value(fixture["answer"].clone()).unwrap();
+    let goal = answer.goal.unwrap();
+    assert_eq!(goal.status, crate::ConversationGoalStatus::UsageLimited);
+    assert_eq!((goal.time_used_seconds, goal.tokens_used, goal.native), (4, Some(200), Some(true)));
+    let chat: Conversation = serde_json::from_value(json!({
+        "id": chat, "title": "Ship", "cwd": "/work", "state": "running", "provider": "codex",
+        "updatedAt": 5000, "goal": fixture["answer"]["goal"]
+    })).unwrap();
+    assert_eq!(chat.goal, Some(goal));
+    let user: crate::Item = serde_json::from_value(fixture["user"].clone()).unwrap();
+    let assistant: crate::Item = serde_json::from_value(fixture["assistant"].clone()).unwrap();
+    assert_eq!(user.modes, [TurnMode::Goal]);
+    assert_eq!(assistant.goal_completed.unwrap().elapsed_seconds, 4);
+    let future: crate::Item = serde_json::from_value(json!({
+        "id": "future", "kind": "user", "status": "completed", "modes": ["future", "plan"],
+    })).unwrap();
+    assert_eq!(future.modes, [TurnMode::Plan]);
+}
+
 impl Client {
+    pub fn goal_set(&self, chat: &str, objective: Option<&str>, status: Option<GoalAction>) -> Call<GoalAnswer> {
+        self.call_as("goal.set", goal_params(chat, objective, status))
+    }
+    pub fn goal_clear(&self, chat: &str) -> Call<GoalCleared> {
+        self.call_as("goal.clear", json!({ "conversationId": chat }))
+    }
+    pub fn composer_commands(&self, provider: Option<Provider>, cwd: Option<&str>, conversation_id: Option<&str>) -> Call<ComposerCommands> {
+        let mut params = json!({});
+        if let Some(value) = provider { params["provider"] = json!(value); }
+        if let Some(value) = cwd { params["cwd"] = json!(value); }
+        if let Some(value) = conversation_id { params["conversationId"] = json!(value); }
+        self.call_as("composer.commands", params)
+    }
     pub fn run_start(&self, chat: &str, message: &Message) -> Call<Started> {
         let mut p = json!(message);
         p["conversationId"] = json!(chat);

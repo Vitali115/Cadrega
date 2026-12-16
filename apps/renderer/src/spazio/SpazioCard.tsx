@@ -45,6 +45,7 @@ export function SpazioCard({
           className={`spz-card-more ${menuOpen ? "is-open" : ""}`}
           aria-label={t("spazio.action.moreFor", { title: name })}
           aria-haspopup="menu"
+          aria-expanded={menuOpen}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             onMenu(r.right - 220, r.bottom + 4);

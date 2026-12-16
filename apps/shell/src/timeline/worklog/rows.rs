@@ -3211,6 +3211,29 @@ fn turn_actions(cx: &mut Cx, turn: &Turn, answer: &[String], latest: bool, y: f3
         inked_icon(cx, rect(ax + 6.5, top + 6.5, 17., 17.), if chapter { "sidebar/pinFilled" } else { "sidebar/pin" }, look.muted, look.text, hit, ist.clone());
         ax += 30. + 5.;
     }
+    let mut extra = 0.;
+    let mut top = top;
+    if let Some(done) = replies.iter().find_map(|i| i.goal_completed.as_ref()) {
+        let font = Font::sans(14.).tnum();
+        let line = normal(14.);
+        let st = St::new(font, Some(line), look.muted);
+        let label = cadrega_i18n::tf("composer.goal.achieved", &[("duration", &crate::goal::duration(done.elapsed_seconds))]);
+        let laid = cx.text(&[span(label, font, look.muted, "goal-completed", &st)], Flow::one_line(line, font), None, Role::Block);
+        let width = laid.width;
+        if ax + width + 94. > cx.out.width {
+            extra = 26.;
+            top += extra;
+            ax = -6.;
+        } else {
+            cx.out.op(Paint::Quad { rect: rect(ax + 1., top + 8., 1., 14.), fill: look.muted.opacity(0.3), radius: 0., border: [0.; 4], border_color: look.muted });
+        }
+        cx.out.icon(rect(ax + 8., top + 7., 16., 16.), "checkCircle", look.muted, ist.clone());
+        ax += 30.;
+        let text_y = top + (30. - line) / 2.;
+        let t = cx.out.text(laid, ax, text_y, Vec::new());
+        cx.out.text_block("goal-completed", rect(ax, text_y, width, line), st, t);
+        ax += width;
+    }
     let ended = turn.ended_at.unwrap_or(turn.started_at);
     if ended.is_finite() {
         let (h, m, _) = local_time(ended);
@@ -3225,7 +3248,7 @@ fn turn_actions(cx: &mut Cx, turn: &Turn, answer: &[String], latest: bool, y: f3
     if !latest {
         cx.out.vis_since(&mark, Vis::RowHover, false);
     }
-    16. + 30.
+    16. + 30. + extra
 }
 
 // ── The turn's files ─────────────────────────────────────────────────────────────────────

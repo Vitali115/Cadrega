@@ -1,4 +1,86 @@
 {
+  "goal": {
+    "set": {
+      "method": "goal.set",
+      "conversationId": "00000000-0000-4000-8000-000000000001",
+      "objective": "Ship",
+      "status": "paused"
+    },
+    "clear": {
+      "method": "goal.clear",
+      "conversationId": "00000000-0000-4000-8000-000000000001"
+    },
+    "answer": {
+      "goal": {
+        "objective": "Ship",
+        "status": "usageLimited",
+        "createdAt": 1000,
+        "updatedAt": 5000,
+        "timeUsedSeconds": 4,
+        "tokensUsed": 200,
+        "tokenBudget": null,
+        "native": true
+      }
+    },
+    "user": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "kind": "user",
+      "status": "completed",
+      "modes": [
+        "goal"
+      ]
+    },
+    "assistant": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "kind": "assistant",
+      "status": "completed",
+      "goalCompleted": {
+        "elapsedSeconds": 4
+      }
+    }
+  },
+  "composer": {
+    "provider": "claude",
+    "commands": [
+      {
+        "id": "plan",
+        "command": "/plan",
+        "title": "Plan",
+        "description": "Plan first",
+        "kind": "mode",
+        "mode": "plan",
+        "provider": "claude",
+        "source": "cadrega",
+        "native": true
+      },
+      {
+        "id": "goal",
+        "command": "/goal",
+        "title": "Goal",
+        "description": "Finish the goal",
+        "kind": "mode",
+        "mode": "goal",
+        "source": "cadrega",
+        "native": false
+      },
+      {
+        "id": "review",
+        "command": "/review",
+        "title": "Review",
+        "description": "",
+        "kind": "native",
+        "source": "cli"
+      },
+      {
+        "id": "check",
+        "command": "/check",
+        "title": "Check",
+        "description": "",
+        "kind": "skill",
+        "source": "project"
+      }
+    ]
+  },
   "schemas": {
     "workspaceState": {
       "defaults": {

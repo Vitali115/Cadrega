@@ -45,8 +45,8 @@ pub fn room(count: usize, h: f32) -> (usize, Option<f32>) {
 
 /// One of the rail's squares that is not a Bot (`.cc-ri`): 43 square, corners of 10.5, the
 /// titlebar's ink, the squares' ground under the pointer, and while on its ring too.
-fn rail_square(id: &'static str, glyph: &'static str, size: Option<f32>, on: bool, theme: &Theme) -> gpui::Stateful<gpui::Div> {
-    let (ground, ring) = (theme.chrome.square, theme.chrome.square_edge);
+fn rail_square(id: &'static str, glyph: &'static str, size: Option<f32>, on: bool, muted: bool, theme: &Theme) -> gpui::Stateful<gpui::Div> {
+    let (ground, ring, ink) = (theme.chrome.square, theme.chrome.square_edge, theme.chrome.ink);
     div()
         .id(id)
         .size(px(r::SQUARE))
@@ -54,9 +54,12 @@ fn rail_square(id: &'static str, glyph: &'static str, size: Option<f32>, on: boo
         .flex()
         .items_center()
         .justify_center()
-        .text_color(theme.chrome.ink)
+        .text_color(if muted { ink.opacity(0.55) } else { ink })
         .when(on, |d| d.bg(ground).border_1().border_color(ring))
-        .hover(move |s| s.bg(ground))
+        .hover(move |s| {
+            let s = s.bg(ground);
+            if muted { s.text_color(ink) } else { s }
+        })
         .child(match size {
             Some(size) => crate::kit::icon(glyph).size(px(size)),
             None => crate::kit::icon(glyph),
@@ -81,7 +84,12 @@ pub fn rail(scene: Scene, theme: &Theme, marks: &Marks, placed_at: &Placed, open
     let (shown, more) = bots.split_at(fits);
     let more_items: Vec<_> = more.iter().map(|bot| (bot.label(), bot.open(), bot.confirmed)).collect();
     let at = |top: f32| div().absolute().left(px(r::LEFT)).top(px(top));
-    let button = |id: &'static str, glyph: &'static str| rail_square(id, glyph, None, false, theme);
+    let button = |id: &'static str, glyph: &'static str| rail_square(id, glyph, None, false, false, theme);
+    let (add, tip) = if bots.is_empty() {
+        (rail_square("rail-add", "inline/bot-empty", Some(34.), false, true, theme), cadrega_i18n::t("shell.sidebar.createYourFirstBot"))
+    } else {
+        (button("rail-add", "inline/cc/plus"), cadrega_i18n::t("shell.sidebar.newBot"))
+    };
     let (square, ring, back) = (theme.chrome.square, theme.chrome.square_edge, theme.chrome.rail);
     div()
         .id("rail")
@@ -158,10 +166,10 @@ pub fn rail(scene: Scene, theme: &Theme, marks: &Marks, placed_at: &Placed, open
         })
         .child(
             at(r::TOP + (fits + usize::from(!more.is_empty())) as f32 * r::PITCH)
-                .child(tipped(button("rail-add", "inline/cc/plus").on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "bot.create" })))), "rail-add", side_tip(cadrega_i18n::t("shell.sidebar.newBot")), placed_at, cx)),
+                .child(tipped(add.on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "bot.create" })))), "rail-add", side_tip(tip), placed_at, cx)),
         )
         .child(at(h - 143. - 21.5).child(tipped(
-            rail_square("rail-images", "sidebar/imagine", Some(20.), imagine, theme).on_click(event(cx, Event::Imagine)),
+            rail_square("rail-images", "sidebar/imagine", Some(20.), imagine, false, theme).on_click(event(cx, Event::Imagine)),
             "rail-images",
             side_tip(cadrega_i18n::t("shell.menu.images")).keys("⌘I"),
             placed_at,
@@ -175,7 +183,7 @@ pub fn rail(scene: Scene, theme: &Theme, marks: &Marks, placed_at: &Placed, open
             cx,
         )))
         .child(at(h - 37. - 21.5).child(tipped(
-            rail_square("rail-settings", "sidebar/settings", Some(20.), false, theme).on_click(event(cx, Event::Settings("appearance"))),
+            rail_square("rail-settings", "sidebar/settings", Some(20.), false, false, theme).on_click(event(cx, Event::Settings("appearance"))),
             "rail-settings",
             side_tip(cadrega_i18n::t("shell.sidebar.settings")),
             placed_at,

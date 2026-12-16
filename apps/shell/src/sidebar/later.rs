@@ -202,7 +202,7 @@ pub(super) const TOOL_GAP: f32 = 2.;
 pub(super) const ROW_GAP: f32 = 4.;
 pub(super) const INSET: f32 = 2.;
 
-/// Prefer the whole word, then a bookmark with the count. Drop the filter before
+/// Only a wide header with full labels offers Organizza chat. Drop it before
 /// tightening the tabs. At minimum width keep the reminder dot and the spoken count.
 pub(super) fn fit_header(
     available: f32, titles: bool, projects: bool, offered: bool,
@@ -211,9 +211,10 @@ pub(super) fn fit_header(
     let n = if offered { 3. } else { 2. };
     let actions = if projects { 2. } else { 1. };
     for (compact, filter, tool, font) in [
-        (false, true, 32., 15.), (true, true, 32., 15.),
+        (false, true, 32., 15.), (false, false, 32., 15.), (false, false, 28., 15.),
         (true, false, 26., 15.), (true, false, 24., 13.), (true, false, 24., 12.),
     ] {
+        if filter && available < 380. { continue; }
         let tight = font < 15.;
         let (pad, gap) = if tight { (2., 2.) } else if titles { (3., 8.) } else { (5., 2.) };
         let buttons = actions + if filter { 1. } else { 0. };
@@ -901,6 +902,8 @@ mod tests {
                             let tools = 1 + usize::from(projects) + usize::from(h.filter);
                             let left = available - h.tool * tools as f32 - TOOL_GAP * (tools - 1) as f32;
                             assert!(left >= right + ROW_GAP - 0.01, "collision at {width}");
+                            assert!(!h.filter || (available >= 380. && !h.compact));
+                            if width == 320 { assert!(!h.filter && !h.compact); }
                             if width == 460 { assert!(h.filter && !h.compact); }
                             if width == 210 && projects && offered { assert!(!h.filter && h.compact); }
                         }
@@ -908,6 +911,18 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn organize_only_fits_with_all_three_words_in_a_wide_header() {
+        let fit = |w, last| fit_header(w, true, true, true, |_, compact, _| [61., 55., if compact { 17. } else { last }]);
+        assert!(!fit(379.9, 70.).filter);
+        assert!(fit(380., 70.).filter);
+        let wide_face = fit(380., 150.);
+        assert!(!wide_face.filter && !wide_face.compact);
+        let compact = fit(380., 250.);
+        assert!(!compact.filter && compact.compact);
+        assert_eq!(fit(290., 70.).tool, 28.);
     }
 
     #[test]

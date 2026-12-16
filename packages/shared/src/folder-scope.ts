@@ -1,4 +1,4 @@
-import { readdir, realpath } from "node:fs/promises";
+import { opendir, readdir, realpath } from "node:fs/promises";
 import { isAbsolute, join, sep } from "node:path";
 
 /**
@@ -43,7 +43,7 @@ export interface FolderEntry {
  * directories this gives it; a link's target is the walk's to admit, by the same rule
  * (`excluded`), before it reads there. folder-walks.test.ts holds every walk to it.
  */
-export async function readFolder(scope: FolderScope, relative = ""): Promise<FolderEntry[]> {
+export async function readFolder(scope: FolderScope, relative = "", limit?: number): Promise<FolderEntry[]> {
   const clean = relative.replace(/\/+$/, "");
   // Exclusions are compared against slash-separated names. Do not let join()
   // turn a different spelling into a reserved directory after that comparison.
@@ -58,7 +58,14 @@ export async function readFolder(scope: FolderScope, relative = ""): Promise<Fol
     if (actual !== directory && actual !== join(await realpath(scope.cwd), clean))
       throw new Error("The path is outside the folder or follows a link");
   }
-  const entries = await readdir(directory, { withFileTypes: true });
+  // Bound the enumeration itself for a command palette. Other walks need every entry.
+  const entries = limit === undefined ? await readdir(directory, { withFileTypes: true }) : [];
+  if (limit !== undefined && limit > 0) {
+    for await (const entry of await opendir(directory)) {
+      entries.push(entry);
+      if (entries.length >= limit) break;
+    }
+  }
   return entries.flatMap((entry) => {
     const path = clean ? `${clean}/${entry.name}` : entry.name;
     if (excluded(scope.exclusions, path)) return [];

@@ -13,8 +13,8 @@
 //! Each start of a helper is a generation of its own (`Line::start`). The window's own helper
 //! keeps its measured startup policy (`Stall`): it has not connected to the shell and its process
 //! has used next to no CPU for a long while. Such a start is stopped, by the `Child` the watch
-//! holds, and started once more; when that one shows the sign too, no other is started and the
-//! window says so (`Helper::failed`). Seen 2026-11-18: a helper started seconds after its shell
+//! holds, and started once more. Two stalls at cold startup are terminal. After a successful
+//! session the local supervisor instead retries after a cooldown. Seen 2026-11-18: a helper started seconds after its shell
 //! was killed waited behind the old helper, which never ended, took Electron's lock from it, and
 //! never reached `whenReady`; the window stayed empty for minutes.
 //! A paired Computer's helper waits for the previous user of its profile to exit. Its startup
@@ -2008,7 +2008,10 @@ impl Watch {
             }
             if self.line.lock().unwrap().failed { return; }
             let started = Instant::now();
-            let start = self.line.lock().unwrap().begin();
+            let (start, recovering) = {
+                let mut line = self.line.lock().unwrap();
+                (line.begin(), self.in_window.is_none() && line.said != 0)
+            };
             let mut command = Command::new(&self.electron);
             // One of Cadrega's own: the shell's environment, in the home folder, without anyone's
             // bootstrap options (installation.rs); the person's environment is never its.
@@ -2112,6 +2115,7 @@ impl Watch {
             // had done then. The clock starts once it runs (its first fault).
             let mut progress: Option<(Instant, Done)> = None;
             let mut waiting_ready = self.in_window.as_ref().filter(|_| pid.is_some());
+            let mut replacement_pending = recovering && pid.is_some();
             let (mut watching, mut stalled) = (pid.is_some() && self.in_window.is_none(), false);
             let mut retiring = None;
             let mut termed = false;
@@ -2151,6 +2155,18 @@ impl Watch {
                 }
                 if watching && self.line.lock().unwrap().connected == start {
                     watching = false;
+                }
+                // A replacement may connect but never acknowledge the existing core.
+                // Claim the generation under the same lock as its ready message.
+                if replacement_pending && !stalled && retiring.is_none() && spawned_at.elapsed() >= self.stall.still * 2 {
+                    let mut line = self.line.lock().unwrap();
+                    replacement_pending = line.core.is_none() && line.said != start;
+                    if line.core.is_some() && line.stop(start, Awaiting::Ready) {
+                        drop(line);
+                        (watching, stalled) = (false, true);
+                        eprintln!("helper: replacement {start} did not become ready");
+                        end(&self.child);
+                    }
                 }
                 // Unread (it has ended, and is reaped below), or not running yet: nothing is decided.
                 if let Some(now) = pid.filter(|_| watching).and_then(done).filter(|now| now.faults > 0) {
@@ -2216,9 +2232,7 @@ impl Watch {
                 let _ = self.tx.unbounded_send(Event::AdmissionFailed);
                 return;
             }
-            // One that said its `ready` and ended later is started again as always; a second
-            // start in a row stopped for the sign is the last, and the window says so; so is the
-            // `PROFILE_HELD_TRIES`-th in a row that ended finding its profile held.
+            // A successful handshake resets the consecutive startup failures.
             let held = status.is_some_and(|status| status.code() == Some(PROFILE_HELD));
             if said {
                 missed = 0;
@@ -2226,6 +2240,11 @@ impl Watch {
                 missed += 1;
             }
             held_in_a_row = if held { held_in_a_row + 1 } else { 0 };
+            // After a working local session, transient memory pressure can outlast both
+            // startup attempts. Keep the queue and supervisor alive, with a cooldown.
+            // Admission, profile ownership and paired-client failures remain terminal.
+            let cooldown = recovering && missed >= MISSES;
+            if cooldown { missed = 0; }
             if missed >= MISSES || held_in_a_row >= PROFILE_HELD_TRIES {
                 self.line.lock().unwrap().failed = true;
                 let why = if held { "found its profile held too" } else { "stalled too" };
@@ -2237,6 +2256,7 @@ impl Watch {
             if started.elapsed() > Duration::from_secs(30) {
                 pause = Duration::from_millis(250);
             }
+            if cooldown { pause = self.stall.still * 2; }
             match status {
                 Some(status) if status.code() == Some(PROFILE_HELD) => eprintln!("helper: its profile was still held by another process; starting it again in {} ms", pause.as_millis()),
                 Some(status) => eprintln!("helper: ended ({status}), starting it again in {} ms", pause.as_millis()),
@@ -4349,6 +4369,17 @@ mod tests {
             assert_eq!(run.starts().len(), 2);
             let line = run.line.lock().unwrap();
             assert!(line.up && !line.failed && line.stopped == 1);
+        }
+
+        #[test]
+        fn a_running_local_session_recovers_after_two_stalled_replacements() {
+            let mut run = Run::new("recover-oom", &["crash", "silent", "waits 30000", "ready"]);
+            assert!(run.until(Duration::from_secs(25), |r| r.ready(4)));
+            let starts = run.starts();
+            assert_eq!(starts.len(), 4);
+            assert!(starts[..3].iter().all(|pid| !alive(*pid)));
+            let line = run.line.lock().unwrap();
+            assert!(line.up && !line.failed && line.stopped == 3);
         }
 
         /// A helper that said `ready` and ends later is started again as before: with its pause,

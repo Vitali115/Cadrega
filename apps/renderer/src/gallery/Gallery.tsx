@@ -8,7 +8,7 @@
  * landed, the stage shows and its content renders settled. Closing (`10-chiusura-33ms.jpg`) is the
  * reverse, into the tile scrolled into view behind, the ring showing on landing.
  */
-import { EmptyGlyph } from "../EmptyState";
+import { IllustratedEmpty } from "../EmptyState";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import type { CxItem } from "../CxMenu";
@@ -33,23 +33,23 @@ type Phase = "grid" | "opening" | "open" | "closing";
 
 const keptNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
 
-function GalleryEmptyIcon({ icon }: { icon: string }) {
+function emptyIllustration(icon: string) {
   switch (icon) {
     case "artifacts":
     case "codexCanvas":
-      return <EmptyGlyph kind="artifacts" size={46} />;
+      return "artifacts";
     case "image":
-      return <EmptyGlyph kind="media" size={46} />;
+      return "media";
     case "codexWidget":
-      return <EmptyGlyph kind="widgets" size={46} />;
-    default:
-      return <Icon name={icon} />;
+      return "widgets";
   }
 }
 
 export function Gallery<T extends GalleryItem>(props: GalleryProps<T>) {
   const t = useT();
-  const { keep, detail } = props;
+  const { keep, detail, empty } = props;
+  const emptyKind = emptyIllustration(empty.icon);
+  const emptyTitle = props.narrowed && empty.filtered ? empty.filtered : empty.title;
   const list = props.items ?? [];
   const [kept] = useState(() => readView(keep));
   const [cell, setCell] = useState(() => keptNumber(kept?.cell) ?? DEFAULT_CELL);
@@ -401,9 +401,15 @@ export function Gallery<T extends GalleryItem>(props: GalleryProps<T>) {
           paging={props.paging}
           empty={
             <div className="gl-empty">
-              <GalleryEmptyIcon icon={props.empty.icon} />
-              <strong>{props.narrowed && props.empty.filtered ? props.empty.filtered : props.empty.title}</strong>
-              <span>{props.empty.text}</span>
+              {emptyKind ? (
+                <IllustratedEmpty kind={emptyKind} title={emptyTitle} text={empty.text} filtered={props.narrowed} />
+              ) : (
+                <>
+                  <Icon name={empty.icon} />
+                  <strong>{emptyTitle}</strong>
+                  <span>{empty.text}</span>
+                </>
+              )}
             </div>
           }
         />

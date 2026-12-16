@@ -216,6 +216,7 @@ export async function metaInput(
   instruction?: string,
 ): Promise<TurnInputPart[]> {
   const { images, skipped } = await inlineImages(c.attachments ?? []);
+  if (c.text === "/compact" && !c.attachments?.length) return [{ type: "text", text: c.text }];
   return [
     ...images.map(({ type, data }) => ({
       type: "image" as const,

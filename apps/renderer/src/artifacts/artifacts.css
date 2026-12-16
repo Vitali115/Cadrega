@@ -22,25 +22,6 @@ body.synara-light .ar-view {
   --ar-rim-bottom: color-mix(in srgb, var(--ar-ink) 4%, transparent);
   --ar-shade: rgb(0 0 0 / 0.16);
 }
-/* Leave room for four-digit counts. Give up the counts before shortening the
- * four kind names when selection actions take space in the same toolbar. */
-.ar-view .gl-segmented {
-  width: calc(var(--n) * 112px + 6px);
-}
-.ar-view .gl-segment {
-  container: ar-option / inline-size;
-  padding: 0 5px;
-  text-align: center;
-}
-.ar-view .gl-segment-count {
-  font-size: 12px;
-}
-@container ar-option (max-width: 94px) {
-  .gl-segment-count {
-    display: none;
-  }
-}
-
 /* The global view takes the chat's column, as Immagini does (.ig-page): the gallery fills it below the header. */
 .artifacts-page {
   position: relative;

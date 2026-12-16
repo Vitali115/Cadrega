@@ -16,9 +16,9 @@
 //!   layout for that page that differs from the one it has only by its sizes is held back
 //!   (`Freeze::hold`); anything else (another chat, the keyboard elsewhere, the page opened
 //!   again) is told at once, and the slot is noted again from that tell (`Freeze::told`).
-//! - **The window places what the page laid out**, at 1:1, centred on the column and cut to it
-//!   (`anchor`), in the same frame as the divider and the column: it cannot lag behind them, and
-//!   the page's focus, marked text, caret, uploads and dictation are never touched.
+//! - **The window places what the page laid out**, centred at 1:1 if it fits. A narrower
+//!   column shows the entire footer scaled to fit, including the controls at both ends.
+//!   The page's focus, marked text, caret, uploads and dictation are never touched.
 //! - **Released**, the next frame tells each page once, at the width the hold ended on (the
 //!   side chat's size and layout together), and the panel's width is kept once (`finish_resize`).
 //!
@@ -124,7 +124,28 @@ impl Freeze {
     }
 }
 
-/// The composer's box, laid out `laid` wide from the page's `bx`, shown in a column `column`
+/// A frozen footer needs its entire source rectangle. Cropping a 560 pt box to
+/// 422 pt loses 69 pt on the left and, if the page has shrunk too, on the right.
+/// Use the same transform for the layer, the timeline inset and pointer mapping.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ComposerFit {
+    pub x: f32,
+    pub width: f32,
+    pub offset: f32,
+    pub page: f32,
+    pub scale: f32,
+}
+
+pub(crate) fn composer_fit(x: f32, laid: f32, column: f32, page: f32) -> ComposerFit {
+    if column > 0. && laid > column + 1. {
+        ComposerFit { x, width: laid, offset: 0., page: page.max(x + laid), scale: column / laid }
+    } else {
+        let (x, width, offset) = anchor(x, laid, column, page);
+        ComposerFit { x, width, offset, page: page.max(x + width), scale: 1. }
+    }
+}
+
+/// A document's box, laid out `laid` wide from the page's `bx`, shown in a column `column`
 /// wide (the page's units, at the place's scale 1): centred on the column at 1:1 and cut to it.
 /// Returns the part of the page shown (its x and width) and how far right of the column's left
 /// it is drawn, unscaled. A box laid out at the column's width (within the rounding of a
@@ -235,24 +256,29 @@ mod tests {
         assert!(!f.hold("composer", &slot("b", 5)));
     }
 
-    /// A drag of many steps: at each the composer laid out at the width of the press shows
-    /// centred on the column, never past it, and never off its bottom.
     #[test]
-    fn the_composer_laid_out_at_the_press_stays_centred_in_the_column_at_every_step() {
-        let (bx, laid, page) = (0., 640., 1400.);
-        let mut x = 300.;
-        for step in 0..60 {
-            let column = 640. + ((step as f32 * 37.) % 500.) - 250.;
-            x += 3.;
-            let (wx, ww, dx) = anchor(bx, laid, column, page);
-            let (left, right) = (x + dx, x + dx + ww);
-            assert!(left >= x - 1e-3 && right <= x + column + 1e-3, "step {step}: inside the column");
-            let shown_centre = x + dx + ww / 2.;
-            let page_centre = (wx - bx) + ww / 2.;
-            assert!((shown_centre - (x + column / 2.)).abs() < 1e-3, "step {step}: centred on the column");
-            assert!((page_centre - laid / 2.).abs() < 1e-3, "step {step}: the middle of the box laid out");
+    fn sidebar_drag_keeps_both_end_controls_inside_the_page_and_the_clip() {
+        // Fixed 800 pt window, the sidebar dragged from 240 to 378 pt.
+        for x in [0., 12.] {
+            for column in [560., 540., 501., 500., 499., 422., 380., 560., 650.] {
+                let fit = composer_fit(x, 560., column, column);
+                assert!(fit.x + fit.width <= fit.page);
+                assert_eq!(fit.x, x);
+                assert_eq!(fit.width, 560.);
+                let shown = fit.width * fit.scale;
+                assert!((fit.offset + shown / 2. - column / 2.).abs() < 1e-3);
+                for edge in [0., 44., 516., 560.] {
+                    let screen = fit.offset + edge * fit.scale;
+                    assert!(screen >= 0. && screen <= column + 1e-3);
+                    assert!((((screen - fit.offset) / fit.scale + fit.x) - (x + edge)).abs() < 1e-3);
+                }
+                // Release and the next layout report restore the page to 1:1.
+                let settled = composer_fit(0., column, column, column);
+                assert_eq!((settled.width, settled.offset, settled.page, settled.scale), (column, 0., column, 1.));
+            }
         }
-        // At rest, and within a report's rounding, as before.
+        // A transcript can still be cropped, unlike a footer with edge buttons.
+        assert_eq!(anchor(0., 560., 422., 560.), (69., 422., 0.));
         assert_eq!(anchor(4., 640., 640.4, 1400.), (4., 640.4, 0.));
         assert_eq!(anchor(4., 640., 900., 700.), (4., 640., 130.));
         assert_eq!(anchor(4., 0., 900., 700.), (4., 700., 0.));

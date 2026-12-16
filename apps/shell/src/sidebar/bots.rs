@@ -396,8 +396,7 @@ fn listed_face(bot: &Listed, names: &Names, all: &[Conversation], size: f32, fac
 /// What the section's «+» makes a Bot on.
 #[derive(Clone)]
 pub(crate) enum Plus {
-    /// The one section: here, or with paired Computers that make Bots the choice of where
-    /// (`Shell::new_bot`).
+    /// The combined section opens the form here. Its header offers the other Computers.
     Anywhere,
     /// This Mac's part of «Per computer»: here.
     Here,
@@ -405,7 +404,16 @@ pub(crate) enum Plus {
     There(crate::front::Computer, String),
 }
 
-/// The key the «+»'s menu opens by and hangs from.
+impl Plus {
+    pub(super) fn create(&self) -> Event {
+        match self {
+            Self::Anywhere | Self::Here => Event::Overlay(serde_json::json!({ "kind": "bot.create" })),
+            Self::There(computer, _) => Event::NewBot(computer.clone()),
+        }
+    }
+}
+
+/// The key of the combined and local sections’ «+».
 pub(crate) const NEW_BOT: &str = "bots-new";
 
 /// What a section is drawn with besides its Bots.
@@ -545,21 +553,14 @@ fn tools(plus: &Plus, inert: bool, ink: &Ink, placed_at: &Placed, cx: &mut Conte
         return div().flex().items_center().gap(px(2.)).when(left, |d| d.child(still("inline/cc/left", 17.))).child(still("sidebar/plus", 18.));
     }
     let tool = |id: &'static str, glyph: &'static str, size: f32| IconButton::new(id, glyph, ButtonKind::Sidebar, t).size(32.).height(30.).glyph(size);
-    let (key, tip, button) = match plus {
+    let (key, tip, id) = match plus {
         Plus::There(computer, name) => {
             let key = format!("bot-new:{}", computer.pin().map_or("", |p| p.as_str()));
-            (key, cadrega_i18n::tf("shell.sidebar.newBotOn", &[("name", &(name).to_string())]), tool("new-bot", "sidebar/plus", 18.).on_click(event(cx, Event::NewBot(computer.clone()))))
+            (key, cadrega_i18n::tf("shell.sidebar.newBotOn", &[("name", name)]), "new-bot")
         }
-        Plus::Here => (NEW_BOT.to_string(), cadrega_i18n::t("shell.sidebar.newBot").into(), tool("bots-new", "sidebar/plus", 18.).on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "bot.create" }))))),
-        Plus::Anywhere => {
-            let open = ink.menu.as_deref() == Some(NEW_BOT);
-            let button = tool("bots-new", "sidebar/plus", 18.).open(open).on_click(cx.listener(|shell: &mut Shell, _: &ClickEvent, window, cx| {
-                cx.stop_propagation();
-                shell.new_bot(window, cx);
-            }));
-            (NEW_BOT.to_string(), cadrega_i18n::t("shell.sidebar.newBot").into(), button)
-        }
+        Plus::Here | Plus::Anywhere => (NEW_BOT.to_string(), cadrega_i18n::t("shell.sidebar.newBot").into(), NEW_BOT),
     };
+    let button = tool(id, "sidebar/plus", 18.).on_click(event(cx, plus.create()));
     div()
         .flex()
         .items_center()
@@ -798,38 +799,6 @@ fn right_click(owner: Owner, anchor: String, cx: &mut Context<Shell>) -> impl Fn
     })
 }
 
-/// The «+»'s menu when paired Computers make Bots (`homes`: each with its name, its kind of Mac
-/// and whether it can be asked now; `here`, this Mac's kind): this Mac, then each of them, one
-/// that cannot be asked now listed and disabled, as the other menus list what cannot be done
-/// now. None without them: the «+» opens this Mac's form at once.
-pub(crate) fn new_bot_entries(here: crate::broker::protocol::Machine, homes: &[(crate::front::Computer, String, crate::broker::protocol::Machine, bool)]) -> Option<Vec<super::menu::Entry>> {
-    use super::computer_mark::glyph;
-    use super::menu::Item;
-    if homes.is_empty() {
-        return None;
-    }
-    let mut entries = vec![Item::new(cadrega_i18n::t("shell.sidebar.onThisMac")).glyph(glyph(here)).says(Event::Overlay(serde_json::json!({ "kind": "bot.create" }))).entry()];
-    for (computer, name, kind, ready) in homes {
-        let item = if *ready { Item::new(cadrega_i18n::tf("shell.sidebar.onComputer", &[("name", &(name).to_string())])).says(Event::NewBot(computer.clone())) } else { Item::new(cadrega_i18n::tf("shell.sidebar.onUnavailable", &[("name", &(name).to_string())])).disabled() };
-        entries.push(item.glyph(glyph(*kind)).entry());
-    }
-    Some(entries)
-}
-
-impl Shell {
-    /// The one section's «+»: this Mac's form, or with paired Computers that make Bots the menu of
-    /// where, read from what can be asked as the person presses (`Shell::bot_homes`).
-    pub(crate) fn new_bot(&mut self, window: &mut gpui::Window, cx: &mut Context<Self>) {
-        let here = super::merged::kind_of(self.model.as_ref().and_then(|m| m.state.machine.as_deref()).and_then(super::machine));
-        let homes: Vec<_> = self.bot_homes().into_iter().map(|(e, ready)| (crate::front::Computer::Paired(e.pin.clone()), e.name.clone(), super::merged::kind_of(e.machine), ready)).collect();
-        match new_bot_entries(here, &homes) {
-            Some(entries) => self.open_menu(NEW_BOT, entries, super::menu::Side::Below, window, cx),
-            None => self.sidebar_event(Event::Overlay(serde_json::json!({ "kind": "bot.create" })), cx),
-        }
-    }
-}
-
-
 /// A Bot's "⋯" and right click (BotSidebar's `botMenuItems`, Grok Bot's): Fissa, Segna come
 /// letto or non letto; Rinomina; Copia ID conversazione; Elimina, not while it works.
 pub(crate) fn bot_menu(c: &Conversation, pinned: bool) -> Vec<super::menu::Entry> {
@@ -912,7 +881,7 @@ pub fn live_dot(size: f32, inset: f32, behind: Hsla, ink: &Ink) -> impl IntoElem
 pub(crate) mod tests {
     use super::*;
     use crate::broker::Computers;
-    use crate::broker::protocol::{FromBroker, Machine};
+    use crate::broker::protocol::FromBroker;
     use crate::front::{Computer, Pin};
     use serde_json::{Value, json};
 
@@ -1094,19 +1063,12 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_plus_offers_this_mac_then_each_computer_one_not_reachable_listed_disabled() {
-        assert!(new_bot_entries(Machine::Laptop, &[]).is_none(), "no paired Computer that makes Bots: the «+» opens this Mac's form");
-        let homes = [(Computer::Paired(pin('A')), "Studio".to_string(), Machine::Desktop, true), (Computer::Paired(pin('B')), "Mini".to_string(), Machine::Server, false)];
-        let entries = new_bot_entries(Machine::Laptop, &homes).unwrap();
-        let said: Vec<(String, Option<String>, bool, bool)> = entries.iter().map(|e| match e {
-            super::super::menu::Entry::Item(i) => (i.label.to_string(), i.glyph.as_ref().map(|g| g.to_string()), i.disabled, i.action.is_some()),
-            super::super::menu::Entry::Separator => panic!("no separator"),
-        }).collect();
-        assert_eq!(said, [
-            ("Su questo Mac".to_string(), Some("laptop".to_string()), false, true),
-            ("Su Studio".to_string(), Some("desktop".to_string()), false, true),
-            ("Su Mini · non raggiungibile ora".to_string(), Some("server".to_string()), true, false),
-        ]);
+    fn the_plus_opens_the_form_directly_with_the_sections_computer() {
+        for plus in [Plus::Anywhere, Plus::Here] {
+            assert!(matches!(plus.create(), Event::Overlay(v) if v == json!({"kind":"bot.create"})));
+        }
+        let mini = Computer::Paired(pin('A'));
+        assert!(matches!(Plus::There(mini.clone(), "Mini".into()).create(), Event::NewBot(home) if home == mini));
     }
 
     #[test]

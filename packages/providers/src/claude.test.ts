@@ -538,6 +538,26 @@ const steerContext = (overrides: Partial<ProviderContext>): ProviderContext => (
   approve: async () => ({ allow: false }),
   ...overrides,
 });
+it("uses native Plan for one SDK session without opting into bypass, then restores the selected mode", async () => {
+  const options: any[] = [];
+  mock.permission = async (value) => { options.push(value); };
+  try {
+    for (const plan of [true, false]) {
+      mock.messages = [
+        { type: "system", subtype: "init", session_id: "s", permissionMode: plan ? "plan" : "bypassPermissions" },
+        { type: "result", subtype: "success" },
+      ];
+      await claude(steerContext({ permissionMode: "fullAccess", modes: plan ? ["plan"] : [] }));
+    }
+    expect(options[0].permissionMode).toBe("plan");
+    expect(options[0].allowDangerouslySkipPermissions).toBeUndefined();
+    expect(options[1]).toMatchObject({ permissionMode: "bypassPermissions", allowDangerouslySkipPermissions: true });
+  } finally {
+    mock.permission = undefined;
+    mock.messages = [];
+  }
+});
+
 const lifecycle = (uuid: string, state: string) => ({
   type: "command_lifecycle",
   command_uuid: uuid,

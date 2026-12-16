@@ -13,6 +13,7 @@ pub enum EndSign {
     Computer,
     /// The chat's menu button («⋯»), under the pointer: the actions are in its menu.
     Actions,
+    Goal,
     Orchestra,
     /// Projects: a fork's age, or an original's «+N» or forks' count, on the right thread.
     Tail,
@@ -26,6 +27,7 @@ impl EndSign {
             EndSign::PullRequest => "pull-request",
             EndSign::Computer => "computer",
             EndSign::Actions => "actions",
+            EndSign::Goal => "goal",
             EndSign::Orchestra => "orchestra",
             EndSign::Tail => "tail",
         }
@@ -39,6 +41,7 @@ pub struct EndSigns {
     pub later: bool,
     pub pull_request: bool,
     pub computer: bool,
+    pub goal: bool,
     pub orchestra: bool,
     /// Projects only.
     pub tail: bool,
@@ -61,6 +64,7 @@ pub fn projects_end(has: EndSigns, hovered: bool) -> Vec<EndSign> {
     if has.computer {
         out.push(EndSign::Computer);
     }
+    if has.goal { out.push(EndSign::Goal); }
     if has.orchestra {
         out.push(EndSign::Orchestra);
     }
@@ -89,6 +93,7 @@ pub fn activity_ends(has: EndSigns, hovered: bool) -> (Vec<EndSign>, Vec<EndSign
     if has.pull_request {
         second.push(EndSign::PullRequest);
     }
+    if has.goal { second.push(EndSign::Goal); }
     if has.orchestra {
         second.push(EndSign::Orchestra);
     }
@@ -108,6 +113,8 @@ pub enum GiveWay {
     PullRequest,
     /// Activity: Richiede input's time loses its framing words (`ActivityTime::short`).
     TimeWords,
+    GoalTime,
+    Goal,
 }
 
 impl GiveWay {
@@ -117,6 +124,8 @@ impl GiveWay {
             GiveWay::PullRequestNumber => "pull-request-number",
             GiveWay::OrchestraNumber => "orchestra-number",
             GiveWay::PullRequest => "pull-request",
+            GiveWay::GoalTime => "goal-time",
+            GiveWay::Goal => "goal",
             GiveWay::TimeWords => "time-words",
         }
     }
@@ -125,11 +134,11 @@ impl GiveWay {
 /// Projects: a step at a time while the title would be cut and narrower than its minimum (96): the
 /// bookmark, then the pull request's number, then Orchestra's, then the whole pull request. The
 /// tail, the Computer, Orchestra's square and the state mark never go, and no sign is ever cut.
-pub const PROJECTS_GIVE_WAY: [GiveWay; 4] = [GiveWay::Later, GiveWay::PullRequestNumber, GiveWay::OrchestraNumber, GiveWay::PullRequest];
+pub const PROJECTS_GIVE_WAY: [GiveWay; 6] = [GiveWay::Later, GiveWay::PullRequestNumber, GiveWay::OrchestraNumber, GiveWay::PullRequest, GiveWay::GoalTime, GiveWay::Goal];
 /// Activity's second line: a step at a time while the project's name would be cut below its share
 /// of the line (45 %): Projects' four, then, last, Richiede input's time without its framing words
 /// («approval · 3m»). The name and the time never go: only the name grows shorter.
-pub const ACTIVITY_GIVE_WAY: [GiveWay; 5] = [GiveWay::Later, GiveWay::PullRequestNumber, GiveWay::OrchestraNumber, GiveWay::PullRequest, GiveWay::TimeWords];
+pub const ACTIVITY_GIVE_WAY: [GiveWay; 7] = [GiveWay::Later, GiveWay::PullRequestNumber, GiveWay::OrchestraNumber, GiveWay::PullRequest, GiveWay::TimeWords, GiveWay::GoalTime, GiveWay::Goal];
 
 #[cfg(test)]
 mod tests {
@@ -140,14 +149,19 @@ mod tests {
     fn both_views_give_way_in_the_one_order_and_activity_last_shortens_its_time() {
         // The bookmark first, before the pull request's number.
         let order = [GiveWay::Later, GiveWay::PullRequestNumber, GiveWay::OrchestraNumber, GiveWay::PullRequest];
-        assert_eq!(PROJECTS_GIVE_WAY, order);
+        assert_eq!(PROJECTS_GIVE_WAY[..4], order);
+        assert_eq!(PROJECTS_GIVE_WAY[4..], [GiveWay::GoalTime, GiveWay::Goal]);
+        assert_eq!(ACTIVITY_GIVE_WAY[5..], PROJECTS_GIVE_WAY[4..]);
+        let both = EndSigns { goal: true, orchestra: true, ..Default::default() };
+        assert_eq!(projects_end(both, true), [Actions, Goal, Orchestra]);
+        assert_eq!(activity_ends(both, true).1, [Goal, Orchestra]);
         assert_eq!(ACTIVITY_GIVE_WAY[..4], order);
         assert_eq!(ACTIVITY_GIVE_WAY[4], GiveWay::TimeWords);
     }
 
     #[test]
     fn projects_end_in_its_order_and_under_the_pointer() {
-        let all = EndSigns { later: false, pull_request: true, computer: true, orchestra: true, tail: true };
+        let all = EndSigns { later: false, pull_request: true, computer: true, goal: false, orchestra: true, tail: true };
         assert_eq!(projects_end(all, false), [PullRequest, Computer, Orchestra, Tail]);
         // Under the pointer only the pull request gives way, to the menu button; the Computer stays.
         assert_eq!(projects_end(all, true), [Actions, Computer, Orchestra, Tail]);
@@ -163,7 +177,7 @@ mod tests {
 
     #[test]
     fn activity_ends_say_the_computer_on_the_first_line_and_orchestra_last() {
-        let all = EndSigns { later: false, pull_request: true, computer: true, orchestra: true, tail: false };
+        let all = EndSigns { later: false, pull_request: true, computer: true, goal: false, orchestra: true, tail: false };
         assert_eq!(activity_ends(all, false), (vec![Computer], vec![PullRequest, Orchestra]));
         assert_eq!(activity_ends(all, true), (vec![Actions, Computer], vec![PullRequest, Orchestra]));
         let here = EndSigns { computer: false, ..all };

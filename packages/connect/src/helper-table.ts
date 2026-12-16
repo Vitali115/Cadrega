@@ -125,6 +125,7 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
   "style.list": read,
   "style.get": read,
   "models.list": read,
+  "composer.commands": read, // Built-ins only for a paired window.
   "loadout.get": read,
   "sidebar.get": read,
   "stash.get": read,
@@ -161,6 +162,8 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
   "queue.edit": chat,
   "queue.remove": chat,
   "run.cancel": chat,
+  "goal.set": chat,
+  "goal.clear": chat,
   "run.resume": chat,
   "approval.resolve": chat,
   "conversation.configure": chat,
@@ -373,7 +376,7 @@ const REACTION_FIELDS: ReadonlySet<string> = new Set(["method", "conversationId"
 const ITEM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Wire 4: the commands that name their chat, and with it their object; never without it. */
-const NAME_THEIR_CHAT: ReadonlySet<string> = new Set(["queue.send", "queue.edit", "queue.remove", "run.cancel", "approval.resolve", "conversation.read", "orchestra.stopStarted", "orchestra.stop", "execution.stop", "delegation.list", "delegation.stop", "item.react"]);
+const NAME_THEIR_CHAT: ReadonlySet<string> = new Set(["queue.send", "queue.edit", "queue.remove", "run.cancel", "goal.set", "goal.clear", "approval.resolve", "conversation.read", "orchestra.stopStarted", "orchestra.stop", "execution.stop", "delegation.list", "delegation.stop", "item.react"]);
 /** Delivery 1's two stops of ONE job: their chat, the job and what was drawn, nothing else. */
 const CHILD_STOP_FIELDS: ReadonlySet<string> = new Set(["method", "conversationId", "subject"]);
 const AGENT_STOP_FIELDS: ReadonlySet<string> = new Set(["method", "conversationId", "executionId", "subject"]);

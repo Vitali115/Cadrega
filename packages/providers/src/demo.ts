@@ -39,6 +39,19 @@ export const demo: Adapter = async (c) => {
   // A turn's own checkpoint, as the real providers give: a demo chat can be forked
   // (forkNative gives the fork a session of its own), so the smokes fork chats.
   emit.nativeTurn({ turnId: c.turnId }, { kind: "demo-turn", id: c.turnId });
+  if (c.modes?.includes("goal") && !c.modes.includes("plan")) {
+    await setTimeout(4000, undefined, { signal: c.signal });
+    emit.start("demo-goal", "assistant", "Demo", c.goalObjective?.() ?? c.text, {}, { responsePhase: "final" });
+    emit.complete("demo-goal");
+    emit.seal("completed");
+    return;
+  }
+  if (c.text === "/compact") {
+    emit.start("demo-compact", "tool", "Diagnostic context compaction", "", {}, { activity: { kind: "compaction" } });
+    emit.complete("demo-compact");
+    emit.seal("completed");
+    return;
+  }
   // Like Claude's queue: a steer waits for the next step (six seconds here),
   // can be taken back meanwhile, or read at once.
   const held = new Map<string, ReturnType<typeof globalThis.setTimeout>>();

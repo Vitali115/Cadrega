@@ -980,6 +980,7 @@ export function PageView({
           aria-label={t("spazio.page.menuAria")}
           data-tip={t("spazio.page.moreTip")}
           aria-haspopup="menu"
+          aria-expanded={!!pageMenu}
           onClick={(e) => {
             // Under the dots, flush with their right edge, as the canvas's menu.
             const r = e.currentTarget.getBoundingClientRect();

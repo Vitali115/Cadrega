@@ -20,17 +20,18 @@
 pub const GAP: f32 = 4.;
 /// A tab at its widest (`.tool-tab` max-width).
 pub const TAB_MAX: f32 = 272.;
-/// Under this share the tabs not in front are their icons alone: 47 of a tab's chrome
-/// (14 + icon 16 + 8 … 9) and a title of 49, about four letters and "…" at 15 px. Safari
+/// Under this share the tabs not in front are their icons alone: 44 of a tab's chrome
+/// (14 + icon 16 + 8 … 6) and a title of 52, about four letters and "…" at 15 px. Safari
 /// drops its titles at 95 points ("Pagi…").
 pub const TITLE_MIN: f32 = 96.;
 /// The tab in front with its title, at its least.
 pub const FRONT_MIN: f32 = 128.;
 /// What the tab in front leaves of a scrolling view: "+" and its fade (56), and a gap.
 pub const FRONT_ROOM: f32 = GAP + FADE + BUTTON;
-/// An icon tab at its least: about as wide as the tab is high (37), the icon's hover box.
+/// An icon tab at its least: about as wide as the tab is high (36), the icon's hover box.
 pub const ICON_MIN: f32 = 40.;
-/// "+" (32 square) 7 after the last tab's gap; once the tabs scroll, over a fade of 24.
+/// "+" (a circle of 32, as every button of the strip and of the chat's header beside it) 7
+/// after the last tab's gap; once the tabs scroll, over a fade of 24.
 pub const BUTTON: f32 = 32.;
 pub const ADD_AFTER: f32 = 7.;
 pub const FADE: f32 = 24.;

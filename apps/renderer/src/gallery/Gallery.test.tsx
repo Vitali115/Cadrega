@@ -110,15 +110,36 @@ const toolbar = (over: Partial<GalleryToolbarProps> = {}) =>
   );
 
 describe("the toolbar's markup", () => {
-  it("keeps artifact kinds readable at split width and switches to a single choice in a narrow pane or a crowded album", () => {
+  it("holds the segments and their one-capsule menu together, for the row to fold by its own measure, and only the menu for a crowded album", () => {
     const options = ["Tutti", "Canvas", "Pagine", "Widget"].map((label) => ({ value: label, label }));
-    const segments = { label: "Tipo", value: "Widget", options, onChange: noop, menuBelow: 420 };
-    const grid = (width: number, menuBelow = segments.menuBelow) => toolbar({ width, segments: { ...segments, menuBelow } }).split("gl-bar-detail")[0]!;
-    expect(grid(580).match(/role="radio"/g)).toHaveLength(4);
-    expect(grid(460)).not.toContain("gl-zoom");
-    expect(grid(380)).toContain('aria-label="Tipo · Widget"');
-    expect(grid(380)).not.toContain('role="radio"');
-    expect(grid(860, Infinity)).toContain("gl-segment-picker");
+    const segments = { label: "Tipo", value: "Widget", options, onChange: noop };
+    const grid = (menuBelow?: number) => toolbar({ width: 860, segments: { ...segments, ...(menuBelow === undefined ? {} : { menuBelow }) } }).split("gl-bar-detail")[0]!;
+    // Nothing folded before the row is measured; «− | +» is always in it.
+    expect(grid()).toContain('data-fold=""');
+    expect(grid()).toContain("gl-zoom");
+    expect(grid().match(/role="radio"/g)).toHaveLength(4);
+    expect(grid()).toMatch(/class="gl-capsule gl-segment-picker" aria-haspopup="menu" aria-expanded="false" aria-label="Tipo · Widget"/);
+    // One stop in the tab order: the chosen segment.
+    expect(grid().match(/role="radio" aria-checked="[a-z]+" tabindex="0"/g)).toEqual(['role="radio" aria-checked="true" tabindex="0"']);
+    expect(grid(Infinity)).toContain('data-fold="segments"');
+    expect(grid(Infinity)).not.toContain('role="radio"');
+    expect(grid(Infinity)).toContain("gl-segment-picker");
+  });
+  it("shows counts only when something is there, and lets an empty kind step back", () => {
+    const row = (counts: (number | undefined)[]) => {
+      const options = ["Tutti", "Canvas", "Pagine"].map((label, i) => ({ value: label, label, ...(counts[i] === undefined ? {} : { count: counts[i] }) }));
+      return toolbar({ segments: { label: "Tipo", value: "Tutti", options, onChange: noop } }).split("gl-bar-detail")[0]!;
+    };
+    const full = row([7, 7, 0]);
+    expect([...full.matchAll(/gl-segment-count">(\d+)</g)].map((m) => m[1])).toEqual(["7", "7", "0"]);
+    expect(full).toMatch(/class="gl-segment is-empty"><span class="gl-segment-label">Pagine/);
+    expect(full).not.toMatch(/class="gl-segment is-empty"><span class="gl-segment-label">Canvas/);
+    // An empty collection: no zero says anything.
+    const empty = row([0, 0, 0]);
+    expect(empty).not.toContain("gl-segment-count");
+    expect(empty.match(/gl-segment is-empty/g)).toHaveLength(3);
+    // Counts still being read are not zeros.
+    expect(row([undefined, 0, 0])).not.toContain("gl-segment-count");
   });
   it("grid: title and dates, zoom with its last level dim, segments, view, item and search capsules", () => {
     const html = toolbar();
@@ -129,7 +150,7 @@ describe("the toolbar's markup", () => {
     expect(grid).toMatch(/aria-label="Riquadri più grandi" data-tip="Ingrandisci" disabled=""/);
     expect(grid).toContain('role="radiogroup" aria-label="Mostra"');
     expect(grid).toMatch(/role="radio" aria-checked="true"[^>]*><span class="gl-segment-label">Tutte/);
-    expect(grid).toContain('--n:3;--i:0');
+    expect(grid).toMatch(/gl-segment-label">Tutte<\/span><span class="gl-segment-count">12</);
     expect(grid).toContain('aria-label="Riempi i riquadri"');
     expect(grid).toMatch(/is-marked[^"]*" aria-label="Filtra"/);
     expect(grid).toMatch(/aria-label="Altro" data-tip="Altro" aria-haspopup="menu" aria-expanded="false"/);

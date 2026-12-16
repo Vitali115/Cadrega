@@ -360,15 +360,35 @@ fn squircle(bounds: Bounds<Pixels>, radius: f32) -> Option<gpui::Path<Pixels>> {
 
 // ── Icon buttons ────────────────────────────────────────────────────────────────
 
-/// The three icon buttons of the chrome, as their stylesheets draw them.
+/// The grammar's third shape (a sheet holds, a capsule groups, a circle acts with a glyph alone):
+/// `side` square, always 1:1, its corners the whole of it, what it holds in its middle. Every
+/// control of a top band that is a glyph and nothing else is one: the chat's header, the tabs'
+/// strip, the titlebar, a tab's "×".
+pub fn circle(id: impl Into<ElementId>, side: f32) -> Stateful<Div> {
+    div().id(id).flex().flex_none().items_center().justify_center().size(px(side)).rounded_full()
+}
+
+/// The three icon buttons of the chrome.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ButtonKind {
-    /// The titlebar's (`.cc-tbtn`): 32 square, corners of 8, a 20 px glyph.
+    /// The titlebar's (`.cc-tbtn`): a circle of 32, a 20 px glyph.
     Titlebar,
     /// The sidebar's toolbars (`.sb-icon-button`): 28 square, corners of 7, a 16 px glyph.
     Sidebar,
-    /// The panels' (`.icon-button`): 32 square, corners of 6, a 20 px glyph.
+    /// The panels' (`.icon-button`): a circle of 32, a 20 px glyph.
     Panel,
+}
+
+impl ButtonKind {
+    /// Its side, its corners (none: a circle, whatever side it is given) and its glyph. The
+    /// titlebar's and the panels' are one circle: a button that trades one kind for the other as
+    /// the sidebar opens (titlebar.rs) keeps its shape.
+    pub(crate) fn quotas(self) -> (f32, Option<f32>, f32) {
+        match self {
+            ButtonKind::Titlebar | ButtonKind::Panel => (32., None, 20.),
+            ButtonKind::Sidebar => (28., Some(7.), 16.),
+        }
+    }
 }
 
 /// An icon button with its hover and pressed grounds.
@@ -435,11 +455,7 @@ impl IconButton {
 
 impl RenderOnce for IconButton {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        let (side, radius, glyph) = match self.kind {
-            ButtonKind::Titlebar => (32., 8., 20.),
-            ButtonKind::Sidebar => (28., 7., 16.),
-            ButtonKind::Panel => (32., 6., 20.),
-        };
+        let (side, radius, glyph) = self.kind.quotas();
         let side = self.size.unwrap_or(side);
         let glyph = self.glyph.unwrap_or(glyph);
         let icon = icon(self.icon.as_ref()).size(px(glyph));
@@ -462,7 +478,10 @@ impl RenderOnce for IconButton {
             .justify_center()
             .w(px(side))
             .h(px(self.height.unwrap_or(side)))
-            .rounded(px(radius))
+            .map(|d| match radius {
+                Some(radius) => d.rounded(px(radius)),
+                None => d.rounded_full(),
+            })
             .when_some(back, |d, c| d.bg(c))
             .hover(move |s| s.bg(if back.is_some() { pressed } else { ground }))
             .child(
@@ -708,5 +727,64 @@ mod gradient_tests {
         }
         assert_eq!(retired.len(), 3 * CACHE_ENTRIES);
         assert_eq!(retired[CACHE_ENTRIES - 1], hot.id);
+    }
+}
+
+/// A test's ruler for the three shapes: what a builder gave an element, read off its style.
+#[cfg(test)]
+pub(crate) mod shapes {
+    use super::*;
+
+    /// Its width, its height, and its corners where all four are one absolute radius.
+    pub(crate) fn drawn(el: &mut impl Styled) -> (Option<f32>, Option<f32>, Option<f32>) {
+        let style = el.style();
+        let side = |l: Option<gpui::Length>| match l {
+            Some(gpui::Length::Definite(gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(p)))) => Some(f32::from(p)),
+            _ => None,
+        };
+        let corner = |c: Option<gpui::AbsoluteLength>| match c {
+            Some(gpui::AbsoluteLength::Pixels(p)) => Some(f32::from(p)),
+            _ => None,
+        };
+        let r = &style.corner_radii;
+        let corners = [corner(r.top_left), corner(r.top_right), corner(r.bottom_right), corner(r.bottom_left)];
+        (side(style.size.width), side(style.size.height), corners[0].filter(|_| corners.iter().all(|c| *c == corners[0])))
+    }
+
+    /// A circle `side` across: 1:1, and corners no less than half of it (`rounded_full`).
+    pub(crate) fn is_circle(el: &mut impl Styled, side: f32) -> bool {
+        let (w, h, r) = drawn(el);
+        w == Some(side) && h == Some(side) && r.is_some_and(|r| r >= side / 2.)
+    }
+
+    /// A capsule: corners no less than half its height, whatever its width (`R = h / 2`).
+    pub(crate) fn is_capsule(el: &mut impl Styled, height: f32) -> bool {
+        let (_, h, r) = drawn(el);
+        h == Some(height) && r.is_some_and(|r| r >= height / 2.)
+    }
+
+    #[test]
+    fn a_circle_is_one_to_one_and_a_square_with_corners_is_not_one() {
+        for side in [20., 24., 28., 32., 36.] {
+            assert!(is_circle(&mut circle("c", side), side), "{side}");
+        }
+        // The shapes it replaced: 32 with corners of 8 and of 6, 22 with corners of 6.
+        assert!(!is_circle(&mut div().size(px(32.)).rounded(px(8.)), 32.));
+        assert!(!is_circle(&mut div().size(px(32.)).rounded(px(6.)), 32.));
+        assert!(!is_circle(&mut div().size(px(22.)).rounded(px(6.)), 22.));
+        // Not 1:1: a capsule at most.
+        assert!(!is_circle(&mut div().w(px(40.)).h(px(32.)).rounded_full(), 32.));
+        assert!(is_capsule(&mut div().w(px(40.)).h(px(32.)).rounded_full(), 32.));
+        assert!(!is_capsule(&mut div().w(px(240.)).h(px(32.)).rounded(px(9.)), 32.));
+    }
+
+    /// The titlebar's buttons and the panels' are the grammar's circle, and one circle: the
+    /// titlebar's tools take the panels' kind as the sidebar opens, and keep their shape.
+    #[test]
+    fn the_titlebar_s_and_the_panels_icon_buttons_are_one_circle_of_32() {
+        assert_eq!(ButtonKind::Titlebar.quotas(), (32., None, 20.));
+        assert_eq!(ButtonKind::Panel.quotas(), ButtonKind::Titlebar.quotas());
+        // A row's own button inside the sidebar is not a control of a top band: a tile of 28.
+        assert_eq!(ButtonKind::Sidebar.quotas(), (28., Some(7.), 16.));
     }
 }

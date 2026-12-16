@@ -113,8 +113,7 @@
   gap: 10px;
   margin-left: auto;
 }
-.permission-card button,
-.permission-warning button {
+.permission-card button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -449,29 +448,123 @@
   font-size: 13px;
   line-height: 1.45;
 }
+/* «Abilitare Accesso completo?», in the confirmations' one grammar (cx.css `.cx-confirm`): the
+   popover becomes a sheet at R 16 as high as what it says; the signal in the margin is the mode's
+   own glyph in its amber (the caution, as on the button while the mode is on); the note of a
+   running turn steps down beside a small clock; then two capsules of 36, «Annulla» raised and
+   holding the focus, the answer in the pearl: amber says caution, it does not press. */
+.menu.permission-menu.is-confirm {
+  padding: 20px;
+  border-radius: var(--s-menu-radius,var(--s-panel-radius,16px));
+}
 .permission-warning {
-  padding: 6px 10px 4px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.permission-warning-signal {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--s-field-bg,#161616);
+  box-shadow: var(--s-field-shadow,0 0 transparent), inset 0 0 0 1px var(--s-field-edge,#303030);
+  color: #ff873c;
+}
+/* The light theme: pressed into whatever grey the sheet is (as cx.css `.cx-confirm-signal`). */
+body.synara-light .permission-menu .permission-warning-signal {
+  background: var(--s-field-bg,rgb(0 0 0 / 0.05));
+  box-shadow: var(--s-field-shadow,0 0 transparent), inset 0 0 0 1px var(--s-field-edge,rgb(0 0 0 / 0.1));
+}
+.permission-menu .permission-warning-signal .permission-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
 }
 .permission-warning strong {
-  display: block;
+  align-self: center;
   font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 .permission-warning p {
+  grid-column: 2;
+  margin: 6px 0 0;
   color: var(--permission-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 21px;
+  text-wrap: pretty;
 }
-.permission-warning > div {
+.permission-warning-mark {
+  grid-column: 1;
+  justify-self: center;
+  margin-top: 13px;
+  color: #919191;
+}
+.permission-warning-mark .icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.permission-warning p.permission-warning-note {
+  margin-top: 10px;
+  color: #919191;
+  font-size: 13px;
+  line-height: 19px;
+}
+.permission-warning-actions {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
-  gap: 9px;
   flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
 }
-.permission-menu .permission-warning button {
-  background: rgb(255 255 255 / 8%);
+.permission-warning-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--s-button-radius,18px);
+  background: var(--s-button-bg,#3a3a3a);
+  box-shadow: var(--s-button-shadow,none);
+  color: var(--permission-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.permission-warning [data-danger] {
-  color: #ff873c;
+.permission-warning-actions button:hover:not(:disabled) {
+  background: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07)), var(--s-button-bg,#3a3a3a);
+}
+.permission-warning-actions button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+.permission-warning-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.permission-menu .permission-warning-actions button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--permission-text) 55%, transparent);
+  outline-offset: 2px;
+}
+.permission-warning-actions .permission-warning-ok {
+  background: var(--s-primary-bg,#e7e7e7);
+  box-shadow: var(--s-primary-shadow,none);
+  color: var(--s-primary-ink,#262626);
+}
+.permission-warning-actions .permission-warning-ok:hover:not(:disabled) {
+  background: var(--s-primary-bg-hover,#f4f4f4);
 }
 @container (max-width: 700px) {
   .permission-chord {

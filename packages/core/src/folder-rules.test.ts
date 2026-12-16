@@ -136,7 +136,7 @@ const GUARDED = [
   "files.list", "files.listDir", "files.read", "files.savedDigest", "files.remoteUrl", "files.write",
   "review.summary", "review.patch", "review.contents", "review.bases", "review.remote",
   "git.branches", "git.checkout", "git.init", "git.summary", "project.id", "workspace.watch",
-  "conversation.create", "apps.preview", "wallet.add",
+  "conversation.create", "composer.commands", "apps.preview", "wallet.add",
   "folders.list",
 ];
 /** Named paths the core does not read or work in for the request: why each is not a way to a file. */

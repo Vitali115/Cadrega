@@ -302,13 +302,14 @@ pub fn build<'a, H: Holds + ?Sized>(inputs: &Inputs<'a, H>) -> List<'a> {
                     group.forks.insert(c.id.clone(), family);
                 }
             }
+            // The folder just chosen stays in sight while still empty; «Nessun progetto» (a new
+            // chat's default) adds no empty Recents: Recents shows only with a projectless chat in
+            // it, so with no project and no chat the view is empty and says «Nessun progetto».
             if !inputs.directory.is_empty() && view.filter == SidebarFilter::All {
                 let directory = inputs.conversations.iter()
                     .find(|c| c.project_cwd.is_some() && c.cwd == inputs.directory)
                     .map_or(inputs.directory, Conversation::project_folder);
-                if directory == NO_PROJECT {
-                    groups.add("recent", cadrega_i18n::t("shell.sidebar.recents"), None);
-                } else if !hidden.contains(directory) {
+                if directory != NO_PROJECT && !hidden.contains(directory) {
                     groups.folder(directory);
                 }
             }
@@ -418,6 +419,32 @@ mod tests {
                 assert_eq!(chats[1].cwd, "/worktrees/cadrega-app");
             }
         }
+    }
+
+    #[test]
+    fn recents_shows_only_with_a_projectless_chat_and_a_chosen_folder_stays_while_empty() {
+        // sidebarView.test.ts «shows Recents only with a projectless chat…»: the same answers.
+        let mut state = SidebarState::default();
+        state.view.group_by = SidebarGroupBy::Project;
+        let none = HashSet::new();
+        let prs = PullRequests::new();
+        let asked = HashMap::new();
+        let groups = |chats: &[Conversation], state: &SidebarState, directory: &str| -> Vec<(String, Vec<String>)> {
+            build(&Inputs { conversations: chats, state, directory, attention: &none, pull_requests: &prs, now: 0., held: &crate::NothingHeld, asked: &asked })
+                .groups
+                .iter()
+                .map(|g| (g.id.clone(), g.chats.iter().map(|c| c.id.clone()).collect()))
+                .collect()
+        };
+        // «Nessun progetto», a new chat's default, with no chat: no empty Recents, so the view says «Nessun progetto».
+        assert!(groups(&[], &state, NO_PROJECT).is_empty());
+        let loose: Conversation = serde_json::from_value(json!({ "id": "loose", "title": "loose", "cwd": NO_PROJECT, "projectless": true,
+            "provider": "codex", "state": "idle", "updatedAt": 1.0 })).unwrap();
+        assert_eq!(groups(std::slice::from_ref(&loose), &state, NO_PROJECT), [("recent".to_string(), vec!["loose".to_string()])]);
+        // A real folder just added from «+» stays in sight while empty, unless hidden.
+        assert_eq!(groups(&[], &state, "/workspace/new"), [("/workspace/new".to_string(), Vec::<String>::new())]);
+        state.hidden_projects.push("/workspace/new".into());
+        assert!(groups(&[], &state, "/workspace/new").is_empty());
     }
 
     #[test]

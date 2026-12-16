@@ -10,6 +10,7 @@
 //! shadow and ring. The Notes have a second one beside them: the card of the note under the
 //! pointer (`StashPreviewView`); «Impostazioni aggiuntive» has the project's branches beside it
 //! (`ComposerPopovers::side`), a popover like the others that has the keyboard while it is open.
+pub mod commands;
 pub mod mention;
 pub mod model;
 pub mod permission;
@@ -23,6 +24,7 @@ use super::layout::PopoverKind;
 use super::previews::{Preview, SharedThumbs, Thumbs};
 use crate::kit::Theme;
 use crate::kit::assets::icon;
+use crate::kit::confirm;
 use crate::kit::elements::{surface, tip};
 use crate::sidebar::marks;
 use crate::kit::fonts::{Tracking, UiFont};
@@ -49,6 +51,7 @@ pub enum PickerState {
     Permission(PermissionPickerState),
     Context(ContextView),
     Stash(StashPanelState),
+    Commands(commands::Commands),
     Mention(MentionState),
     /// The new chat's tray: «Lavora in», «Cerca progetti», «Impostazioni aggiuntive» and, beside
     /// it, the project's branches.
@@ -64,6 +67,7 @@ pub enum PickerCommit {
     Model(ModelCommit),
     Permission(PermissionCommit),
     Stash(StashCommit),
+    Command(commands::Choice),
     Mention(MentionCommit),
     Tray(TrayCommit),
 }
@@ -83,7 +87,7 @@ impl PickerCommit {
             PickerCommit::Permission(PermissionCommit::Dismiss) => true,
             PickerCommit::Stash(StashCommit::Restore { .. }) => true,
             PickerCommit::Stash(_) => false,
-            PickerCommit::Mention(_) => true,
+            PickerCommit::Command(_) | PickerCommit::Mention(_) => true,
             PickerCommit::Tray(c) => c.closes(),
         }
     }
@@ -96,6 +100,7 @@ impl PickerState {
             PickerState::Permission(_) => PopoverKind::Permission,
             PickerState::Context(_) => PopoverKind::Context,
             PickerState::Stash(_) => PopoverKind::Stash,
+            PickerState::Commands(_) => PopoverKind::Commands,
             PickerState::Mention(_) => PopoverKind::Mention,
             PickerState::Machine(_) => PopoverKind::Machine,
             PickerState::Project(_) => PopoverKind::Project,
@@ -109,6 +114,7 @@ impl PickerState {
             PickerState::Model(s) => s.handle_key(key).map(PickerCommit::Model),
             PickerState::Permission(s) => s.handle_key(key).map(PickerCommit::Permission),
             PickerState::Stash(s) => s.handle_key(key).map(PickerCommit::Stash),
+            PickerState::Commands(s) => s.handle(key).map(PickerCommit::Command),
             PickerState::Mention(s) => s.handle_key(key).map(PickerCommit::Mention),
             PickerState::Machine(s) => s.handle_key(key).map(PickerCommit::Tray),
             PickerState::Project(s) => s.handle_key(key).map(PickerCommit::Tray),
@@ -129,18 +135,29 @@ impl PickerState {
         self.height_with(width, &estimated_lines)
     }
 
+    /// `height_with`, and a confirmation's words measured by `words` too (the window that draws
+    /// them: its title, its text, its note and its capsules, each in its own type): the sheet is
+    /// as tall as they come to (kit/confirm.rs `lay`).
+    pub fn height_measured(&self, width: f32, lines: &dyn Fn(&str, f32) -> usize, words: &dyn confirm::Measure) -> f32 {
+        match self {
+            PickerState::Permission(s) if s.confirming => confirm_laid(s, width, words).height,
+            _ => self.height_with(width, lines),
+        }
+    }
+
     /// `preferred_height` with the words that wrap measured as they are drawn: `lines` says how
     /// many lines a description takes in a column (14 px, the menus' second line).
     pub fn height_with(&self, width: f32, lines: &dyn Fn(&str, f32) -> usize) -> f32 {
         match self {
             PickerState::Model(s) => {
-                let base = MODEL_BASE + s.context_height();
+                let base = model_base(s);
                 if s.step == ModelStep::Effort { return base }
                 base + LIST_GAP + back_height(s) + list_height(s)
             }
             PickerState::Permission(s) => {
                 if s.confirming {
-                    8. * 2. + 6. + 24. + 8. + 60. + if s.running { 60. } else { 0. } + 12. + 29. + 4.
+                    // No window to shape its words: by the font's average advance.
+                    confirm_laid(s, width, &confirm::Estimated).height
                 } else {
                     8. * 2. + 32. + s.rows.iter().map(|row| permission_row_height(row.description, width, lines)).sum::<f32>() + if s.running { 44. } else { 0. }
                 }
@@ -151,6 +168,7 @@ impl PickerState {
                 let body = if s.unavailable.is_some() || s.entries.is_empty() { 60. } else { n * STASH_ROW + (n - 1.) * STASH_GAP };
                 (5. * 2. + 30. + STASH_GAP + body).min(366.)
             }
+            PickerState::Commands(s) => s.height(),
             PickerState::Mention(s) => 6. * 2. + (s.rows.len().max(1)) as f32 * 38.,
             PickerState::Machine(s) => s.height(),
             PickerState::Project(s) => s.height(),
@@ -164,12 +182,33 @@ impl PickerState {
     pub fn surface_radius(&self, theme: &Theme) -> f32 {
         match self {
             PickerState::Model(_) => theme.composer.picker.radius,
+            // The confirmation is the system's sheet (kit/confirm.rs); the menu keeps its own.
+            PickerState::Permission(s) if s.confirming => confirm::RADIUS,
             PickerState::Permission(_) => 20.,
             PickerState::Context(_) | PickerState::Stash(_) => 14.,
+            PickerState::Commands(_) => 20.,
             PickerState::Mention(_) => theme.menu_sheet.radius,
             PickerState::Machine(_) | PickerState::Project(_) | PickerState::More(_) | PickerState::Branches(_) => tray::RADIUS,
         }
     }
+}
+
+/// «Abilitare Accesso completo?» as the confirmation sheet lays it (kit/confirm.rs): its title,
+/// what full access means, the note that holds while a turn is under way, and its two capsules.
+pub fn confirm_words<'a>(s: &PermissionPickerState, title: &'a str) -> confirm::Words<'a> {
+    confirm::Words {
+        title,
+        body: Some(PermissionPickerState::confirm_body_label()),
+        note: s.running.then(PermissionPickerState::confirm_running_label),
+        cancel: Some(cadrega_i18n::t("common.cancel")),
+        action: cadrega_i18n::t("shell.composer.enableFullAccess"),
+    }
+}
+
+/// The confirmation laid out in a sheet `width` wide: its height is what its words come to.
+pub fn confirm_laid(s: &PermissionPickerState, width: f32, words: &dyn confirm::Measure) -> confirm::Laid {
+    let title = s.confirm_title();
+    confirm::lay(&confirm_words(s, &title), width, true, words)
 }
 
 /// A row of the permission's menu (`.pm-row`): 55 px with its label over one line of
@@ -230,6 +269,10 @@ const LIST_WIDTH: f32 = 385.;
 const BACK_HEIGHT: f32 = 37.;
 pub(super) const MODEL_MIN_CATALOG: f32 = MODEL_BASE + 32. + LIST_GAP + BACK_HEIGHT + MODEL_ROW;
 
+fn model_base(s: &ModelPickerState) -> f32 {
+    if s.levels.is_empty() { 44. } else { MODEL_BASE + s.context_height() }
+}
+
 fn back_height(s: &ModelPickerState) -> f32 {
     if s.scope.is_some() { BACK_HEIGHT } else { 0. }
 }
@@ -239,7 +282,7 @@ fn list_height(s: &ModelPickerState) -> f32 {
 }
 
 fn list_room(s: &ModelPickerState, height: f32) -> f32 {
-    height - MODEL_BASE - s.context_height() - LIST_GAP - back_height(s)
+    height - model_base(s) - LIST_GAP - back_height(s)
 }
 
 /// A keyboard choice should be clear of either fade, even on a short panel.
@@ -384,7 +427,7 @@ impl ComposerPopovers {
             }
         }
         // Paste only the first line into the active search.
-        if self.searches() && keystroke.key == "v" && m.platform && !m.control && !m.alt && !m.shift {
+        if (self.searches() || matches!(self.state(cx), Some(PickerState::Commands(s)) if !s.slash)) && keystroke.key == "v" && m.platform && !m.control && !m.alt && !m.shift {
             let pasted = cx.read_from_clipboard().and_then(|c| c.text()).and_then(|t| t.lines().map(str::trim).find(|l| !l.is_empty()).map(str::to_string));
             return match pasted {
                 Some(text) => self.handle(&PickerKey::Text(text), cx),
@@ -676,6 +719,7 @@ impl PickerView {
                 st.highlight = Some(i);
                 true
             }
+            PickerState::Commands(s) if s.highlight != i => { s.highlight = i; true }
             PickerState::Mention(m) if m.highlight != Some(i) && i < m.rows.len() => {
                 m.highlight = Some(i);
                 true
@@ -725,6 +769,7 @@ impl Render for PickerView {
         let ink = &theme.composer;
         let font = theme.font;
         let follow = match &self.state {
+            PickerState::Commands(s) => Some(s.highlight),
             PickerState::Model(s) => s.focused_row(),
             PickerState::Stash(s) => s.highlight,
             PickerState::Machine(s) => s.highlight,
@@ -748,82 +793,75 @@ impl Render for PickerView {
                 let ratio = thumb_position(&mut self.thumb, goal, self.dragging_effort, _window);
                 self.vetro(s, ratio, _window, cx).into_any_element()
             }
+            // The confirmation is the system's sheet (kit/confirm.rs): the signal in amber beside
+            // the title, the text at its own measure, «Annulla» raised and one pearl that
+            // enables. As tall as `confirm_laid` said: the same words, the same numbers.
+            PickerState::Permission(s) if s.confirming => {
+                let s = s.clone();
+                let sheet = popover_surface(theme.menu_sheet.clone(), Some(confirm::RADIUS));
+                let look = &theme.overlay.confirm;
+                let title = s.confirm_title();
+                let texts = confirm_words(&s, &title);
+                let measure = confirm::Shaped { window: &*_window, font };
+                // The keyboard's ring, once the keyboard moved in here (`:focus-visible`).
+                let ringed = |button: ConfirmButton| self.keyboard_focus && s.confirm_focus == button;
+                let cancel = confirm::capsule("pm-cancel", cadrega_i18n::t("common.cancel"), confirm::Capsule::Cancel, ringed(ConfirmButton::Cancel), true, look, font, theme.corners, &measure)
+                    .debug_selector(|| "pm-cancel".into())
+                    .on_click(cx.listener(|this, _, _, cx| this.emit(KeyOutcome::Commit(PickerCommit::Permission(PermissionCommit::Confirm(false))), cx)));
+                let enable = confirm::capsule("pm-enable", cadrega_i18n::t("shell.composer.enableFullAccess"), confirm::Capsule::Confirm, ringed(ConfirmButton::Enable), true, look, font, theme.corners, &measure)
+                    .debug_selector(|| "pm-enable".into())
+                    .on_click(cx.listener(|this, _, _, cx| this.emit(KeyOutcome::Commit(PickerCommit::Permission(PermissionCommit::Confirm(true))), cx)));
+                let sign = (confirm::Tone::Caution, permission_glyph(super::models::PermissionMode::FullAccess));
+                let body = confirm::content(&texts, Some(sign), look, font, theme.corners, vec![cancel, enable]);
+                // Should the window be too short for it, its words scroll: the capsules are never cut off unseen.
+                surface(&sheet, theme.corners).w_full().h_full().child(clipped(sheet.radius).child(div().id("pm-confirm").size_full().overflow_y_scroll().child(body))).into_any_element()
+            }
             PickerState::Permission(s) => {
                 let s = s.clone();
                 let sheet = popover_surface(theme.menu_sheet.clone(), Some(20.));
                 let mut body = div().flex().flex_col().p(px(8.));
-                if s.confirming {
-                    let button = |id: &'static str, label: &'static str, focused: bool, danger: bool| {
+                body = body.child(text(font, 14., 20., 400., ink.menu_heading).px(px(10.)).pt(px(4.)).pb(px(8.)).child(SharedString::from(s.heading())));
+                for (i, row) in s.rows.iter().enumerate() {
+                    let full = row.mode == super::models::PermissionMode::FullAccess;
+                    let color = if full { ink.full_access } else { ink.menu_text };
+                    body = body.child(
                         div()
-                            .id(id)
-                            .min_h(px(29.))
-                            .px(px(12.))
+                            .id(("pm-row", i))
+                            .debug_selector(move || format!("pm-row-{i}"))
                             .flex()
                             .items_center()
-                            .rounded(px(7.))
-                            .bg(if danger { ink.full_access.opacity(0.18) } else { ink.menu_row_hover })
-                            .when(self.keyboard_focus && focused, |d| d.border_1().border_color(ink.menu_text.opacity(0.5)))
-                            .child(text(font, 15., 20., 400., if danger { ink.full_access } else { ink.menu_text }).child(label))
-                    };
-                    body = body
-                        .px(px(10.))
-                        .pt(px(6.))
-                        .child(text(font, 16., 24., 600., ink.menu_text).child(SharedString::from(s.confirm_title())))
-                        .child(text(font, 13., 19.5, 400., ink.menu_heading).mt(px(6.)).child(PermissionPickerState::confirm_body_label()))
-                        .children(s.running.then(|| text(font, 13., 19.5, 400., ink.menu_heading).mt(px(6.)).child(PermissionPickerState::confirm_running_label())))
-                        .child(
-                            div()
-                                .mt(px(12.))
-                                .flex()
-                                .justify_end()
-                                .gap(px(8.))
-                                .child(button("pm-cancel", cadrega_i18n::t("common.cancel"), s.confirm_focus == ConfirmButton::Cancel, false).on_click(cx.listener(|this, _, _, cx| this.emit(KeyOutcome::Commit(PickerCommit::Permission(PermissionCommit::Confirm(false))), cx))))
-                                .child(button("pm-enable", cadrega_i18n::t("shell.composer.enableFullAccess"), s.confirm_focus == ConfirmButton::Enable, true).on_click(cx.listener(|this, _, _, cx| this.emit(KeyOutcome::Commit(PickerCommit::Permission(PermissionCommit::Confirm(true))), cx)))),
-                        );
-                } else {
-                    body = body.child(text(font, 14., 20., 400., ink.menu_heading).px(px(10.)).pt(px(4.)).pb(px(8.)).child(SharedString::from(s.heading())));
-                    for (i, row) in s.rows.iter().enumerate() {
-                        let full = row.mode == super::models::PermissionMode::FullAccess;
-                        let color = if full { ink.full_access } else { ink.menu_text };
-                        body = body.child(
-                            div()
-                                .id(("pm-row", i))
-                                .debug_selector(move || format!("pm-row-{i}"))
-                                .flex()
-                                .items_center()
-                                .gap(px(12.))
-                                .min_h(px(55.))
-                                .px(px(11.))
-                                .py(px(6.))
-                                .rounded(px(12.))
-                                .when(s.highlight == Some(i), |d| d.bg(ink.menu_row_hover))
-                                .on_hover(hover(i))
-                                .child(div().flex_none().child(icon(permission_glyph(row.mode)).size(px(18.)).color(color)))
-                                .child(
-                                    // `min-width: 0`: the description wraps inside its column
-                                    // instead of running on under the check and past the card.
-                                    div()
-                                        .debug_selector(move || format!("pm-words-{i}"))
-                                        .flex_1()
-                                        .min_w_0()
-                                        .flex()
-                                        .flex_col()
-                                        .child(text(font, 16., 20.8, 400., color).child(row.label))
-                                        .child(text(font, 14., 18.9, 400., if full { ink.full_access.opacity(0.8) } else { ink.menu_heading }).child(row.description)),
-                                )
-                                .child(div().w(px(16.)).flex_none().children((s.mode == row.mode).then(|| text(font, 15., 20., 400., ink.menu_text).child("✓"))))
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    if let PickerState::Permission(p) = &mut this.state {
-                                        p.highlight = Some(i);
-                                        let o = p.choose(i).map(PickerCommit::Permission);
-                                        this.emit(o, cx);
-                                    }
-                                })),
-                        );
-                    }
-                    if let Some(note) = s.running_note() {
-                        body = body.child(div().mt(px(6.)).pt(px(8.)).px(px(10.)).border_t_1().border_color(theme.divider.color).child(text(font, 13., 18., 400., ink.menu_heading).child(SharedString::from(note))));
-                    }
+                            .gap(px(12.))
+                            .min_h(px(55.))
+                            .px(px(11.))
+                            .py(px(6.))
+                            .rounded(px(12.))
+                            .when(s.highlight == Some(i), |d| d.bg(ink.menu_row_hover))
+                            .on_hover(hover(i))
+                            .child(div().flex_none().child(icon(permission_glyph(row.mode)).size(px(18.)).color(color)))
+                            .child(
+                                // `min-width: 0`: the description wraps inside its column
+                                // instead of running on under the check and past the card.
+                                div()
+                                    .debug_selector(move || format!("pm-words-{i}"))
+                                    .flex_1()
+                                    .min_w_0()
+                                    .flex()
+                                    .flex_col()
+                                    .child(text(font, 16., 20.8, 400., color).child(row.label))
+                                    .child(text(font, 14., 18.9, 400., if full { ink.full_access.opacity(0.8) } else { ink.menu_heading }).child(row.description)),
+                            )
+                            .child(div().w(px(16.)).flex_none().children((s.mode == row.mode).then(|| text(font, 15., 20., 400., ink.menu_text).child("✓"))))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                if let PickerState::Permission(p) = &mut this.state {
+                                    p.highlight = Some(i);
+                                    let o = p.choose(i).map(PickerCommit::Permission);
+                                    this.emit(o, cx);
+                                }
+                            })),
+                    );
+                }
+                if let Some(note) = s.running_note() {
+                    body = body.child(div().mt(px(6.)).pt(px(8.)).px(px(10.)).border_t_1().border_color(theme.divider.color).child(text(font, 13., 18., 400., ink.menu_heading).child(SharedString::from(note))));
                 }
                 surface(&sheet, theme.corners).w_full().h_full().child(clipped(sheet.radius).child(body)).into_any_element()
             }
@@ -1006,6 +1044,7 @@ impl Render for PickerView {
                 }
                 surface(&sheet, theme.corners).w_full().h_full().child(clipped(sheet.radius).flex().flex_col().gap(px(STASH_GAP)).p(px(5.)).child(header).child(list)).into_any_element()
             }
+            PickerState::Commands(s) => self.commands_card(s, _window, cx),
             PickerState::Mention(s) => {
                 let s = s.clone();
                 let mut list = div().flex().flex_col().p(px(6.));
@@ -1232,9 +1271,9 @@ fn popover_surface(mut s: crate::kit::theme::Surface, radius: Option<f32>) -> cr
 
 /// Keep contrast immediately under the words, leaving space around the
 /// heading and the range transparent. Use the chat's ground in custom themes.
-fn vetro_paper(theme: &Theme) -> Hsla {
-    let paper = theme.bg.blend(theme.text.opacity(0.03));
-    let a = if theme.glass.menus.is_none() { 0.99 } else if theme.composer.light { 0.96 } else { 0.94 };
+pub(super) fn vetro_paper(theme: &Theme) -> Hsla {
+    let paper = theme.bg.blend(theme.composer.picker.fill.at(0.5));
+    let a = if theme.glass.menus.is_none() { 1. } else if theme.composer.light { 0.84 } else { 0.76 };
     Hsla { a, ..paper }
 }
 
@@ -1317,7 +1356,7 @@ impl PickerView {
     fn vetro(&self, s: &ModelPickerState, ratio: f32, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
         let (w, h, below) = crate::popover::vetro_layout(window);
         let width = s.width().min(w);
-        let base = MODEL_BASE + s.context_height();
+        let base = model_base(s);
         let room = list_room(s, h);
         let short = if s.step == ModelStep::Catalog { room < MODEL_ROW } else { h < base };
         let mut stack = div().id("mp-stack").relative().size_full().flex().flex_col().items_center()
@@ -1616,7 +1655,7 @@ impl PickerView {
                 this.set_effort_at(e.position.x, cx);
                 cx.notify();
             }));
-        div().flex().flex_none().flex_col().items_center().w(px(width)).max_w_full().h(px(MODEL_BASE + s.context_height()))
+        div().flex().flex_none().flex_col().items_center().w(px(width)).max_w_full().h(px(model_base(s)))
             // The window already fades in. A second animation here can leave the
             // heading and its background translucent until the next input.
             .child(head)
@@ -1628,7 +1667,7 @@ impl PickerView {
                         .when(on || self.keyboard_focus && s.focus == ModelFocus::Context(i), |d| d.border_b_1().border_color(accent))
                         .child(label.clone()).on_click(cx.listener(move |this, _, _, cx| this.model_action(cx, |m| m.choose_variant(i))))
                 }))))
-            .child(range)
+            .when(levels > 0, |d| d.child(range))
     }
 }
 

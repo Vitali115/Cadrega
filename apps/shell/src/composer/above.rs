@@ -168,6 +168,7 @@ pub struct ChatFacts {
     pub asks: Vec<AskLine>,
     /// Post-Stop paused strip or held unread Orchestra answers above the composer.
     pub orchestra_banner: Option<OrchestraBannerFacts>,
+    pub goal: Option<cadrega_core_client::ConversationGoal>,
     /// The chat's folder: what a dictation is transcribed for.
     pub cwd: String,
 }
@@ -186,6 +187,7 @@ impl ChatFacts {
             voice: row.voice.clone().filter(|v| !v.is_empty()),
             importing: row.imported.as_ref().is_some_and(|i| i["state"] == "importing" && i.get("replacedBy").is_none_or(|r| r.is_null())),
             asks: if asks && row.bot.is_none() { tree_asks(all, &row.id).into_iter().map(|ask| ask_line(all, ask)).collect() } else { Vec::new() },
+            goal: row.goal.clone().filter(crate::goal::visible),
             orchestra_banner: if asks { OrchestraBannerFacts::of(row, all) } else { None },
             cwd: if row.projectless { String::new() } else { row.cwd.clone() },
         }

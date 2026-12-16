@@ -235,7 +235,7 @@ impl Shell {
                 scene.pill = Some((CHAT_TAB.to_string(), chat.home));
             }
             if let (Some(x), Some(c)) = (chat.zone.restore, lead_controls.iter().find(|c| c.act == Act::View)) {
-                scene.tools.push((c.id.to_string(), Rect { x: strip.x + x, y: strip.y + (STRIP - 1. - RESTORE) / 2., w: RESTORE, h: RESTORE }));
+                scene.tools.push((c.id.to_string(), Rect { x: strip.x + x, y: strip.y + on_line(RESTORE), w: RESTORE, h: RESTORE }));
                 shot.tools.insert(c.id.to_string(), Tool::Restore);
             }
         }
@@ -259,7 +259,7 @@ impl Shell {
             scene.pill = Some((ids[i].clone(), Rect { x: origin + l - scroll, y: strip.y + TAB_Y, w: (r - l).max(0.), h: TAB_H }));
         }
         // The tools where they stand: "+" after the last tab, the controls at the strip's end.
-        let button_y = strip.y + (STRIP - 1. - BUTTON) / 2.;
+        let button_y = strip.y + on_line(BUTTON);
         let add_at = match glided.tabs.last() {
             Some(&(l, w, _)) if !laid.overflow => l + w + GAP + ADD_AFTER - scroll,
             _ => laid.add,
@@ -267,7 +267,7 @@ impl Shell {
         scene.tools.push(("add".into(), Rect { x: origin + add_at, y: button_y, w: BUTTON, h: BUTTON }));
         shot.tools.insert("add".into(), Tool::Button { glyph: "plus", size: 13., on: false });
         let rule_x = strip.x + view.x + view.w + 2. * GAP;
-        scene.tools.push(("rule".into(), Rect { x: rule_x, y: strip.y + (STRIP - 1. - 13.) / 2., w: 1., h: 13. }));
+        scene.tools.push(("rule".into(), Rect { x: rule_x, y: strip.y + on_line(RULE), w: 1., h: RULE }));
         shot.tools.insert("rule".into(), Tool::Rule);
         let mut at = rule_x + 1. + GAP;
         for c in &end {
@@ -279,7 +279,7 @@ impl Shell {
             };
             match exit.filter(|_| c.act == Act::Fold) {
                 Some(w) => {
-                    scene.tools.push((c.id.to_string(), Rect { x: at, y: strip.y + (STRIP - 1. - TAB_H) / 2., w, h: TAB_H }));
+                    scene.tools.push((c.id.to_string(), Rect { x: at, y: strip.y + on_line(TAB_H), w, h: TAB_H }));
                     shot.tools.insert(c.id.to_string(), Tool::Exit);
                     at += w;
                 }
@@ -394,7 +394,8 @@ impl Shell {
         let ink = if face.lit { theme.tabs.active } else { theme.tabs.idle };
         let width = rect.w / k;
         let look = &face.look;
-        let inner = width - TAB_LEFT - TAB_RIGHT;
+        // The chat's tab (no tab of the panel's: `chat_face`) ends as `chat_tab` draws it.
+        let inner = width - TAB_LEFT - if face.tab.is_some() { TAB_RIGHT } else { CHAT_RIGHT };
         let close = face.tab.is_some() && face.lit && face.titled && inner > 51. && !(look.pinned && inner <= 80.);
         let end = if close { TAB_GAP + CLOSE } else { 0. };
         let room = inner - look.mark - TAB_GAP - end;
@@ -459,7 +460,8 @@ fn tool_picture(tool: &Tool, r: Rect, opacity: f32, theme: &Theme) -> AnyElement
         Tool::Rule => at.bg(theme.panel.tab_rule).into_any_element(),
         Tool::Button { glyph, size, on } => {
             let ink = &theme.panel;
-            let surface = ink.button_on.clone();
+            // The strip's circle (`strip_button`), its ground while it is on a circle too.
+            let surface = round_surface(&ink.button_on, r.h);
             let corners = theme.corners;
             let glyph_el = match *glyph {
                 "expandCorners" | "collapseCorners" => icon(glyph).size(px(*size)).strokes(1.45),
@@ -468,7 +470,7 @@ fn tool_picture(tool: &Tool, r: Rect, opacity: f32, theme: &Theme) -> AnyElement
             at.flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(8.))
+                .rounded_full()
                 .text_color(if *on { ink.button_hover } else { ink.button })
                 .when(*on, |d| d.child(canvas(|_, _, _| (), move |b, _, w, _| paint_surface(b, &surface, corners, w)).absolute().inset_0()))
                 .child(div().relative().child(glyph_el))

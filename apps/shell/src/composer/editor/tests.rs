@@ -580,3 +580,12 @@ fn the_blink_stops_when_the_field_is_not_drawn() {
         })
     });
 }
+
+#[test]
+fn slash_only_at_start_without_arguments_under_caret() {
+    assert_eq!(super::slash_query("/", 1), Some(""));
+    assert_eq!(super::slash_query("/pla text", 4), Some("pla"));
+    assert_eq!(super::slash_query("x /go", 5), None);
+    assert_eq!(super::slash_query("/a/b", 4), None);
+    assert_eq!(super::slash_query("/go ", 4), None);
+}

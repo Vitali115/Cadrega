@@ -88,8 +88,9 @@ pub(crate) fn routes() {
     type_letter(test, "a");
     let field = test.update(|_, cx| {
         let s = shell.read(cx);
-        let rect = s.composer.hits.last().unwrap().0;
-        gpui::point(px(rect.x + 40.), px(rect.y + 20.))
+        let (rect, target) = s.composer.hits.last().unwrap();
+        let field = s.composer.view(target).unwrap().read(cx).layout().unwrap().editor;
+        gpui::point(px(rect.x + field.x + field.w / 2.), px(rect.y + field.y + field.h / 2.))
     });
     test.simulate_click(field, Default::default());
     type_letter(test, "b");

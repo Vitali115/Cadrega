@@ -7,6 +7,26 @@ import { useT } from "../i18n";
 const PALETTE = BOT_COLORS.filter((c) => c !== "original");
 
 /**
+ * The three faces as the picker's cells pick them, for a compact row of their glyphs («Nuovo
+ * Bot»): the Bot's own face keeps its body; another takes that face's body, and the palette's hue
+ * of an official or fixed look.
+ */
+export function faceChoices(shape: BotShape, color: BotColor) {
+  const face = voltoOf(shape);
+  const hue = color === "original" || FIXED_COLOR[shape] ? paletteHue(shape, color) : undefined;
+  return FACES.map(({ volto, shape: s, name }) => ({
+    volto,
+    name,
+    own: volto === face,
+    pick: volto === face ? ({ shape } as const) : ({ shape: s, color: hue } as const),
+  }));
+}
+
+/** The colours a body can take, as the picker shows them: none for a fixed look. */
+export const colorChoices = (shape: BotShape): BotColor[] =>
+  FIXED_COLOR[shape] ? [] : hasOriginal(shape) ? ["original", ...PALETTE] : PALETTE;
+
+/**
  * The character picker (the create dialog and the avatar editor): the Bot
  * Cubo's three faces as 48 px cells with a still 36 px mark, a 1 px ring 3 px
  * out that follows the body, then the colours six and five to a row. A Bot made

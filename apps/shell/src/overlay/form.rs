@@ -320,7 +320,7 @@ pub(crate) fn text_rects(form: &Form, window: (f32, f32)) -> Vec<[f32; 4]> {
 const FIELD_LABEL: Type = Type { size: 13., line: 18., weight: gpui::FontWeight(400.), tracking: crate::kit::fonts::Tracking::Body };
 
 /// What the form draws, in its window over the shell's.
-pub(super) fn render(layer: &Layer, form: &Form, strip: Option<[f32; 4]>, cx: &mut Context<Layer>) -> AnyElement {
+pub(super) fn render(layer: &Layer, form: &Form, strip: Option<[f32; 4]>, shown: &gpui::Window, cx: &mut Context<Layer>) -> AnyElement {
     let ink = layer.theme.overlay.dialog.clone();
     let font = layer.theme.font;
     let window = layer.size;
@@ -385,8 +385,8 @@ pub(super) fn render(layer: &Layer, form: &Form, strip: Option<[f32; 4]>, cx: &m
         .justify_end()
         .gap(px(8.))
         .typeset(super::view::DIALOG, font)
-        .child(layer.dialog_button("later-cancel", cadrega_i18n::t("common.cancel").into(), None, true, cx, |layer, cx| layer.cancel(cx)))
-        .child(layer.dialog_button("later-save", cadrega_i18n::t("common.save").into(), Some(dialog::Tone::Primary), true, cx, |layer, cx| layer.confirm(cx)));
+        .child(layer.dialog_button("later-cancel", cadrega_i18n::t("common.cancel").into(), None, true, shown, cx, |layer, cx| layer.cancel(cx)))
+        .child(layer.dialog_button("later-save", cadrega_i18n::t("common.save").into(), Some(dialog::Tone::Primary), true, shown, cx, |layer, cx| layer.confirm(cx)));
     parts.push(actions.into_any_element());
     let sheet = layer
         .sheet(&ink.sheet, ink.blur.map(|blur| (blur, 1.3)))
@@ -547,7 +547,8 @@ mod tests {
         let mut form = when(&SidebarState::default());
         let window = (1200., 800.);
         let [x, y, w, h] = form.sheet_rect(window);
-        assert_eq!((w, x), (420., 390.));
+        // The confirmation sheet's width (kit/confirm.rs): 440, centred.
+        assert_eq!((w, x), (440., 380.));
         let boxes = form.field_boxes(window);
         assert_eq!(boxes.len(), 3);
         // The day and the time side by side, the note under them, all inside the sheet.

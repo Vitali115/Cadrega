@@ -361,7 +361,7 @@ export function activityTime(
  * A sign at a row's end (crates/sidebar `EndSign`); "actions" is the chat's menu button («⋯»),
  * "later" the bookmark of a chat saved «Per dopo».
  */
-export type EndSign = "later" | "pull-request" | "computer" | "actions" | "orchestra" | "tail";
+export type EndSign = "later" | "pull-request" | "computer" | "actions" | "goal" | "orchestra" | "tail";
 /** The signs a row has to show at its end. */
 export interface EndSigns {
   /** Saved «Per dopo»: the bookmark, amber once its reminder has come (`laterDue`). Absent: not saved. */
@@ -369,6 +369,7 @@ export interface EndSigns {
   pullRequest: boolean;
   computer: boolean;
   orchestra: boolean;
+  goal?: boolean;
   /** Projects only: a fork's age, or an original's «+N» or count. */
   tail: boolean;
 }
@@ -384,6 +385,7 @@ export function projectsEnd(has: EndSigns, hovered: boolean): EndSign[] {
   if (hovered) out.push("actions");
   else if (has.pullRequest) out.push("pull-request");
   if (has.computer) out.push("computer");
+  if (has.goal) out.push("goal");
   if (has.orchestra) out.push("orchestra");
   if (has.tail) out.push("tail");
   return out;
@@ -399,24 +401,25 @@ export function activityEnds(has: Omit<EndSigns, "tail">, hovered: boolean): { f
   const second: EndSign[] = [];
   if (has.later) second.push("later");
   if (has.pullRequest) second.push("pull-request");
+  if (has.goal) second.push("goal");
   if (has.orchestra) second.push("orchestra");
   return { first, second };
 }
 /** What gives way, one step at a time, when there is no room (crates/sidebar `GiveWay`). */
-export type GiveWay = "later" | "pull-request-number" | "orchestra-number" | "pull-request" | "time-words";
+export type GiveWay = "later" | "pull-request-number" | "orchestra-number" | "pull-request" | "time-words" | "goal-time" | "goal";
 /**
  * Projects: a step at a time while the title would be cut and narrower than its minimum (96): the
  * bookmark, then the pull request's number, then Orchestra's, then the whole pull request. The
  * tail, the Computer, Orchestra's square and the state mark never go, and no sign is ever cut.
  */
-export const PROJECTS_GIVE_WAY: readonly GiveWay[] = ["later", "pull-request-number", "orchestra-number", "pull-request"];
+export const PROJECTS_GIVE_WAY: readonly GiveWay[] = ["later", "pull-request-number", "orchestra-number", "pull-request", "goal-time", "goal"];
 /**
  * Activity's second line: a step at a time while the project's name would be cut below its share
  * of the line (45 %): Projects' four, then, last, Richiede input's time without its framing words
  * (`activityTime`'s `short`: «approval · 3m»). The name and the time never go: only the name grows
  * shorter.
  */
-export const ACTIVITY_GIVE_WAY: readonly GiveWay[] = ["later", "pull-request-number", "orchestra-number", "pull-request", "time-words"];
+export const ACTIVITY_GIVE_WAY: readonly GiveWay[] = ["later", "pull-request-number", "orchestra-number", "pull-request", "time-words", "goal-time", "goal"];
 
 /** The most edges a closed deck shows under its last card in sight. */
 export const DECK_EDGES = 3;
@@ -808,10 +811,12 @@ export function buildSidebarView(
         group.chats.push(c);
         if (forks[c.id]) group.forks[c.id] = forks[c.id];
       }
+      // The folder just chosen stays in sight while still empty; «Nessun progetto» (a new chat's
+      // default) adds no empty Recents: Recents shows only with a projectless chat in it, so with
+      // no project and no chat the view is empty and says «Nessun progetto».
       if (directory && state.view.filter === "all") {
         const selected = conversations.find((c) => c.projectCwd && c.cwd === directory)?.projectCwd ?? directory;
-        if (isNoProject(selected)) add("recent", "Recents");
-        else if (!hidden.has(selected)) add(selected, nameOf(selected), selected);
+        if (!isNoProject(selected) && !hidden.has(selected)) add(selected, nameOf(selected), selected);
       }
       const folders = [...groups.values()].filter((g) => g.cwd);
       const order = [

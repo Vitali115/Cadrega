@@ -28,7 +28,23 @@ export class AntigravityNormalizer {
     readonly sessionId: string,
     private model: string,
   ) {}
+  // Hold only a potential trailing marker across ACP chunks. A literal
+  // marker inside prose must still be shown once more text follows it.
+  private tail = "";
+  private assistantChunk(key: string, text: string) {
+    const marker = "<!-- GOAL_COMPLETE -->";
+    const value = this.tail + text;
+    const end = value.trimEnd();
+    let length = Math.min(end.length, marker.length);
+    while (length && !end.endsWith(marker.slice(0, length))) length--;
+    const visible = end.slice(0, end.length - length).trimEnd();
+    this.tail = value.slice(visible.length);
+    if (visible) this.emit.delta(key, visible);
+  }
   private boundary() {
+    if (this.stream && this.tail && !this.tail.trim().endsWith("<!-- GOAL_COMPLETE -->"))
+      this.emit.delta(this.stream.key, this.tail);
+    this.tail = "";
     if (this.stream) this.emit.complete(this.stream.key);
     this.stream = undefined;
   }
@@ -63,9 +79,10 @@ export class AntigravityNormalizer {
           );
           this.stream = { key, kind };
         }
-        if (content.type === "text" && typeof content.text === "string")
-          this.emit.delta(this.stream.key, content.text);
-        else if (imageOf(content))
+        if (content.type === "text" && typeof content.text === "string") {
+          if (kind === "assistant") this.assistantChunk(this.stream.key, content.text);
+          else this.emit.delta(this.stream.key, content.text);
+        } else if (imageOf(content))
           keepResultImages(this.emit, this.stream.key, [content]);
         else if (
           content.type === "resource_link" ||

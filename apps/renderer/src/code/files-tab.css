@@ -194,26 +194,47 @@
 }
 
 .files-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: safe center;
-  gap: 7px;
-  flex: 1 1 auto;
-  padding: 12px 20px 46px;
-  text-align: center;
+  container: empty-panel / size;
+  flex: 1;
+  overflow: auto;
 }
-.files-tab .files-empty-icon {
-  width: 46px;
-  height: 46px;
-  margin-bottom: 4px;
+.files-empty > .illustrated-empty {
+  min-height: 100%;
+  padding: 12px 20px 36px;
 }
-.files-empty-title {
-  font-size: 17.5px;
-  line-height: 24px;
+/* With the tree open in a narrow pane the remaining strip cannot hold a prompt. */
+@container empty-panel (max-width: 155px) {
+  .files-main:has(.files-tree-col.is-shown) .illustrated-empty {
+    display: none;
+  }
 }
-.files-empty-text {
-  max-width: 420px;
+.files-empty button {
+  border-radius: 17px;
+}
+.files-empty button:focus-visible {
+  outline-color: var(--es-title);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .files-empty button svg {
+    overflow: visible;
+  }
+  .files-empty button :is(.es-back, .es-front, .es-pointer, .es-rays) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .32s cubic-bezier(.15, .83, .26, 1.28);
+  }
+  .files-empty button:is(:hover, :focus-visible) .es-back {
+    transform: translate(5px, -3px) rotate(6deg);
+  }
+  .files-empty button:is(:hover, :focus-visible) .es-front {
+    transform: translate(-3px, 1px) rotate(-4deg);
+  }
+  .files-empty button:is(:hover, :focus-visible) .es-pointer {
+    transform: translate(-6px, -5px);
+  }
+  .files-empty button:is(:hover, :focus-visible) .es-rays {
+    transform: translate(-4px, -5px);
+  }
 }
 
 .files-notice-page {

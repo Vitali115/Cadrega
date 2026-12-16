@@ -7,7 +7,7 @@ use super::{
 use cadrega_core_client::{
     Approval, ArtifactRef, MAX_ARTIFACT_ATTACHMENTS, Pin, QueuedMessage, StopTarget,
     artifacts::{artifacts_of, artifacts_over, dedupe_artifacts},
-    composer::{Attachment, ChatReference, SendMode, Stash, StashEntry},
+    composer::{Attachment, ChatReference, SendMode, Stash, StashEntry, TurnMode},
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -85,6 +85,7 @@ impl ComposerTarget {
 }
 #[derive(Clone, Debug, Default)]
 pub struct Draft {
+    pub modes: Vec<TurnMode>,
     pub text: String,
     pub files: Vec<DraftAttachment>,
     pub chats: Vec<ChatReference>,
@@ -95,6 +96,14 @@ pub struct Draft {
     pub permissions: BTreeMap<String, PermissionMode>,
 }
 impl Draft {
+    fn toggle_mode(&mut self, mode: TurnMode) {
+        if self.modes.contains(&mode) {
+            self.modes.retain(|m| *m != mode);
+        } else {
+            self.modes.push(mode);
+        }
+    }
+
     pub fn attachments(&self) -> Vec<Attachment> {
         self.files
             .iter()
@@ -113,6 +122,7 @@ impl Draft {
         })
     }
     fn clear(&mut self) {
+        self.modes.clear();
         self.text.clear();
         self.files.clear();
         self.chats.clear();
@@ -123,11 +133,12 @@ impl Draft {
         self.text.trim().is_empty() && self.attachments().is_empty() && self.chats.is_empty() && self.artifacts.is_empty()
     }
     fn saved(&self) -> Value {
-        if self.text.is_empty() && self.attachments().is_empty() && self.chats.is_empty() && self.artifacts.is_empty() {
+        if self.modes.is_empty() && self.text.is_empty() && self.attachments().is_empty() && self.chats.is_empty() && self.artifacts.is_empty() {
             return Value::Null;
         }
         let mut saved = json!({"text":self.text,"files":self.attachments(),"chats":self.chats,"selection":self.selection,"permissions":self.permissions});
         // As the web composer keeps it (surfaces/memory.ts): absent when none.
+        if !self.modes.is_empty() { saved["modes"] = json!(self.modes); }
         if !self.artifacts.is_empty() {
             saved["artifacts"] = json!(self.artifacts);
         }
@@ -234,6 +245,8 @@ pub struct ComposerSnapshot {
     pub catalog: Option<cadrega_core_client::ModelCatalog>,
     pub loadout: Option<cadrega_core_client::composer::Loadout>,
     pub usage: Option<cadrega_core_client::composer::UsageSnapshot>,
+    catalog_seq: u64,
+    models_reread: Option<bool>,
     reads: BTreeMap<&'static str, u64>,
     pub draft: Draft,
     pub revision: u64,
@@ -344,6 +357,7 @@ pub enum ComposerIntent {
         snapshot: Value,
     },
     Text(String),
+    ToggleMode(TurnMode),
     Pick(ModelSelection),
     Place {
         cwd: Option<String>,
@@ -393,6 +407,9 @@ pub enum ComposerIntent {
         turn_id: Option<String>,
     },
     OrchestraResume,
+    GoalClear,
+    GoalPause(bool),
+    GoalEdit(String),
     /// «Interrompi chat vocale»: the realtime voice on this chat ends, whoever holds its call.
     VoiceStop,
     Resume,
@@ -416,10 +433,25 @@ pub enum ComposerIntent {
 }
 #[derive(Clone, Debug, Default)]
 struct SharedComputer {
+    generation: u64,
+    catalog_seq: u64,
     catalog: Option<cadrega_core_client::ModelCatalog>,
     loadout: Option<cadrega_core_client::composer::Loadout>,
     stash: Option<Stash>,
     revision: u64,
+}
+
+impl SharedComputer {
+    fn seed_catalog(&self, snap: &mut ComposerSnapshot) {
+        // Unconnected previews can use the current catalog. Retired documents cannot.
+        if snap.generation != 0 && snap.generation != self.generation {
+            snap.catalog = None;
+            snap.catalog_seq = 0;
+        } else if snap.catalog_seq < self.catalog_seq {
+            snap.catalog = self.catalog.clone();
+            snap.catalog_seq = self.catalog_seq;
+        }
+    }
 }
 
 #[derive(Default)]
@@ -513,6 +545,10 @@ impl ComposerStore {
         self.states.get(target).cloned().unwrap_or_default()
     }
 
+    pub(super) fn catalog_stamp(&self, computer: &ComposerComputer) -> (u64, u64) {
+        self.shared.get(computer).map_or((0, 0), |c| (c.generation, c.catalog_seq))
+    }
+
     pub fn shared_revision(&self, computer: &ComposerComputer) -> u64 {
         self.shared.get(computer).map_or(0, |s| s.revision)
     }
@@ -533,9 +569,7 @@ impl ComposerStore {
     ) -> ComposerSnapshot {
         let mut snap = self.snapshot(target);
         if let Some(shared) = self.shared.get(&target.computer) {
-            if snap.catalog.is_none() {
-                snap.catalog = shared.catalog.clone();
-            }
+            shared.seed_catalog(&mut snap);
             if snap.loadout.is_none() {
                 snap.loadout = shared.loadout.clone();
             }
@@ -559,6 +593,9 @@ impl ComposerStore {
         intent: ComposerIntent,
     ) -> Vec<ComposerEffect> {
         let mut s = self.states.remove(&target).unwrap_or_default();
+        if let Some(shared) = self.shared.get(&target.computer) {
+            shared.seed_catalog(&mut s);
+        }
         let mut actions = Vec::new();
         let mut submit_after_pick = None;
         let mut dirty = false;
@@ -580,6 +617,26 @@ impl ComposerStore {
             }
             ComposerIntent::Connect(g) if g > s.generation => {
                 s.generation = g;
+                s.catalog = None;
+                s.catalog_seq = 0;
+                s.models_reread = None;
+                s.reads.clear();
+                let shared = self.shared.entry(target.computer.clone()).or_default();
+                if g > shared.generation {
+                    shared.generation = g;
+                    shared.catalog = None;
+                    shared.catalog_seq = 0;
+                    shared.revision += 1;
+                    // Inactive chats (including previews with no connection yet) can outlive
+                    // the identity. Drop their copies before any raw snapshot is read again.
+                    for (peer, state) in &mut self.states {
+                        if peer.computer == target.computer {
+                            state.catalog = None;
+                            state.catalog_seq = 0;
+                        }
+                    }
+                }
+                shared.seed_catalog(&mut s);
                 s.held_sending = false;
                 s.arbiter_n = None;
                 s.footer_seq = None;
@@ -620,6 +677,9 @@ impl ComposerStore {
             ComposerIntent::ReadModels { refresh } => {
                 if refresh && target.paired() {
                     s.notice = Some(cadrega_i18n::t("shell.composer.updateModels").into())
+                } else if s.reads.get("models.list").is_some_and(|id| self.pending.contains_key(id)) {
+                    // Coalesce invalidations, retaining any explicit request to re-probe.
+                    *s.models_reread.get_or_insert(false) |= refresh;
                 } else {
                     s.reads.insert("models.list", next_id);
                     actions.push(rpc("models.list", json!({"refresh":refresh})))
@@ -640,6 +700,10 @@ impl ComposerStore {
                 }
                 s.reads.insert("usage.refresh", next_id);
                 actions.push(rpc("usage.refresh", p))
+            }
+            ComposerIntent::ToggleMode(mode) if !s.sending && s.held.is_none() => {
+                s.draft.toggle_mode(mode);
+                dirty = true;
             }
             ComposerIntent::Text(text) if !s.sending => {
                 if text != s.draft.text {
@@ -771,6 +835,11 @@ impl ComposerStore {
                 }
                 actions.push(rpc("orchestra.deliver", params));
             }
+            ComposerIntent::GoalClear => actions.push(rpc("goal.clear", json!({"conversationId":chat}))),
+            ComposerIntent::GoalPause(pause) => actions.push(rpc("goal.set", json!({
+                "conversationId":chat, "status": if pause { "paused" } else { "active" }
+            }))),
+            ComposerIntent::GoalEdit(objective) => actions.push(rpc("goal.set", json!({"conversationId":chat, "objective":objective}))),
             ComposerIntent::OrchestraResume => actions.push(rpc(
                 "orchestra.resume",
                 json!({"conversationId": chat}),
@@ -848,6 +917,7 @@ impl ComposerStore {
                     s.draft = Draft {
                         permissions: Default::default(),
                         text: row.text.clone(),
+                        modes: row.modes.clone(),
                         files: restored_files(&row.attachments, &mut self.next),
                         chats: row.chats.clone(),
                         artifacts: if theirs { Vec::new() } else { row.artifacts.clone() },
@@ -941,12 +1011,15 @@ impl ComposerStore {
                     })).flatten();
                     s.skip_question = skip.clone();
                     let selection_provider = selection.provider;
-                    let mode = if skip.is_some() {
+                    let mode = if !s.draft.modes.is_empty() && s.footer.running {
+                        AttemptMode::Queue
+                    } else if skip.is_some() {
                         AttemptMode::Steer
                     } else {
                         s.footer.submit_mode(mode, &selection)
                     };
                     let content = AttemptContent {
+                        modes: s.draft.modes.clone(),
                         text: s.draft.text.clone(),
                         attachments: s.draft.attachments(),
                         chats: s.draft.chats.clone(),
@@ -977,6 +1050,7 @@ impl ComposerStore {
                     };
                     if let Some((id, revision, _)) = &s.editing {
                         let mut p = json!(content.message());
+                        p["modes"] = json!(content.modes);
                         p["conversationId"] = json!(chat);
                         p["id"] = json!(id);
                         p["revision"] = json!(revision);
@@ -1027,6 +1101,7 @@ impl ComposerStore {
                     stash.entries.insert(
                         0,
                         StashEntry {
+                            modes: s.draft.modes.clone(),
                             id,
                             text: s.draft.text.clone(),
                             attachments: s.draft.attachments(),
@@ -1098,6 +1173,9 @@ impl ComposerStore {
                                 s.draft.text =
                                     format!("{}\n\n{}", s.draft.text.trim_end(), entry.text)
                             }
+                            for mode in entry.modes {
+                                if !s.draft.modes.contains(&mode) { s.draft.modes.push(mode); }
+                            }
                             s.draft.files.extend(restored_files(&kept, &mut self.next));
                             for c in entry.chats {
                                 if s.draft.chats.len() < 8
@@ -1146,11 +1224,27 @@ impl ComposerStore {
                             method: "models.list",
                             ..
                         },
-                        Ok(v),
+                        result,
                     ) if s.reads.get("models.list") == Some(&op.op_id) => {
-                        match serde_json::from_value(v) {
-                            Ok(c) => s.catalog = Some(c),
-                            Err(e) => s.notice = Some(e.to_string()),
+                        s.reads.remove("models.list");
+                        let shared = self.shared.entry(target.computer.clone()).or_default();
+                        if shared.generation == op.generation {
+                            // Operation ids order reads across chats, even if replies arrive backwards.
+                            if op.op_id > shared.catalog_seq {
+                                match result.and_then(|v| serde_json::from_value(v).map_err(|e| e.to_string())) {
+                                    Ok(c) => {
+                                        shared.catalog = Some(c);
+                                        shared.catalog_seq = op.op_id;
+                                        shared.revision += 1;
+                                        shared.seed_catalog(&mut s);
+                                    }
+                                    Err(e) => s.notice = Some(e),
+                                }
+                            }
+                            if let Some(refresh) = s.models_reread.take() {
+                                s.reads.insert("models.list", next_id);
+                                actions.push(rpc("models.list", json!({"refresh":refresh})));
+                            }
                         }
                     }
                     (
@@ -1483,15 +1577,9 @@ impl ComposerStore {
             self.pending.insert(self.next, effect.clone());
             effects.push(effect)
         }
-        if s.catalog.is_some() || s.loadout.is_some() || s.stash.is_some() {
+        if s.loadout.is_some() || s.stash.is_some() {
             let shared = self.shared.entry(target.computer.clone()).or_default();
             let mut changed = false;
-            if let Some(catalog) = &s.catalog
-                && shared.catalog.as_ref() != Some(catalog)
-            {
-                shared.catalog = Some(catalog.clone());
-                changed = true;
-            }
             if let Some(loadout) = &s.loadout
                 && (loadout_changed || shared.loadout.is_none())
             {
@@ -1552,6 +1640,7 @@ fn adopt(s: &mut ComposerSnapshot, d: &Value, counter: &mut u64) {
             &serde_json::from_value::<Vec<Attachment>>(d["files"].clone()).unwrap_or_default(),
             counter,
         );
+        s.draft.modes = serde_json::from_value(d["modes"].clone()).unwrap_or_default();
         s.draft.chats = serde_json::from_value(d["chats"].clone()).unwrap_or_default();
         s.draft.artifacts = artifacts_of(&d["artifacts"]);
         if let Ok(sel) = serde_json::from_value(d["selection"].clone()) {
@@ -1616,4 +1705,31 @@ fn apply_permission(
             params: json!({"conversationId":t.key(),"provider":provider,"mode":mode}),
         })
     }
+}
+
+#[test]
+fn goal_controls_route_only_to_their_own_conversation() {
+    let mut store = ComposerStore::default();
+    let target = ComposerTarget { computer: ComposerComputer::Local, place: ComposerPlace::Chat("test".into()) };
+    for (intent, method, params) in [
+        (ComposerIntent::GoalPause(true), "goal.set", json!({"conversationId":"test","status":"paused"})),
+        (ComposerIntent::GoalPause(false), "goal.set", json!({"conversationId":"test","status":"active"})),
+        (ComposerIntent::GoalEdit("Ship".into()), "goal.set", json!({"conversationId":"test","objective":"Ship"})),
+        (ComposerIntent::GoalClear, "goal.clear", json!({"conversationId":"test"})),
+    ] {
+        let effects = store.dispatch(target.clone(), intent);
+        assert!(matches!(&effects[0].action, Effect::Rpc { method: m, params: p } if *m == method && *p == params));
+    }
+}
+
+#[test]
+fn mode_pills_toggle_persist_and_serialize() {
+    let mut draft = Draft::default();
+    draft.toggle_mode(TurnMode::Goal);
+    draft.toggle_mode(TurnMode::Plan);
+    assert_eq!(draft.saved()["modes"], json!(["goal", "plan"]));
+    draft.toggle_mode(TurnMode::Goal);
+    assert_eq!(draft.saved()["modes"], json!(["plan"]));
+    draft.clear();
+    assert!(draft.saved().is_null());
 }

@@ -8,7 +8,7 @@
  * itself; this component only shows it. The tab's `file` field says which
  * document; workspaceStore.openFile / pinTab change it.
  */
-import { EmptyGlyph } from "../EmptyState";
+import { IllustratedEmpty } from "../EmptyState";
 import {
   useCallback,
   useEffect,
@@ -142,14 +142,11 @@ export function FilesTab({ client, cwd: chatCwd, tab }: FilesTabProps) {
     // Only on mount: opening a file must not pull the cursor back to the filter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(
-    () =>
-      onFilesFilterFocus(() => {
-        showTree(true);
-        requestAnimationFrame(() => tree.current?.focusFilter());
-      }),
-    [showTree],
-  );
+  const focusFilter = useCallback(() => {
+    showTree(true);
+    requestAnimationFrame(() => tree.current?.focusFilter());
+  }, [showTree]);
+  useEffect(() => onFilesFilterFocus(focusFilter), [focusFilter]);
 
   const viewKey = `${cwd}\0${path}`;
   const [chosenView, setChosenView] = useState(() => markdownView.get(viewKey));
@@ -212,7 +209,7 @@ export function FilesTab({ client, cwd: chatCwd, tab }: FilesTabProps) {
       <div className={`files-main${resizing ? " is-resizing" : ""}`}>
         <div className="files-body" ref={body} tabIndex={-1}>
           {!path ? (
-            <EmptyState />
+            <EmptyState onFind={focusFilter} />
           ) : !state || state.loading ? null : state.base === null ? (
             <Notice client={client} cwd={cwd} path={path} session={session}>
               {state.binary ? t("code.surface.binaryNotice") : (state.error ?? t("code.files.openError"))}
@@ -477,13 +474,16 @@ function OpenButton({
 
 // ── Body ────────────────────────────────────────────────────────────────────
 
-function EmptyState() {
+function EmptyState({ onFind }: { onFind: () => void }) {
   const t = useT();
   return (
     <div className="files-empty">
-      <EmptyGlyph kind="files" size={46} className="files-empty-icon" />
-      <div className="files-empty-title">{t("code.files.emptyTitle")}</div>
-      <div className="files-empty-text">{t("code.files.emptyText")}</div>
+      <IllustratedEmpty
+        kind="files"
+        title={t("code.files.emptyTitle")}
+        text={t("code.files.emptyText")}
+        action={{ label: t("code.review.searchFiles"), onClick: onFind }}
+      />
     </div>
   );
 }

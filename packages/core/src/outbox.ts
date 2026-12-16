@@ -128,6 +128,7 @@ export class Outbox {
         if (
           old.conversationId !== cmd.conversationId ||
           old.text !== cmd.text ||
+          JSON.stringify(old.modes ?? []) !== JSON.stringify(cmd.modes ?? []) ||
           JSON.stringify(old.attachments.map((a) => a.id)) !==
             JSON.stringify(cmd.attachments) ||
           JSON.stringify(old.selection) !== JSON.stringify(cmd.selection) ||
@@ -160,6 +161,7 @@ export class Outbox {
       const row = await this.write({
         id: cmd.id,
         conversationId: cmd.conversationId,
+        ...(cmd.modes?.length ? { modes: cmd.modes } : {}),
         text: cmd.text,
         attachments: attachments.map(attachmentMetadata),
         ...(chats.length ? { chats } : {}),
@@ -221,6 +223,7 @@ export class Outbox {
       const chats = this.hooks.chats(cmd.chats ?? [], old.conversationId);
       return this.write({
         ...old,
+        ...(cmd.modes !== undefined ? { modes: cmd.modes } : {}),
         text: cmd.text,
         attachments: attachments.map(attachmentMetadata),
         chats: chats.length ? chats : undefined,

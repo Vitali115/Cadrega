@@ -335,34 +335,127 @@
   font-size: 13px;
   line-height: 18px;
 }
+/* A dialog's actions, the same for every one of them: two capsules of 36, the same height and the
+   same radius. The way out («Annulla») is raised, the `button` family; one action is the answer,
+   in the pearl (the `primary` family), red only for what cannot be taken back. Under the pointer
+   a veil, held down a shade darker. */
 .cx-dialog-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 .cx-dialog-actions button {
-  height: 32px;
-  padding: 0 14px;
-  border: var(--s-button-border,0);
-  border-radius: var(--s-button-radius,9px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--s-button-radius,18px);
   background: var(--s-button-bg,#3a3a3a);
+  box-shadow: var(--s-button-shadow,none);
   color: #fafbfa;
-  font: inherit;
+  font: 500 15px/1 var(--font);
+  text-align: center;
+  white-space: nowrap;
   cursor: default;
 }
 .cx-dialog-actions button:hover:not(:disabled) {
-  background: #454545;
+  background: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.07)), var(--s-button-bg,#3a3a3a);
+}
+.cx-dialog-actions button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+.cx-dialog-actions button:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.55);
+  outline-offset: 2px;
 }
 .cx-dialog-actions button.is-primary {
-  background: #fafbfa;
-  color: #151515;
+  background: var(--s-primary-bg,#e7e7e7);
+  box-shadow: var(--s-primary-shadow,none);
+  color: var(--s-primary-ink,#262626);
 }
 .cx-dialog-actions button.is-primary:hover:not(:disabled) {
-  background: #e4e4e4;
+  background: var(--s-primary-bg-hover,#f4f4f4);
+}
+.cx-dialog-actions button.is-danger {
+  background: #cf2b35;
+  box-shadow: none;
+  color: #fff;
+}
+.cx-dialog-actions button.is-danger:hover:not(:disabled) {
+  background: #dc3a44;
 }
 .cx-dialog-actions button:disabled {
   opacity: 0.45;
+}
+/* The light theme is derived from the rules above (scripts/generate-light-theme.mjs), which would
+   turn the red's white ink dark: said again here, one class heavier than what it derives. */
+body.synara-light .cx-dialog .cx-dialog-actions button.is-danger {
+  background: #cf2b35;
+  color: #fff;
+}
+body.synara-light .cx-dialog .cx-dialog-actions button.is-danger:hover:not(:disabled) {
+  background: #c0262f;
+}
+
+/* A question to confirm (Confirm.tsx), one grammar for all of them: a sheet at R 16 as high as
+   what it says, the signal in the margin (a tile of 28 pressed into the sheet, one glyph in the
+   colour of what is asked), the title on the signal's row, the words in a column beside it, then
+   the two capsules. */
+.cx-confirm {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 12px;
+  width: min(440px, calc(100vw - 32px));
+}
+.cx-confirm-signal {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--s-field-bg,#161616);
+  box-shadow: var(--s-field-shadow,0 0 transparent), inset 0 0 0 1px var(--s-field-edge,#303030);
+  color: #b4b4b4;
+}
+.cx-confirm-signal .icon {
+  width: 16px;
+  height: 16px;
+}
+.cx-confirm[data-tone="danger"] .cx-confirm-signal {
+  color: #ff6463;
+}
+.cx-confirm[data-tone="caution"] .cx-confirm-signal {
+  color: #ff873c;
+}
+.cx-dialog.cx-confirm h2 {
+  align-self: center;
+  margin: 0;
+  font: 600 16px/22px var(--font);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.cx-dialog.cx-confirm .cx-confirm-body {
+  grid-column: 2;
+  margin: 6px 0 0;
+  color: #b4b4b4;
+  font: 400 15px/21px var(--font);
+  text-wrap: pretty;
+}
+.cx-confirm .cx-dialog-actions {
+  grid-column: 1 / -1;
+}
+/* In the light theme a sheet's own grey varies (a dialog's, a menu's): the signal's tile is
+   pressed into whichever it is on, a shade of the sheet itself (one class heavier than the rule
+   the light theme derives from the one above). */
+body.synara-light .cx-dialog .cx-confirm-signal {
+  background: var(--s-field-bg,rgb(0 0 0 / 0.05));
+  box-shadow: var(--s-field-shadow,0 0 transparent), inset 0 0 0 1px var(--s-field-edge,rgb(0 0 0 / 0.1));
 }
 
 /* Rows that carry a value (the loadout's Provider, Model, Effort; a colour's name):

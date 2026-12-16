@@ -100,8 +100,12 @@ pub mod grid {
     pub const SUB: f32 = 28.;
     /// Above and under a rule (two pixels: its groove and its light): a block of 12.
     pub const RULE_AIR: f32 = 5.;
-    /// A small button: «⋯», a stop, a title's own.
+    /// A small button: «⋯», a stop, a title's own. A circle, one size for both axes: its
+    /// corners are half of it.
     pub const BUTTON: f32 = 24.;
+    /// A tile that stands free in the card (a picture, a widget): the sheet's inner tile, 12 − 4.
+    /// A row is not one: it meets the card's corner, and takes its corner from it (`Look::row`).
+    pub const TILE: f32 = 8.;
 }
 
 /// Transparent shadow margin `[left, top, right, bottom]` around the native Riepilogo card so
@@ -668,6 +672,10 @@ struct Look<'a> {
     scale: f32,
     /// The sheet's padding with its rim: the content starts there.
     pad: f32,
+    /// A row's corner, by the law R = r + pad: the card's corner less that padding
+    /// (`inner_radius`: 12 − 5.5), so a row lit in the card's corner is concentric with it, and
+    /// its ground is the dragged band's own shape.
+    row: f32,
 }
 
 impl Look<'_> {
@@ -713,7 +721,7 @@ impl Look<'_> {
             .h(px(grid::ROW))
             .flex_none()
             .px(px(grid::INSET))
-            .rounded(px(8.))
+            .rounded(px(self.row))
             .text_color(k.head)
             .cursor_grab()
             .child(div().min_w_0().truncate().child(label.to_string()))
@@ -723,7 +731,7 @@ impl Look<'_> {
             .children(right)
     }
 
-    /// A title's own button (the goal's «i», the plan's «←», the gallery's «↗»): 24 square on R,
+    /// A title's own button (the goal's «i», the plan's «←», the gallery's «↗»): a circle of 24 on R,
     /// shown while the pointer is on its title, or lit while what it opens is open.
     fn title_button(&self, id: &'static str, group: SharedString, glyph: &'static str, size: f32, on: bool) -> Stateful<Div> {
         let (hover, ink) = (self.k.hover, self.k.ink);
@@ -735,7 +743,7 @@ impl Look<'_> {
             .justify_center()
             .size(px(grid::BUTTON))
             .mr(px(-5.))
-            .rounded(px(7.))
+            .rounded(px(grid::BUTTON / 2.))
             .text_color(if on { ink } else { self.k.dots })
             .when(on, |d| d.bg(hover))
             .when(!on, |d| d.invisible().group_hover(group, |s| s.visible()))
@@ -759,7 +767,7 @@ impl Look<'_> {
             .flex_none()
             .px(px(grid::INSET))
             .gap(px(grid::GAP))
-            .rounded(px(8.))
+            .rounded(px(self.row))
             .text_color(self.k.ink)
             .when(action, |d| d.cursor_pointer().hover(move |s| s.bg(hover)))
     }
@@ -796,7 +804,7 @@ impl Look<'_> {
             .child(div().absolute().top_0().bottom_0().right(px(-nudge)).flex().items_center().invisible().group_hover(group, |s| s.visible()).child(action))
     }
 
-    /// «⋯»: 24 square, its 16 px dots, lit under the pointer.
+    /// «⋯»: a circle of 24, its 16 px dots, lit under the pointer.
     fn more(&self, id: impl Into<ElementId>) -> Stateful<Div> {
         let (hover, ink) = (self.k.hover, self.k.ink);
         div()
@@ -807,14 +815,14 @@ impl Look<'_> {
             .items_center()
             .justify_center()
             .size(px(grid::BUTTON))
-            .rounded(px(7.))
+            .rounded(px(grid::BUTTON / 2.))
             .text_color(self.k.dots)
             .cursor_pointer()
             .hover(move |s| s.bg(hover).text_color(ink))
             .child(icon("inline/act/more").size(px(grid::MARK)))
     }
 
-    /// A stop: 24 square, a square of 10 rounded 2.5, `stop` brightening to `ink`.
+    /// A stop: a circle of 24, a square of 10 rounded 2.5, `stop` brightening to `ink`.
     fn stop(&self, id: impl Into<ElementId>) -> Stateful<Div> {
         let ink = self.k.ink;
         div()
@@ -824,7 +832,7 @@ impl Look<'_> {
             .items_center()
             .justify_center()
             .size(px(grid::BUTTON))
-            .rounded(px(7.))
+            .rounded(px(grid::BUTTON / 2.))
             .text_color(self.k.stop)
             .cursor_pointer()
             .hover(move |s| s.text_color(ink))
@@ -857,7 +865,7 @@ impl Render for CardView {
         let k = t.panel.summary.clone();
         let ground = k.card.clone();
         let pad = grid::PAD + ground.inset();
-        let look = Look { t: &t, k: &k, tips: Rc::new(t.clone()), light: t.mode == crate::kit::css::Mode::Light, scale: window.scale_factor(), pad };
+        let look = Look { t: &t, k: &k, tips: Rc::new(t.clone()), light: t.mode == crate::kit::css::Mode::Light, scale: window.scale_factor(), pad, row: inner_radius(&ground, pad) };
         let card = self.card.clone();
         if self.picture.is_none() {
             crate::motion::frame_log(|| format!("  summary painted {} {:.2} at {:.1}", self.opened, self.dx, crate::motion::frame_ms()));
@@ -1128,7 +1136,7 @@ impl CardView {
                 .flex_none()
                 .pl(px(grid::INSET))
                 .pr(px(2.5))
-                .rounded(px(8.))
+                .rounded(px(look.row))
                 .typeset(TITLE, look.t.font)
                 .text_color(k.ink)
                 .child(div().min_w_0().truncate().child(card.project.clone()))
@@ -1753,7 +1761,7 @@ impl CardView {
                     .flex_none()
                     .w(px(side))
                     .h(px((side * 0.75).round()))
-                    .rounded(px(8.))
+                    .rounded(px(grid::TILE))
                     .overflow_hidden()
                     .bg(k.tile)
                     .cursor_pointer()
@@ -1764,7 +1772,7 @@ impl CardView {
                         )
                     })
                     // Its hairline inside, a shade brighter under the pointer.
-                    .child(div().absolute().inset_0().rounded(px(8.)).border_1().border_color(ink.opacity(0.07)).hover(move |s| s.border_color(ink.opacity(0.14))))
+                    .child(div().absolute().inset_0().rounded(px(grid::TILE)).border_1().border_color(ink.opacity(0.07)).hover(move |s| s.border_color(ink.opacity(0.14))))
                     .when_some(title, |d, title| d.tooltip(look.tip(title)))
                     .on_click(cx.listener(move |view, _: &ClickEvent, _, cx| view.act(act.clone(), cx)))
             }))

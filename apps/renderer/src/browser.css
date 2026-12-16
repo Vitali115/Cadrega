@@ -1,6 +1,8 @@
 /* The browser tab, from Codex's "Nuova scheda" (docs/workspace.md; values × 0.408 from the 02.15.35 frames, × 0.476 from 04.28.52):
    a bar of pills, the page or, before it goes anywhere, the tools and the sites
-   visited. */
+   visited. The bar is on the app's one scale: a band 52 high, every control in it 36 (the
+   pills, the address, the round download and «⋯» alike), the targets inside a pill circles of
+   28 at 4 from its edge, concentric with its ends. */
 .browser-view {
   display: flex;
   flex: 1;
@@ -12,6 +14,7 @@
   background: var(--tool-surface);
 }
 .browser-chrome {
+  container-type: inline-size;
   position: relative;
   flex-shrink: 0;
   z-index: 12;
@@ -20,8 +23,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 56px;
-  padding: 9px 22px;
+  height: 52px;
+  padding: 8px 22px;
 }
 /* The full view: the address over the page's column, 877 px at most, centred;
    the arrows stay at the left edge and the tools at the right. */
@@ -60,12 +63,15 @@
 .browser-pill {
   display: flex;
   align-items: center;
-  height: 38px;
+  height: 36px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--s-toolbar-bg,var(--s-button-bg,var(--tool-fill)));
   box-shadow: var(--s-toolbar-ringed,var(--s-button-ringed,inset 0 0 0 1px var(--tool-edge)));
   flex-shrink: 0;
+}
+.browser-tools {
+  border-radius: 50%;
 }
 .browser-pill > button,
 .browser-more,
@@ -73,12 +79,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
   color: #fafbfa;
 }
+/* Round on its own: the same 36 as the pill beside it, on both axes. */
 .browser-view .browser-more {
   width: 36px;
   height: 36px;
@@ -126,8 +135,8 @@
   display: flex;
   align-items: center;
   flex: 1;
-  min-width: 30px;
-  height: 38px;
+  min-width: 28px;
+  height: 36px;
   border-radius: 999px;
   background: var(--s-address-bg,var(--s-field-bg,var(--tool-fill)));
   padding: 0 4px 0 14px;
@@ -145,12 +154,20 @@
   position: absolute;
   left: 14px;
   right: 14px;
-  text-align: center;
+  /* Centre the box when it fits. On overflow keep the first glyph and ellipsize the end. */
+  width: max-content;
+  max-width: calc(100% - 28px);
+  margin-inline: auto;
+  text-align: start;
   font-size: 15px;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* Keep the caret clear of the first letter even when the placeholder fills the field. */
+.browser-address[data-empty] {
+  padding-left: 11px;
 }
 .browser-address[data-empty]::before {
   content: attr(data-placeholder);
@@ -160,6 +177,7 @@
   color: #fafbfa;
 }
 .browser-address input {
+  padding: 0;
   flex: 1;
   min-width: 0;
   width: 100%;
@@ -186,10 +204,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex: none;
   color: #fafbfa;
 }
 .browser-address-go:hover {
@@ -325,7 +343,7 @@
   position: static;
   flex: 0 0 auto;
   max-width: 45%;
-  text-align: left;
+  margin-inline: 0;
 }
 /* At rest the field's input lies over the row, for the click that puts the address in it. */
 .browser-address.is-failed input.is-idle {
@@ -411,7 +429,7 @@ body.synara-light .browser-address > button {
   overflow: hidden;
   display: flex;
 }
-/* The new tab: "Strumenti" as cards with their shortcut, "Più viste" from the
+/* The new tab: "Strumenti" as one sheet of tools with their shortcuts, "Più viste" from the
    history, four to a row. In the full view the column is 877 px, centred. */
 .newtab {
   flex: 1;
@@ -433,59 +451,195 @@ body.synara-light .browser-address > button {
   font-weight: 500;
   color: #fafbfa;
 }
+/* The tools: one sheet (the `card` family, R 12), its cells joined by engraved hairlines, three
+   to a row. A cell has no edge of its own at rest: under the pointer a raised plate comes up
+   inside it, at 4 from the hairlines (R 8 = 12 − 4), and pressed it sinks into the well. The
+   sheet is measured on itself, so it folds the same in a side panel, the full view or a preview:
+   first the keycaps go, then two to a row, then a list. */
+.newtab-sheet {
+  container: newtab-sheet / inline-size;
+}
 .newtab-tools {
+  /* What is pressed into the sheet (an icon's tile, a cell held down): Flat's well is the raised
+     grey, so there it is the frame's darker ground in a hairline. */
+  --newtab-well: var(--s-field-bg,#161616);
+  --newtab-well-shadow: var(--s-field-shadow,0 0 transparent), inset 0 0 0 1px var(--s-field-edge,#303030);
+  --newtab-line: var(--s-divider-color,#303030);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px 18px;
-}
-@container (max-width: 430px) {
-  .newtab-tools {
-    grid-template-columns: 1fr;
-  }
-}
-.browser-view .newtab-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  height: 45.5px;
-  padding: 0 11.5px 0 14px;
-  border-radius: var(--s-card-radius,6px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The hairlines live in the gaps: each cell draws the one at its right and the one below, and
+     the sheet clips those of its last column and row. */
+  gap: 1px;
+  overflow: hidden;
+  border: var(--s-card-border,0);
+  border-radius: var(--s-card-radius,12px);
   background: var(--s-card-bg,var(--tool-fill));
   box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
+}
+.browser-view .newtab-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 28px minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+  height: 84px;
+  padding: 12px 12px 11px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   color: #fafbfa;
   font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
   text-align: left;
-  min-width: 0;
-  border: var(--s-card-border,0);
+  outline: none;
 }
 .browser-view .newtab-card:hover {
-  background: var(--s-card-bg-hover,var(--tool-fill-hover));
+  background: none;
 }
-.newtab-card > .icon {
-  width: 15px;
-  height: 15px;
-  color: #a3a4a3;
-  flex-shrink: 0;
+.newtab-card::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: max(0px, calc(var(--s-card-radius,12px) - 4px));
+  background: var(--s-button-bg,var(--tool-fill-hover));
+  box-shadow: var(--s-button-shadow,none);
+  opacity: 0;
+  transform: scale(0.985);
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.newtab-card:hover::before {
+  opacity: 1;
+  transform: none;
+}
+.newtab-card:active::before {
+  opacity: 1;
+  transform: none;
+  background: var(--newtab-well);
+  box-shadow: var(--newtab-well-shadow);
+  transition-duration: 80ms;
+}
+.browser-view .newtab-card:focus-visible {
+  outline: none;
+}
+.newtab-card:focus-visible::before {
+  opacity: 1;
+  transform: none;
+  background: none;
+  box-shadow: 0 0 0 1.5px #9690ef;
+}
+.newtab-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px -1px 0;
+  background:
+    linear-gradient(var(--newtab-line), var(--newtab-line)) right / 1px 100% no-repeat,
+    linear-gradient(var(--newtab-line), var(--newtab-line)) bottom / 100% 1px no-repeat;
+  pointer-events: none;
+}
+/* The icon, pressed into the sheet: a tile of 28, the same R 8 as the plate. */
+.newtab-card-icon {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: max(0px, calc(var(--s-card-radius,12px) - 4px));
+  background: var(--newtab-well);
+  box-shadow: var(--newtab-well-shadow);
+  color: #c9c9c8;
+}
+.newtab-card-icon .icon {
+  width: 18px;
+  height: 18px;
 }
 .newtab-card-label {
-  flex: 1;
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: end;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The shortcut, a keycap for each key (R 4 = 8 − 4), raised as a key is. */
 .newtab-keys {
-  height: 18.5px;
-  padding: 0 8.5px;
-  border-radius: 999px;
-  background: var(--s-field-bg,var(--tool-hover));
-  color: #a9a9a9;
-  font: 13px/18.5px var(--font);
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-  box-shadow: var(--s-field-shadow,none);
+  grid-area: 1 / 2;
+  display: flex;
+  gap: 2.5px;
+  margin-top: 5px;
 }
-.newtab-tools + .viewed {
+.newtab-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--s-button-bg,#343434);
+  box-shadow: var(--s-button-shadow,0 0 transparent), 0 0 0 0.5px rgb(0 0 0 / 0.55);
+  color: #a9a9a9;
+  font: 500 11px/1 var(--font);
+}
+/* The light theme (one class heavier than what it derives from the rules above): the well a
+   shade of the sheet itself, a keycap's edge as faint as its shadow. */
+body.synara-light .newtab-sheet .newtab-tools {
+  --newtab-well: var(--s-field-bg,rgb(0 0 0 / 0.05));
+  --newtab-well-shadow: var(--s-field-shadow,0 0 transparent), inset 0 0 0 1px var(--s-field-edge,rgb(0 0 0 / 0.09));
+}
+body.synara-light .newtab-sheet .newtab-keys kbd {
+  box-shadow: var(--s-button-shadow,0 0 transparent), 0 0 0 0.5px rgb(0 0 0 / 0.2);
+}
+@container newtab-sheet (max-width: 419.98px) {
+  .newtab-keys {
+    display: none;
+  }
+  .browser-view .newtab-card {
+    height: 78px;
+  }
+}
+@container newtab-sheet (max-width: 329.98px) {
+  .newtab-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A sliver of a panel: a list, each tool on a row of its own with its keys at the end. */
+@container newtab-sheet (max-width: 231.98px) {
+  .newtab-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .browser-view .newtab-card {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-rows: 28px;
+    align-items: center;
+    column-gap: 10px;
+    height: 44px;
+    padding: 8px 12px 8px 8px;
+  }
+  .newtab-card-label {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  .newtab-keys {
+    grid-area: 1 / 3;
+    display: flex;
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newtab-card::before {
+    transition: none;
+  }
+}
+.newtab-sheet + .newtab-heading {
+  margin-top: 28px;
+}
+.newtab-sheet + .viewed {
   margin-top: 45.5px;
 }
 .viewed-heading {
@@ -1244,6 +1398,12 @@ body.synara-light .browser-address > button {
   .browser-history,
   .browser-downloads {
     right: 12px;
+  }
+}
+@container (max-width: 280px) {
+  .browser-navigation {
+    gap: 4px;
+    padding-inline: 6px;
   }
 }
 /* The page as it last looked, while an app menu or a moving panel hides the native

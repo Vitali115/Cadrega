@@ -4,14 +4,19 @@
  * in SWAP_MS: the grid's (title and dates, then zoom, segments, view, item and search capsules at
  * the right) and the detail's (back and zoom slider at the left, the heading in the centre, the item
  * capsule at the right). Positions measured on Photos (`03-toolbar-griglia-e-dettaglio.jpg`).
+ *
+ * The grid's row never narrows a control to fit: it measures itself and folds whole pieces away by
+ * priority (layout.ts FOLDS), the same for every panel. Both forms of a piece that changes shape
+ * (the segments and their one-capsule menu, the search field and its round button) are in the row;
+ * gallery.css shows one by what has folded, so the measure needs no second render.
  */
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CxMenu, type CxItem } from "../CxMenu";
 import { useT } from "../i18n";
 import { Popover } from "../Popover";
 import { Icon } from "../ui";
 import { Capsule, IconButton, ProportionsGlyph, SearchField, Segmented, ZoomSlider, ZoomSteps } from "./controls";
-import { FOLD } from "./layout";
+import { FOLDS, foldsAt, type Fold } from "./layout";
 import { actionRows, type GalleryAction, type GalleryProps, type Proportions } from "./types";
 
 export interface GalleryToolbarProps {
@@ -19,7 +24,7 @@ export interface GalleryToolbarProps {
   title: string;
   /** The dates of what is in view. */
   dates: string;
-  /** The pane's width: which pieces have moved into «…» (the row itself gives way by container queries). */
+  /** The pane's width: a panel's own threshold for its segments (`menuBelow`); what folds is measured on the row. */
   width: number;
   canSmaller: boolean;
   canLarger: boolean;
@@ -54,19 +59,37 @@ export interface GalleryToolbarProps {
 const PRIMARY_MAX = 3;
 type MenuKind = "more" | "filter" | "segments";
 
+/**
+ * How many of FOLDS the grid's row needs folded to fit, measured on the row itself: each depth is
+ * put on the row (`data-fold`, which gallery.css reads) until its controls end inside it. Every
+ * piece keeps its own width, so the answer depends on the pane's width and the row's content alone.
+ */
+function fitDepth(row: HTMLElement, forced: readonly Fold[]): number | null {
+  const controls = row.querySelector<HTMLElement>(".gl-controls");
+  if (!controls || !row.clientWidth) return null;
+  const edge = row.getBoundingClientRect().right - (parseFloat(getComputedStyle(row).paddingRight) || 0) + 0.5;
+  for (let depth = 0; ; depth++) {
+    row.dataset.fold = foldsAt(depth, forced).join(" ");
+    if (depth === FOLDS.length || controls.getBoundingClientRect().right <= edge) return depth;
+  }
+}
+
 /** The row not in use is `inert` (out of reach and of assistive technology alike): `aria-hidden` on it would hide a button that still has focus while the rows swap. */
 export function GalleryToolbar(props: GalleryToolbarProps) {
   const t = useT();
   const { mode, width, segments } = props;
   const [menu, setMenu] = useState<{ kind: MenuKind; anchor: HTMLElement } | null>(null);
+  const [depth, setDepth] = useState(0);
+  const gridRow = useRef<HTMLDivElement>(null);
   const gridInfo = useRef<HTMLButtonElement>(null);
+  const gridMore = useRef<HTMLButtonElement>(null);
   const detailInfo = useRef<HTMLButtonElement>(null);
   const primary = props.actions.filter((a) => a.primary).slice(0, PRIMARY_MAX);
-  const foldActions = width > 0 && width < FOLD.actions;
-  const foldShape = width > 0 && width < FOLD.shape;
-  const foldZoom = segments?.menuBelow !== undefined && width > 0 && width < 520;
-  const foldSegments = segments?.menuBelow !== undefined && width < segments.menuBelow;
-  const current = foldSegments ? segments?.options.find((o) => o.value === segments.value) : undefined;
+  // A panel that knows its segments will not read (a canvas with many pages, or long names) asks for the menu whatever the room.
+  const forceSegments = segments?.menuBelow !== undefined && width < segments.menuBelow;
+  const folds = foldsAt(depth, forceSegments ? ["segments"] : []);
+  const folded = (name: Fold) => folds.includes(name);
+  const current = segments?.options.find((o) => o.value === segments.value);
   const pickerLabel = current ? `${segments?.label} · ${current.label}` : segments?.label;
   const segmentItems = (): CxItem[] => segments?.options.map((option) => ({
     key: option.value,
@@ -77,16 +100,66 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
     onSelect: () => segments.onChange(option.value),
   })) ?? [];
 
+  // Whatever changes a piece's width or which pieces there are: the row is measured again.
+  const shape = [
+    props.title,
+    props.dates,
+    !!props.onUp,
+    props.primaryAction?.label,
+    !!props.primaryAction?.icon,
+    segments?.label,
+    segments?.value,
+    segments?.options.map((o) => `${o.label}\u0002${o.count ?? ""}`).join("\u0001"),
+    !!props.filter,
+    props.hasInfo,
+    primary.length,
+    !!props.search,
+    forceSegments,
+  ].join("\u0000");
+  useLayoutEffect(() => {
+    const row = gridRow.current;
+    if (!row) return;
+    let live = true;
+    const fit = () => {
+      if (!live) return;
+      const next = fitDepth(row, forceSegments ? ["segments"] : []);
+      if (next !== null) setDepth(next);
+    };
+    fit();
+    // The words' widths change when the font arrives.
+    void document.fonts?.ready.then(fit);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    observer?.observe(row);
+    return () => {
+      live = false;
+      observer?.disconnect();
+    };
+  }, [shape, forceSegments]);
+  // A menu's button may have just folded away under it.
+  useEffect(() => setMenu(null), [depth]);
+
   const toggleMenu = (kind: MenuKind, anchor: HTMLElement) => setMenu((m) => (m?.kind === kind ? null : { kind, anchor }));
   const proportionsLabel = props.proportions === "fit" ? t("gallery.toolbar.fillFrames") : t("gallery.toolbar.showWholeImages");
+  const foldActions = folded("actions");
   const moreItems: CxItem[] = [
     { label: t("gallery.toolbar.showMetadata"), checked: props.captions, onSelect: props.onCaptions },
-    ...(foldShape ? [{ label: proportionsLabel, onSelect: props.onProportions } satisfies CxItem] : []),
-    ...(foldZoom ? [
+    ...(folded("view")
+      ? [
+          { label: proportionsLabel, onSelect: props.onProportions } satisfies CxItem,
+          ...(props.filter ? [{ key: "filter", label: t("gallery.toolbar.filter"), icon: "filter", tip: props.filter.label, submenu: props.filter.items } satisfies CxItem] : []),
+        ]
+      : []),
+    ...(folded("zoom") ? [
       { kind: "separator", key: "zoom" } as const,
       { label: t("gallery.zoom.smallerTiles"), icon: "minus", disabled: !props.canSmaller, onSelect: () => props.onStep(-1) },
       { label: t("gallery.zoom.largerTiles"), icon: "plus", disabled: !props.canLarger, onSelect: () => props.onStep(1) },
     ] : []),
+    ...(folded("info") && props.hasInfo
+      ? [
+          { kind: "separator", key: "info-sep" } as const,
+          { key: "info", label: t("gallery.info.label"), icon: "info", disabled: !props.hasItem, onSelect: () => props.onInfo(true) } satisfies CxItem,
+        ]
+      : []),
     // The selected item's actions, the same list as its tile's menu: those of the capsule only once
     // it has folded away. Without one, the folded capsule's, dim.
     ...(props.hasItem
@@ -105,7 +178,7 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
 
   const itemCapsule = (infoRef: RefObject<HTMLButtonElement | null>, folding: boolean) =>
     props.hasInfo || primary.length ? (
-      <Capsule label={t("gallery.toolbar.itemGroup")} className="gl-item-capsule">
+      <Capsule label={t("gallery.toolbar.itemGroup")} className={`gl-item-capsule ${props.hasInfo ? "has-info" : ""}`}>
         {props.hasInfo && (
           <IconButton
             buttonRef={infoRef}
@@ -122,14 +195,15 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
       </Capsule>
     ) : null;
 
-  const infoAnchor = mode === "grid" ? gridInfo.current : detailInfo.current;
+  // Folded into «…», the info button has no box: what it says opens from «…» itself.
+  const infoAnchor = mode === "grid" ? (folded("info") ? gridMore.current : gridInfo.current) : detailInfo.current;
 
   return (
     <div className={`gl-bar is-${mode}`}>
       <div className="gl-bar-ground" aria-hidden="true" />
-      <div className={`gl-bar-row gl-bar-grid ${mode === "grid" ? "is-active" : ""}`} inert={mode !== "grid"}>
+      <div ref={gridRow} className={`gl-bar-row gl-bar-grid ${mode === "grid" ? "is-active" : ""}`} inert={mode !== "grid"} data-fold={folds.join(" ")}>
         {props.onUp && (
-          <Capsule className="gl-back gl-up">
+          <Capsule className="gl-up">
             <IconButton icon="left" label={props.onUp.label ?? t("common.back")} tip={props.onUp.label ?? t("common.back")} onClick={props.onUp.onSelect} />
           </Capsule>
         )}
@@ -141,7 +215,7 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
           {props.primaryAction && (
             <button
               type="button"
-              className="gl-capsule gl-primary-action"
+              className={`gl-capsule gl-primary-action ${props.primaryAction.icon ? "has-icon" : ""}`}
               aria-label={props.primaryAction.label}
               data-tip={props.primaryAction.label}
               disabled={props.primaryAction.disabled}
@@ -151,21 +225,24 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
               <span className="gl-primary-label">{props.primaryAction.label}</span>
             </button>
           )}
-          {!foldZoom && <ZoomSteps canSmaller={props.canSmaller} canLarger={props.canLarger} onStep={props.onStep} />}
-          {segments && (foldSegments ? (
-            <button
-              type="button"
-              className="gl-capsule gl-segment-picker"
-              aria-haspopup="menu"
-              aria-expanded={menu?.kind === "segments"}
-              aria-label={pickerLabel}
-              data-tip={pickerLabel}
-              onClick={(event) => toggleMenu("segments", event.currentTarget)}
-            >
-              <span>{current?.label ?? segments.label}</span>
-              <Icon name="down" />
-            </button>
-          ) : <Segmented {...segments} />)}
+          <ZoomSteps canSmaller={props.canSmaller} canLarger={props.canLarger} onStep={props.onStep} />
+          {segments && (
+            <>
+              {!forceSegments && <Segmented {...segments} />}
+              <button
+                type="button"
+                className="gl-capsule gl-segment-picker"
+                aria-haspopup="menu"
+                aria-expanded={menu?.kind === "segments"}
+                aria-label={pickerLabel}
+                data-tip={pickerLabel}
+                onClick={(event) => toggleMenu("segments", event.currentTarget)}
+              >
+                <span>{current?.label ?? segments.label}</span>
+                <Icon name="down" />
+              </button>
+            </>
+          )}
           <Capsule label={t("gallery.toolbar.viewGroup")} className="gl-view-capsule">
             <IconButton
               className="gl-shape-button"
@@ -175,6 +252,7 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
             />
             {props.filter && (
               <IconButton
+                className="gl-filter-button"
                 icon="filter"
                 label={props.filter.label}
                 marked={props.filter.active}
@@ -182,7 +260,15 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
                 onClick={(e) => toggleMenu("filter", e.currentTarget)}
               />
             )}
-            <IconButton icon="more" label={t("gallery.toolbar.more")} expanded={menu?.kind === "more"} onClick={(e) => toggleMenu("more", e.currentTarget)} />
+            <IconButton
+              buttonRef={gridMore}
+              icon="more"
+              label={t("gallery.toolbar.more")}
+              // The filter folded into «…» still says that something is filtered.
+              marked={folded("view") && !!props.filter?.active}
+              expanded={menu?.kind === "more"}
+              onClick={(e) => toggleMenu("more", e.currentTarget)}
+            />
           </Capsule>
           {itemCapsule(gridInfo, true)}
           {props.search && <SearchField {...props.search} />}
@@ -190,7 +276,7 @@ export function GalleryToolbar(props: GalleryToolbarProps) {
       </div>
       <div className={`gl-bar-row gl-bar-detail ${mode === "detail" ? "is-active" : ""}`} inert={mode !== "detail"}>
         <div className="gl-detail-left">
-          <Capsule className="gl-back">
+          <Capsule>
             <IconButton icon="left" label={t("common.back")} tip={t("common.back")} onClick={props.onBack} />
           </Capsule>
           {props.zoom && <ZoomSlider {...props.zoom} />}

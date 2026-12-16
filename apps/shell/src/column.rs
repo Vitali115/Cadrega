@@ -36,7 +36,7 @@ use crate::surfaces::Place;
 use cocoa::base::id;
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, linear_color_stop, linear_gradient, px};
 use std::collections::HashMap;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// The composer surface: one for the window.
 pub const COMPOSER: &str = "composer";
@@ -146,12 +146,7 @@ pub fn computer_told(pin: &Pin, typing: &Front, laid: &[(String, (f32, f32), boo
 pub struct ColumnPage {
     /// Only a changed launcher menu, visit, catalog or page lifetime rebuilds the project list.
     launcher: Option<(u64, serde_json::Value, Option<(u64, u64)>)>,
-    /// The chat in front whose footer the composer's page has not laid out, the window in
-    /// sight, since when, and how far the shell went about it (`watch_composer`).
-    missing: Option<(Front, std::time::Instant, u8)>,
-    /// The page has laid a chat out since it opened: only then is a chat it does not lay out
-    /// a page that stopped (at the start it waits on the core, the database's first read).
-    working: bool,
+    watch: FooterWatch,
     generation: u64,
     told: Option<Told>,
     remote_bands: Option<RemoteBands>,
@@ -248,6 +243,20 @@ pub struct Area {
     pub footer_under: f32,
 }
 
+impl Area {
+    /// Reserve above the scroll viewport itself, including its unscaled picture.
+    /// No painted underlap through the card, even when the list is scrolled.
+    pub(crate) fn reserve_summary(&mut self, top: f32) {
+        if top <= 0. { return; }
+        self.timeline.y += top * self.scale;
+        self.timeline.h = (self.timeline.h - top * self.scale).max(0.);
+        self.home_timeline.y += top;
+        self.home_timeline.h = (self.home_timeline.h - top).max(0.);
+        self.clip = intersect(self.clip, self.timeline);
+        self.underlap = 0.;
+    }
+}
+
 /// Where a chat's column goes this frame: its top left in the window, its size as laid out (the
 /// page's CSS pixels), its scale (the Panoramica), how much of its top is out of sight (the
 /// floating card at rest), its fade (and its timeline's own, over it: the floating card's chat
@@ -309,12 +318,47 @@ impl Column {
     }
 }
 
+/// A page without a band cannot be placed, so the frame watchdog cannot see it.
+#[derive(Default)]
+pub(crate) struct FooterWatch {
+    missing: Option<(Front, Instant, bool)>,
+    retries: u8,
+}
+
+enum FooterAction {
+    Wait(Duration),
+    Retell,
+    Reopen,
+}
+
+impl FooterWatch {
+    fn step(&mut self, front: &Front, now: Instant, quiet: bool) -> FooterAction {
+        if self.missing.as_ref().is_some_and(|(chat, ..)| chat != front) {
+            *self = Self::default();
+        }
+        let (_, since, told_again) = self.missing.get_or_insert_with(|| (front.clone(), now, false));
+        let elapsed = now.saturating_duration_since(*since);
+        let wake = Duration::from_millis(1500);
+        let reopen = Duration::from_secs((5 << self.retries.min(4)).min(60));
+        if elapsed < wake { return FooterAction::Wait(wake - elapsed); }
+        if !std::mem::replace(told_again, true) { return FooterAction::Retell; }
+        if elapsed < reopen { return FooterAction::Wait(reopen - elapsed); }
+        if !quiet { return FooterAction::Wait(Duration::from_secs(1)); }
+        FooterAction::Reopen
+    }
+}
+
 impl ColumnPage {
     /// The page is a new one: it is told its layout anew, from its next generation.
     pub fn forget_told(&mut self) {
         self.told = None;
         self.remote_bands = None;
-        self.working = false;
+        self.watch = FooterWatch::default();
+        self.launcher = None;
+        self.bands.clear();
+        self.since.clear();
+        self.floating.clear();
+        self.epoch = self.generation + 1;
     }
 }
 
@@ -558,110 +602,87 @@ impl Shell {
     }
 
 
-    /// The composer's page laying nothing out for the chat in front while the window is in
-    /// sight: no band, so no composer, for every chat (the person, 2026-11-07, back after a
-    /// while away). Said once in the log (avvio.log), then, still missing, the window's sight
-    /// told again (the helper wakes a page left frozen) and the layout told anew; past that,
-    /// the page is closed, and opened again by `keep_column`.
-    pub(crate) fn watch_composer(&mut self, shown: bool) {
-        self.watch_computer_page(shown);
-        const SAY: std::time::Duration = std::time::Duration::from_millis(1500);
-        const REOPEN: std::time::Duration = std::time::Duration::from_millis(5000);
-        let front = self.current.clone();
-        let waiting = self.column.on && self.column.here.working && shown && self.helper.is_up() && self.surfaces.is_ready(COMPOSER) && front.local().is_some() && self.column_native(&front) && !self.column_ready(&front);
-        if !waiting {
-            // Done once the chat is laid out, or another is in front; a page being opened again
-            // is waited for.
-            if let Some((chat, since, step)) = self.column.here.missing.clone()
-                && (chat != front || self.column_ready(&chat) || !self.column.on)
-            {
-                if step > 0 {
-                    eprintln!("Shell: the composer laid out {chat} again after {:.1} s", since.elapsed().as_secs_f32());
-                }
-                self.column.here.missing = None;
-            }
-            return;
-        }
-        let now = std::time::Instant::now();
-        let (since, step) = match &self.column.here.missing {
-            Some((chat, since, step)) if *chat == front => (*since, *step),
-            _ => {
-                self.column.here.missing = Some((front, now, 0));
-                return;
-            }
-        };
-        let gone = since.elapsed();
-        if step == 0 && gone >= SAY {
-            let band = front.local().and_then(|id| self.column.here.bands.get(id)).map(|(g, _)| *g);
-            eprintln!(
-                "Shell: the composer has not laid out {front} for {:.1} s (page ready {}, band generation {band:?}, asked from {:?}, generation {}); its page is woken and told again",
-                gone.as_secs_f32(),
-                self.surfaces.is_ready(COMPOSER),
-                front.local().and_then(|id| self.column.here.since.get(id)),
-                self.column.here.generation
-            );
-            self.sight_told = None;
-            self.column.here.told = None;
-            self.column.here.missing = Some((front, since, 1));
-        } else if step == 1 && gone >= REOPEN {
-            eprintln!("Shell: the composer still has not laid out {front} after {:.1} s; its page is opened again", gone.as_secs_f32());
-            self.surfaces.close(&self.helper, COMPOSER);
-            self.column.forget_told();
-            self.column.here.missing = Some((front, since, 2));
+    pub(crate) fn forget_composer_page(&mut self, id: &str) {
+        if id == crate::side::SIDE_COMPOSER {
+            self.side.forget_told();
+        } else if let Some(key) = self.page_of_surface(id)
+            && let Some(page) = self.page_state_mut(&key)
+        {
+            page.forget_told();
         }
     }
 
-    /// A paired Computer's composer page laying nothing out for its chat in front while the window
-    /// is in sight (P1a): said once, then told again; reopened only once its door has had NOTHING
-    /// IN FLIGHT for `REOPEN` (computer_helpers.rs `DoorWatch`, the one definition: a request its
-    /// table admitted and the Computer has not answered). A page waiting on the network, through a
-    /// relay or a slow Computer, is not a page that stopped: a clock alone would reopen it.
-    fn watch_computer_page(&mut self, shown: bool) {
-        const SAY: std::time::Duration = std::time::Duration::from_millis(1500);
-        const REOPEN: std::time::Duration = std::time::Duration::from_millis(5000);
-        let front = self.current.clone();
-        let front_pin = match self.page_key(&front) {
-            Some(PageKey::Computer(pin)) => Some(pin),
-            _ => None,
+    /// Check after layout, including the first frame after a reopen. Use the same
+    /// idle wake as the frame watchdog, even before a page has ever reported ready.
+    pub(crate) fn watch_composer(&mut self, now: Instant, looked: &mut crate::surfaces::Looked) {
+        use crate::side::SIDE_COMPOSER;
+        if !self.column.on || !self.in_sight() { return; }
+        if crate::composer::host::enabled() && self.column.computers.is_empty() && looked.reopen.is_empty() { return; }
+        let mut pages = std::mem::take(&mut looked.reopen);
+        let mut schedule = |id: &str, action: FooterAction| {
+            let wait = match action {
+                FooterAction::Wait(wait) => wait,
+                FooterAction::Retell => Duration::ZERO,
+                FooterAction::Reopen => {
+                    pages.push(id.to_owned());
+                    Duration::ZERO
+                }
+            };
+            looked.next = Some(looked.next.map_or(wait, |next| next.min(wait)));
+            matches!(action, FooterAction::Retell)
         };
-        // Every other Computer's page: nothing awaited of it.
-        for (pin, page) in self.column.computers.iter_mut() {
-            if Some(pin) != front_pin.as_ref() {
-                page.missing = None;
+        if self.column_native(&self.current)
+            && let Some(key) = self.keyboard_page_key(&self.current)
+        {
+            let id = self.page_surface(&key);
+            if self.surfaces.has(&id) && self.helper.is_up_for(&id) {
+                let ready = self.surfaces.is_ready(&id) && self.column_ready(&self.current);
+                let quiet = self.composer_quiet(&id);
+                let page = match key {
+                    PageKey::Here => Some(&mut self.column.here),
+                    PageKey::Computer(pin) => self.column.computers.get_mut(&pin),
+                };
+                if let Some(page) = page {
+                    if ready {
+                        page.watch = FooterWatch::default();
+                    } else if schedule(&id, page.watch.step(&self.current, now, quiet)) {
+                        self.sight_told = None;
+                        page.told = None;
+                    }
+                }
             }
         }
-        let Some(pin) = front_pin else { return };
-        let ready = self.column_ready(&front);
-        let quiet = self.computers.live.get(&pin).and_then(|live| live.door.quiet_for());
-        let surface = crate::computer_helpers::page_of(&pin);
-        let Some(page) = self.column.computers.get_mut(&pin) else { return };
-        if !(shown && page.working && !ready) {
-            if let Some((chat, since, step)) = page.missing.take()
-                && step > 0
-            {
-                eprintln!("Shell: another Computer's composer laid out {chat} again after {:.1} s", since.elapsed().as_secs_f32());
+        if let Some(front) = self.side.live_footer()
+            && self.surfaces.has(SIDE_COMPOSER) && self.helper.is_up()
+        {
+            if self.surfaces.is_ready(SIDE_COMPOSER) && self.side.band.is_some() {
+                self.side.watch = FooterWatch::default();
+            } else if schedule(SIDE_COMPOSER, self.side.watch.step(&front, now, true)) {
+                self.sight_told = None;
+                self.side.retell_footer();
             }
-            return;
         }
-        let now = std::time::Instant::now();
-        let (since, step) = match &page.missing {
-            Some((chat, since, step)) if *chat == front => (*since, *step),
-            _ => {
-                page.missing = Some((front, now, 0));
-                return;
-            }
-        };
-        let gone = since.elapsed();
-        if step == 0 && gone >= SAY {
-            eprintln!("Shell: another Computer's composer has not laid out {front} for {:.1} s (its door: {}); its page is told again", gone.as_secs_f32(), quiet.map_or("requests in flight".to_string(), |q| format!("quiet for {:.1} s", q.as_secs_f32())));
-            page.told = None;
-            page.missing = Some((front, since, 1));
-        } else if step == 1 && gone >= REOPEN && quiet.is_some_and(|q| q >= REOPEN) {
-            eprintln!("Shell: another Computer's composer still has not laid out {front} after {:.1} s, nothing in flight at its door for {:.1} s; its page is opened again", gone.as_secs_f32(), quiet.unwrap_or_default().as_secs_f32());
-            page.forget_told();
-            page.missing = Some((front, since, 2));
-            self.surfaces.close(&self.helper, &surface);
+        pages.sort_unstable();
+        pages.dedup();
+        for id in pages {
+            if !self.composer_quiet(&id) { continue; }
+            let key = self.page_of_surface(&id);
+            let retries = if id == SIDE_COMPOSER { self.side.watch.retries }
+                else { key.as_ref().and_then(|k| self.page_state(k)).map_or(0, |p| p.watch.retries) };
+            let retries = retries.saturating_add(1);
+            eprintln!("Shell: reopening stalled composer {id}");
+            self.surfaces.close(&self.helper, &id);
+            self.forget_composer_page(&id);
+            if id == SIDE_COMPOSER { self.side.watch.retries = retries; }
+            else if let Some(page) = key.as_ref().and_then(|k| self.page_state_mut(k)) { page.watch.retries = retries; }
+            looked.next = Some(Duration::ZERO);
         }
+    }
+
+    // A remote request in flight is never evidence that its renderer stalled.
+    fn composer_quiet(&self, id: &str) -> bool {
+        !id.starts_with("composer@") || self.computers.live.values().any(|live|
+            live.page == id && live.door.quiet_for().is_some_and(|q| q >= Duration::from_secs(5)))
     }
 
     /// Whether a chat a switch waits for has its footer laid out in the page, as the chat
@@ -696,7 +717,7 @@ impl Shell {
 
     /// The height of a chat's footer in a column `height` tall: the page's (all of it for a new
     /// chat, which has no timeline), or a paired Computer's chat's native line.
-    fn footer_of(&self, conversation: &Front, height: f32) -> (f32, f32) {
+    fn footer_of(&self, conversation: &Front, height: f32, scale: f32) -> (f32, f32) {
         match conversation {
             // A new chat: all of its page (it has no timeline). A paired Computer's (the launcher)
             // with no page of it here: its native line, as for its chats.
@@ -707,10 +728,10 @@ impl Shell {
             },
             // A paired Computer's chat: its composer page's footer while it has one, else its native line.
             Front::Chat(key) if !key.computer().is_here() => match self.band_of(conversation) {
-                Some((_, b)) => (b.footer.min(height), b.top),
+                Some((_, b)) => ((b.footer * scale).min(height), b.top * scale),
                 None => (PAIRED_LINE.min(height), 0.),
             },
-            Front::Chat(_) => self.band_of(conversation).map_or((0., 0.), |(_, b)| (b.footer.min(height), b.top)),
+            Front::Chat(_) => self.band_of(conversation).map_or((0., 0.), |(_, b)| ((b.footer * scale).min(height), b.top * scale)),
         }
     }
 
@@ -735,7 +756,8 @@ impl Shell {
         // picture) is laid out and measured all the same: its picture is taken above the footer
         // it measures, and the crossing goes on once it has it. Out of sight, never another chat.
         let held = front && self.pano_crossing_held();
-        if native_footer && p.footer && !picture_only && (p.opacity > 0. || held) {
+        let measure_footer = native_footer && p.footer && !picture_only && (p.opacity > 0. || held);
+        if measure_footer {
             self.composer.columns.push((self.column.areas.len(),conversation.clone(),p));
         }
         // Each chat told to its own page, by the id that page names it (a paired Computer's
@@ -766,7 +788,11 @@ impl Shell {
         // A new chat has no timeline: its page is all of its column, or on the floating card its
         // composer at the card's bottom, the card's ground above it. A paired Computer's chat has
         // its native line where the footer goes.
-        let (footer, top) = if native_footer { (0.,0.) } else { self.footer_of(conversation, p.size.1) };
+        let mut page_size = key.as_ref().and_then(|k| self.page_state(k)).map_or(self.column.here.page, |page| page.page);
+        let fit = band.as_ref().filter(|_| !p.card && p.within.is_none()).map(|b|
+            crate::drag_freeze::composer_fit(b.area[0], b.area[2], p.size.0, page_size.0));
+        let footer_scale = fit.map_or(1., |f| f.scale);
+        let (footer, top) = if native_footer { (0., 0.) } else { self.footer_of(conversation, p.size.1, footer_scale) };
         // Laid out as the whole page is, under its top band and above its footer; what shows of
         // it is below the cut.
         let timeline = Rect { y: p.at.1 + top * s, h: (p.size.1 - top - footer).max(0.) * s, ..column };
@@ -779,7 +805,12 @@ impl Shell {
         let home_timeline = Rect { y: home_column.y + top, h: (home_column.h - top - footer).max(0.), ..home_column };
         let at_home = !picture_only && (s - 1.).abs() <= 1e-3 && p.within.is_none();
         let footer_under = if at_home && p.footer && p.ground && band.is_some() { footer.min(column.h) } else { 0. };
-        self.column.areas.push(Area { picture_only, conversation: conversation.clone(), column, timeline, clip, opacity: p.opacity * p.fade, radius: p.radius, ground: p.ground, under: p.under, shift: shift * s, narrow: narrow * s, scale: s, home_column, home_timeline, underlap: if at_home { p.underlap } else { 0. }, footer_under });
+        let mut area = Area { picture_only, conversation: conversation.clone(), column, timeline, clip, opacity: p.opacity * p.fade, radius: p.radius, ground: p.ground, under: p.under, shift: shift * s, narrow: narrow * s, scale: s, home_column, home_timeline, underlap: if at_home { p.underlap } else { 0. }, footer_under };
+        // A native footer will do this with this frame's measurement in host.rs.
+        if !measure_footer && !picture_only && !p.card && !p.floating {
+            area.reserve_summary(self.summary_top(conversation, p.size.0, home_timeline.h));
+        }
+        self.column.areas.push(area);
         let bot_page = self.paired_bot_transcript(conversation);
         if bot_page {
             let page = crate::bot::chat_page(conversation);
@@ -789,7 +820,7 @@ impl Shell {
             let height = p.size.1 + under;
             let visible_height = if band.is_none() { (height - footer).max(0.) } else { height };
             let hole = (under > 0.).then(|| self.bot_pill_hole(conversation, p.at.0 - self.frame_for(conversation).0.regions().chat.map_or(p.at.0, |r| r.x))).flatten();
-            // Centre the page at its final width, exactly as the footer below.
+            // A transcript can still be cropped horizontally at its final width.
             let width = landing.unwrap_or(p.size.0);
             let (left, shown, dx) = crate::drag_freeze::anchor(0., width, p.size.0, width);
             let visible_width = p.within.map_or(shown, |r| shown.min((r.w / s - dx).max(0.)));
@@ -806,12 +837,16 @@ impl Shell {
         }
         let (Some(b), Some(key)) = (band, key) else { return };
         let surface = self.page_surface(&key);
-        let page_size = self.page_state(&key).map_or(self.column.here.page, |page| page.page);
-        let [_, by, laid, bh] = b.area;
-        // The box as the page laid it out, centred on the column at 1:1 and cut to it, whatever
-        // width it was measured at: the page lays it out again at this one once told, never
-        // while a divider is held (drag_freeze.rs). A card keeps the box's left, as it always did.
-        let (bx, bw, dx) = if p.card || p.within.is_some() { (b.area[0], p.size.0.min(page_size.0), 0.) } else { crate::drag_freeze::anchor(b.area[0], laid, p.size.0, page_size.0) };
+        let [_, by, _, bh] = b.area;
+        // The entire frozen band stays visible until the page reports its new
+        // width. Only the floating card keeps its existing reveal from the left.
+        let (bx, bw, dx) = if let Some(fit) = fit {
+            page_size.0 = fit.page;
+            (fit.x, fit.width, fit.offset)
+        } else {
+            (b.area[0], p.size.0.min(page_size.0), 0.)
+        };
+        let s = s * footer_scale;
         let whole = b.afloat || b.top > 0. || !b.over.is_empty();
         let mut window = if whole {
             [bx, by, bw, bh]
@@ -1417,7 +1452,6 @@ impl Shell {
                             continue;
                         }
                         page.bands.insert(band.conversation.clone(), (generation, band));
-                        page.working = true;
                     }
                 }
                 cx.notify();
@@ -1452,7 +1486,6 @@ impl Shell {
                 }
             }
             self.column.here.bands.insert(band.conversation.clone(), (generation, band));
-            self.column.here.working = true;
         }
         cx.notify();
     }
@@ -1476,17 +1509,25 @@ impl Shell {
         }
     }
 
+    /// Occupied bands before reserving room for the pinned summary.
+    pub(crate) fn column_bands(&self, conversation: &Front, width: f32, height: f32) -> (f32, f32) {
+        if self.native_footer(conversation) && let Some(h) = self.composer.footer_height(conversation) {
+            return (h, 0.);
+        }
+        let scale = self.band_of(conversation).map_or(1., |(_, b)|
+            crate::drag_freeze::composer_fit(b.area[0], b.area[2], width, width).scale);
+        self.footer_of(conversation, height, scale)
+    }
+
     /// The size a chat's timeline has in a column of `size`, unscaled: as `place_column`
     /// leaves it above the footer the page last said.
     /// A native composer's footer is no page's: its height is the one it was last laid out at
     /// (`native_column_footers` takes it off the timeline as it draws), so the size asked of a
     /// picture is the size the picture was taken at.
     pub(crate) fn column_timeline_size(&self, conversation: &Front, size: (f32, f32)) -> (f32, f32) {
-        if self.native_footer(conversation) && let Some(h) = self.composer.footer_height(conversation) {
-            return (size.0, (size.1 - h).max(0.));
-        }
-        let (footer, top) = self.footer_of(conversation, size.1);
-        (size.0, (size.1 - top - footer).max(0.))
+        let (footer, top) = self.column_bands(conversation, size.0, size.1);
+        let room = (size.1 - top - footer).max(0.);
+        (size.0, room - self.summary_top(conversation, size.0, room))
     }
 
     /// A chat's column at home as its timeline has it: the width, how much narrower its rows
@@ -1874,6 +1915,166 @@ mod tests {
             s.side_page("s", Rect { x: 900., y: 44., w: side, h: 800. }, 1., true);
         }
 
+        #[test]
+        fn panoramica_keeps_the_web_composer_painted_without_the_keyboard() {
+            if crate::composer::host::ran_with_web_composer() { return; }
+            for name in ["new", "new:1", "a"] {
+                let mut app = gpui::TestAppContext::single();
+                let window = app.add_window(|_, _| Blank);
+                let (helper, mut wire) = Helper::piped();
+                let shell = app.new(|cx| Shell::new(helper, cx));
+                window.update(&mut app, |_, _, cx| shell.update(cx, |s, cx| {
+                    let _layers = s.surfaces.test_layer_tree();
+                    let front = Front::here(name).unwrap();
+                    s.current = front.clone();
+                    s.column.on = true;
+                    s.frame.width = 1200.;
+                    s.frame.height = 800.;
+                    s.keep_column();
+                    s.surfaces.test_open(&s.helper, COMPOSER, SurfaceQuery::Composer);
+                    s.tell_column(1.);
+                    let r = s.frame.regions().workspace;
+                    let h = if front.is_draft() { r.h } else { 124. };
+                    let report = Band { conversation: name.into(), area: [0., 0., r.w, r.h], ..band(r.w, h) };
+                    s.column_footer(COMPOSER, s.column.here.generation, vec![report], cx);
+                    s.surfaces.focus(&s.helper, Some(COMPOSER));
+                    s.pano_open(cx);
+                    let sent = messages(&mut wire);
+                    let preview = sent.iter().position(|m| m["context"]["composerPreview"] == true).unwrap();
+                    let blur = sent.iter().position(|m| m["type"] == "surface.focus" && m["focused"] == false).unwrap();
+                    assert!(preview < blur);
+                    for scale in [1., 0.72, 0.72] {
+                        s.place_column(std::ptr::null_mut(), &front, ColumnPlace { scale, ..ColumnPlace::home(r, 0., 1.) });
+                        s.tell_column(1.);
+                        s.surfaces.hide_unplaced();
+                        let layer = s.surfaces.placed(COMPOSER).unwrap();
+                        assert!((layer.shown().3 - h * scale).abs() < 0.1);
+                        assert!(!s.column.here.told.as_ref().unwrap().hidden);
+                    }
+                    s.pano_close(None, cx);
+                    assert!(s.pano_showing() && !s.pano_is_open());
+                    s.settle_keyboard();
+                    assert!(messages(&mut wire).iter().all(|m| m["context"]["composerPreview"] != false));
+                    *s.pano_for_test() = None;
+                    s.settle_keyboard();
+                    assert!(messages(&mut wire).iter().any(|m| m["context"]["composerPreview"] == false));
+                })).unwrap();
+            }
+        }
+
+        #[test]
+        fn missing_composer_retries_cold_after_reopen_and_after_renderer_loss() {
+            if crate::composer::host::ran_with_web_composer() { return; }
+            let mut app = gpui::TestAppContext::single();
+            let window = app.add_window(|_, _| Blank);
+            let (helper, _wire) = Helper::piped();
+            let shell = app.new(|cx| Shell::new(helper, cx));
+            window.update(&mut app, |_, window, cx| shell.update(cx, |s, cx| {
+                s.column.on = true;
+                s.current = Front::here("a").unwrap();
+                let start = Instant::now();
+                let step = |s: &mut Shell, ms| {
+                    let mut looked = crate::surfaces::Looked::default();
+                    s.watch_composer(start + Duration::from_millis(ms), &mut looked);
+                    looked.next
+                };
+                for (ms, delay) in [(0, 5000), (6000, 10000)] {
+                    s.keep_column();
+                    s.tell_composer(told(600.));
+                    assert_eq!(step(s, ms), Some(Duration::from_millis(1500)));
+                    assert_eq!(step(s, ms + 1500), Some(Duration::ZERO));
+                    assert!(s.column.here.told.is_none());
+                    s.tell_composer(told(600.));
+                    assert_eq!(step(s, ms + delay - 1), Some(Duration::from_millis(1)));
+                    assert_eq!(step(s, ms + delay), Some(Duration::ZERO));
+                    assert!(!s.surfaces.has(COMPOSER));
+                }
+                s.keep_column();
+                s.surfaces.test_open(&s.helper, COMPOSER, SurfaceQuery::Composer);
+                s.tell_composer(told(600.));
+                let generation = s.column.here.generation;
+                s.column_footer(COMPOSER, generation, vec![band(600., 120.)], cx);
+                assert_eq!(step(s, 17000), None);
+                let before = s.helper.generation(COMPOSER);
+                s.receive(crate::protocol::FromHelper::Gone { id: COMPOSER.into(), reason: "oom".into() }, window, cx);
+                assert!(s.column.here.bands.is_empty() && s.column.here.watch.missing.is_none());
+                s.keep_column();
+                assert_ne!(s.helper.generation(COMPOSER), before);
+                s.tell_composer(told(600.));
+                s.column_footer(COMPOSER, generation, vec![band(600., 120.)], cx);
+                assert!(s.column.here.bands.is_empty());
+                assert_eq!(step(s, 18000), Some(Duration::from_millis(1500)));
+                s.surfaces.test_open(&s.helper, COMPOSER, SurfaceQuery::Composer);
+                s.column_footer(COMPOSER, s.column.here.generation, vec![band(600., 120.)], cx);
+                s.tell_composer(Told { front: "b".into(), chats: vec![("b".into(), 600., 900., false, false)], ..told(600.) });
+                s.current = Front::here("b").unwrap();
+                assert_eq!(step(s, 19000), Some(Duration::from_millis(1500)), "stalled after a working chat");
+                assert_eq!(step(s, 20500), Some(Duration::ZERO));
+                assert_eq!(step(s, 24000), Some(Duration::ZERO));
+                assert!(!s.surfaces.has(COMPOSER));
+                s.side_page("side", Rect { x: 0., y: 0., w: 400., h: 800. }, 1., true);
+                assert_eq!(step(s, 25000), Some(Duration::from_millis(1500)));
+                assert_eq!(step(s, 26500), Some(Duration::ZERO));
+                s.side_page("side", Rect { x: 0., y: 0., w: 400., h: 800. }, 1., true);
+                assert_eq!(step(s, 30000), Some(Duration::ZERO));
+                assert!(!s.surfaces.has(SIDE_COMPOSER));
+                s.helper_lost(cx);
+                assert!(s.column.here.watch.missing.is_none());
+            })).unwrap();
+        }
+
+        #[test]
+        fn the_frozen_web_footer_layer_and_clicks_follow_the_sidebar_through_500() {
+            if crate::composer::host::ran_with_web_composer() { return; }
+            let mut cx = gpui::TestAppContext::single();
+            let window = cx.add_window(|_, _| Blank);
+            let (helper, mut wire) = Helper::piped();
+            let shell = cx.new(|cx| Shell::new(helper, cx));
+            window.update(&mut cx, |_, _, cx| shell.update(cx, |s, cx| {
+                let _layers = s.surfaces.test_layer_tree();
+                let chat = Front::here("a").unwrap();
+                s.column.on = true;
+                s.current = chat.clone();
+                s.frame.width = 800.;
+                s.frame.height = 900. + crate::layout::HEADER + crate::layout::EDGE;
+                s.surfaces.test_open(&s.helper, COMPOSER, SurfaceQuery::Composer);
+                s.tell_composer(told(560.));
+                s.column_footer(COMPOSER, s.column.here.generation, vec![band(560., 120.)], cx);
+                s.resizing = Some(Resize::Sidebar { x0: 240., w0: 240. });
+                for width in [560., 501., 500., 499., 422., 380., 422.] {
+                    s.frame.sidebar = 800. - width;
+                    s.keep_column();
+                    s.freeze_frame();
+                    let column = s.frame.regions().chat.unwrap();
+                    let p = ColumnPlace::home(column, 0., 1.);
+                    s.place_column(std::ptr::null_mut(), &chat, p);
+                    s.tell_composer(told(width));
+                    let area = s.column.areas.pop().unwrap();
+                    let layer = s.surfaces.placed(COMPOSER).unwrap();
+                    let (x, y, w, h) = layer.shown();
+                    assert_eq!(layer.size.0, 560.);
+                    assert!((x - column.x).abs() < 0.01 && (w - width).abs() < 0.01);
+                    assert!((y - area.timeline.y - area.timeline.h).abs() < 0.01);
+                    assert!((y + h - column.y - column.h).abs() < 0.01);
+                    for button in [24., 536.] {
+                        let point = (column.x + button * width / 560., y + h / 2.);
+                        assert!(s.surfaces.takes(COMPOSER, point.0, point.1));
+                        let local = s.surfaces.point_in(COMPOSER, point.0, point.1).unwrap();
+                        assert!((local.0 - button).abs() < 0.01 && (local.1 - 1740.).abs() < 0.01);
+                    }
+                    if width == 560. { messages(&mut wire); }
+                }
+                assert!(layouts(&messages(&mut wire), COMPOSER).is_empty());
+                s.resizing = None;
+                s.freeze_frame();
+                s.tell_composer(told(422.));
+                s.column_footer(COMPOSER, s.column.here.generation, vec![band(422., 120.)], cx);
+                s.place_column(std::ptr::null_mut(), &chat, ColumnPlace::home(s.frame.regions().chat.unwrap(), 0., 1.));
+                let layer = s.surfaces.placed(COMPOSER).unwrap();
+                assert_eq!((layer.size.0, layer.scale, layer.shown().2), (422., 1., 422.));
+            })).unwrap();
+        }
+
         /// A divider dragged fast over thirty steps: the pages are told nothing of the widths it
         /// goes through, the window keeps the composer each laid out centred in its column at
         /// every step, and once let go each page is told once, at the width it ended on, the
@@ -1904,7 +2105,9 @@ mod tests {
                     frame(s, 800. + d, 500. - d);
                     // Where the window shows the composer laid out at 800 in a column 800 + d wide.
                     let column = 800. + d;
-                    let (_, shown, dx) = crate::drag_freeze::anchor(0., 800., column, s.column.here.page.0.max(column));
+                    let fit = crate::drag_freeze::composer_fit(0., 800., column, s.column.here.page.0.max(column));
+                    assert_eq!((fit.x, fit.width), (0., 800.));
+                    let (shown, dx) = (fit.width * fit.scale, fit.offset);
                     assert!(dx >= 0. && dx + shown <= column + 1e-3);
                     assert!((dx + shown / 2. - column / 2.).abs() < 1e-3, "step {step}: centred");
                 }

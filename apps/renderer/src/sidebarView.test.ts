@@ -47,7 +47,8 @@ const state = (groupBy = "status", patch = {}) =>
 const ids = (groups: ReturnType<typeof buildSidebarView>["groups"]) =>
   groups.map((g) => [g.label, g.chats.map((c) => c.id)]);
 describe("sidebar views", () => {
-  it("keeps the empty projectless destination and recognises pinned active chats", () => {
+  it("shows Recents only with a projectless chat, keeps a chosen empty folder, and recognises pinned active chats", () => {
+    // «Nessun progetto» (a new chat's default) with no chat: no empty Recents, the view says «Nessun progetto».
     const empty = buildSidebarView(
       [],
       state("project"),
@@ -55,7 +56,20 @@ describe("sidebar views", () => {
       new Set(),
       {},
     );
-    expect(ids(empty.groups)).toEqual([["Recents", []]]);
+    expect(empty.groups).toEqual([]);
+    const loose = buildSidebarView(
+      [chat("loose", { cwd: NO_PROJECT, projectless: true })],
+      state("project"),
+      NO_PROJECT,
+      new Set(),
+      {},
+    );
+    expect(ids(loose.groups)).toEqual([["Recents", ["loose"]]]);
+    // A real folder just added from «+» stays in sight while empty, unless hidden.
+    const chosen = buildSidebarView([], state("project"), "/workspace/new", new Set(), {});
+    expect(ids(chosen.groups)).toEqual([["new", []]]);
+    const hiding = sidebarStateSchema.parse({ view: { groupBy: "project" }, hiddenProjects: ["/workspace/new"] });
+    expect(buildSidebarView([], hiding, "/workspace/new", new Set(), {}).groups).toEqual([]);
     const saved = { ...state(), pinned: ["work"] };
     const active = buildSidebarView(
       [chat("work", { runId: "r" }), chat("idle")],
@@ -576,7 +590,7 @@ describe("what holds nothing, and the chat in front with the set", () => {
 describe("giving way", () => {
   it("is one order in both views, the bookmark first, down to the whole pull request; Activity last shortens its time", () => {
     const order = ["later", "pull-request-number", "orchestra-number", "pull-request"];
-    expect([...PROJECTS_GIVE_WAY]).toEqual(order);
-    expect([...ACTIVITY_GIVE_WAY]).toEqual([...order, "time-words"]);
+    expect([...PROJECTS_GIVE_WAY]).toEqual([...order, "goal-time", "goal"]);
+    expect([...ACTIVITY_GIVE_WAY]).toEqual([...order, "time-words", "goal-time", "goal"]);
   });
 });

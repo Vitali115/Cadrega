@@ -190,7 +190,8 @@ pub fn activity_row(r: Row, who: &Whose, second: Second, moving: Option<std::tim
         title.child(faded_moving(c.title.clone().into(), Some(title_ink), Type::ROW, t.font, Fade { gone: 0., over: 24. }, None, scroll(), false, title_ground)).child(div().absolute().top_0().bottom_0().right_0().w(px(24.)).bg(fade_to(title_ground, 1.)))
     };
     let Second { name, note, time, later } = second;
-    let has = cadrega_sidebar::EndSigns { later: later.is_some(), pull_request: r.pull_request.is_some(), computer: who.mark.is_some(), orchestra: r.orchestra.is_some(), tail: false };
+    let goal = goal_time(c, ink.now, cx);
+    let has = cadrega_sidebar::EndSigns { goal: goal.is_some(), later: later.is_some(), pull_request: r.pull_request.is_some(), computer: who.mark.is_some(), orchestra: r.orchestra.is_some(), tail: false };
     let (first, second_end) = cadrega_sidebar::activity_ends(has, shows_menu);
     let end_ink = EndInk { text: tones.ink_time, glyph: k.pr_grey, tail: tones.ink_time, tail_hover: tones.ink_time };
     // The first line's end: the Computer, or with the pointer the actions.
@@ -219,7 +220,7 @@ pub fn activity_row(r: Row, who: &Whose, second: Second, moving: Option<std::tim
             let bookmark = later.filter(|_| shown.later).map_or(0., |_| em::GAP + super::end::later_width());
             let pr = r.pull_request.filter(|_| shown.pr).map_or(0., |pr| em::GAP + super::end::pr_width(pr, shown.pr_number, measure));
             let orch = r.orchestra.map_or(0., |o| em::GAP + em::ORCH + if shown.orchestra_number { em::GAP_IN + measure.width(&o.number().to_string(), Type::META, true) } else { 0. });
-            bookmark + pr + orch
+            bookmark + pr + orch + goal.as_deref().filter(|_| shown.goal).map_or(0., |g| em::GAP + super::end::goal_width(g, shown, measure))
         };
         let time_w = [measure.width(&time.text, Type::META, true), measure.width(&time.short, Type::META, true)];
         let name = measure.width(project, Type::META, false);
@@ -238,6 +239,7 @@ pub fn activity_row(r: Row, who: &Whose, second: Second, moving: Option<std::tim
         .children(second_end.iter().filter_map(|sign| match sign {
             cadrega_sidebar::EndSign::Later => later.filter(|_| shown.later).map(|due| super::end::later_sign(due, end_ink.text, k).relative().children(probe(placed_at, &format!("{key}#later"))).into_any_element()),
             cadrega_sidebar::EndSign::PullRequest => r.pull_request.filter(|_| shown.pr).map(|pr| super::end::pr_sign(pr, shown.pr_number, &end_ink, k).relative().children(probe(placed_at, &format!("{key}#pr"))).into_any_element()),
+            cadrega_sidebar::EndSign::Goal => goal.as_deref().filter(|_| shown.goal).map(|g| super::end::goal_sign(g, shown, tones.ink_time).debug_selector({ let id = id.clone(); move || format!("goal-row-{id}") }).relative().children(probe(placed_at, &format!("{key}#goal"))).into_any_element()),
             cadrega_sidebar::EndSign::Orchestra => r.orchestra.map(|o| {
                 let open = offers.local.as_ref().is_some_and(|local| ink.menu.as_deref() == Some(format!("{}{local}", super::orchestra::KEY).as_str()));
                 super::orchestra::indicator(&id, offers.local.clone(), o, open, shown.orchestra_number, tones.ink_time, ink, placed_at, cx)
@@ -398,6 +400,15 @@ thread_local! {
     static CLOCK: std::cell::RefCell<Option<(std::time::Instant, gpui::Task<()>)>> = const { std::cell::RefCell::new(None) };
     /// Each Activity row's state as last drawn, and one leaving with when it began to.
     static MARKS: std::cell::RefCell<std::collections::HashMap<String, (Option<RowStatus>, Option<(RowStatus, std::time::Instant)>)>> = std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+fn goal_time(chat: &Conversation, now: f64, cx: &mut Context<Shell>) -> Option<String> {
+    let goal = chat.goal.as_ref().filter(|g| crate::goal::visible(g))?;
+    let (time, next) = crate::goal::clock(goal, now);
+    if let Some(next) = next {
+        wake_at(next, now, cx.entity_id(), cx);
+    }
+    Some(time)
 }
 
 /// The window wakes at `next` (the sidebar's clock, read as `now` when the row was built) to say
@@ -563,7 +574,7 @@ pub fn project_row(r: Row, who: &Whose, level: Level, tail: Option<super::end::T
     let shows_menu = menu.is_some() && (hovered || menu_open);
     let actions = menu.filter(|_| shows_menu).map(|menu| row_menu_button(&id, menu, ink, placed_at, cx));
     let orchestra = r.orchestra.map(|o| (o, offers.local.clone()));
-    let end = End { key: &id, later: who.later, pull_request: r.pull_request, computer: who.mark, orchestra, tail, actions, hovered: hovered || shows_menu, ink: end_ink };
+    let end = End { goal: goal_time(c, ink.now, cx), key: &id, later: who.later, pull_request: r.pull_request, computer: who.mark, orchestra, tail, actions, hovered: hovered || shows_menu, ink: end_ink };
     // What the row has for its title and its end: the list's width (the original's card is as
     // much wider as its insides are further in), less its paddings and its state column.
     let (pad, margin) = (dm::PAD, dm::MARGIN);
@@ -1352,6 +1363,40 @@ mod sight_tests {
         let mut v = json!({ "id": id, "title": id, "cwd": "/p/a", "provider": "codex", "state": "idle", "updatedAt": t });
         v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn goal_rows_in_activity_and_projects_keep_the_badge_on_open_goals_only() {
+        for group in ["project", "status"] {
+            let mut app = gpui::TestAppContext::single();
+            app.update(crate::app::init_test);
+            let chats: Vec<_> = ["active", "paused", "complete", "plan"].into_iter().map(|id| {
+                let mut row = json!({"id":id, "title":id, "cwd":"/p", "provider":"codex",
+                    "state":"completed", "updatedAt":1000, "outcome":1, "seen":1});
+                if id != "plan" {
+                    row["goal"] = json!({"objective":"Ship", "status":id, "createdAt":100, "updatedAt":1000, "timeUsedSeconds":72});
+                }
+                row
+            }).collect();
+            let fixture = json!({
+                "bootstrap": { "conversations": chats, "approvals": [], "providers": [], "defaultCwd": "/p" },
+                "sidebar": { "view": { "groupBy": group, "byComputer": false }, "width": 400 }
+            });
+            let (shell, cx) = app.add_window_view(|_, cx| {
+                let mut shell = Shell::new(crate::helper::Helper::none().0, cx);
+                shell.load_fixture(serde_json::from_value(fixture).unwrap());
+                shell
+            });
+            cx.simulate_resize(gpui::size(px(1300.), px(1100.)));
+            cx.run_until_parked();
+            for (id, selector) in [("active", "goal-row-active"), ("paused", "goal-row-paused"),
+                ("complete", "goal-row-complete"), ("plan", "goal-row-plan")] {
+                cx.read(|app| assert!(shell.read(app).sidebar.placed.borrow().contains_key(&format!("chat:{id}")), "{group} {id}"));
+                let badge = cx.debug_bounds(selector);
+                assert_eq!(badge.is_some(), matches!(id, "active" | "paused"), "{group} {id}");
+                if let Some(badge) = badge { assert!(badge.size.width > px(20.)); }
+            }
+        }
     }
 
     #[test]

@@ -43,7 +43,8 @@ pub struct PanelInk {
     pub swap_hover: Hsla,
     pub swap_ink_hover: Hsla,
     /// The browser's row (`.browser-navigation`): its pills and the round "⋯", their glyphs,
-    /// a button under the pointer, the pill's hairline, and "⋯" under the pointer.
+    /// a button under the pointer, the pill's hairline, and "⋯" under the pointer. A control of
+    /// the row is 36 high: its corners are 18 (browser.rs).
     pub pill: Surface,
     pub pill_ink: Hsla,
     pub pill_hover: Hsla,
@@ -138,7 +139,7 @@ impl PanelInk {
                 border: None,
                 edge: None,
                 shadow: Some(decl("box-shadow", &["--s-toolbar-ringed", "--s-button-ringed"], "inset 0 0 0 1px var(--tool-edge)", Same)),
-                radius: decl("", &[], "19px", Same),
+                radius: decl("", &[], "18px", Same),
             }),
             pill_ink: c.color(decl("color", &[], "#fafbfa", Mirror)),
             pill_hover: c.var("--tool-hover"),
@@ -149,7 +150,7 @@ impl PanelInk {
                 border: None,
                 edge: None,
                 shadow: Some(decl("box-shadow", &["--s-address-ringed", "--s-field-ringed"], "inset 0 0 0 1px var(--tool-edge)", Same)),
-                radius: decl("", &[], "19px", Same),
+                radius: decl("", &[], "18px", Same),
             }),
             address_hover: c.color(decl("background", &["--s-address-bg-hover", "--s-field-bg-hover", "--tool-fill-hover"], "", Same)),
             address_ring_focused: css::shadows(&c.text(decl("box-shadow", &["--s-address-ringed", "--s-field-ringed"], "inset 0 0 0 1px #363636", Mirror))),

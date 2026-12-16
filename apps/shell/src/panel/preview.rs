@@ -504,7 +504,7 @@ pub fn tab_card(of: Of) -> Option<Card> {
                 }
                 None => "Canvas".into(),
             };
-            let body = still(placeholder("brush", &title));
+            let body = still(placeholder("palette", &title));
             card(title, meta, body)
         }
         TabKind::Files => {

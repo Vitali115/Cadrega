@@ -20,6 +20,8 @@ use super::fit::ModelFit;
 use super::labels;
 use super::layout::{Above, Band, Chip, ComposerLayout, Control, FrameMode, Frozen, LayoutConstraints, Placement, PopoverKind, SendAction, TrayItem, TraySpec, measure};
 use super::models::PermissionMode;
+use super::picker::commands::{self, Commands, Choice};
+use cadrega_core_client::composer::{SlashCommand, TurnMode};
 use super::picker::mention::{MentionCandidate, MentionState};
 use super::picker::model::{CatalogPage, ModelCommit, ModelPickerState, PickerContext};
 use super::picker::permission::{PermissionCommit, PermissionPickerState};
@@ -165,6 +167,9 @@ pub struct ComposerView {
     pub picker_context: PickerContext,
     /// Settings › Provider: the accounts' order, colours and those hidden (this Mac's).
     provider_prefs: cadrega_core_client::ProviderOrder,
+    command_key: Option<(super::models::ModelSelection, String, u64)>,
+    pub(super) command_rows: Rc<Vec<SlashCommand>>,
+    command_load: Option<gpui::Task<()>>,
     pub mentions: Rc<Vec<MentionCandidate>>,
     queue_folded: bool,
     frozen: Option<Frozen>,
@@ -175,6 +180,8 @@ pub struct ComposerView {
     popovers: ComposerPopovers,
     /// Where the footer was painted in its window, for the popovers.
     origin: Rc<Cell<(f32, f32)>>,
+    #[cfg(test)]
+    pub(crate) painted_bounds: Rc<Cell<(Bounds<Pixels>, Bounds<Pixels>)>>,
     last_height: f32,
     prepared: Option<ComposerLayout>,
     locale_gen: u64,
@@ -187,6 +194,7 @@ pub struct ComposerView {
     card_keys: Option<String>,
     first_approval: Option<String>,
     /// «Other…» of a questionnaire: its own field, and the card it serves.
+    goal_editor: Option<(Entity<ComposerEditor>, Subscription)>,
     other: Option<Entity<ComposerEditor>>,
     other_for: Option<String>,
     other_revision: u64,
@@ -298,6 +306,7 @@ impl ComposerView {
             float_gap: 0.,
             picker_context: PickerContext::default(),
             provider_prefs: Default::default(),
+            command_key: None, command_rows: Rc::default(), command_load: None,
             mentions: Rc::new(Vec::new()),
             queue_folded: false,
             frozen: None,
@@ -306,6 +315,8 @@ impl ComposerView {
             project_hover: false,
             popovers: ComposerPopovers::default(),
             origin: Rc::new(Cell::new((0., 0.))),
+            #[cfg(test)]
+            painted_bounds: Default::default(),
             last_height: 0.,
             prepared: None,
             locale_gen: cadrega_i18n::locale_gen(),
@@ -315,6 +326,7 @@ impl ComposerView {
             cards: HashMap::new(),
             card_keys: None,
             first_approval: None,
+            goal_editor: None,
             other: None,
             other_for: None,
             other_revision: 0,
@@ -411,6 +423,9 @@ impl ComposerView {
     pub fn set_chat(&mut self, chat: ChatFacts, cx: &mut Context<Self>) {
         if self.chat != chat {
             self.bot = chat.bot.as_ref().map(|b| b.name.clone());
+            if self.chat.goal.as_ref().map(|g| g.created_at) != chat.goal.as_ref().map(|g| g.created_at) {
+                self.goal_editor = None;
+            }
             self.chat = chat;
             self.cached_measurement = None;
             cx.notify();
@@ -723,6 +738,10 @@ impl ComposerView {
             }
             PickerState::Context(v) => *v = ContextView::of(snapshot.footer.context.as_ref()),
             // The tray's follow the window (`open_tray`, `tray_git`), not the draft.
+            PickerState::Commands(s) => {
+                s.context = ContextView::of(snapshot.footer.context.as_ref());
+                s.modes = snapshot.draft.modes.clone();
+            }
             PickerState::Mention(_) | PickerState::Machine(_) | PickerState::Project(_) | PickerState::More(_) | PickerState::Branches(_) => {}
         });
         if stash_emptied {
@@ -953,6 +972,8 @@ impl ComposerView {
                 working: self.chat.working().is_some(),
                 asks: self.chat.asks.len(),
                 orchestra_banner: self.chat.orchestra_banner.is_some(),
+                goal: self.chat.goal.is_some(),
+                editing_goal: self.goal_editor.is_some(),
                 diff: self.live_diff().map(|d| above::diff_width(d, &metrics)),
             },
             gone: self.gone,
@@ -1069,6 +1090,51 @@ impl ComposerView {
         cx.notify();
     }
 
+    pub(super) fn load_commands(&mut self, client: cadrega_core_client::Client, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(selection) = self.snapshot.selection() else { return };
+        let key = (selection, self.chat.cwd.clone(), self.snapshot.generation);
+        if self.bot.is_some() || self.command_key.as_ref() == Some(&key) { return; }
+        let chat = match &self.target.place { super::state::ComposerPlace::Chat(id) => Some(id.as_str()), _ => None };
+        let request = client.composer_commands(Some(key.0.provider), (!key.1.is_empty()).then_some(key.1.as_str()), chat);
+        self.command_key = Some(key);
+        self.command_rows = Rc::default();
+        self.command_load = Some(cx.spawn_in(window, async move |this, cx| {
+            let result = request.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.command_load = None;
+                match result {
+                    Ok(answer) => this.command_rows = Rc::new(answer.commands),
+                    Err(error) => eprintln!("composer.commands: {error}"),
+                }
+                this.refresh_commands(window, cx);
+            });
+        }));
+        self.refresh_commands(window, cx);
+    }
+
+    fn refresh_commands(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(PickerState::Commands(s)) = self.popovers.state(cx) {
+            self.show_commands(s.query.clone(), s.slash, window, cx);
+        }
+    }
+
+    fn show_commands(&mut self, query: String, slash: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let state = Commands {
+            all: self.command_rows.clone(), modes: self.snapshot.draft.modes.clone(),
+            context: ContextView::of(self.snapshot.footer.context.as_ref()),
+            query, slash, highlight: 0, loading: self.command_load.is_some(),
+            provider: self.snapshot.selection().map(|sel| labels::provider_label(sel.provider).into()).unwrap_or_default(),
+        };
+        if slash && state.empty() && !state.loading {
+            if self.popovers.is_open(PopoverKind::Commands) { self.close_popover(cx); }
+        } else if self.popovers.is_open(PopoverKind::Commands) {
+            self.popovers.update(cx, |s| *s = PickerState::Commands(state));
+            self.place_open(window, cx);
+        } else {
+            self.open(PickerState::Commands(state), window, cx);
+        }
+    }
+
     fn on_editor(&mut self, event: &EditorEvent, window: &mut Window, cx: &mut Context<Self>) {
         match event {
             EditorEvent::NavigateInput(front, input) => cx.emit(ComposerViewEvent::NavigateInput(front.clone(), input.clone())),
@@ -1102,6 +1168,15 @@ impl ComposerView {
             EditorEvent::ModelPickerShortcut => self.toggle(PopoverKind::Model, window, cx),
             EditorEvent::PastePayload(EditorPaste::Text(_)) => {}
             EditorEvent::PastePayload(p) => cx.emit(ComposerViewEvent::Paste(p.clone())),
+            EditorEvent::SlashQuery(query) => {
+                if self.bot.is_none() && !self.buffering && !self.snapshot.sending {
+                    if let Some(q) = query {
+                        self.show_commands(q.clone(), true, window, cx);
+                    } else if matches!(self.popovers.state(cx), Some(PickerState::Commands(s)) if s.slash) {
+                        self.close_popover(cx);
+                    }
+                }
+            }
             EditorEvent::MentionQuery(Some(span)) => {
                 let own = match &self.target.place {
                     super::state::ComposerPlace::Chat(id) => Some(id.clone()),
@@ -1154,6 +1229,9 @@ impl ComposerView {
                     return;
                 }
                 cx.emit(ComposerViewEvent::Intent(ComposerIntent::RefreshUsage { account: sel.provider_instance_id.clone() }));
+                if labels::model_for(s.catalog.as_ref(), &sel).is_none() {
+                    cx.emit(ComposerViewEvent::Intent(ComposerIntent::ReadModels { refresh: false }));
+                }
                 PickerState::Model(ModelPickerState::new(s.catalog.as_ref(), s.usage.as_ref(), &sel, &self.picker_context))
             }
             PopoverKind::Permission => {
@@ -1170,7 +1248,7 @@ impl ComposerView {
                 PickerState::Stash(StashPanelState::new(s, self.paired()))
             }
             // «@» follows the field; the tray's are opened by the window, with what they list.
-            PopoverKind::Mention | PopoverKind::Machine | PopoverKind::Project | PopoverKind::More | PopoverKind::Branches => return,
+            PopoverKind::Commands | PopoverKind::Mention | PopoverKind::Machine | PopoverKind::Project | PopoverKind::More | PopoverKind::Branches => return,
         };
         self.open(state, window, cx);
     }
@@ -1434,7 +1512,7 @@ impl ComposerView {
                 }
             }
         });
-        if kind == PopoverKind::Model {
+        if matches!(kind, PopoverKind::Model | PopoverKind::Commands) {
             // The popover is non-key. The editor keeps focus and its bindings run
             // before capture_key_down (including backspace, arrows and submit).
             let parent = window.window_handle();
@@ -1660,7 +1738,12 @@ impl ComposerView {
     /// Where a popover goes now, in the window's coordinates: from its anchor in the footer and
     /// where the footer was painted, above it or under it as the room says (layout.rs).
     fn popover_place(&self, layout: &ComposerLayout, state: &PickerState, window: &Window) -> Option<Rect> {
-        let mut anchor = layout.anchor(state.kind())?;
+        let mut anchor = match state {
+            // The permission's menu turned into its confirmation: the system's sheet, over the
+            // composer and inside its edges (layout.rs `confirm_anchor`).
+            PickerState::Permission(p) if p.confirming => layout.confirm_anchor()?,
+            _ => layout.anchor(state.kind())?,
+        };
         if let PickerState::Model(model) = state {
             anchor.width = model.width();
         }
@@ -1673,7 +1756,9 @@ impl ComposerView {
         // …with the words that wrap measured as the window draws them (the permission's
         // descriptions: 14 px).
         let lines = |text: &str, column: f32| self.text_lines(text, 14., column, window);
-        let r = anchor.place(state.height_with(width, &lines), bounds);
+        // …and a confirmation's, each in its own type: the sheet is as tall as its words.
+        let words = crate::kit::confirm::Shaped { window, font: self.theme.font };
+        let r = anchor.place(state.height_measured(width, &lines, &words), bounds);
         let mut x = ox + r.x;
         if matches!(state, PickerState::Model(_)) {
             // Keep the side falloff inside the window where possible.
@@ -1702,6 +1787,12 @@ impl ComposerView {
                 crate::popover::place_vetro(handle, window, place, below, moved, cx);
             } else if moved {
                 crate::popover::place(handle, window, place, cx);
+                // The permission's menu and its confirmation are two sheets with corners of
+                // their own (20 and 16): the window's backdrop follows the one shown.
+                if open.kind == PopoverKind::Permission {
+                    let radius = open.view.read(cx).state.surface_radius(&self.theme);
+                    crate::popover::restyle(handle, glass, radius, self.theme.corners == crate::kit::style::Corners::Squircle, cx);
+                }
             }
         }
         if !moved { return }
@@ -1882,6 +1973,17 @@ impl ComposerView {
             }
             // «@query» leaves the field as an edit of the field's own (caret and ⌘Z kept), then
             // the chat is attached.
+            PickerCommit::Command(Choice::Attach) => cx.emit(ComposerViewEvent::Attach),
+            PickerCommit::Command(Choice::Command(cmd, query)) => {
+                if (query.is_some() || cmd.mode.is_none()) && !self.editor.update(cx, |editor, cx| {
+                    editor.apply_command(query.as_deref(), cmd.mode.is_none().then_some(cmd.command.as_str()), cx)
+                }) { return; }
+                if let Some(mode) = cmd.mode
+                    && (query.is_none() || !self.snapshot.draft.modes.contains(&mode)) {
+                    cx.emit(ComposerViewEvent::Intent(ComposerIntent::ToggleMode(mode)));
+                }
+                _window.focus(&self.editor.read(cx).focus_handle(cx));
+            }
             PickerCommit::Mention(m) => {
                 if self.editor.update(cx, |e, cx| e.take_mention(&m.span, cx)) {
                     cx.emit(ComposerViewEvent::Mention { reference: m.reference });
@@ -1938,7 +2040,15 @@ impl ComposerView {
 
     pub(crate) fn click(&mut self, control: Control, window: &mut Window, cx: &mut Context<Self>) {
         match control {
-            Control::Attach => cx.emit(ComposerViewEvent::Attach),
+            Control::Attach if self.bot.is_some() => cx.emit(ComposerViewEvent::Attach),
+            Control::Attach => {
+                if matches!(self.popovers.state(cx), Some(PickerState::Commands(s)) if !s.slash) {
+                    self.close_popover(cx);
+                } else {
+                    self.show_commands(String::new(), false, window, cx);
+                }
+            }
+            Control::Plan | Control::Goal => cx.emit(ComposerViewEvent::Intent(ComposerIntent::ToggleMode(control.mode().unwrap()))),
             Control::Ring => self.toggle(PopoverKind::Context, window, cx),
             Control::Model => self.toggle(PopoverKind::Model, window, cx),
             Control::Permission => self.toggle(PopoverKind::Permission, window, cx),
@@ -1997,6 +2107,7 @@ impl ComposerView {
         }
         let Some(kind) = self.popovers.kind() else { return };
         let anchor = match kind {
+            PopoverKind::Commands => Some(Control::Attach),
             PopoverKind::Model => Some(Control::Model),
             PopoverKind::Permission => Some(Control::Permission),
             PopoverKind::Context => Some(Control::Ring),
@@ -2115,7 +2226,7 @@ fn kbd(theme: &Theme, key: &str, color: Hsla) -> Div {
 }
 
 /// The context ring: a 16 px circle of radius 5.6 and a 2.16 px stroke from twelve o'clock.
-fn ring(track: Hsla, fill: Hsla, ratio: f32) -> impl IntoElement {
+pub(super) fn ring(track: Hsla, fill: Hsla, ratio: f32) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |b: Bounds<Pixels>, _, window, _| {
@@ -2754,6 +2865,88 @@ impl ComposerView {
         el.child(foot).into_any_element()
     }
 
+    fn edit_goal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(goal) = &self.chat.goal else { return };
+        let editor = cx.new(|cx| {
+            let mut field = ComposerEditor::new(cadrega_i18n::t("composer.goal.edit").into(), editor_style(&self.theme, 15., 21.),
+                EditorConstraints { width: px(300.), zoom: 1., max_height: px(42.) }, window, cx);
+            field.sync_external(&goal.objective, 1, false, cx);
+            field
+        });
+        let subscription = cx.subscribe_in(&editor, window, |this, _, event: &EditorEvent, window, cx| match event {
+            EditorEvent::Cancel => this.close_goal(false, window, cx),
+            EditorEvent::Submit => this.close_goal(true, window, cx),
+            EditorEvent::Changed { .. } => cx.notify(),
+            _ => {}
+        });
+        window.focus(&editor.read(cx).focus_handle(cx));
+        self.goal_editor = Some((editor, subscription));
+        self.cached_measurement = None;
+        cx.notify();
+    }
+
+    fn close_goal(&mut self, save: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if save {
+            let Some((editor, _)) = &self.goal_editor else { return };
+            let objective = editor.read(cx).text().trim();
+            if objective.is_empty() || editor.read(cx).composing() { return; }
+            cx.emit(ComposerViewEvent::Intent(ComposerIntent::GoalEdit(objective.to_owned())));
+        }
+        self.goal_editor = None;
+        self.cached_measurement = None;
+        window.focus(&self.editor.read(cx).focus_handle(cx));
+        cx.notify();
+    }
+
+    fn goal_band(&self, r: Rect, goal: &cadrega_core_client::ConversationGoal, cx: &mut Context<Self>) -> AnyElement {
+        let theme = &self.theme;
+        let ink = &theme.composer;
+        let mut surface = ink.band.clone();
+        surface.radius = 16.;
+        let root = at(r).id("goal-band").debug_selector(|| "goal-band".into())
+            .child(div().absolute().left_0().right_0().top_0().h(px(r.h + 16.)).child(painted(surface, theme.corners)))
+            .flex().px(px(12.)).gap(px(7.)).items_center();
+        let text = |weight, color| words(theme, 14., 20., weight, color);
+        if let Some((editor, _)) = &self.goal_editor {
+            editor.update(cx, |field, _| {
+                field.set_style(editor_style(theme, 15., 21.));
+                field.set_constraints(EditorConstraints { width: px((r.w - 24.).max(1.)), zoom: 1., max_height: px(42.) });
+            });
+            let valid = !editor.read(cx).text().trim().is_empty();
+            return root.flex_col().justify_center()
+                .child(div().flex().items_center().w_full().gap(px(6.))
+                    .child(text(550., ink.text).flex_1().min_w_0().truncate().child(cadrega_i18n::t("composer.goal.edit")))
+                    .child(self.card_button("goal-cancel", cadrega_i18n::t("composer.goal.cancel").into(), &[], false, true)
+                        .debug_selector(|| "goal-cancel".into()).on_click(cx.listener(|this, _, w, cx| this.close_goal(false, w, cx))))
+                    .child(self.card_button("goal-save", cadrega_i18n::t("composer.goal.save").into(), &[], true, valid)
+                        .debug_selector(|| "goal-save".into()).on_click(cx.listener(|this, _, w, cx| this.close_goal(true, w, cx)))))
+                .child(div().w_full().h(px(42.)).overflow_hidden().child(editor.clone())).into_any_element();
+        }
+        let active = goal.status == cadrega_core_client::ConversationGoalStatus::Active;
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as f64;
+        let (elapsed, _) = crate::goal::clock(goal, now);
+        let button = |id: &'static str, glyph: &'static str, title: &'static str| {
+            let t = theme.clone();
+            div().id(id).debug_selector(move || id.into()).flex_none().size(px(27.)).rounded(px(9.))
+                .flex().items_center().justify_center().cursor_pointer().text_color(theme.muted)
+                .hover(|d| d.bg(ink.text.opacity(0.09)).text_color(ink.text))
+                .tooltip(move |window, cx| tip(title.into(), &t, window, cx)).child(icon(glyph).size(px(16.)))
+        };
+        root.child(icon("inline/command-goal").size(px(16.)).color(theme.muted))
+            .child(text(550., ink.text).flex_none().max_w(px((r.w - 235.).clamp(54., 220.))).truncate().child(crate::goal::label(goal.status)))
+            .child(text(400., theme.muted).flex_initial().min_w_0().truncate().child(goal.objective.chars().take(512).collect::<String>().replace(['\n', '\r'], " ")))
+            .child(text(400., theme.muted).flex_none().child(format!("· {elapsed}")))
+            .child(div().flex_1())
+            .child(div().flex().flex_none().items_center().gap(px(3.))
+                .child(button("goal-delete", "trash", cadrega_i18n::t("composer.goal.delete"))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(ComposerViewEvent::Intent(ComposerIntent::GoalClear)))))
+                .child(if active { button("goal-pause", "inline/goal-pause", cadrega_i18n::t("composer.goal.pause")) }
+                    else { button("goal-resume", "inline/goal-play", cadrega_i18n::t("composer.goal.resume")) }
+                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(ComposerViewEvent::Intent(ComposerIntent::GoalPause(active))))))
+                .child(button("goal-edit", "edit", cadrega_i18n::t("composer.goal.edit"))
+                    .on_click(cx.listener(|this, _, w, cx| this.edit_goal(w, cx))))).into_any_element()
+    }
+
     fn draw_bands(&self, layout: &ComposerLayout, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let theme = &self.theme;
         let ink = &theme.composer;
@@ -2815,6 +3008,11 @@ impl ComposerView {
                         });
                     }) as above::Press;
                     out.push(above::orchestra_banner(*r, banner, deliver, resume, stop_started, theme));
+                }
+                Band::Goal => {
+                    if let Some(goal) = &self.chat.goal {
+                        out.push(self.goal_band(*r, goal, cx));
+                    }
                 }
                 Band::LiveDiff => {
                     let Some(diff) = self.live_diff().cloned() else { continue };
@@ -3491,12 +3689,15 @@ impl Render for ComposerView {
             // pass of light over a file that uploads (thirty).
             let working = self.chat.working().is_some() && !self.chat.waiting;
             let uploading = !layout.chips.is_empty() && self.snapshot.draft.files.iter().any(|f| f.state == super::attach::AttachmentState::Uploading);
-            if (working || uploading) && !self.working_tick {
+            let ticking = self.chat.goal.as_ref().is_some_and(|g| g.status == cadrega_core_client::ConversationGoalStatus::Active);
+            if (working || uploading || ticking) && !self.working_tick {
                 self.working_tick = true;
                 // A window at the back keeps them moving, slowly (a few frames a second, not the
                 // whole window at 30 Hz behind the person's back); in front again, its first frame
                 // is back at their own rate.
-                let wait = std::time::Duration::from_millis(if !window.is_window_active() {
+                let wait = std::time::Duration::from_millis(if !working && !uploading {
+                    1000
+                } else if !window.is_window_active() {
                     BACKGROUND_TICK_MS
                 } else if uploading {
                     33
@@ -3522,6 +3723,8 @@ impl Render for ComposerView {
         // the window resized, the floating card dragged), the next frame places it again.
         let me = cx.entity_id();
         let following = self.popovers.open.is_some();
+        #[cfg(test)]
+        let painted_bounds = self.painted_bounds.clone();
 
         let mut root = div()
             .id("composer")
@@ -3540,7 +3743,10 @@ impl Render for ComposerView {
                             }
                         }
                     },
-                    |_, _, _, _| (),
+                    move |_bounds, _, _window, _| {
+                        #[cfg(test)]
+                        painted_bounds.set((_bounds, _window.content_mask().bounds));
+                    },
                 )
                 .absolute()
                 .inset_0(),
@@ -3550,6 +3756,13 @@ impl Render for ComposerView {
                 this.press_inside(f32::from(e.position.x) - ox, f32::from(e.position.y) - oy, cx);
             }))
             .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
+                if this.goal_editor.as_ref().is_some_and(|(field, _)| field.read(cx).focus_handle(cx).is_focused(window)) {
+                    if e.keystroke.key == "enter" && e.keystroke.modifiers.platform {
+                        this.close_goal(true, window, cx);
+                        cx.stop_propagation();
+                    }
+                    return;
+                }
                 if this.capture_picker_key(&e.keystroke, window, cx) {
                     cx.stop_propagation();
                     return;
@@ -3597,7 +3810,9 @@ impl Render for ComposerView {
             for (i, (control, r)) in pill.segments.iter().enumerate() {
                 if self.lit(*control) {
                     let seg = at(*r).bg(fill_of(&ink.run_hover));
-                    let seg = if n == 1 { seg.rounded(px(15.)) } else if i == 0 { seg.rounded_l(px(15.)) } else if i + 1 == n { seg.rounded_r(px(15.)) } else { seg };
+                    // A capsule's end is half its height (`R = h / 2`), whatever the segment's.
+                    let end = px(r.h / 2.);
+                    let seg = if n == 1 { seg.rounded(end) } else if i == 0 { seg.rounded_l(end) } else if i + 1 == n { seg.rounded_r(end) } else { seg };
                     root = root.child(seg);
                 }
                 if i > 0 {
@@ -3620,6 +3835,20 @@ impl Render for ComposerView {
                         .justify_center()
                         .child(painted(ground, theme.corners))
                         .child(icon("plus").size(px(20.)).color(ink.button_ink))
+                        .into_any_element()
+                }
+                Control::Plan | Control::Goal => {
+                    let mode = control.mode().unwrap();
+                    let color = ink.button_ink;
+                    let id = if mode == TurnMode::Plan { "cmp-plan" } else { "cmp-goal" };
+                    let tip = if mode == TurnMode::Plan { cadrega_i18n::t("composer.commands.planTip") } else { cadrega_i18n::t("composer.commands.goalTip") };
+                    self.target(id, control, r, Some(tip.into()), None, cx)
+                        // «Piano», «Obiettivo»: a capsule, its ends half its height (`R = h / 2`).
+                        .flex().items_center().justify_center().gap(px(5.)).rounded(px(r.h / 2.))
+                        .bg(color.opacity(if self.lit(control) { 0.14 } else { 0.065 }))
+                        .border_1().border_color(color.opacity(0.08))
+                        .child(icon(commands::glyph(mode)).size(px(16.)).color(color))
+                        .when(r.w > 30., |d| d.child(words(&theme,14.,19.,500.,color).child(commands::label(mode))))
                         .into_any_element()
                 }
                 Control::Ring => self.draw_ring(r, seat, cx),

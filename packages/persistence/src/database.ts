@@ -954,6 +954,8 @@ export class Database {
               agent: i.agent,
               parentItemId: i.parentItemId,
               userInput: i.userInput,
+              modes: i.modes,
+              goalCompleted: i.goalCompleted,
               questionnaire: i.questionnaire,
               failure: i.failure,
               responsePhase: i.responsePhase,

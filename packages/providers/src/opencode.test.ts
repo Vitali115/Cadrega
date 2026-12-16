@@ -162,6 +162,14 @@ it("runs a turn end to end: its own server, MCP with Bearer, rules, prompt, stre
   expect(alive(started!.pid)).toBe(false);
 });
 
+it("sends /compact to the manual summary endpoint and completes without waiting for an assistant reply", async () => {
+  const { c, events } = context({ text: "/compact" });
+  await opencode(c);
+  expect(fake.find("POST", /summarize$/)[0]?.body).toEqual({ providerID: "stub", modelID: "m1", auto: false });
+  expect(fake.find("POST", /prompt_async$/)).toHaveLength(0);
+  expect(starts(events).filter(i => i.activity?.kind === "compaction")).toHaveLength(1);
+});
+
 it("gives two chats two servers, two passwords and their own MCP tokens", async () => {
   const second = await new FakeOpencode().start();
   others.push(second);

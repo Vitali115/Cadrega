@@ -362,7 +362,7 @@ impl Shell {
     /// chat). Its still, the list's own drawing, moves and fades with its column instead; the
     /// page keeps its place in the pool, and is back as the window rests.
     fn islands_rest(&self) -> bool {
-        self.switch.is_none() && self.held == 0. && !self.pano_showing()
+        self.switch.is_none() && !self.swipe_active() && !self.pano_showing()
     }
 
     /// Whether a page open in a timeline's list shows this frame: something of it in view, and
@@ -1157,7 +1157,7 @@ impl Shell {
             let kit_style: crate::kit::style::StyleDoc = style.and_then(|s| serde_json::to_value(s).ok()).and_then(|v| serde_json::from_value(v).ok()).unwrap_or_else(|| crate::kit::style::StyleDoc::flat().clone());
             crate::timeline::worklog::WorkLook::new(mode, &kit_style, kit_appearance.as_ref(), icons)
         };
-        let moving = self.pending_chat().is_some() || !self.crossing_chats().is_empty();
+        let moving = self.chat_moving();
         // The window as the pages are told it (surfaces.rs `set_window`): their media queries'.
         let window_size = (self.frame.width.round(), self.frame.height.round());
         let mut elements: Vec<(Option<Front>, AnyElement)> = Vec::new();
@@ -1295,7 +1295,7 @@ impl Shell {
         if let (Some(book), Some(FrontHome { rect, ground, opacity, .. })) = (book.clone(), front_home) {
             let size = (rect.w, rect.h);
             let settled = entity.read(cx).settled(key.id()) && self.column_ready(&self.current);
-            let at_rest = !in_pano && self.switch.is_none() && self.pending.is_none() && self.held == 0. && self.resizing.is_none();
+            let at_rest = !in_pano && self.moveset_rests();
             let live = !front_scaled;
             let take = if !settled || (self.frame.chrome.is_some() && book.borrow().pictured(&key)) {
                 None

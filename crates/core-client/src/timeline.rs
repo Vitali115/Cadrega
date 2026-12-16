@@ -34,6 +34,12 @@ pub enum ItemStatus {
     Unknown,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GoalCompleted {
+    pub elapsed_seconds: u64,
+}
+
 /// One record of a conversation: a message, a thought, a tool, a notice. `order` places it in
 /// the journal and never changes; `seq` is the last event that changed it. `length` counts the
 /// whole text in code points while `text` holds only its last 32,768 UTF-16 units.
@@ -41,6 +47,10 @@ pub enum ItemStatus {
 #[serde(rename_all = "camelCase")]
 pub struct Item {
     pub id: String,
+    #[serde(default, deserialize_with = "crate::types::lenient_each", skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<crate::composer::TurnMode>,
+    #[serde(default, deserialize_with = "crate::types::lenient", skip_serializing_if = "Option::is_none")]
+    pub goal_completed: Option<GoalCompleted>,
     #[serde(default)]
     pub conversation_id: String,
     #[serde(default)]

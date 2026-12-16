@@ -13,13 +13,49 @@ pub const CROSS: f32 = 0.1;
 /// A switch asked for while the chat coming is under this opacity: that chat was never seen,
 /// and the one going stays the one going (pano.rs `SEEN`).
 pub const SEEN: f32 = 0.40;
-/// Fingers: 15 px of nothing, then 1:1; 120 px or a flick changes chat.
+/// Fingers: 15 px of nothing, then 1:1 towards a neighbour, or resistance at an edge.
 pub const START: f32 = 15.;
 pub const COMMIT: f32 = 120.;
 pub const FLICK: f32 = 400.;
 /// A chat that has not drawn yet, and has no picture kept, holds the motion this long at
 /// most (the web's `whenDrawn`).
 pub const HOLD: Duration = Duration::from_millis(300);
+
+/// Signed distance past START. At an edge give half a point per point at first,
+/// approaching 52 pt even if the fingers keep going across the whole trackpad.
+pub fn drag_offset(raw: f32, neighbor: bool) -> f32 {
+    const LIMIT: f32 = 52.;
+    let travel = -raw.signum() * (raw.abs() - START).max(0.);
+    if neighbor { travel } else { LIMIT * (travel / (2. * LIMIT + travel.abs())) }
+}
+
+/// A released drag returns from the last point drawn. In particular an outward
+/// flick at an edge never carries its raw speed past the rubber band's limit.
+pub struct Bounce {
+    spring: Spring,
+    last: Instant,
+}
+
+impl Bounce {
+    pub fn new(offset: f32, now: Instant) -> Self {
+        Self { spring: Spring::new(offset, 0., 24., 0.88), last: now }
+    }
+
+    pub fn offset(&self) -> f32 {
+        self.spring.x
+    }
+
+    /// True on the landing frame, even when frames have been skipped.
+    pub fn step(&mut self, now: Instant) -> bool {
+        self.spring.step(now.saturating_duration_since(self.last).as_secs_f32());
+        self.last = now;
+        if self.spring.resting(0.3) {
+            (self.spring.x, self.spring.v) = (0., 0.);
+            return true;
+        }
+        false
+    }
+}
 
 pub struct Switch {
     pub from: crate::front::Front,
@@ -119,6 +155,7 @@ pub struct Pending {
 /// One scroll event, as GPUI gave it, in the window.
 #[derive(Clone, Copy)]
 pub struct Scroll {
+    pub at: Instant,
     pub phase: gpui::TouchPhase,
     pub dx: f32,
     pub dy: f32,
@@ -164,7 +201,7 @@ impl Gesture {
             Owner::Page => Decision::Page(vec![event]),
             Owner::Moveset => {
                 self.raw += -event.dx;
-                let now = Instant::now();
+                let now = event.at;
                 self.samples.push((now, self.raw));
                 self.samples.retain(|(t, _)| now.duration_since(*t) < Duration::from_millis(80));
                 Decision::Moveset
@@ -204,8 +241,50 @@ mod tests {
     use super::*;
     use gpui::TouchPhase::*;
     fn e(phase: gpui::TouchPhase, dx: f32, dy: f32) -> Scroll {
-        Scroll { phase, dx, dy, x: 0., y: 0. }
+        Scroll { at: Instant::now(), phase, dx, dy, x: 0., y: 0. }
     }
+
+    #[test]
+    fn the_edge_gives_half_a_point_at_first_and_never_reaches_52() {
+        assert_eq!(drag_offset(START, false), 0.);
+        assert_eq!(drag_offset(-START, true), 0.);
+        assert!((0.45..0.55).contains(&drag_offset(-START - 1., false)));
+        let mut last = 0.;
+        for i in 1..=5000 {
+            let raw = START + i as f32;
+            let x = drag_offset(-raw, false);
+            assert!(x > last && x < 52.);
+            assert_eq!(drag_offset(raw, false), -x);
+            assert_eq!(drag_offset(raw, true), -(i as f32));
+            last = x;
+        }
+    }
+
+    #[test]
+    fn a_released_drag_lands_exactly_at_home_at_both_refresh_rates() {
+        let start = Instant::now();
+        for x in [drag_offset(500., false), drag_offset(-500., false), COMMIT - START] {
+            for hz in [60, 120] {
+                let mut bounce = Bounce::new(x, start);
+                assert_eq!(bounce.offset(), x);
+                let mut landed = None;
+                for frame in 1..=hz {
+                    let elapsed = Duration::from_secs_f64(frame as f64 / hz as f64);
+                    if bounce.step(start + elapsed) {
+                        landed = Some(elapsed.as_millis());
+                        break;
+                    }
+                    assert!(bounce.offset() * x.signum() > -0.5);
+                }
+                assert!(matches!(landed, Some(200..=400)), "{x} at {hz} Hz landed at {landed:?}");
+                assert_eq!(bounce.offset(), 0.);
+            }
+        }
+        let mut late = Bounce::new(-52., start);
+        assert!(late.step(start + Duration::from_secs(2)));
+        assert_eq!(late.offset(), 0.);
+    }
+
     #[test]
     fn up_and_down_goes_to_the_page_with_what_was_held() {
         let mut g = Gesture::new(e(Started, 0., 0.));

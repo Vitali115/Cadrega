@@ -109,6 +109,9 @@ body.synara-light .vc-bot-pop {
   /* In with a soft spring: down from just above, growing to its size. */
   animation: vc-in 0.26s var(--vc-spring) both;
 }
+.vc-pill[data-no-avatar] {
+  padding-left: 16px;
+}
 .vc-pill[data-dragging],
 .vc-pill[data-dragging] * {
   cursor: grabbing;
@@ -162,6 +165,23 @@ body.synara-light .vc-bot-pop {
   gap: 9px;
   min-width: 0;
   padding: 0 2px 0 1px;
+}
+button.vc-mid.is-link {
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: inherit;
+}
+button.vc-mid.is-link:not(:disabled) {
+  cursor: pointer;
+}
+.vc-pill[data-dragging] button.vc-mid.is-link {
+  cursor: grabbing;
+}
+button.vc-mid.is-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--vc-tint, currentColor) 65%, transparent);
+  outline-offset: 3px;
 }
 .vc-time {
   min-width: 5ch;

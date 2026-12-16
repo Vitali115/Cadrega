@@ -187,3 +187,17 @@ describe("the facts of an image", () => {
     expect(formatBadge("application/pdf")).toBeUndefined();
   });
 });
+
+it("waits for the other Computer's list before drawing its empty media panel", async () => {
+  const { ComputerMediaGrid } = await import("../media/MediaTab");
+  const { computerMediaSource } = await import("../media/computerMediaSource");
+  const source = computerMediaSource("chat", { list: vi.fn(), thumb: vi.fn() });
+  const render = () => renderToStaticMarkup(createElement(ComputerMediaGrid, { source }));
+  expect(render()).not.toContain("illustrated-empty");
+  source.view.set({ state: "online", list: [] });
+  const html = render();
+  expect(html).toContain('data-kind="media"');
+  expect(html).toContain("<strong>Ancora nessun media</strong>");
+  expect(html).not.toContain('opacity="0.68"');
+  source.dispose();
+});

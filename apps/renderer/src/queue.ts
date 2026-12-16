@@ -12,6 +12,7 @@ import {
 } from "@cadrega/contracts";
 export type PendingMessage = QueuedMessage;
 type Message = {
+  modes?: QueuedMessage["modes"];
   text: string;
   attachments: Attachment[];
   chats?: ChatReference[];
@@ -55,6 +56,7 @@ export class MessageQueue {
       id,
       conversationId,
       text: message.text,
+      ...(message.modes?.length ? { modes: message.modes } : {}),
       attachments: message.attachments.map((a) => a.id),
       chats: message.chats?.map(attachedChatOf),
       ...(message.artifacts?.length ? { artifacts: message.artifacts.map(wellFormedReference) } : {}),
@@ -71,6 +73,7 @@ export class MessageQueue {
       id: message.id,
       revision: message.revision,
       text: change.text,
+      ...(message.modes?.length || change.modes?.length ? { modes: change.modes ?? [] } : {}),
       attachments: change.attachments.map((a) => a.id),
       chats: change.chats?.map(attachedChatOf),
       // None: the core clears what the row had (outbox.ts edit).

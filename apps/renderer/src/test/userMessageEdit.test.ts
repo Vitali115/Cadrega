@@ -18,6 +18,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Cell, Client } from "@cadrega/client";
 import { UserMessage } from "./apps/renderer/src/UserMessage";
+import { TurnActions } from "./apps/renderer/src/TurnActions";
 
 const client = new Client({ request: () => Promise.resolve({ key: "k" }), subscribe: () => () => {}, attachmentURL: (id) => "/a/" + id });
 const conversation = { id: "chat-1", provider: "claude", cwd: "/p", title: "Chat" };
@@ -26,6 +27,8 @@ const page = { kind: "page", id: "pg_1", title: "Piano" };
 const cases = {
   artifacts: message({ artifacts: [page] }),
   pictures: message({ attachments: [{ id: "a1", name: "x.png", size: 1, type: "image/png" }] }),
+  goal: message({ text: "Ship", modes: ["goal"] }),
+  plan: message({ text: "Plan", modes: ["plan"] }),
   words: message({ text: "Ciao", artifacts: [page] }),
   steer: message({ artifacts: [page], userInput: { delivery: "input_channel" } }),
 };
@@ -37,6 +40,7 @@ try {
     document.body.append(host);
     const root = createRoot(host);
     flushSync(() => root.render(<UserMessage cell={new Cell(item)} client={client} conversation={conversation} editing={false} onEdit={(id) => edited.push(id)} onClose={() => {}} />));
+    if (item.modes) seen[name + "Caption"] = host.querySelector(".goal-sent")?.textContent ?? null;
     const edit = host.querySelector('[aria-label="Modifica messaggio"]');
     edit?.click();
     seen[name] = {
@@ -48,6 +52,15 @@ try {
     root.unmount();
     host.remove();
   }
+  const answer = new Cell(message({ id:"response", text:"Done", kind:"assistant" }));
+  client.items.set("response", answer);
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  flushSync(() => root.render(<TurnActions client={client} answer={["response"]} turn={{ startedAt: 1 }} latest fork={false} />));
+  seen.before = host.querySelector(".goal-achieved")?.textContent ?? null;
+  flushSync(() => answer.set({...answer.get(), goalCompleted:{elapsedSeconds:9}}));
+  seen.after = host.querySelector(".goal-achieved")?.textContent;
+  root.unmount();
 } catch (error) {
   seen.error = String(error?.stack || error);
 }
@@ -96,6 +109,10 @@ check("a message of pictures or artifacts alone reaches its editor from its acti
     expect(encoded, out.stderr.slice(-800)).toBeTruthy();
     const seen = JSON.parse(Buffer.from(encoded!, "base64").toString("utf8"));
     expect(seen.error, out.stderr.slice(-1600)).toBeUndefined();
+    expect(seen.goalCaption).toBe("Inviato come obiettivo");
+    expect(seen.planCaption).toBeNull();
+    expect(seen.before).toBeNull();
+    expect(seen.after).toBe("Obiettivo raggiunto in 9s");
     expect(seen.artifacts).toEqual({ bubble: false, edit: true, edited: ["m1"], tile: true });
     expect(seen.pictures).toEqual({ bubble: false, edit: true, edited: ["m1"], tile: false });
     expect(seen.words).toEqual({ bubble: true, edit: false, edited: [], tile: true });

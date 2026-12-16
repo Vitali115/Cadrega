@@ -72,6 +72,7 @@ pub struct Lens {
 
 #[derive(Default)]
 pub struct Side {
+    pub(crate) watch: crate::column::FooterWatch,
     /// The side chats' timelines, and the chat of the one in sight.
     pub(crate) lenses: Vec<Lens>,
     pub(crate) chat: String,
@@ -105,8 +106,16 @@ pub struct Side {
 }
 
 impl Side {
+    pub(crate) fn live_footer(&self) -> Option<crate::front::Front> {
+        if self.hidden.is_some() { return None; }
+        crate::front::Front::here(&self.told.as_ref()?.0)
+    }
+
+    pub(crate) fn retell_footer(&mut self) { self.told = None; }
+
     /// The composer's page is a new one: it is told its layout anew.
     pub fn forget_told(&mut self) {
+        self.watch = Default::default();
         self.told = None;
         self.job = None;
         self.band = None;
@@ -428,11 +437,13 @@ impl Shell {
         // chat's), the footer a side composer last had: the timeline keeps its height while the
         // page comes back, rather than filling the column and shrinking when it does.
         let last = self.side.pictures.metrics.map_or((0., 0., 0., 0.), |(footer, narrow, shift)| (footer.min(column.h), 0., shift, narrow));
-        let (footer, top, shift, narrow) = band.as_ref().map_or(last, |b| (b.footer.min(column.h), b.top, b.shift, b.narrow));
+        let fit = band.as_ref().map(|b| crate::drag_freeze::composer_fit(b.area[0], b.area[2], column.w, self.side.page.0));
+        let (footer, top, shift, narrow) = band.as_ref().zip(fit).map_or(last, |(b, f)|
+            ((b.footer * f.scale).min(column.h), b.top * f.scale, b.shift, b.narrow));
         let footer = height.unwrap_or(footer);
         let timeline = Rect { y: column.y + top, h: (column.h - top - footer).max(0.), ..column };
-        if let Some(b) = band.as_ref().filter(|_| !view.is_null()) {
-            self.place_side_composer(view, b, column, p.opacity);
+        if let Some((b, fit)) = band.as_ref().zip(fit).filter(|_| !view.is_null()) {
+            self.place_side_composer(view, b, column, p.opacity, fit);
             // What the other side chats are laid out with for their pictures.
             self.side.pictures.footer_said(b.footer.min(column.h), b.narrow, b.shift, zoom);
         } else if let Some(h) = height {
@@ -547,8 +558,8 @@ impl Shell {
 
     /// The side chat's composer page at its column's size, and told its layout (`side_tell`); with
     /// `live` false (no window to place it in) its size is only noted. While a divider is held
-    /// the page keeps the size and layout of the press, both told once on release, together
-    /// (drag_freeze.rs).
+    /// the page keeps the size and layout of the press. On release the layout
+    /// changes once and the surface can shrink when the new band arrives.
     pub(crate) fn side_page(&mut self, chat: &str, column: Rect, zoom: f32, live: bool) {
         let page = (column.w.max(1.), (column.h * 2.).max(1.));
         if self.side_held(chat, column, zoom) {
@@ -557,9 +568,15 @@ impl Shell {
             }
             return;
         }
-        self.side.page = page;
+        // A release can precede the new report. Resizing here below the old
+        // band's width would send a second, conflicting size at placement.
+        let width = self.side.band.as_ref()
+            .filter(|(g, b)| *g >= self.side.since && b.conversation == chat)
+            .map_or(page.0, |(_, b)| page.0.max(b.area[0] + b.area[2]));
+        self.side.page = (width, page.1);
         if live {
             self.surfaces.open(&self.helper, SIDE_COMPOSER, SurfaceQuery::Composer, self.side.page);
+            if !self.surfaces.has(SIDE_COMPOSER) { return; }
             self.surfaces.resize(&self.helper, SIDE_COMPOSER, self.side.page);
             self.side_tell(chat, column, zoom);
         }
@@ -648,26 +665,24 @@ impl Shell {
     /// The side chat's footer at its column's bottom, as `place_column` places the chat in
     /// front's: the footer and its shadows at rest, its whole box while something floats over
     /// it; the pointer the page's where it lies over the timeline.
-    fn place_side_composer(&mut self, view: id, b: &Band, column: Rect, opacity: f32) {
-        let [_, by, laid, bh] = b.area;
-        // Laid out at the width of a held divider's press: centred on the column and cut to it
-        // (drag_freeze.rs), as the chat in front's.
-        let (bx, bw, dx) = crate::drag_freeze::anchor(b.area[0], laid, column.w, self.side.page.0);
+    fn place_side_composer(&mut self, view: id, b: &Band, column: Rect, opacity: f32, fit: crate::drag_freeze::ComposerFit) {
+        let [_, by, _, bh] = b.area;
+        let crate::drag_freeze::ComposerFit { x: bx, width: bw, offset: dx, page, scale } = fit;
         let whole = b.afloat || b.top > 0. || !b.over.is_empty();
         let mut window = if whole { [bx, by, bw, bh] } else {
             let h = (b.footer + b.bleed).min(bh);
             [bx, by + bh - h, bw, h]
         };
         let bottom = column.y + column.h;
-        let mut y = bottom - window[3];
+        let mut y = bottom - window[3] * scale;
         if y < column.y {
-            let over = column.y - y;
+            let over = (column.y - y) / scale;
             window[1] += over;
             window[3] = (window[3] - over).max(0.);
             y = column.y;
         }
         let at = (column.x + dx, y);
-        let place = Place { size: self.side.page, at, scale: 1., opacity, radius: 0., top: false, z: 0., cut: 0., hole: None, window: Some(window) };
+        let place = Place { size: (page, self.side.page.1), at, scale, opacity, radius: 0., top: false, z: 0., cut: 0., hole: None, window: Some(window) };
         self.surfaces.place(view, &self.helper, SIDE_COMPOSER, place);
         let takes = if b.open {
             vec![[bx, by, bw, bh]]
@@ -679,8 +694,10 @@ impl Shell {
             takes.extend(b.over.iter().copied());
             takes
         };
-        let shown = Rect { x: at.0, y: at.1, w: window[2], h: window[3] };
-        let in_window = |[x, y, w, h]: [f32; 4]| intersect(Rect { x: at.0 + (x - window[0]), y: at.1 + (y - window[1]), w, h }, shown);
+        let shown = Rect { x: at.0, y: at.1, w: window[2] * scale, h: window[3] * scale };
+        let in_window = |[x, y, w, h]: [f32; 4]| intersect(Rect {
+            x: at.0 + (x - window[0]) * scale, y: at.1 + (y - window[1]) * scale, w: w * scale, h: h * scale,
+        }, shown);
         let over: Vec<Rect> = if b.open { vec![shown] } else { takes.iter().skip(1).copied().map(in_window).collect() };
         self.column.over_timeline.extend(over.into_iter().filter(|r| r.w > 0. && r.h > 0.));
         self.surfaces.set_takes(SIDE_COMPOSER, Some(takes));
@@ -718,15 +735,9 @@ impl Shell {
         let state = chat.and_then(state_word);
         let starter = chat.and_then(|c| c.orchestra.as_ref()).and_then(|o| self.model.as_ref().and_then(|m| m.state.conversation(&o.parent))).filter(|s| self.current.here_chat() != Some(s.id.as_str())).map(|s| s.title.clone());
         let front = id.to_string();
-        let button = div()
-            .id("side-front")
+        // A glyph alone in a header: the grammar's circle, 1:1.
+        let button = crate::kit::elements::circle("side-front", 28.)
             .relative()
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .size(px(28.))
-            .rounded(px(7.))
             .text_color(ink.button)
             .hover(move |s| s.bg(ink.button_ground).text_color(ink.button_hover))
             .child(crate::sidebar::placed(&self.sidebar.placed, "side-front"))

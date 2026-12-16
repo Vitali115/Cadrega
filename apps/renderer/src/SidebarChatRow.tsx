@@ -1,3 +1,4 @@
+import { visibleGoal } from "./Goal";
 import { t, useLocale, useT } from "./i18n";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import type { Conversation, PullRequest } from "@cadrega/contracts";
@@ -155,6 +156,7 @@ export function ChatRow({
   /** What Archivia archives: the row's own chat unless said (a folded family's original: all of it). */
   archives?: readonly string[];
 }) {
+  const goal = visibleGoal(c.goal);
   const row = useRef<HTMLDivElement>(null);
   useFit(
     row,
@@ -163,7 +165,7 @@ export function ChatRow({
         end = el?.querySelector<HTMLElement>(":scope > .fr");
       if (el && end) fitGiveWay(end, PROJECTS_GIVE_WAY, titleShort(el.querySelector<HTMLElement>(".sb-title")));
     },
-    `${c.title}|${later ?? ""}|${pr?.number ?? ""}|${orchestra?.number ?? ""}|${tailRest}|${suffix ?? ""}`,
+    `${c.title}|${later ?? ""}|${pr?.number ?? ""}|${orchestra?.number ?? ""}|${!!goal}|${tailRest}|${suffix ?? ""}`,
   );
   const card = level === "originale" ? "sb-card is-top" : level === "fork" ? "sb-card is-fork" : "";
   return (
@@ -182,7 +184,7 @@ export function ChatRow({
         </>
       }
     >
-      <RowEnd level={level} later={later} pr={pr} orchestra={orchestra} actions={<RowMenuButton c={c} host={host} archives={archives} />} tail={tail} rest={tailRest} />
+      <RowEnd goal={goal} level={level} later={later} pr={pr} orchestra={orchestra} actions={<RowMenuButton c={c} host={host} archives={archives} />} tail={tail} rest={tailRest} />
     </RowFrame>
   );
 }

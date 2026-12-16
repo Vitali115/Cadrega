@@ -183,3 +183,8 @@ pub fn placeholder_reserve(steps: &[String], mut width: impl FnMut(&str) -> f32,
 pub const MIC_ROOM: f32 = 32.;
 /// On the expanded row, the least gap between the left group and the microphone and send.
 pub const ROW_BREATH: f32 = 8.;
+
+/// Reserve each mode in every candidate step, collapsing labels on narrow cards.
+pub fn mode_width(card: f32, label: f32) -> f32 {
+    if card < 540. { 30. } else { 41. + label.ceil() }
+}

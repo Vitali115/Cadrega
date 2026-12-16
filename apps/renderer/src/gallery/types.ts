@@ -122,7 +122,10 @@ export interface GalleryProps<T extends GalleryItem> {
     options: GallerySegment[];
     value: string;
     onChange: (value: string) => void;
-    /** Below this pane width use a menu with full labels instead of squeezing the segments. */
+    /**
+     * Below this pane width the segments are one capsule with a menu, whatever the room (`Infinity`:
+     * always, for labels that would not read side by side). Absent, the toolbar folds them by its own measure.
+     */
     menuBelow?: number;
   };
   /** The search field; absent, no field. */

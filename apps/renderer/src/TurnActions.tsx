@@ -2,7 +2,8 @@ import { intlLocale, useT } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import type { Cell, Client } from "@cadrega/client";
 import { codePointLength, type Item, type Turn } from "@cadrega/contracts";
-import { Icon } from "./ui";
+import { Icon, useCellSelector } from "./ui";
+import { goalDuration } from "./Goal";
 import { ForkTurnAction } from "./ForkTurnAction";
 import "./workspace-diff.css";
 
@@ -13,6 +14,14 @@ export function turnTime(at: number) {
     minute: "2-digit",
     hour12: false,
   });
+}
+
+function GoalCompletion({ cell }: { cell: Cell<Item> }) {
+  const t = useT();
+  const seconds = useCellSelector(cell, item => item.kind === "assistant" ? item.goalCompleted?.elapsedSeconds : undefined);
+  return seconds === undefined ? null : <span className="goal-achieved">
+    <Icon name="checkCircle" />{t("composer.goal.achieved", { duration: goalDuration(seconds) })}
+  </span>;
 }
 
 type HistoryPage = { text: string; nextOffset: number | null };
@@ -105,6 +114,10 @@ export function TurnActions({
         </button>
       )}
       {fork && <ForkTurnAction client={client} turn={turn} onFork={onFork} />}
+      {answer.map(id => {
+        const cell = store.items.get(id);
+        return cell && <GoalCompletion key={id} cell={cell} />;
+      })}
       {hasTime && (
         <time
           className="turn-actions__time"

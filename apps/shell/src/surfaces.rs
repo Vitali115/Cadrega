@@ -379,6 +379,7 @@ pub struct Surfaces {
     /// How often each surface was opened lately: one opened again and again is left alone for a
     /// while (surface_watch.rs `Opens`).
     opens: Opens,
+    preview: Option<(String, u64)>,
     /// Which row has each tab's surface for this frame, among the chats not in front
     /// (shell.rs `surface_row`): the first that asked. Forgotten when the next frame begins.
     claimed: HashMap<String, cadrega_core_client::WorkspaceTab>,
@@ -403,6 +404,7 @@ fn known(id: &str) -> bool {
 pub struct Looked {
     pub next: Option<std::time::Duration>,
     pub insisted: bool,
+    pub reopen: Vec<String>,
 }
 
 impl Surfaces {
@@ -414,7 +416,7 @@ impl Surfaces {
         let stills = crate::installation::content_subfolder("stills").unwrap_or_default();
         #[cfg(test)]
         let stills = std::path::PathBuf::new();
-        Self { expired_closes: Vec::new(), calm: true, in_frame: false, stills, pictures: Default::default(), root: nil, top: nil, top_size: (0., 0.), area: (0., 0., 0., 0.), area_host: 0., layers: HashMap::new(), focused: None, focused_at: 0, opened: 0, text: Default::default(), discard: false, zoom: 1., window: (0., 0.), shadow: None, trace: Trace::new(), opens: Opens::default(), claimed: HashMap::new(), #[cfg(test)] unbraked: false, #[cfg(test)] immediate_close_ack: false }
+        Self { expired_closes: Vec::new(), calm: true, in_frame: false, stills, pictures: Default::default(), root: nil, top: nil, top_size: (0., 0.), area: (0., 0., 0., 0.), area_host: 0., layers: HashMap::new(), focused: None, focused_at: 0, opened: 0, text: Default::default(), discard: false, zoom: 1., window: (0., 0.), shadow: None, trace: Trace::new(), opens: Opens::default(), preview: None, claimed: HashMap::new(), #[cfg(test)] unbraked: false, #[cfg(test)] immediate_close_ack: false }
     }
 
     pub fn zoom(&self) -> f32 {
@@ -1196,7 +1198,10 @@ impl Surfaces {
                 continue;
             }
             let due = layer.placed.is_some_and(|p| p.opacity > 0.01) && !layer.close.pending() && layer.sight != SurfaceSight::Away;
-            let sound = layer.ready && layer.context != 0 && layer.drawn == Some(layer.sent);
+            let composer = crate::column::is_composer_page(id) || id == crate::side::SIDE_COMPOSER;
+            // A loading acknowledgement cannot prove an editor has drawn.
+            let sound = layer.ready && layer.context != 0 && layer.drawn == Some(layer.sent)
+                && (!composer || layer.painted == Some((layer.epoch, layer.revision, layer.sent)));
             if layer.placed.is_some_and(|p| p.opacity > 0.01) {
                 let live = layer.ready && layer.context != 0 && !layer.host_hidden;
                 layer.frames[0] += 1;
@@ -1244,7 +1249,16 @@ impl Surfaces {
                     let lasted = ms(&layer.watch);
                     trace.note(id, What::Spent, 0, lasted);
                     let (sent, ready, context, drawn) = (layer.sent, layer.ready, layer.context, layer.drawn);
-                    trace.say(|| format!("Shell: {id} still shows no frame of its size {}x{} after {lasted} ms and {} repaints (ready {ready}, context {context}, drawn {drawn:?}); the net leaves it", sent.0, sent.1, crate::surface_watch::TRIES));
+                    let reopen = composer && crate::switches::surface_net() != Some("0");
+                    if reopen {
+                        looked.reopen.push(id.clone());
+                        // A paired page may still be waiting on its network. If the
+                        // owner defers replacement, give it another repaint cycle.
+                        layer.watch = Watch::default();
+                        looked.next = soonest(looked.next, Some(crate::surface_watch::LATE));
+                    }
+                    let action = if reopen { "requesting a fresh composer" } else { "the net leaves it" };
+                    trace.say(|| format!("Shell: {id} still shows no frame of its size {}x{} after {lasted} ms and {} repaints (ready {ready}, context {context}, drawn {drawn:?}); {action}", sent.0, sent.1, crate::surface_watch::TRIES));
                     anomaly = Some(format!("{id} gave the net up"));
                 }
                 Verdict::Recovered(after, tries) => {
@@ -1885,6 +1899,23 @@ impl Surfaces {
             helper.send(&ToHelper::Scroll { id: id.clone(), phase: 0, momentum: 3, dx: 0., dy: 0., x, y, modifiers: modifiers.clone() });
         }
         helper.send(&ToHelper::Scroll { id, phase: scroll, momentum, dx, dy, x, y, modifiers });
+    }
+
+    /// Chromium must keep drawing the selected composer while the shell owns
+    /// Panoramica's keys. Send the handoff before blur, including for a new page.
+    pub fn composer_preview(&mut self, helper: &Helper, selected: Option<&str>) {
+        let selected = selected.filter(|id| crate::column::is_composer_page(id))
+            .and_then(|id| self.generation(id).map(|generation| (id, generation)));
+        if self.preview.as_ref().map(|(id, g)| (id.as_str(), *g)) == selected { return; }
+        if let Some((id, generation)) = self.preview.take()
+            && self.generation(&id) == Some(generation)
+        {
+            self.context(helper, &id, serde_json::json!({ "composerPreview": false }));
+        }
+        if let Some((id, generation)) = selected {
+            self.context(helper, id, serde_json::json!({ "composerPreview": true }));
+            self.preview = Some((id.to_string(), generation));
+        }
     }
 
     /// Gives a surface the keyboard (the others lose it). A composition in the one that
@@ -2712,6 +2743,26 @@ mod tests {
     /// A page placed at home at 400 by 300, ready, its layers known, drawn at `drawn`.
     fn shown(drawn: Option<(i32, i32)>) -> Layer {
         Layer { page: true, ready: true, context: 7, sent: (400, 300), drawn, placed: Some(Place::at_home(0., 0., 400., 300.)), ..Default::default() }
+    }
+
+    #[test]
+    fn spent_composer_repaints_escalate_for_every_composer_page_only() {
+        let (helper, _said) = Helper::none();
+        let mut surfaces = Surfaces::new();
+        for id in ["composer", crate::side::SIDE_COMPOSER, "composer@pin", "tab:ordinary"] {
+            let mut layer = shown(None);
+            let mut now = Instant::now() - Duration::from_secs(30);
+            layer.watch.step(now, true, false);
+            for _ in 0..crate::surface_watch::TRIES {
+                now += Duration::from_secs(4);
+                assert!(matches!(layer.watch.step(now, true, false), Verdict::Act(..)));
+            }
+            surfaces.layers.insert(id.into(), layer);
+        }
+        let mut looked = surfaces.watch(&helper);
+        looked.reopen.sort();
+        assert_eq!(looked.reopen, ["composer", crate::side::SIDE_COMPOSER, "composer@pin"]);
+        assert!(looked.next.is_some());
     }
 
     #[test]

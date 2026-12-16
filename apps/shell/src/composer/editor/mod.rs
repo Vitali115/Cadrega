@@ -58,6 +58,7 @@ pub enum EditorEvent {
     /// Plain text has been inserted. The container consumes long text, attachments and mixed payloads.
     PastePayload(EditorPaste),
     MentionQuery(Option<MentionSpan>),
+    SlashQuery(Option<String>),
     Undo,
     Redo,
 }
@@ -385,7 +386,11 @@ impl ComposerEditor {
                 range: before.len() - token.len()..before.len(),
                 query: s.to_owned(),
             });
+        let slash = if self.selection().is_empty() && self.marked.is_none() {
+            slash_query(self.text(), self.state.caret).map(str::to_owned)
+        } else { None };
         cx.emit(EditorEvent::MentionQuery(mention));
+        cx.emit(EditorEvent::SlashQuery(slash));
         self.composing.store(self.marked.is_some(), std::sync::atomic::Ordering::Release);
         // The caret shows whole after a move or an edit; the blink starts again from here.
         self.blink_epoch = std::time::Instant::now();
@@ -704,6 +709,22 @@ impl ComposerEditor {
     pub(crate) fn insert_paste_text(&mut self,text:&str,cx:&mut Context<Self>) {
         self.replace(None,&normalize_newlines(text),None,false,cx);
     }
+    pub(crate) fn apply_command(&mut self, query: Option<&str>, command: Option<&str>, cx: &mut Context<Self>) -> bool {
+        if self.read_only { return false; }
+        let text = self.text();
+        let token = text.split_whitespace().next().unwrap_or("");
+        if let Some(q) = query {
+            if slash_query(text, self.state.caret) != Some(q) { return false; }
+        }
+        let end = if text.starts_with('/') && !token[1..].contains('/') {
+            text.len() - text[token.len()..].trim_start().len()
+        } else { 0 };
+        self.grouping = false;
+        let r = self.utf16(0..end);
+        self.replace(Some(r), &command.map(|s| format!("{s} ")).unwrap_or_default(), None, false, cx);
+        true
+    }
+
     /// «@query» chosen in the popup: taken out of the field as an edit of its own (the caret
     /// where it was, ⌘Z brings it back). False when the field no longer holds it there.
     pub(crate) fn take_mention(&mut self, span: &MentionSpan, cx: &mut Context<Self>) -> bool {
@@ -1117,3 +1138,9 @@ impl Render for ComposerEditor {
 }
 #[cfg(test)]
 mod tests;
+
+fn slash_query(text: &str, caret: usize) -> Option<&str> {
+    let query = text.get(..caret)?.strip_prefix('/')?;
+    (!query.contains('/') && !query.contains(char::is_whitespace)
+        && text[caret..].chars().next().is_none_or(char::is_whitespace)).then_some(query)
+}

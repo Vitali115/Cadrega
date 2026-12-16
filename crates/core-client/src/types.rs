@@ -57,6 +57,32 @@ impl RunActivity {
     pub fn rests(self) -> bool { self != Self::Active }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ConversationGoalStatus {
+    Active,
+    Paused,
+    Blocked,
+    UsageLimited,
+    BudgetLimited,
+    Complete,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConversationGoal {
+    pub objective: String,
+    pub status: ConversationGoalStatus,
+    pub created_at: u64,
+    pub updated_at: u64,
+    pub time_used_seconds: u64,
+    pub tokens_used: Option<u64>,
+    pub token_budget: Option<u64>,
+    pub native: Option<bool>,
+}
+
 /// A chat, as the sidebar and the window need it. Times are JavaScript's: milliseconds since
 /// the epoch, as numbers. Read with its «letta» pair as wire 4 says it (`with_read_pair`): a
 /// record without one (written before wire 4, a catalog kept from then) reads as the one-time
@@ -65,6 +91,8 @@ impl RunActivity {
 #[serde(rename_all = "camelCase", remote = "Self")]
 pub struct Conversation {
     pub id: String,
+    #[serde(default, deserialize_with = "lenient")]
+    pub goal: Option<ConversationGoal>,
     pub title: String,
     pub cwd: String,
     #[serde(default, rename = "projectCwd")]
@@ -757,7 +785,7 @@ fn lenient_list<'de, D: Deserializer<'de>, T: DeserializeOwned>(deserializer: D)
 
 /// A list read one element at a time: one that does not read as `T` is left out (an ask the
 /// core writes otherwise one day costs that ask, not the chat).
-fn lenient_each<'de, D: Deserializer<'de>, T: DeserializeOwned>(deserializer: D) -> Result<Vec<T>, D::Error> {
+pub(crate) fn lenient_each<'de, D: Deserializer<'de>, T: DeserializeOwned>(deserializer: D) -> Result<Vec<T>, D::Error> {
     let value = Option::<Value>::deserialize(deserializer)?;
     Ok(match value {
         Some(Value::Array(list)) => list.into_iter().filter_map(|v| T::deserialize(v).ok()).collect(),
@@ -766,7 +794,7 @@ fn lenient_each<'de, D: Deserializer<'de>, T: DeserializeOwned>(deserializer: D)
 }
 
 /// An optional field read as None when it does not read as `T`, rather than fail its record.
-fn lenient<'de, D: Deserializer<'de>, T: DeserializeOwned>(deserializer: D) -> Result<Option<T>, D::Error> {
+pub(crate) fn lenient<'de, D: Deserializer<'de>, T: DeserializeOwned>(deserializer: D) -> Result<Option<T>, D::Error> {
     let value = Option::<Value>::deserialize(deserializer)?;
     Ok(value.and_then(|v| T::deserialize(v).ok()))
 }
@@ -1066,6 +1094,8 @@ pub enum FlagOp {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueuedMessage {
+    #[serde(default)]
+    pub modes: Vec<crate::composer::TurnMode>,
     #[serde(default)]
     pub attachments: Vec<crate::composer::Attachment>,
     #[serde(default)]

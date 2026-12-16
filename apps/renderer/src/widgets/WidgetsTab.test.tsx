@@ -128,7 +128,12 @@ describe("the search and the scope", () => {
       expect(props.paging).toMatchObject({ done: false, loading: "Carico altri widget…" });
       expect(props.count?.(1)).toBe("1 widget");
       expect(props.count?.(16)).toBe("16 widget");
-      expect(props.empty).toMatchObject({ icon: "codexWidget", title: "Ancora nessun widget", filtered: "Nessun widget qui" });
+      expect(props.empty).toMatchObject({
+        icon: "codexWidget",
+        title: "Ancora nessun widget",
+        filtered: "Nessun widget qui",
+        text: "Qui trovi i widget delle tue chat, dei Bot e di Orchestra.",
+      });
       expect(props.detail?.zoom).toBe(false);
     } finally {
       vi.unstubAllGlobals();

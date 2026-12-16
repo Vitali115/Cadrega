@@ -239,6 +239,15 @@ afterEach(async () => {
   await rm(mock.profile, { recursive: true, force: true });
 });
 
+it.each(["/plan inspect", "/goal finish", "/compact"])("keeps the native command first in the ACP prompt for %s", async text => {
+  const { run, rpc } = await started({ text });
+  const prompt = rpc.requests.find((r: any) => r.method === "session/prompt").params.prompt;
+  expect(prompt[0].text).toBe(text);
+  expect(prompt[1].text).toContain("History CLI and current Bot profile");
+  rpc.resolvePrompt({ stopReason: "end_turn" });
+  await run;
+});
+
 it("uses only its owned ACP process, native config and scoped MCP, while suppressing resume replay", async () => {
   const { run, rpc, events } = await started({
     model: "other-model",
@@ -1153,4 +1162,16 @@ it("extracts MCP server and tool on Antigravity tool_call so cadrega_turn set_go
   expect(
     isTurnGoalsTool({ tool: "cadrega_turn_set_goals" }, "antigravity"),
   ).toBe(true);
+});
+
+it.each([
+  [["Done\n", "<!-- GO", "AL_COMPLETE ", "-->\n"], "Done"],
+  [["A <!-- GOAL_COMPLETE -->", " example"], "A <!-- GOAL_COMPLETE --> example"],
+  [["Unfinished <!-- GOAL"], "Unfinished <!-- GOAL"],
+] as const)("removes only a trailing completion marker from ACP text %j", async (chunks, expected) => {
+  const { rpc, events, run } = await started({ modes: ["goal"] });
+  for (const text of chunks) rpc.notify({ sessionUpdate: "agent_message_chunk", content: { type: "text", text } });
+  rpc.resolvePrompt({ stopReason: "end_turn" });
+  await run;
+  expect(events.flatMap(e => e.type === "item.part" ? [e.text] : []).join("")).toBe(expected);
 });

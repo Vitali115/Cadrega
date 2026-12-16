@@ -117,14 +117,16 @@ pub struct Above {
     pub asks: usize,
     /// Post-Stop paused strip or held unread Orchestra answers (`OrchestraBanner.tsx`).
     pub orchestra_banner: bool,
+    pub goal: bool,
+    pub editing_goal: bool,
     pub diff: Option<f32>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TraySpec {
-    /// The project chosen, by its folder's name; none while the chat has no project («Scegli
-    /// progetto», dimmer than a project's name).
+    /// A named folder, a projectless chat, or a choice still pending.
     pub project: Option<String>,
+    pub projectless: bool,
     pub machine: Option<String>,
     /// The project's branch where it is known: «•••» says it under the pointer.
     pub branch: Option<String>,
@@ -146,6 +148,7 @@ pub struct TrayWorktree {
 impl TraySpec {
     /// The project chip's words.
     pub fn project_label(&self) -> String {
+        if self.projectless { return cadrega_i18n::t("shell.panel.noProject").into(); }
         self.project.clone().unwrap_or_else(|| no_project_label().into())
     }
 
@@ -200,6 +203,8 @@ impl Default for LayoutConstraints {
 /// The footer's controls, each a target of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Control {
+    Plan,
+    Goal,
     Attach,
     Field,
     Ring,
@@ -239,6 +244,7 @@ pub enum Band {
     Working,
     Asks,
     OrchestraBanner,
+    Goal,
     Approval(usize),
     LiveDiff,
     Queue,
@@ -283,6 +289,7 @@ impl TrayItem {
 /// The popovers the footer anchors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PopoverKind {
+    Commands,
     Model,
     Permission,
     Context,
@@ -324,6 +331,9 @@ pub enum Align {
     /// Its right edge on the anchor's, never left of what it fits («Impostazioni aggiuntive»
     /// over the chips before «•••»).
     End,
+    /// Over its anchor and held inside what it fits, clear of its top: a confirmation over the
+    /// control that asked for it, its edges never past the composer's, never over its rim.
+    Within,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -473,6 +483,10 @@ const CAPSULE_ROOM: f32 = 150.;
 const CALL_W: f32 = 62.;
 /// A popover's least room (Popover.tsx): under it above its anchor, it opens below.
 const MIN_ROOM: f32 = 120.;
+/// A confirmation over a composer narrower than itself: never a column too thin to read, while
+/// the window has the room; and its tallest, a guard (its height is its words').
+const WITHIN_MIN: f32 = 300.;
+const CONFIRM_MAX: f32 = 560.;
 
 // ── Widths of the controls ──────────────────────────────────────────────────────────────
 
@@ -699,6 +713,9 @@ pub fn placeholder_text(snapshot: &ComposerSnapshot, c: &LayoutConstraints) -> S
         cadrega_i18n::t("shell.composer.importingFromCodex").into()
     } else if let Some(bot) = &c.bot {
         cadrega_i18n::tf("shell.composer.messageBot", &[("value", &(if bot.is_empty() { cadrega_i18n::t("shell.sidebar.newBot") } else { bot }).to_string())])
+    } else if snapshot.draft.modes.contains(&cadrega_core_client::composer::TurnMode::Goal)
+        && !snapshot.draft.modes.contains(&cadrega_core_client::composer::TurnMode::Plan) {
+        cadrega_i18n::t("composer.goal.placeholder").into()
     } else if c.started {
         cadrega_i18n::t("shell.composer.sendFollowUp").into()
     } else {
@@ -744,6 +761,7 @@ pub fn live_files(s: &ComposerSnapshot) -> usize {
 
 /// What the footer shows, read once from the snapshot.
 struct Facts {
+    modes: Vec<cadrega_core_client::composer::TurnMode>,
     parts: ModelParts,
     fast: bool,
     has_model: bool,
@@ -828,6 +846,7 @@ fn facts(s: &ComposerSnapshot, c: &LayoutConstraints) -> Facts {
     let mic_may_appear = local && !call && capsule.is_none() && !beside;
     let round_mic = secondary_mic && send == SendAction::Voice;
     Facts {
+        modes: s.draft.modes.clone(),
         parts,
         fast: selection.as_ref().is_some_and(|s| s.fast),
         has_model,
@@ -846,6 +865,21 @@ fn facts(s: &ComposerSnapshot, c: &LayoutConstraints) -> Facts {
         call,
         send,
         paired,
+    }
+}
+
+impl Control {
+    pub fn mode(self) -> Option<cadrega_core_client::composer::TurnMode> {
+        use cadrega_core_client::composer::TurnMode;
+        match self { Self::Plan => Some(TurnMode::Plan), Self::Goal => Some(TurnMode::Goal), _ => None }
+    }
+}
+
+fn add_modes(widths: &mut Vec<(Control, f32, f32)>, f: &Facts, c: &LayoutConstraints, m: &TextMetrics) {
+    for (i, mode) in f.modes.iter().enumerate() {
+        let control = if *mode == cadrega_core_client::composer::TurnMode::Plan { Control::Plan } else { Control::Goal };
+        let label = m.width(super::picker::commands::label(*mode), TextSpec::new(14., 500.));
+        widths.push((control, fit::mode_width(c.width, label), if i == 0 { 9. } else { 5. }));
     }
 }
 
@@ -881,6 +915,7 @@ fn line_at(f: &Facts, c: &LayoutConstraints, t: &Type, step: FitStep, model_w: O
         let before = if joined && (f.has_model || has_perm) { 0. } else { t.gap };
         widths.push((Control::Stash, stash_width(f.stash, joined, c.container_width > 520., m), before));
     }
+    add_modes(&mut widths, f, c, m);
     // Where the microphone was: the capsule while a dictation shows, else the microphone.
     if f.call {
         widths.push((Control::Call, CALL_W, t.gap));
@@ -935,6 +970,7 @@ fn row_at(f: &Facts, c: &LayoutConstraints, t: &Type, step: FitStep, model_w: Op
         let before = if joined && segments > 0 { 0. } else { t.gap };
         widths.push((Control::Stash, stash_width(f.stash, joined, c.container_width > 520., m), before));
     }
+    add_modes(&mut widths, f, c, m);
     // The spacer, then what stands at the end.
     widths.push((Control::Field, 0., t.gap));
     // Where the microphone was: the capsule while a dictation shows, else the microphone.
@@ -997,7 +1033,7 @@ pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &Tex
     };
     let line_model = frozen.as_ref().map(|z| z.model_width);
     let line = line_at(&f, c, &tc, line_step, line_model, inner_x, inner_w, metrics);
-    let model_on_line = line.items.iter().find(|i| i.0 == Control::Model).map_or(0., |i| i.2);
+    let model_on_line = line.items.iter().filter(|i| i.0 == Control::Model || i.0.mode().is_some()).map(|i| i.2).sum::<f32>();
 
     // ── Grow (Composer.tsx `grow`): the new chat's page, files, chats, a newline, or text wider
     // than what one line would hold.
@@ -1006,6 +1042,7 @@ pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &Tex
     let inline = (client_w - 20. - 30. - 30. - if simple { 0. } else { model_on_line } - if f.content || f.running { 32. } else { 0. } - if f.capsule.is_some() { CAPSULE_ROOM } else { 0. } - if f.permissioned { 40. } else { 0. } - 30.).max(24.);
     let text = &snapshot.draft.text;
     let grow = (!c.started && !floating)
+        || (!f.modes.is_empty() && line.room < 40.)
         || live_files(snapshot) > 0
         || !snapshot.draft.chats.is_empty()
         || !snapshot.draft.artifacts.is_empty()
@@ -1069,6 +1106,12 @@ pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &Tex
         let h = 9. + 17. + 9.;
         bands.push((Band::Notice, Rect { x: 0., y, w: c.width, h }));
         y += h + BAND_GAP;
+    }
+
+    if c.above.goal {
+        let h = if c.above.editing_goal { 86. } else { 40. };
+        bands.push((Band::Goal, Rect { x: TRAY_INSET, y, w: (c.width - 2. * TRAY_INSET).max(0.), h }));
+        y += h;
     }
 
     // ── The tray, tucked behind the card's top edge (the floating card's stops at it).
@@ -1234,7 +1277,7 @@ pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &Tex
     let bottom = match c.placement {
         Placement::Floating => 0.,
         _ if !c.started => 26.,
-        Placement::Main | Placement::Paired if c.bot.is_none() => 18.,
+        Placement::Main | Placement::Paired | Placement::Side if c.bot.is_none() => 18.,
         _ => 9.,
     };
     let height = card.y + card.h + bottom;
@@ -1335,6 +1378,7 @@ impl ComposerLayout {
                 let target = self.rect(Control::Stash).or_else(|| self.tray.as_ref().and_then(|(_, items)| items.iter().find(|i| i.0 == TrayItem::Stash).map(|i| i.1)))?;
                 Anchor { kind, target, fit: tray_or_card, align: Align::FitRight, width: card.w.clamp(220., 440.), gap: 10., max_height: 366. }
             }
+            PopoverKind::Commands => Anchor { kind, target: card, fit: card, align: Align::FitLeft, width: card.w, gap: 6., max_height: 390. },
             PopoverKind::Mention => Anchor { kind, target: self.editor, fit: card, align: Align::FitLeft, width: card.w.clamp(220., 360.), gap: 10., max_height: 8. * 38. + 12. },
             // The tray's own: each from its chip, over the tray. «Lavora in» and the projects
             // start at their chip's left edge; «Impostazioni aggiuntive» ends at «•••»'s right
@@ -1350,6 +1394,24 @@ impl ComposerLayout {
             PopoverKind::Branches => return None,
         })
     }
+
+    /// Where «Abilitare Accesso completo?» stands, once the permission's menu asks for it
+    /// (kit/confirm.rs): the system's sheet, 440 wide or the composer's width where that is
+    /// less, over the control that asked and inside the composer's own edges, 8 clear of the
+    /// composer's top (its bands and a new chat's tray with it), never over its rim.
+    pub fn confirm_anchor(&self) -> Option<Anchor> {
+        let card = self.card;
+        let top = self.tray.as_ref().map_or(card.y, |(tray, _)| tray.y).min(self.ground_top());
+        Some(Anchor {
+            kind: PopoverKind::Permission,
+            target: self.rect(Control::Permission)?,
+            fit: Rect { y: top, h: card.y + card.h - top, ..card },
+            align: Align::Within,
+            width: crate::kit::confirm::WIDTH,
+            gap: 8.,
+            max_height: CONFIRM_MAX,
+        })
+    }
 }
 
 impl Anchor {
@@ -1361,6 +1423,9 @@ impl Anchor {
         let width = match self.align {
             Align::FitLeft => self.width.min(self.fit.w).max(220.).min(bounds.w - 16.),
             Align::FitRight => self.width.min(self.fit.w).max(220.).min(bounds.w - 16.),
+            // The composer's width where that is less than its own, but a column its words can
+            // be read in while the window has the room.
+            Align::Within => self.width.min(self.fit.w.max(WITHIN_MIN)).min(room),
             _ => self.width.min(room),
         };
         let x = match self.align {
@@ -1369,10 +1434,14 @@ impl Anchor {
             Align::FitLeft => self.fit.x,
             Align::FitRight => self.fit.x + self.fit.w - width,
             Align::End => (self.target.x + self.target.w - width).max(self.fit.x),
+            // Centred on its control, between the composer's edges; centred on the composer
+            // where it is the wider of the two.
+            Align::Within if width <= self.fit.w => (self.target.x + self.target.w / 2. - width / 2.).clamp(self.fit.x, self.fit.x + self.fit.w - width),
+            Align::Within => self.fit.x + (self.fit.w - width) / 2.,
         };
         let x = x.clamp(bounds.x + margin, (bounds.x + bounds.w - margin - width).max(bounds.x + margin));
         let (top_of, bottom_of) = match self.align {
-            Align::FitLeft | Align::FitRight => (self.fit.y, self.fit.y + self.fit.h),
+            Align::FitLeft | Align::FitRight | Align::Within => (self.fit.y, self.fit.y + self.fit.h),
             _ => (self.target.y, self.target.y + self.target.h),
         };
         // Popover.tsx: above while it fits there, or while there is more room above than below;
@@ -1403,7 +1472,7 @@ impl Anchor {
     pub fn below(&self, height: f32, bounds: Rect) -> bool {
         let r = self.place(height, bounds);
         let top_of = match self.align {
-            Align::FitLeft | Align::FitRight => self.fit.y,
+            Align::FitLeft | Align::FitRight | Align::Within => self.fit.y,
             _ => self.target.y,
         };
         r.y >= top_of

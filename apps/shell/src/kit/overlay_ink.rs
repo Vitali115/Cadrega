@@ -79,6 +79,92 @@ pub struct DialogInk {
     pub error: Hsla,
 }
 
+/// A confirmation (kit/confirm.rs): the composer's «Abilitare Accesso completo?» and the
+/// window's dialogs are drawn with these, in the style's own materials: the signal's tile is
+/// the well, «Annulla» the raised button, the one that confirms the pearl. Red is for what
+/// destroys alone; amber stays on the signal.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ConfirmInk {
+    /// The title, the text beside the signal, the note that holds only now.
+    pub title: Hsla,
+    pub body: Hsla,
+    pub note: Hsla,
+    /// The signal: its tile, and its glyph for caution, for what destroys, for a plain choice.
+    pub tile: Surface,
+    pub caution: Hsla,
+    pub danger: Hsla,
+    pub neutral: Hsla,
+    /// «Annulla»: its ground, its words, the veil under the pointer.
+    pub cancel: Surface,
+    pub cancel_ink: Hsla,
+    pub cancel_veil: Hsla,
+    /// The one that confirms.
+    pub confirm: Surface,
+    pub confirm_ink: Hsla,
+    pub confirm_veil: Hsla,
+    /// The one that destroys.
+    pub destroy: Surface,
+    pub destroy_ink: Hsla,
+    pub destroy_veil: Hsla,
+    /// The keyboard's ring round the capsule that has the focus.
+    pub focus: Hsla,
+}
+
+impl ConfirmInk {
+    fn new(c: &Cascade) -> Self {
+        let own = |property, dark, light| c.color(decl(property, &[], dark, Is(light)));
+        // A style that lights its pearl (Fumé) lights what destroys too; Flat keeps it plain.
+        let lit = c.text(decl("", &["--s-primary-bg"], "", Same)).contains("gradient");
+        let capsule = |bg, border, shadow| {
+            c.surface(SurfaceDecl { bg, border: Some(border), edge: None, shadow: Some(shadow), radius: decl("", &[], "18px", Same) })
+        };
+        Self {
+            title: own("color", "#f4f4f3", "#1b1b1b"),
+            body: own("color", "#a9a9a8", "#585858"),
+            // A step under the text, still 4.5 : 1 on the sheet in both modes.
+            note: own("color", "#8f8f8e", "#636363"),
+            tile: c.surface(SurfaceDecl {
+                bg: decl("background", &["--s-field-bg"], "#292929", Chain("#e4e4e4")),
+                border: Some(decl("border", &["--s-field-border"], "0", Same)),
+                edge: None,
+                shadow: Some(decl("box-shadow", &["--s-field-shadow"], "none", Same)),
+                radius: decl("", &[], "8px", Same),
+            }),
+            // The composer's own amber («Accesso completo»): the same on the signal and the hand.
+            caution: own("color", "#ff873c", "#c25a12"),
+            danger: own("color", "#e8675f", "#c8443c"),
+            neutral: own("color", "#a9a9a8", "#585858"),
+            cancel: capsule(
+                decl("background", &["--s-button-bg"], "#292929", Chain("#e4e4e4")),
+                decl("border", &["--s-button-border"], "0", Same),
+                decl("box-shadow", &["--s-button-shadow"], "none", Same),
+            ),
+            cancel_ink: own("color", "#f4f4f3", "#1b1b1b"),
+            cancel_veil: if lit { own("background", "rgba(255, 255, 255, 0.045)", "rgba(255, 255, 255, 0.6)") } else { own("background", "rgba(255, 255, 255, 0.055)", "rgba(0, 0, 0, 0.035)") },
+            confirm: capsule(
+                decl("background", &["--s-primary-bg"], "#e7e7e7", Chain("#181818")),
+                decl("border", &["--s-primary-border"], "0", Same),
+                decl("box-shadow", &["--s-primary-shadow"], "none", Same),
+            ),
+            confirm_ink: c.color(decl("color", &["--s-primary-ink"], "#262626", Chain("#e7e7e7"))),
+            confirm_veil: own("background", "rgba(0, 0, 0, 0.07)", "rgba(255, 255, 255, 0.1)"),
+            destroy: if lit {
+                capsule(
+                    decl("background", &[], "linear-gradient(180deg,#dd4d45 0%,#c2362f 100%)", Is("linear-gradient(180deg,#d9483f 0%,#c0352e 100%)")),
+                    decl("border", &[], "0", Same),
+                    decl("box-shadow", &[], "inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.45)", Is("inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2)")),
+                )
+            } else {
+                // bots/panel.css `.is-danger`: the same red in the light.
+                capsule(decl("background", &[], "#cf2b35", Same), decl("border", &[], "0", Same), decl("box-shadow", &[], "none", Same))
+            },
+            destroy_ink: c.color(decl("color", &[], "#fff", Same)),
+            destroy_veil: c.color(decl("background", &[], "rgba(0, 0, 0, 0.1)", Same)),
+            focus: own("outline-color", "rgba(255, 255, 255, 0.55)", "rgba(0, 0, 0, 0.5)"),
+        }
+    }
+}
+
 /// The image viewer (media/image-viewer.css): dark in both modes, as the app's.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ViewerInk {
@@ -101,6 +187,8 @@ pub struct ViewerInk {
 pub struct OverlayInk {
     pub search: SearchInk,
     pub dialog: DialogInk,
+    /// A confirmation's signal and capsules, wherever one is drawn (kit/confirm.rs).
+    pub confirm: ConfirmInk,
     pub viewer: ViewerInk,
 }
 
@@ -215,6 +303,6 @@ impl OverlayInk {
             missing: same("background", "rgba(40, 40, 40, 0.9)"),
             missing_text: same("color", "#bdbdbd"),
         };
-        Self { search, dialog, viewer }
+        Self { search, dialog, confirm: ConfirmInk::new(c), viewer }
     }
 }

@@ -1,4 +1,5 @@
 import { t, useT } from "./i18n";
+import { GoalBanner, goalPlaceholder, visibleGoal } from "./Goal";
 import { onAskFill } from "./composerFillBus";
 import { inOtherWindow, KEYBOARD_SEND_HELD, keyboardSendHeld, launcherUndelivered, otherComputer, servesOtherComputer, undelivered } from "./inWindow";
 import { draggedChat, isChatDrag } from "./chatDrag";
@@ -60,7 +61,8 @@ import {
   storeSource,
   type AttachSource,
 } from "./attach";
-import { Popover } from "./Popover";
+import { CommandMenu, ModeButtons, applyCommand, slashQuery, toggleMode } from "./ComposerCommands";
+import type { TurnMode } from "@cadrega/contracts";
 import { messageQueue, type PendingMessage } from "./queue";
 import { botReply } from "./bots/BotReactions";
 import { SteeringQueue } from "./SteeringQueue";
@@ -89,6 +91,7 @@ import { ownChatAtWork } from "./orchestraChats";
 import { ComposerSessionContext, useFrontOnly } from "./composerSession";
 import { importPlaceholder } from "./ImportedBanner";
 interface Draft {
+  modes?: TurnMode[];
   text: string;
   files: DraftAttachment[];
   /** Chats attached to the message: its agent may read them. */
@@ -158,12 +161,13 @@ export function commitComposerText(key: string, text: string, defaultSelection: 
 const ids = (list: { id: string }[] | undefined) => (list ?? []).map((item) => item.id).join("\n");
 const chatKeys = (list: readonly ChatReference[] | undefined) => (list ?? []).map(chatReferenceKey).join("\0");
 const showsSent = (draft: Draft, sent: AttemptContent) =>
-  draft.text === sent.text && ids(draft.files.filter((file) => !file.loading)) === ids(sent.attachments) && chatKeys(draft.chats) === chatKeys(sent.chats);
+  (draft.modes ?? []).join() === (sent.modes ?? []).join() && draft.text === sent.text && ids(draft.files.filter((file) => !file.loading)) === ids(sent.attachments) && chatKeys(draft.chats) === chatKeys(sent.chats);
 /** A field showing the draft «Nuovo tentativo» gave back, with its clear number; its uploads under way kept. */
 function draftGiven(files: DraftAttachment[], given: unknown, clear: number | undefined, selection?: ModelSelection): Draft {
   const draft = (given ?? {}) as Partial<Draft>;
   return {
     text: draft.text ?? "",
+    modes: draft.modes,
     files: [...(draft.files ?? []).map((f) => ({ ...f })), ...files.filter((f) => f.loading)],
     chats: draft.chats,
     selection: (draft.selection ?? selection)!,
@@ -196,7 +200,7 @@ if (ARBITER)
   onFieldEmptied((key, sent, clear) => {
     const draft = drafts.get(key);
     if (draft && showsSent(draft, sent))
-      keepDraft(key, { ...draft, text: "", files: draft.files.filter((file) => file.loading), chats: [], ...(clear !== undefined ? { clear } : {}) }, false, false);
+      keepDraft(key, { ...draft, text: "", modes: undefined, files: draft.files.filter((file) => file.loading), chats: [], ...(clear !== undefined ? { clear } : {}) }, false, false);
   });
 /** A draft's chats with these too: each once by (computer?.pin ?? null, id), never this local chat. */
 const withChats = mergeDraftChats;
@@ -439,7 +443,7 @@ export function Composer({
     return onFieldEmptied((emptiedKey, sent, clear) => {
       if (emptiedKey !== key || !showsSent(latest.current, sent)) return;
       // Emptied WITH the number of the begin that emptied it (one fact).
-      const next = { ...latest.current, text: "", files: latest.current.files.filter((file) => file.loading), chats: [], ...(clear !== undefined ? { clear } : {}) };
+      const next = { ...latest.current, text: "", modes: undefined, files: latest.current.files.filter((file) => file.loading), chats: [], ...(clear !== undefined ? { clear } : {}) };
       latest.current = next;
       setDraft(next);
     });
@@ -537,6 +541,9 @@ export function Composer({
     [busy, setBusy] = useState(false),
     [expanded, setExpanded] = useState((!conversation && !floating && !imagine?.compact) || !!edit),
     [dragging, setDragging] = useState<"files" | "chat" | "artifact" | "chat-refused" | null>(null);
+  const [slash, setSlash] = useState<string | null>(null);
+  const commandKeys = useRef<((e: React.KeyboardEvent) => boolean) | null>(null);
+  useEffect(() => { setSlash(null); setContext(null); }, [key]);
   const mentions = useRef<HTMLDivElement>(null);
   // Opening the picker is looking: limits older than five minutes are read again.
   useEffect(() => {
@@ -924,7 +931,7 @@ export function Composer({
     // What was there before the edit comes back with the clear number it carries (stage 3, one fact):
     // a send or «Nuovo tentativo» since then makes its save refused, and the page reads again.
     // A draft kept without chats or artifacts (a new chat's, a written one) has none: the row's go.
-    update(previous ? { ...previous, chats: previous.chats ?? [], artifacts: previous.artifacts ?? [] } : { text: "", files: [], chats: [], artifacts: [] });
+    update(previous ? { ...previous, modes: previous.modes, chats: previous.chats ?? [], artifacts: previous.artifacts ?? [] } : { text: "", files: [], chats: [], artifacts: [], modes: undefined });
   };
   const choose = (s: ModelSelection) => {
     const next = pick(modelState(), s);
@@ -1028,12 +1035,14 @@ export function Composer({
   const labelParts = modelLabelParts(selection, model, gone, noProviders);
   // How much of the model's label the row has room for (modelFit.ts). Found before the
   // field's own sizing below, which reads the button's width to decide the composer's rows.
+  const goal = !edit && !imagine ? visibleGoal(conversation?.goal) : undefined;
   const fieldPlaceholder =
     // Emptied while it edits a queued message: what ↵ and Esc do now.
     editing ? t("composer.composer.emptyDeletesTheQueuedMessageEscKeeps") :
     imagine ? imagine.placeholder :
     // An imported chat still being written takes no turn yet: the composer says so before a send is refused.
     importPlaceholder(conversation) ??
+    goalPlaceholder(draft.modes) ??
     (reply ? t("composer.composer.reply") : simple ? t("composer.composer.writeTo", { value: conversation?.bot?.name || t("composer.composer.newBot") }) : conversation
       ? t("composer.composer.sendFollowUp")
       : t("composer.composer.planBuildForSkillsForContext"));
@@ -1050,6 +1059,7 @@ export function Composer({
     disabled: simple || !!imagine,
     frozen: !!picker,
     key: [
+      draft.modes?.join(","),
       labelParts.name,
       labelParts.effort,
       labelParts.account,
@@ -1103,6 +1113,7 @@ export function Composer({
       const inline = Math.max(
         24,
         el.clientWidth -
+          (el.querySelector(".composer-modes")?.getBoundingClientRect().width ?? 0) -
           20 -
           30 -
           30 -
@@ -1150,6 +1161,7 @@ export function Composer({
     return () => observer.disconnect();
   }, [
     draft.text,
+    draft.modes,
     draft.files,
     draft.chats,
     draft.artifacts,
@@ -1424,11 +1436,12 @@ export function Composer({
             // The page inside this window never sets a new chat's permission level (its door refuses it).
           }),
       text: field.text,
+      ...(field.modes?.length ? { modes: field.modes } : {}),
       attachments: field.files.map(({ id, name, size, type }): Attachment => ({ id, name, size, type })),
       ...(field.chats?.length ? { chats: field.chats } : {}),
       ...(reply ? { replyTo: reply.itemId } : {}),
       selection: { ...field.selection },
-      ...followUp(conversation, field.selection, !!skip),
+      ...followUp(conversation, field.selection, !!skip, field.modes),
       computer: name,
     };
     const visit = conversation ? undefined : launcherVisit();
@@ -1564,7 +1577,7 @@ export function Composer({
       if (busy || loading || !hasContent) return;
       const snapshot = latest.current;
       // Emptied as it goes, as on grok.com; given back if the generator refuses it.
-      update({ text: "", files: [], chats: [], artifacts: [] });
+      update({ text: "", files: [], chats: [], artifacts: [], modes: undefined });
       setBusy(true);
       try {
         await imagine.onGenerate(
@@ -1606,6 +1619,7 @@ export function Composer({
           chats: snapshot.chats,
           ...(snapshot.artifacts?.length ? { artifacts: snapshot.artifacts.map(wellFormedReference) } : {}),
           selection: { ...snapshot.selection },
+          ...(snapshot.modes?.length ? { modes: snapshot.modes } : {}),
         };
         if (editing) {
           // The latest revision: the row may have moved while it was edited.
@@ -1636,12 +1650,12 @@ export function Composer({
           }
           if (dispatch.current?.draft !== snapshot)
             dispatch.current = { draft: snapshot, id: crypto.randomUUID() };
-          const delivery = followUp(conversation, snapshot.selection, !!ignored);
+          const delivery = followUp(conversation, snapshot.selection, !!ignored, snapshot.modes);
           if (delivery.mode === "steer" || throughQueue) queue.through.add(dispatch.current.id);
           const saved = await queue.add(conversation!.id, { ...message, replyTo: reply?.itemId }, dispatch.current.id);
           if (reply) botReply(client).set(null);
           dispatch.current = null;
-          if (latest.current === snapshot) update({ text: "", files: [], chats: [], artifacts: [] });
+          if (latest.current === snapshot) update({ text: "", files: [], chats: [], artifacts: [], modes: undefined });
           edit?.onClose(true);
           if (delivery.mode === "steer") await queue.send(saved, "steer", false, delivery.expectedRunId);
           // Another Computer's page: added, then sent from its queue there. A send that fails
@@ -1687,6 +1701,7 @@ export function Composer({
         method: "run.start",
         conversationId: c.id,
         text: snapshot.text,
+        ...(snapshot.modes?.length ? { modes: snapshot.modes } : {}),
         attachments: attachments.map((a) => a.id),
         ...(snapshot.chats?.length ? { chats: snapshot.chats.map(attachedChatOf) } : {}),
         ...(snapshot.artifacts?.length ? { artifacts: snapshot.artifacts.map(wellFormedReference) } : {}),
@@ -1698,7 +1713,7 @@ export function Composer({
       // What was attached while the message went (a drop meanwhile) stays: only what it sent goes. In
       // this chat's draft; from a new chat's page, into the chat its message made.
       const left = leftAfterSend(latest.current, snapshot);
-      update(conversation ? { text: "", files: [], ...left } : { text: "", files: [], chats: [], artifacts: [] });
+      update(conversation ? { text: "", modes: undefined, files: [], ...left } : { text: "", files: [], chats: [], artifacts: [], modes: undefined });
       edit?.onClose(true);
       if (!conversation) {
         keepDraft(key);
@@ -1747,6 +1762,7 @@ export function Composer({
       await stash.add({
         id: crypto.randomUUID(),
         text: snapshot.text,
+        ...(snapshot.modes?.length ? { modes: snapshot.modes } : {}),
         // A running upload has only a provisional ID, nothing on disk to point at.
         attachments: ready.map(({ id, name, size, type }) => ({
           id,
@@ -1774,7 +1790,7 @@ export function Composer({
     ) {
       for (const file of current.files)
         if (file.loading) pending.current.get(file.id)?.abort();
-      update({ text: "", files: [], chats: [], artifacts: [] });
+      update({ text: "", files: [], chats: [], artifacts: [], modes: undefined });
     }
     const dropped = snapshot.files.length - ready.length;
     if (dropped)
@@ -1821,6 +1837,7 @@ export function Composer({
             : `${now.text.trimEnd()}\n\n${taken.text}`,
         files: [...now.files, ...kept.filter((a) => !now.files.some((f) => f.id === a.id)).map((a) => ({ ...a }))],
         chats: withChats(now.chats, taken.chats, conversation?.id),
+        modes: [...new Set([...(now.modes ?? []), ...(taken.modes ?? [])])],
         artifacts: mergeDraftArtifacts(now.artifacts, taken.artifacts),
       })),
     );
@@ -1935,6 +1952,7 @@ export function Composer({
             setEditing(message);
             update({
               text: message.text,
+              modes: message.modes,
               files: message.attachments.map((a) => ({ ...a })),
               chats: message.chats,
               // Another Computer's row keeps its artifacts there (its core does not take them from
@@ -1947,6 +1965,7 @@ export function Composer({
         />
       )}
       <AttemptPlace slot={attemptSlot}>{attemptCards}</AttemptPlace>
+      {goal && conversation && <GoalBanner key={goal.createdAt} client={client} conversationId={conversation.id} goal={goal} />}
       <form
         onSubmit={submit}
         className="composer-form"
@@ -2137,10 +2156,18 @@ export function Composer({
             readOnly={busy || lockedNow}
             aria-busy={busy || undefined}
             value={draft.text}
+            onSelect={(e) => {
+              const field = e.currentTarget;
+              if (slash !== null && (field.selectionStart !== field.selectionEnd || field.selectionStart !== slash.length + 1)) setSlash(null);
+            }}
             // A locked field is read-only: a keystroke that still comes is not taken (the whole text it carries is the field's before the lock).
             onChange={(e) => {
               if (toOther && isLocked(key)) return;
+              setSlash(slashQuery(e.target.value, e.target.selectionStart));
               update({ text: e.target.value });
+            }}
+            onKeyDownCapture={(e) => {
+              if (!busy && !lockedNow && !context) commandKeys.current?.(e);
             }}
             onScroll={followMentions}
             onPaste={(e) => {
@@ -2243,8 +2270,9 @@ export function Composer({
               aria-label={simple ? t("composer.composer.attachPhotos") : imagine ? t("composer.composer.upload") : t("composer.composer.addContext")}
               aria-expanded={!!context}
               onClick={() => {
-                if (simple || imagine) { fileInput.current?.click(); return; }
+                if (simple || imagine || edit) { fileInput.current?.click(); return; }
                 setPicker(null);
+                setSlash(null);
                 setContext((c) => (c ? null : composer.current));
               }}
             >
@@ -2281,12 +2309,15 @@ export function Composer({
                 imagine={imagine ? { provider: imagine.selection.provider, modelLabel: imagine.modelLabel } : undefined}
                 onClick={(e) => {
                   setContext(null);
+                  setSlash(null);
                   setPicker((p) => (p ? null : e.currentTarget));
                 }}
               />
             )}
             {/* In a chat the stash is the last segment of the model's pill. */}
             {!tray && stashPill}
+            {!!draft.modes?.length && <ModeButtons modes={draft.modes} disabled={busy || lockedNow}
+              remove={mode => { update({ modes: toggleMode(draft.modes, mode) }); input.current?.focus(); }}/>}
             {/* Grok Imagine's toolbar after our model, as the chat has its own. */}
             {imagine && (
               <span className="ig-controls ig-leading">
@@ -2508,71 +2539,21 @@ export function Composer({
           loaded={modelRead === "read"}
         />
       )}
-      {context && (
-        <Popover
-          anchor={context}
-          placement={edit ? "below" : undefined}
-          onClose={() => setContext(null)}
-          width={context.clientWidth}
-          className="composer-context-menu"
-          label={t("composer.composer.addContext")}
-          role="menu"
-        >
-          <div className="menu-label-heading">{t("composer.composer.searchSkillsContext")}</div>
-          {[
-            [t("chat.shared.plan"), "list", t("composer.composer.generateAnImplementationPlan")],
-            ["Debug", "code", t("composer.composer.pinpointTheRootCauseOfAnIssue")],
-            ["Multitask", "fork", t("composer.composer.orchestrateMultipleSubagentsInParallel")],
-            [t("composer.composer.ask"), "alert", t("composer.composer.answerQuestionsWithoutMakingEdits")],
-          ].map(([name, icon, description], i) => (
-            <button
-              type="button"
-              className="menu-item"
-              role="menuitem"
-              data-menu-item={i + 1}
-              key={name}
-              disabled={name === "Multitask"}
-              title={
-                name === "Multitask"
-                  ? t("composer.composer.subagentOrchestrationIsNotConnectedYet")
-                  : undefined
-              }
-              onClick={() => {
-                update((now) => ({ text: `${name}: ${now.text}` }));
-                setContext(null);
-                input.current?.focus();
-              }}
-            >
-              <Icon name={icon!} />
-              <span className="menu-label">{name}</span>
-              <span className="menu-value">{description}</span>
-            </button>
-          ))}
-          <div className="menu-divider" />
-          <button
-            type="button"
-            className="menu-item"
-            role="menuitem"
-            onClick={() => {
-              setContext(null);
-              fileInput.current?.click();
-            }}
-          >
-            <Icon name="paperclip" />
-            <span className="menu-label">{t("chat.shared.files")}</span>
-          </button>
-          <button
-            type="button"
-            disabled
-            className="menu-item"
-            role="menuitem"
-            title={t("composer.composer.workspaceMCPContextIsNotConnected")}
-          >
-            <Icon name="link" />
-            <span className="menu-label">MCP</span>
-            <Icon name="right" />
-          </button>
-        </Popover>
+      {!edit && !simple && !imagine && !busy && !lockedNow && composer.current &&
+        (context || (slash !== null && slashQuery(draft.text, slash.length + 1) === slash)) && (
+        <CommandMenu key={JSON.stringify([key, selection.provider, selection.providerInstanceId, selection.model, cwd, !!context])}
+          client={client} selection={selection} conversation={conversation} cwd={realDirectory(cwd)}
+          anchor={composer.current} slash={context ? null : slash} modes={draft.modes ?? []} keys={commandKeys}
+          close={() => { setContext(null); setSlash(null); }}
+          attach={() => { setContext(null); fileInput.current?.click(); }}
+          pick={cmd => {
+            const next = applyCommand(draft.text, draft.modes, cmd, !context);
+            flushSync(() => { update(next); setSlash(null); setContext(null); });
+            input.current?.focus();
+            const caret = cmd.mode ? next.text.length : cmd.command.length + 1;
+            input.current?.setSelectionRange(caret, caret);
+          }}
+        />
       )}
       {showCatalog && (
         <Settings

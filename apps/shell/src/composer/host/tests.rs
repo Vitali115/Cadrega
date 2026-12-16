@@ -486,6 +486,39 @@ fn dictation_keeps_recording_across_chat_switches_and_pins_its_composer() {
 }
 
 #[test]
+fn panoramica_retries_failed_native_captures_at_rest_for_both_drafts_and_chat() {
+    for name in ["new", "new:1", "ordinary"] {
+        let (mut app, window, shell, front, _) = mounted(name);
+        let dest = target(&front);
+        let draw = |app: &mut gpui::TestAppContext| window.update(app, |_, w, cx| {
+            shell.update(cx, |s, cx| {
+                let r = Rect { x: 0., y: 0., w: 680., h: 720. };
+                let p = ColumnPlace { scale: 0.72, ..ColumnPlace::home(r, 0., 1.) };
+                let (height, _) = s.pictured_footer(&front, Placement::Main, p, w, cx);
+                assert!(height > 0. && s.composer.hits.is_empty());
+                // The test window has no Metal renderer. Supply its callback explicitly.
+                s.composer.captures.clear();
+                s.composer.mounted[&dest].picture.taken
+            })
+        }).unwrap();
+        assert_eq!(draw(&mut app), 1);
+        window.update(&mut app, |_, w, cx| shell.update(cx, |s, cx| {
+            let slot = &s.composer.mounted[&dest];
+            let tx = s.composer_capture(dest.clone(), slot.view.entity_id(), slot.picture.capture.unwrap(),
+                s.composer_picture_look(w), w, cx);
+            assert!(tx.send(None).is_ok());
+        })).unwrap();
+        app.run_until_parked();
+        assert_eq!(draw(&mut app), 2, "no hot loop");
+        assert!(shell.read_with(&app, |s, _| s.composer.mounted[&dest].picture.retry_at.is_some()));
+        app.executor().advance_clock(std::time::Duration::from_millis(81));
+        app.run_until_parked();
+        assert!(shell.read_with(&app, |s, _| s.composer.mounted[&dest].picture.retry_at.is_none()));
+        assert_eq!(draw(&mut app), 3);
+    }
+}
+
+#[test]
 fn panoramica_captures_hoist_outside_main_clip_and_live_picture_skips_clipped_frames() {
     let (mut app, window, shell, front, _view) = mounted("pano-clip");
     let dest = target(&front);
@@ -512,8 +545,16 @@ fn panoramica_captures_hoist_outside_main_clip_and_live_picture_skips_clipped_fr
                     "clipped live composer must not capture a sidebar-truncated texture"
                 );
 
-                // Fully inside main_clip: live_picture captures for both Main and Side.
+                // A live drag paints the editor itself even when fully in view.
+                // Resume Panoramica capture at the settled width on release.
                 let unclipped_main = Rect { x: main.x, y: 44., w: 600., h: 760. };
+                s.resizing = Some(crate::shell::Resize::Sidebar { x0: main.x, w0: main.x });
+                for width in [560., 501., 500., 422.] {
+                    let moving = Rect { w: width, ..unclipped_main };
+                    s.native_footer_element(&front, Placement::Main, moving, None, 1., w, cx);
+                    assert!(s.composer.mounted[&dest].picture.capture.is_none());
+                }
+                s.resizing = None;
                 s.native_footer_element(&front, Placement::Main, unclipped_main, None, 1., w, cx);
                 assert!(
                     s.composer.mounted[&dest].picture.capture.is_some(),
@@ -972,11 +1013,11 @@ fn the_tray_follows_the_launchers_project_and_a_worktree_is_only_a_mark_until_th
     let choose = |s: &mut Shell, choice: TrayCommit, w: &mut Window, cx: &mut Context<Shell>| s.composer_event(&t, &ComposerViewEvent::TrayChoice(choice), w, cx);
     window.update(&mut app, |_, w, cx| shell.update(cx, |s, cx| {
         use layout::TrayItem::{More, Project};
-        // Without a project: «Scegli progetto», and no «•••».
+        // Without a project: «Senza progetto», and no «•••».
         s.sidebar.directory = cadrega_sidebar::NO_PROJECT.into();
         let (spec, chips) = tray(s, w, cx);
         assert_eq!((spec.project.clone(), spec.more, spec.worktree.clone()), (None, false, None));
-        assert_eq!(spec.project_label(), "Scegli progetto");
+        assert_eq!(spec.project_label(), "Senza progetto");
         assert_eq!(chips, vec![Project]);
         // A project of this Mac's: its name, then «•••».
         s.sidebar.directory = renteq.clone();
@@ -1105,6 +1146,7 @@ fn floating_above_holes_keep_tray_and_diff_margins_open() {
             container_width: 700.,
             started: false,
             tray: Some(layout::TraySpec {
+                projectless: false,
                 project: Some("Cadrega-3".into()),
                 machine: Some("Locale".into()),
                 branch: Some("main".into()),
@@ -1450,4 +1492,133 @@ fn a_live_composer_takes_its_picture_once_the_typing_pauses() {
     assert_eq!(asked.get(), typed + 1, "one frame asked once the typing paused (the save's answer asks none)");
     assert_eq!(frame(&mut app), first + 1, "the picture, taken once");
     assert_eq!(frame(&mut app), first + 1);
+}
+
+// Draw the mounted composer's actual popover in the test window (no native panel in headless GPUI).
+struct CatalogPanel(Entity<picker::PickerView>);
+impl Render for CatalogPanel {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.0.clone()
+    }
+}
+
+fn catalog_bootstrap(model: &mut crate::model::Model) {
+    let snapshot = serde_json::json!({
+        "conversations": [{"id":"neon","title":"Neon","provider":"antigravity","model":"gemini-4-neon",
+            "effort":"xhigh","cwd":"/w","state":"completed","updatedAt":10}],
+        "approvals":[], "defaultCwd":"/w", "providers":[]
+    });
+    model.state.bootstrap(model.state.since(), serde_json::from_value(snapshot).unwrap());
+}
+
+fn catalog_layout(s: &mut Shell, w: &mut Window, cx: &mut Context<Shell>) -> Entity<ComposerView> {
+    let front = Front::here("neon").unwrap();
+    assert_eq!(s.current, front);
+    let r = s.frame_for(&front).0.regions().workspace;
+    s.native_footer_layout(&front, Placement::Main, r, w, cx).0
+}
+
+fn reply_models(s: &mut Shell, result: Result<Value, String>, cx: &mut Context<Shell>) {
+    let reads = s.composer.held_model_reads.as_mut().unwrap();
+    assert_eq!(reads.len(), 1);
+    let read = reads.pop().unwrap();
+    assert!(matches!(read.action, Effect::Rpc { method: "models.list", params } if params["refresh"] == false));
+    assert_eq!(read.operation.target, target(&s.current));
+    s.composer_dispatch(target(&s.current), ComposerIntent::Complete(read.operation, result), cx);
+}
+
+fn catalog_shell(app: &mut gpui::TestAppContext) -> Entity<Shell> {
+    let (helper, _) = Helper::piped();
+    helper.enable_composer_for_test();
+    app.new(|cx| {
+        let mut s = Shell::new(helper, cx);
+        s.current = Front::here("neon").unwrap();
+        s.frame.width = 1280.;
+        s.frame.height = 860.;
+        let mut model = crate::model::Model::new("http://127.0.0.1:1", "test").unwrap();
+        catalog_bootstrap(&mut model);
+        s.model = Some(model);
+        s.composer.held_model_reads = Some(Vec::new());
+        s
+    })
+}
+
+#[gpui::test]
+fn accounts_revision_refreshes_visible_composer_without_switching_chat(app: &mut gpui::TestAppContext) {
+    use super::super::ui_tests::progressive_models;
+    let shell = catalog_shell(app);
+    let (panel, cx) = app.add_window_view(|w, cx| shell.update(cx, |s, cx| {
+        let view = catalog_layout(s, w, cx);
+        reply_models(s, Ok(progressive_models(false)), cx);
+        view.update(cx, |v, cx| v.toggle(PopoverKind::Model, w, cx));
+        CatalogPanel(view.read(cx).picker_view().unwrap())
+    }));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("mp-heading").is_some());
+    assert!(cx.debug_bounds("mp-range").is_none());
+    cx.update(|w, cx| shell.update(cx, |s, cx| {
+        // Opening with the partial catalog does a warm read, which may still be partial.
+        reply_models(s, Ok(progressive_models(false)), cx);
+        let view = catalog_layout(s, w, cx);
+        assert!(s.composer.held_model_reads.as_ref().unwrap().is_empty());
+        let side = Front::here("side-neon").unwrap();
+        let col = s.frame_for(&side).0.regions().workspace;
+        let peer = s.native_footer_layout(&side, Placement::Side, col, w, cx).0;
+        let read = s.composer.held_model_reads.as_mut().unwrap().pop().unwrap();
+        assert_eq!(read.operation.target, target(&side));
+        s.composer_dispatch(target(&side), ComposerIntent::Complete(read.operation, Ok(progressive_models(false))), cx);
+        assert_eq!(peer.read(cx).snapshot().catalog.as_ref().unwrap().models.len(), 1);
+        s.model.as_mut().unwrap().state.apply_push(&Push::Accounts { needs: None });
+        assert_eq!(catalog_layout(s, w, cx), view);
+        reply_models(s, Ok(progressive_models(true)), cx);
+        assert_eq!(peer.read(cx).snapshot().catalog, view.read(cx).snapshot().catalog);
+        assert_eq!(view.read(cx).picker_view().unwrap(), panel.read(cx).0);
+        let Some(PickerState::Model(m)) = view.read(cx).picker(cx) else { panic!() };
+        assert_eq!(m.heading(), ("Molto alto".into(), "Gemini 4 Neon".into()));
+        assert_eq!(m.levels.len(), 4);
+    }));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("mp-range").is_some());
+    let at = cx.debug_bounds("mp-heading").unwrap().center();
+    cx.simulate_click(at, gpui::Modifiers::default());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("mp-list").is_some());
+    cx.read(|cx| {
+        let PickerState::Model(m) = &panel.read(cx).0.read(cx).state else { panic!() };
+        assert!(m.rows.iter().any(|r| matches!(r, picker::model::ModelRow::Model { label, checked: true, .. } if label == "Gemini 4 Neon")));
+    });
+}
+
+#[gpui::test]
+fn reset_and_failed_models_request_recover_without_navigation(app: &mut gpui::TestAppContext) {
+    use super::super::ui_tests::progressive_models;
+    let shell = catalog_shell(app);
+    let (_, cx) = app.add_window_view(|_, _| Blank);
+    let view = cx.update(|w, cx| shell.update(cx, |s, cx| {
+        let view = catalog_layout(s, w, cx);
+        reply_models(s, Err("offline".into()), cx);
+        view.update(cx, |v, cx| v.toggle(PopoverKind::Model, w, cx));
+        view
+    }));
+    cx.run_until_parked();
+    cx.update(|w, cx| shell.update(cx, |s, cx| {
+        reply_models(s, Err("offline".into()), cx);
+        view.update(cx, |v, cx| v.close_popover(cx));
+        let model = s.model.as_mut().unwrap();
+        assert!(model.state.apply_push(&Push::Reset).bootstrap);
+        catalog_bootstrap(model);
+        assert_eq!(catalog_layout(s, w, cx), view);
+        reply_models(s, Ok(progressive_models(false)), cx);
+        for _ in 0..3 { catalog_layout(s, w, cx); }
+        assert!(s.composer.held_model_reads.as_ref().unwrap().is_empty());
+        view.update(cx, |v, cx| v.toggle(PopoverKind::Model, w, cx));
+    }));
+    cx.run_until_parked();
+    cx.update(|w, cx| shell.update(cx, |s, cx| {
+        reply_models(s, Ok(progressive_models(true)), cx);
+        assert_eq!(catalog_layout(s, w, cx), view);
+        let Some(PickerState::Model(m)) = view.read(cx).picker(cx) else { panic!() };
+        assert_eq!(m.current().unwrap().model, "gemini-4-neon");
+        assert!(s.composer.held_model_reads.as_ref().unwrap().is_empty());
+    }));
 }

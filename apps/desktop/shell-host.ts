@@ -171,6 +171,7 @@ type Surface = {
   turn?: number;
   /** The latest focus change and caret question: an answer for an earlier one acts no more. */
   focusTicket?: number;
+  keyboardFocus?: boolean;
   caretTicket?: number;
   /** A composition over a range was refused: the rest of it, up to its commit or its cancel, is too. */
   refusing?: boolean;
@@ -1416,6 +1417,7 @@ export class ShellHost implements AppHost {
         // let go of the field a newer focus had just watched.
         const ticket = (surface.focusTicket = (surface.focusTicket ?? 0) + 1);
         const current = () => surface.focusTicket === ticket && this.surfaces.get(surface.id) === surface && !contents.isDestroyed();
+        surface.keyboardFocus = m.focused;
         // A composition refused in the field before ends with it.
         surface.refusing = false;
         // The composer's page given the keyboard before it said which chat it has in front: asked.
@@ -1431,6 +1433,12 @@ export class ShellHost implements AppHost {
           })().catch((error) => console.error("Shell: surface.focus failed", error));
         } else if (surface.devtools) {
           surface.watching = null;
+          if (!surface.tabId && isComposer(surface) && surface.context?.composerPreview === true) {
+            // The shell owns the keys. Keep focus emulation for the transparent
+            // window while it draws the miniature, without its input listeners.
+            this.letGo(surface, true);
+            return;
+          }
           void this.devtools(surface, "Emulation.setFocusEmulationEnabled", { enabled: false })
             .catch(() => {})
             .then(() => current() && this.letGo(surface));
@@ -1692,6 +1700,18 @@ export class ShellHost implements AppHost {
         // What the shell says adds to what it said: a page that listens late hears it all. Its level
         // of sight is the helper's word alone (`sighted`): one the shell's context named would be dropped.
         surface.context = { ...surface.context, ...shellContext(m.context) };
+        if (!surface.tabId && isComposer(surface) && typeof m.context.composerPreview === "boolean" && !surface.keyboardFocus) {
+          // A draft created inside Panoramica can start without ever receiving focus.
+          const enabled = m.context.composerPreview;
+          const ticket = (surface.focusTicket = (surface.focusTicket ?? 0) + 1);
+          void this.devtools(surface, "Emulation.setFocusEmulationEnabled", { enabled })
+            .catch(() => {})
+            .then(() => {
+              if (surface.focusTicket !== ticket || this.surfaces.get(surface.id) !== surface || contents.isDestroyed()) return;
+              if (enabled) contents.invalidate();
+              else this.letGo(surface);
+            });
+        }
         const focus = surface.context.focusComposer;
         if (surface.fieldHandoff && ((m.context.focusComposer !== undefined && surface.fieldHandoff.chat !== focus) || surface.fieldHandoff.chat !== askedFront(surface))) {
           surface.fieldHandoff.cancel();
@@ -2735,18 +2755,19 @@ export class ShellHost implements AppHost {
     }
     return sent;
   }
-  private letGo(surface: Surface) {
+  private letGo(surface: Surface, preview = false) {
     surface.watching = null;
     surface.unintercept?.();
     surface.unintercept = undefined;
     if (!surface.devtools) return;
-    surface.devtools = false;
+    if (!preview) surface.devtools = false;
     if (surface.contents.isDestroyed()) return;
     // An agent may go on holding the protocol: its page's drags are its own again.
     void surface.contents.debugger.sendCommand("Input.setInterceptDrags", { enabled: false }).catch(() => {});
     // The chooser stays the helper's while its panel is open (`chooseFiles` holds the protocol).
     if (!this.choosing.has(surface)) void surface.contents.debugger.sendCommand("Page.setInterceptFileChooserDialog", { enabled: false }).catch(() => {});
-    releaseDevTools(surface.contents, surface);
+    if (!preview) releaseDevTools(surface.contents, surface);
+    else surface.contents.invalidate();
   }
 
   /**

@@ -124,7 +124,8 @@ impl Shell {
             Some(Holder::Remote {..}) => cadrega_i18n::t("shell.panel.controlledByAnotherWindow").to_owned(),
         };
         if state.is_some_and(|s|s.agent_waiting) {status.push_str(cadrega_i18n::t("shell.panel.agentWaiting"));}
-        let mut hold = div().flex().items_center().gap(px(6.)).h(px(26.)).child(div().flex_1().truncate().child(status));
+        // Its two lines are the row's whole height (browser.rs `NAV`: 28 and what is left).
+        let mut hold = div().flex().items_center().gap(px(6.)).h(px(super::browser::NAV - 28.)).child(div().flex_1().truncate().child(status));
         if let Some(a) = usable && (ours || state.is_some_and(|s|matches!(s.holder,Holder::Agent))) {
             let action = Button::Command(if ours {Op::Release} else {Op::Take});
             hold = hold.child(self.remote_browser_button(a,action,div().child(action.label()).into_any_element(),false,cx));

@@ -18,6 +18,7 @@ import { Composer } from "./Composer";
 import { QuestionSummary } from "./QuestionSummary";
 import { useCell } from "./ui";
 import { BotMessageLine } from "./bots/BotPeers";
+import { ModeIcon } from "./Goal";
 import { UserMessageActions } from "./UserMessageActions";
 
 /**
@@ -141,6 +142,7 @@ export const UserMessage = memo(function UserMessage({
           </div>
         </div>
       )}
+      {item.modes?.includes("goal") && <span className="goal-sent"><ModeIcon mode="goal" />{t("composer.goal.sent")}</span>}
       <UserMessageActions
         client={client}
         item={item}

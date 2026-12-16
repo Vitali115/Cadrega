@@ -18,19 +18,40 @@ body.synara-light .spz-pmenu {
   --spz-prompt: #5b5e8c;
 }
 
-/* ── The toolbar: the arrow back on the left; Cronologia and ⋯ on the right, as the canvas has them ── */
-.spz-pageview { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+/* ── The page's head: the arrow back, its project and tags; Cronologia and ⋯ at the end ──
+   One band of 52, as the home's bar (spazio.css): a control with one icon is a circle of 32, a
+   control with words a capsule of 32. The circles at the two ends keep their centres 30 from the
+   pane's edges, where the home's own circles of 36 have theirs, so nothing jumps between the two.
+   What is pressed (a panel or a menu open) sits in the `field` family's well, as in the gallery;
+   Flat sets none of its tokens, so the values here are Flat's. */
+.spz-pageview {
+  --spz-well: var(--s-field-bg, #161616);
+  --spz-well-shadow: var(--s-field-shadow, 0 0 transparent), inset 0 0 0 1px var(--s-field-edge, #303030);
+  --spz-pearl: var(--s-primary-bg, #e7e7e7);
+  --spz-pearl-ink: var(--s-primary-ink, #262626);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+body.synara-light .spz-pageview {
+  --spz-well: var(--s-field-bg, #e9e9e9);
+  --spz-well-shadow: var(--s-field-shadow, 0 0 transparent), inset 0 0 0 1px var(--s-field-edge, #d9d9d9);
+  --spz-pearl: var(--s-primary-bg, #181818);
+  --spz-pearl-ink: var(--s-primary-ink, #e7e7e7);
+}
 .spz-ptoolbar {
   display: flex;
   align-items: center;
   flex: none;
-  gap: 6px;
+  gap: 4px;
   height: 52px;
-  padding: 0 10px;
+  padding: 0 14px;
   box-sizing: border-box;
 }
-.spz-ptoolbar-space { flex: 1; }
-.spz-ptoolbar { gap: 2px; padding: 0 12px; }
+.spz-ptoolbar-space { flex: 1; min-width: 4px; }
 
 /* ── The page: the chat's prose ───────────────────────────────────────── */
 .spz-docscroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; cursor: text; }
@@ -141,7 +162,7 @@ body.synara-light .spz-pmenu {
   display: flex;
   gap: 10px;
   padding: 11px 16px;
-  border-radius: var(--s-card-radius,10px);
+  border-radius: var(--s-card-radius,12px);
   background: var(--s-card-bg,var(--tool-fill));
   box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
 }
@@ -149,7 +170,7 @@ body.synara-light .spz-pmenu {
 .spz-callout > .spz-edit { flex: 1; min-width: 0; }
 .spz-block.t-code .spz-code {
   padding: 15px 17px;
-  border-radius: var(--s-code-radius,var(--s-field-radius,10px));
+  border-radius: var(--s-code-radius,var(--s-field-radius,12px));
   background: var(--s-code-bg,var(--s-field-bg,var(--tool-fill)));
   box-shadow: var(--s-code-shadow,var(--s-field-shadow,inset 0 0 0 1px var(--tool-edge)));
   font-family: "SFMono-Regular", Consolas, monospace;
@@ -158,7 +179,7 @@ body.synara-light .spz-pmenu {
 }
 .spz-agentbox {
   padding: 9px 16px 11px;
-  border-radius: var(--s-card-radius,10px);
+  border-radius: var(--s-card-radius,12px);
   background: var(--s-card-bg,var(--tool-fill));
   box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
 }
@@ -205,16 +226,19 @@ body.synara-light .spz-pmenu {
 .spz-table-tools { display: flex; gap: 6px; margin-top: 6px; opacity: 0; }
 .spz-block:hover .spz-table-tools,
 .spz-table-wrap:focus-within .spz-table-tools { opacity: 1; }
+/* «+ Colonna», «+ Riga»: small capsules of 28, the `button` family. */
 .spz-table-tools > button {
-  height: 26px;
-  padding: 0 10px;
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
   border: var(--s-button-border,0);
-  border-radius: var(--s-button-radius,8px);
+  border-radius: var(--s-button-radius,14px);
   background: var(--s-button-bg,var(--tool-fill));
   box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
   color: var(--muted);
-  font: inherit;
-  font-size: 13px;
+  font: 500 13px/1 var(--font);
+  text-align: center;
+  white-space: nowrap;
   cursor: default;
 }
 .spz-table-tools > button:hover { background: var(--s-button-bg-hover,var(--tool-fill-hover)); color: var(--text); }
@@ -225,6 +249,10 @@ body.synara-light .spz-pmenu {
 .spz-pmenu .cx-item .cx-note { flex: none; }
 .spz-pmenu .cx-item-label { display: flex; align-items: baseline; min-width: 0; }
 .spz-pmenu-footer { padding: 5px 11px 6px; color: var(--muted); font-size: 13px; line-height: 19px; }
+/* The sheet is cx.css's own, a menu at R 12 whose rows are tiles at R 8: said here so a page's
+   menus keep the two whatever else changes there. */
+.cx-menu.spz-pmenu { border-radius: var(--s-menu-radius,var(--s-panel-radius,12px)); }
+.spz-pmenu .cx-item { border-radius: 8px; }
 
 /* ── A Pagina tab beside a chat (PageTab) ─────────────────────────────── */
 .spz-page.is-tab { flex: 1; min-height: 0; min-width: 0; }
@@ -249,20 +277,23 @@ body.synara-light .spz-pmenu {
   .spz-block.t-h2 .spz-edit { font-size: 20px; line-height: 28px; }
   .spz-block.t-h3 .spz-edit { font-size: 17px; line-height: 27px; }
 }
-.spz-empty-actions { display: flex; gap: 8px; margin-top: 14px; }
+.spz-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+/* An action with words (a page in the Cestino: «Ripristina», «Mostra pagine»): a capsule of 36. */
 .spz-chip-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 14px;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
   border: var(--s-button-border,0);
-  border-radius: var(--s-button-radius,9px);
+  border-radius: var(--s-button-radius,18px);
   background: var(--s-button-bg,var(--tool-fill));
   box-shadow: var(--s-button-shadow,inset 0 0 0 1px var(--tool-edge));
   color: var(--text);
-  font: inherit;
-  font-size: 15px;
+  font: 500 14px/1 var(--font);
+  text-align: center;
   white-space: nowrap;
   cursor: default;
 }
@@ -302,23 +333,31 @@ body.synara-light .spz-pmenu {
 body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge), 0 10px 28px rgba(0, 0, 0, 0.08); }
 @media (prefers-reduced-motion: reduce) { .spz-outline .pg-card { transition: none; } }
 
-/* ── An icon alone (Cronologia, a panel's close) ───────────────────────── */
-/* The home's filters' box (spazio.css): the hover's fill, kept while its menu
-   or panel is open; no ring, that marks a chosen filter. */
+/* ── An icon alone (the arrow back, Cronologia, ⋯, a panel's close) ──── */
+/* A circle of 32, one measure for both axes, that nothing may stretch or squeeze: a veil under
+   the pointer, pressed into the well while its panel or its menu is open. */
 .spz-icon-btn {
   display: grid;
   place-items: center;
-  width: 31px;
-  height: 31px;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 50%;
   background: none;
   color: var(--muted);
   cursor: default;
+  transition: color 180ms ease, background-color 180ms ease;
 }
-.spz-icon-btn:hover,
-.spz-icon-btn.is-on { background: var(--tool-hover); color: var(--text); }
+.spz-icon-btn:hover { background: var(--tool-hover); color: var(--text); }
+.spz-icon-btn.is-on,
+.spz-icon-btn[aria-expanded="true"],
+.spz-icon-btn[aria-pressed="true"] { background: var(--spz-well); box-shadow: var(--spz-well-shadow); color: var(--text); }
+.spz-icon-btn:focus-visible,
+.spz-tag:focus-visible,
+.spz-chip-btn:focus-visible { outline: 1.5px solid var(--spz-agent); outline-offset: -1px; }
 
 /* ── Immagine: photos side by side, Immagini's composer under them ─────── */
 .spz-image { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
@@ -326,7 +365,7 @@ body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge)
 .spz-image-grid.n-2 { grid-template-columns: 1fr 1fr; }
 .spz-image-grid.n-3 { grid-template-columns: 1fr 1fr 1fr; }
 .spz-image-grid.n-4 { grid-template-columns: 1fr 1fr; }
-.spz-image-frame { position: relative; margin: 0; overflow: hidden; border-radius: var(--s-card-radius,10px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge)); }
+.spz-image-frame { position: relative; margin: 0; overflow: hidden; border-radius: var(--s-card-radius,12px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge)); }
 .spz-image-frame img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; }
 .spz-image-grid:not(.n-1) .spz-image-frame { aspect-ratio: 1; }
 .spz-image-grid:not(.n-1) .spz-image-frame img { height: 100%; max-height: none; object-fit: cover; }
@@ -350,7 +389,7 @@ body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge)
   cursor: default;
 }
 .spz-image-tool:hover { background: rgb(24 24 24 / 0.8); }
-.spz-image-making { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--s-card-radius,10px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge)); }
+.spz-image-making { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--s-card-radius,12px); background: var(--s-card-bg,var(--tool-fill)); box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge)); }
 .spz-image-compose { font-size: 15px; line-height: 20px; cursor: auto; }
 .spz-image-error { color: var(--spz-danger); font-size: 14px; line-height: 20px; }
 .spz-image-caption .spz-edit { min-height: 22px; color: var(--muted); font-size: 14px; line-height: 22px; text-align: center; }
@@ -366,7 +405,7 @@ body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge)
   margin: 2px 0;
   padding: 0 14px 0 10px;
   box-sizing: border-box;
-  border-radius: var(--s-card-radius,10px);
+  border-radius: var(--s-card-radius,8px);
   background: var(--s-card-bg,var(--tool-fill));
   box-shadow: var(--s-card-shadow,inset 0 0 0 1px var(--tool-edge));
   color: var(--text);
@@ -393,21 +432,21 @@ body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge)
   flex-direction: column;
   width: 300px;
   max-width: calc(100% - 20px);
-  border-radius: var(--s-panel-radius,14px);
+  border-radius: var(--s-panel-radius,12px);
   background: var(--s-panel-bg,var(--tool-fill));
   box-shadow: var(--s-panel-shadow,inset 0 0 0 1px var(--tool-edge), 0 12px 32px rgba(0, 0, 0, 0.28));
   font-size: 15px;
   line-height: 20px;
 }
-.spz-history-head { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 8px 0 16px; color: var(--text); font-weight: 500; }
-.spz-history-list { flex: 1; min-height: 0; overflow: auto; padding: 0 6px 6px; scrollbar-width: thin; }
+.spz-history-head { display: flex; align-items: center; justify-content: space-between; flex: none; height: 44px; padding: 0 6px 0 14px; color: var(--text); font-weight: 500; }
+.spz-history-list { flex: 1; min-height: 0; overflow: auto; padding: 0 4px 4px; scrollbar-width: thin; }
 .spz-history-row {
   display: grid;
   gap: 2px;
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: none;
   color: var(--text);
   font: inherit;
@@ -415,28 +454,46 @@ body.synara-light .spz-outline .pg-card { box-shadow: 0 0 0 1px var(--tool-edge)
   cursor: default;
 }
 .spz-history-row:hover { background: var(--tool-hover); }
-.spz-history-row.is-on { background: var(--tool-fill-hover); }
+.spz-history-row.is-on { background: var(--spz-well); box-shadow: var(--spz-well-shadow); }
 .spz-history-who { color: var(--muted); font-size: 13px; line-height: 18px; }
 .spz-history-note { padding: 10px; color: var(--muted); font-size: 13px; line-height: 19px; }
+/* A version shown: a capsule of 36 with its words, its two actions capsules of 28 at 4 from its
+   edge (R 18 = r 14 + 4), the way back raised and the answer in the pearl. */
 .spz-version-bar {
   position: sticky;
   top: 8px;
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: fit-content;
+  max-width: calc(100% - 24px);
+  min-height: 36px;
+  box-sizing: border-box;
   margin: 8px auto 0;
-  padding: 6px 8px 6px 14px;
-  border-radius: var(--s-panel-radius,999px);
+  padding: 4px 4px 4px 14px;
+  border-radius: 18px;
   background: var(--s-panel-bg,var(--tool-fill));
   box-shadow: var(--s-panel-shadow,inset 0 0 0 1px var(--tool-edge));
   color: var(--muted);
   font-size: 14px;
   line-height: 20px;
 }
-.spz-version-bar button { height: 26px; padding: 0 12px; border: var(--s-button-border,0); border-radius: var(--s-button-radius,999px); background: var(--s-button-bg,var(--tool-fill-hover)); color: var(--text); font: inherit; cursor: default; }
-.spz-version-bar button.is-primary { background: var(--text); color: var(--bg); font-weight: 500; }
+.spz-version-bar button {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--s-button-bg,var(--tool-fill-hover));
+  box-shadow: var(--s-button-shadow,none);
+  color: var(--text);
+  font: 500 13px/1 var(--font);
+  text-align: center;
+  white-space: nowrap;
+  cursor: default;
+}
+.spz-version-bar button.is-primary { background: var(--spz-pearl); box-shadow: var(--s-primary-shadow,none); color: var(--spz-pearl-ink); }
 .spz-version-bar button + button { margin-left: -6px; }
 .spz-doc.is-version { cursor: default; user-select: text; }
 .spz-doc.is-version .spz-edit:empty::before { content: none; }
@@ -467,34 +524,42 @@ body.spz-resizing,
 body.spz-resizing * { cursor: ew-resize !important; user-select: none !important; }
 
 
-/* ── Project and tags beside the arrow back (PageTags), as the home's filters ── */
-.spz-meta { display: flex; align-items: center; gap: 2px; min-width: 0; margin-left: 4px; overflow: hidden; }
+/* ── Project and tags beside the arrow back (PageTags) ───────────────── */
+/* Capsules of 32 (R 16) in the bar's own type: the project a quiet one, each tag a pill with a
+   veil of its own; the colour and «+» are circles of 32. A capsule with words gives up letters
+   when the head runs short; a circle never gives up a side. */
+.spz-meta { display: flex; align-items: center; gap: 4px; min-width: 0; margin-left: 4px; overflow: hidden; }
 .spz-tag {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  gap: 7px;
+  justify-content: center;
+  flex: 0 1 auto;
+  gap: 6px;
+  min-width: 44px;
   max-width: 200px;
-  height: 31px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   box-sizing: border-box;
   border: 0;
-  border-radius: 9px;
+  border-radius: 16px;
   background: none;
   color: var(--muted);
-  font: inherit;
+  font: 500 13px/1 var(--font);
+  text-align: center;
   white-space: nowrap;
   cursor: default;
+  transition: color 180ms ease, background-color 180ms ease;
 }
-.spz-tag:hover,
-.spz-tag.is-open { background: var(--tool-hover); color: var(--text); }
-.spz-tag.is-add { width: 31px; padding: 0; justify-content: center; }
+.spz-tag.is-tag { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.spz-tag:hover { background: color-mix(in srgb, var(--text) 11%, transparent); color: var(--text); }
+.spz-tag.is-open { background: var(--spz-well); box-shadow: var(--spz-well-shadow); color: var(--text); }
+.spz-tag.is-add,
+.spz-tag.is-color { flex: none; width: 32px; min-width: 32px; aspect-ratio: 1; padding: 0; border-radius: 50%; }
 .spz-tag-icon { flex: none; }
-.spz-tag-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.spz-tag-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 16px; }
 @container (max-width: 520px) {
   .spz-tag.is-tag { display: none; }
 }
-.spz-tag.is-color { width: 31px; padding: 0; justify-content: center; }
 .spz-color-dot { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--spz-tint, var(--faint)); }
 /* The colours at the top of «+»'s menu, a row of the Bots' swatches, with the
    neutral one first; the ring marks the page's. */
@@ -504,7 +569,7 @@ body.spz-resizing * { cursor: ew-resize !important; user-select: none !important
 .spz-color:hover .spz-color-dot { outline: 1px solid var(--tool-edge); outline-offset: 2px; }
 .spz-color[aria-checked="true"] .spz-color-dot { outline: 1px solid var(--muted); outline-offset: 2px; }
 /* «Nuovo tag» at the foot of «+»'s menu, as Immagini's row (imagine.css). */
-.spz-newtag { margin: 4px 0 0; padding: 8px 12px 6px; border-top: 1px solid var(--tool-edge); color: var(--muted); }
+.spz-newtag { margin: 4px 0 0; padding: 8px 12px 6px; border-top: 1px solid var(--s-divider-color,var(--tool-edge)); color: var(--muted); }
 .spz-newtag-form { display: flex; align-items: center; gap: 10px; }
 .spz-newtag-form input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: var(--text); font: inherit; font-size: 15px; line-height: 22px; }
 .spz-newtag-form input::placeholder { color: var(--muted); }

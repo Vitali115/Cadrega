@@ -1,8 +1,9 @@
 import { codexArgs, codexEnvironment, verifyCodexIdentity, type CodexAccountRead, type CodexLaunch } from "./codex-instance";
 import { codexUpdate, type CodexRateLimitSnapshot } from "./usage";
 import { codexAuthMode, codexCredential, mergeCodexLimits, type Credential } from "./failure";
+import { personEnvironment } from "../../shared/src/person-environment";
 import { SessionMcp } from "./session-mcp";
-import type { PermissionMode } from "@cadrega/contracts";
+import { conversationGoalSchema, type ConversationGoal, type PermissionMode } from "@cadrega/contracts";
 import { answerValues, SPAZIO_TOOL_NAMES, STYLE_TOOL_NAMES, TURN_SERVER } from "@cadrega/contracts";
 import { ORCHESTRA_SERVER } from "./orchestra-tools";
 import { COMPUTERS_SERVER } from "./computers-tools";
@@ -15,7 +16,7 @@ import {
   codexPermissionResult,
 } from "./permissions";
 import { nativeQuestions } from "./questions";
-import type { ProviderContext, SessionLostDetail, SessionRuntime } from "./types";
+import type { GoalChange, GoalControl, ProviderContext, SessionLostDetail, SessionRuntime } from "./types";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -116,6 +117,46 @@ export class CodexSession implements SessionRuntime {
   private context: ProviderContext | null = null;
   /** Kept past the turn: the account is the same until the session closes. */
   private usageSink?: ProviderContext["usage"];
+  private goalSink?: ProviderContext["goalUpdated"];
+  goal?: ConversationGoal | null;
+  private publishGoal(goal: ConversationGoal | null) {
+    this.goal = goal;
+    this.goalSink?.(goal);
+  }
+  readonly goalControl: GoalControl = this;
+  private readGoal(value: unknown): ConversationGoal | undefined {
+    const parsed = conversationGoalSchema.safeParse(value);
+    if (!parsed.success) return;
+    const goal = parsed.data;
+    // The app-server reports Unix seconds, Cadrega stores milliseconds.
+    return { ...goal, createdAt: goal.createdAt * 1000, updatedAt: goal.updatedAt * 1000, native: true };
+  }
+  static async changeIdleGoal(cwd: string, launch: CodexLaunch | undefined, threadId: string, change: GoalChange | null) {
+    const session = new CodexSession({
+      launch, cwd, env: { ...personEnvironment() } as Record<string, string>,
+      instruction: "", permissionMode: "ask",
+    });
+    try {
+      await session.initialize();
+      session.threadId = threadId;
+      if (change) return await session.setGoal(change);
+      await session.clearGoal();
+      return null;
+    } finally {
+      await session.close();
+    }
+  }
+  async setGoal(change: GoalChange) {
+    const result = await this.request("thread/goal/set", { threadId: this.threadId, ...change, origin: "user" });
+    const goal = this.readGoal(result?.goal);
+    if (!goal || result.goal.threadId !== this.threadId) throw new Error("Invalid Codex thread goal");
+    this.publishGoal(goal);
+    return goal;
+  }
+  async clearGoal() {
+    await this.request("thread/goal/clear", { threadId: this.threadId, origin: "user" });
+    this.publishGoal(null);
+  }
   private attachWaiters: (() => void)[] = [];
   private buffered: RpcMessage[] = [];
   private bufferedBytes = 0;
@@ -385,6 +426,11 @@ export class CodexSession implements SessionRuntime {
     fresh?: (unreadable: ProviderFrameTooLarge) => string | undefined,
     lost?: (detail: SessionLostDetail) => string | undefined,
   ) {
+    await this.initialize();
+    return this.openThread(fresh, lost);
+  }
+  /** An idle goal can be edited without resuming the thread or starting model work. */
+  async initialize() {
     await this.rpc.request("initialize", {
       clientInfo: { name: "cadrega_3", title: "Cadrega 3", version: "0.1.0" },
       // Background terminals and sub-agent fields are experimental API surface.
@@ -409,6 +455,11 @@ export class CodexSession implements SessionRuntime {
         () => {},
       );
     }
+  }
+  private async openThread(
+    fresh?: (unreadable: ProviderFrameTooLarge) => string | undefined,
+    lost?: (detail: SessionLostDetail) => string | undefined,
+  ) {
     const config = {
       cwd: this.options.cwd,
       ...(this.options.model ? { model: this.options.model } : {}),
@@ -450,6 +501,16 @@ export class CodexSession implements SessionRuntime {
   }
   private route(m: RpcMessage) {
     const p = m.params ?? {};
+    if (m.method === "thread/goal/updated" || m.method === "thread/goal/cleared") {
+      const thread = p.threadId ?? p.goal?.threadId;
+      if (thread === this.threadId && (!p.goal?.threadId || p.goal.threadId === thread)) {
+        const goal = m.method === "thread/goal/cleared" ? null : this.readGoal(p.goal);
+        if (goal !== undefined) this.publishGoal(goal);
+        // The normalizer still receives the activity during a turn. An idle
+        // update is already delivered and must not wake or replay into a new turn.
+        if (!this.sink && this.goalSink) return;
+      }
+    }
     if (m.method === "account/updated") {
       // The account's own later word: what the session signs in with now.
       this.accountWords++;
@@ -551,6 +612,7 @@ export class CodexSession implements SessionRuntime {
     this.mcp?.attach(context, context.signal);
     this.context = context;
     this.usageSink = context.usage ?? this.usageSink;
+    this.goalSink = context.goalUpdated;
     this.sink = sink;
     this.continuationAsked = false;
     this.pendingTrigger = false;
@@ -797,6 +859,7 @@ export class CodexSession implements SessionRuntime {
     if (this.disposed) return;
     this.disposed = true;
     this.closed = true;
+    this.goalSink = undefined;
     await this.mcp?.close();
     this.abortRequests();
     await Promise.allSettled([...this.approvalTasks]);

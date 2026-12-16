@@ -254,7 +254,7 @@ fn adapter_label(p: Provider) -> &'static str {
 /// The slider's levels for a model (models.ts): its efforts (or «auto»), then «max» and, on
 /// Codex, «ultra», which are the picture's.
 pub fn levels_for(m: Option<&ModelDescriptor>) -> Vec<String> {
-    let Some(m) = m else { return vec!["auto".into(), "max".into()] };
+    let Some(m) = m else { return Vec::new() };
     let mut l: Vec<String> = if m.efforts.is_empty() { vec!["auto".into()] } else { m.efforts.clone() };
     if !matches!(m.provider, Provider::Antigravity | Provider::Opencode) && !l.iter().any(|e| e == "max") {
         l.push("max".into());
@@ -469,6 +469,9 @@ impl ModelPickerState {
     fn refresh_selection(&mut self) {
         self.levels = visual_levels(&self.models, self.current());
         self.effort = self.level_now();
+        if self.levels.is_empty() && matches!(self.focus, ModelFocus::Range | ModelFocus::Speed) {
+            self.focus = ModelFocus::Heading;
+        }
         if let Some(m) = self.current() {
             let recent = Recent {
                 provider: m.provider, instance: self.instance(), key: model_key(m),
@@ -741,7 +744,7 @@ impl ModelPickerState {
 
     /// The heading shows the effort and the model side by side.
     pub fn heading(&self) -> (String, String) {
-        let effort = self.levels.get(self.effort).map_or_else(String::new, |l| effort_text(l));
+        let effort = effort_text(self.levels.get(self.effort).unwrap_or(&self.selection.effort));
         let name = if self.loading {
             cadrega_i18n::t("shell.composer.loadingCatalog").into()
         } else if self.models.is_empty() {
@@ -944,7 +947,7 @@ impl ModelPickerState {
                 // The base's controls, then the list's rows: one ring.
                 let mut ring = vec![ModelFocus::Heading];
                 if self.supports_speed() { ring.push(ModelFocus::Speed); }
-                ring.push(ModelFocus::Range);
+                if !self.levels.is_empty() { ring.push(ModelFocus::Range); }
                 ring.extend((0..self.variants.len()).map(ModelFocus::Context));
                 ring.extend(self.rows.iter().enumerate().filter(|(_, r)| r.focusable()).map(|(i, _)| ModelFocus::Row(i)));
                 let at = ring.iter().position(|f| *f == self.focus).unwrap_or(1) as i32;

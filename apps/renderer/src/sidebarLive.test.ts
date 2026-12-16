@@ -746,9 +746,9 @@ live("«Per dopo»: the switch, the third view, the bookmark, the menus", () => 
         return fits;
       })()`);
       const essential = name === "project-later" ? "plus,search" : "search";
-      expect(results.full).toBe("filter," + essential);
-      expect(results.compact).toBe("filter," + essential);
-      expect(results.tight ?? results.narrow ?? results.minimum).toBe(essential);
+      expect(results.wide).toBe("filter," + essential);
+      expect(results.full).toBe(essential);
+      expect(results.compact ?? results.narrow ?? results.tight ?? results.minimum).toBe(essential);
     } finally {
       await page.close();
     }

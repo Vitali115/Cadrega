@@ -149,9 +149,61 @@ function localizeStaticDom(root) {
   set('#simple-toolbar [data-tool="note"]', {'data-tip': t('canvas.tool.noteTip'), 'aria-label': t('canvas.tool.note')});
   set('#simple-toolbar [data-tool="pen"]', {'data-tip': t('canvas.tool.drawTip'), 'aria-label': t('canvas.tool.draw')});
   set('#shapes-button', {'data-tip': t('canvas.tool.shapes'), 'aria-label': t('canvas.tool.shapes')});
-  set('#empty-state h2', null, t('canvas.empty.title'));
-  set('#empty-state p', null, t('canvas.empty.description'));
-  set('#empty-state [data-action="add-board"]', null, t('canvas.action.newArtboard'));
+  set('#empty-state .es-title', null, t('canvas.empty.title'));
+  // «… o {browse}»: the link sits where the sentence puts it, in either language.
+  const [lead, tail = ''] = t('canvas.empty.description', { browse: '\u0000' }).split('\u0000');
+  set('#empty-state .es-lead', null, lead);
+  set('#empty-state .es-tail', null, tail);
+  set('#empty-state .es-browse', null, t('canvas.empty.browse'));
+  set('#empty-state .es-release', null, t('canvas.empty.release'));
+  for (const [hint, key] of [['.es-draw', 'canvas.empty.drawHint'], ['.es-ask', 'canvas.empty.askHint']]) {
+    const words = root.querySelector(`#empty-state ${hint} .es-words`); if (!words) continue;
+    const text = t(key), drawn = handwriting(text);
+    words.setAttribute('aria-label', text);
+    words.innerHTML = drawn ?? `<span class="es-script">${esc(text)}</span>`;
+  }
+}
+/* The empty page's hand: single-stroke letters as the approved concept drew them
+   (affiancato.dc.html), plus w, f and k for English, each [advance, path] on a
+   30 px line with the baseline at y≈18. No font is loaded: the hints are paths,
+   offline in every theme. A letter it lacks gives null, and the hint falls back
+   to a system script face. */
+const HAND = {
+  ' ': [5.6], '’': [4.6, 'M1.7 -14.1L.2 -10.7'], "'": [4.6, 'M1.7 -14.1L.2 -10.7'],
+  a: [9.5, 'M6.4 -6.9C5.1 -10.8 -1.9 -1.3 1.1 .1C2.5 1 5.2 -3.2 6.7 -7.7Q5 -.8 7.9 -.4'],
+  b: [9.6, 'M1.5 -15Q.7 -8.9 .6 -.2C2 -5 5.1 -8.8 6.8 -7.4Q9.4 -4.5 1.4 .3'],
+  c: [8.6, 'M5.9 -6.3C7.2 -11.1 -1.8 -5.8 .7 -.9Q2.2 1.5 7 -2.4'],
+  d: [9.5, 'M6 -6.4C3.6 -11.7 -2.5 .1 1.6 0C6.5 .4 9.2 -16.2 8.6 -15.4Q8.2 -16.2 6.9 -6Q6.3 -2 7.3 .3'],
+  e: [8.6, 'M.6 -3.3C9.5 -4.7 5.4 -11.7 1.3 -6C-1.6 -1.7 1 .6 3.1 .1Q5.4 -.4 7.1 -2.4'],
+  f: [6.4, 'M.9 -4.4C6.4 -13.8 3.4 -18.9 2 -12.4Q.9 -5.6 1.1 7.6M-1.2 -7.1Q2.1 -7.9 5.6 -7.6'],
+  g: [9.6, 'M6.8 -6.2C5.5 -11.3 -2.7 -.4 1.6 -.2C3.1 -.2 6 -4.5 6.8 -7.4C6.5 1.5 6 8.7 2.4 8.6C-.9 8.5 1.5 4 8.8 1.8'],
+  h: [9.5, 'M2.4 -15C1.8 -10.4 .3 -3.5 .5 .3C2.3 -4.4 6.9 -11.5 6.5 -6Q5.6 .1 8 -.4'],
+  i: [4.6, 'M1.5 -7.2Q.9 -4.1 1.3 -.3 M2 -11.6l.1 -.6'],
+  k: [9.2, 'M2.4 -15C1.8 -10.4 .3 -3.5 .5 .3C1.6 -3.6 3.8 -7.4 6.2 -7.6C8.6 -7.7 6.6 -3.9 2.2 -3.6Q5.2 -2.6 6 -.9Q6.8 .5 8.4 -.5'],
+  l: [5.6, 'M.9 -4.4C6.4 -13.8 3.1 -18.9 1.8 -12.3Q-.6 -1.2 2.8 -.1'],
+  m: [13.6, 'M1 -7.1Q1.5 -5 .4 -.2C1.8 -3.7 6.7 -13.6 5.1 -.5C7 -5.8 10.1 -10.8 10.4 -6.5Q10.4 .3 12 -.8'],
+  n: [9.5, 'M.8 -7.2Q1.1 -4.3 .3 -.1C3.4 -6.5 6.9 -11.3 6.4 -5.5Q6.1 -.2 8 -.5'],
+  o: [9.6, 'M5.4 -8.1C1 -9 -.9 -.3 2.2 .1C6.1 .7 8.9 -7.9 4.1 -7.2'],
+  p: [9.5, 'M1.3 -7.7L1 7C.7 -.8 2 -7 5.5 -7.8C9.6 -8.6 6.7 -1.4 1.5 -.1'],
+  r: [7.6, 'M.8 -7.3Q1.1 -4.5 .5 0Q3.1 -8.2 6.4 -7.7'],
+  s: [7.6, 'M5.8 -7.2C5.4 -9.1 -.9 -6.8 1.7 -4.6C2.7 -3.9 7.2 -2.6 4.7 -.8Q2.5 .7 .2 -.3'],
+  t: [6.6, 'M2.4 -12Q-.2 1.4 4.8 -.5M-.9 -7.4Q3.2 -8.3 6 -8.1'],
+  u: [9.6, 'M1.3 -7C-1 1.5 2.2 3.4 6.5 -7.4Q5.8 -.8 7.6 -.3'],
+  w: [12.8, 'M.9 -7.3C-.4 -2.6 .6 .6 2.3 -.1C3.6 -.7 4.5 -3.6 5.2 -6.2C5 -2.2 5.9 .6 7.5 -.1C9.2 -.9 10.4 -4.4 10.6 -7.6Q10.9 -6 12.4 -6.3'],
+  D: [12.6, 'M2 -12Q1 -7 1.3 .5 M-1 -11.8C6 -16.8 12 -14 10 -7.5Q8 -.6 1 .3'],
+  O: [12.6, 'M6.5 -13.1C1.5 -14.1 -2.6 -.2 3.5 .4C10 .7 14 -14.6 7.3 -14L5 -12.4'],
+};
+// Each letter a little off the line, [baseline, skew, turn, height], as the concept's were.
+const HAND_JITTER = [[18,-11,2.4,1],[18.89,-9.8,-2.4,1.062],[18.65,-13.3,2.39,.984],[18.06,-8.1,-2.38,.942],[18.21,-14,2.37,1.031],[18.44,-8.4,-2.35,1.05],[17.73,-12.7,2.33,.956],[17.25,-10.2,2.27,1.054],[18.39,-8.3,2.2,.939],[18.03,-14,-2.15,.991],[18.32,-8.2,2.11,1.063],[18.92,-13.1,-2.06,.993],[18.54,-10,2,.939],[17.43,-10.7,-1.95,1.023],[17.11,-12.5,1.89,1.055],[17.72,-8.6,-1.82,.963],[17.94,-13.9,1.76,.954],[17.57,-8.1,-1.69,1.049],[17.82,-13.4,1.62,1.033],[18.8,-9.6,-1.54,.943],[19.08,-11.2,1.46,.981],[18.22,-12,-1.38,1.062]];
+function handwriting(text) {
+  let x = 4, i = 0, paths = '';
+  for (const ch of String(text)) {
+    const glyph = own(HAND, ch); if (!glyph) return null;
+    if (glyph[1]) { const [y, skew, turn, tall] = HAND_JITTER[i++ % HAND_JITTER.length]; paths += `<path transform="translate(${x.toFixed(1)} ${y}) skewX(${skew}) rotate(${turn}) scale(1 ${tall})" d="${glyph[1]}"/>`; }
+    x += glyph[0];
+  }
+  const w = Math.ceil(x + 3);
+  return `<svg class="es-writing" width="${w}" height="30" viewBox="0 0 ${w} 30" aria-hidden="true">${paths}</svg>`;
 }
 // A key that comes from a canvas (another Computer's, maybe) counts only if it is the table's own:
 // "constructor" or "__proto__" are not colours or sizes.
@@ -291,7 +343,7 @@ class CanvasEditor {
       if (this.camera) this.updateCamera();
     }
     if (this.mode === 'preview') this.renderPreview();
-    this.gutter?.layout();
+    this.gutter?.layout(); this.layoutEmpty();
   }
   logicalRect(el) { const r = el.getBoundingClientRect(), b = this.app.getBoundingClientRect(); return {left:(r.left-b.left)/this.u, top:(r.top-b.top)/this.u, width:r.width/this.u, height:r.height/this.u, right:(r.right-b.left)/this.u, bottom:(r.bottom-b.top)/this.u}; }
   viewportPoint(e) { const r = this.viewport.getBoundingClientRect(); return {x:(e.clientX-r.left)/this.u, y:(e.clientY-r.top)/this.u}; }
@@ -388,6 +440,7 @@ class CanvasEditor {
   /** Updates the page's elements in place: a board's iframe reloads only when
    * its source or its stacking changed, never because a note moved. */
   renderWorld() {
+    this.updateEmpty();
     if (this.editing) return;
     const wanted = [];
     for (const [id, b] of this.pageBoards()) wanted.push({key: 'b:' + id, cls: 'board', style: `left:${num(b.x)}px;top:${num(b.y)}px;width:${num(b.w)}px;height:${num(b.h)}px`, html: this.boardMarkup(id, b) + this.guideMarkup(b)});
@@ -409,7 +462,6 @@ class CanvasEditor {
     }
     for (const el of existing.values()) el.remove();
     for (const el of this.world.querySelectorAll('.note:not(.is-title)')) { if (el.scrollHeight > el.clientHeight + 1) el.dataset.clipped = 'true'; else delete el.dataset.clipped; }
-    this.$('empty-state').hidden = !!this.allKeys().length || this.mode !== 'canvas';
     this.renderLabels(); this.renderSelection(); this.renderFormat();
   }
   guideMarkup(b) {
@@ -463,12 +515,68 @@ class CanvasEditor {
     bar.style.left = clamp(b.x - 10, 16, this.vw - bar.offsetWidth - 16) + 'px';
     bar.style.top = clamp(b.y - 70, 92 / this.u, this.vh - 66) + 'px';
   }
+  // ── The empty page («Il primo tratto») ──
+  /** On while the page has nothing on it, and only on the canvas. The first board, image, note,
+   * shape or stroke fades it out at once; Preview and Grid hide it outright. */
+  updateEmpty() {
+    const el = this.$('empty-state'), empty = this.mode === 'canvas' && !!this.artifact && !this.allKeys().length;
+    clearTimeout(this.emptyTimer);
+    if (empty) { el.hidden = false; el.classList.remove('is-leaving'); this.layoutEmpty(); return; }
+    this.setDropping(false);
+    if (el.hidden) return;
+    if (this.mode !== 'canvas') { el.hidden = true; el.classList.remove('is-leaving'); return; }
+    el.classList.add('is-leaving');
+    this.emptyTimer = setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); }, 200);
+  }
+  /** Seats the two hints in the layer's screen pixels: «Disegna a mano libera» with its arrow on
+   * the pen of the toolbar in use (the toolbar's middle when the pen cannot be measured),
+   * «Oppure chiedi all'agente» toward the side the chat is on. Each takes the first place, at full
+   * size and then smaller, that keeps clear of the middle, the toolbar and the edges; else it hides. */
+  layoutEmpty() {
+    const el = this.$('empty-state'); if (!el || el.hidden || el.classList.contains('is-leaving')) return;
+    const W = el.clientWidth, H = el.clientHeight, box = el.getBoundingClientRect(); if (!W || !H || !box.width) return;
+    const k = box.width / W;
+    const rect = (node) => { const r = node?.getBoundingClientRect(); return r && r.width ? {left: (r.left - box.left) / k, top: (r.top - box.top) / k, right: (r.right - box.left) / k, bottom: (r.bottom - box.top) / k} : null; };
+    const hit = (a, b) => !!b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const start = rect(el.querySelector('.es-start')); if (!start) return;
+    const keep = {left: start.left - 14, top: start.top - 14, right: start.right + 14, bottom: start.bottom + 14};
+    const bar = this.$(this.app.classList.contains('simple') ? 'simple-toolbar' : 'fancy-toolbar'), barBox = rect(bar);
+    const top = barBox ? barBox.bottom + 6 : 8;
+    const place = (hint, spots, avoid) => {
+      hint.hidden = false; hint.style.transform = 'none';
+      const w = hint.offsetWidth, h = hint.offsetHeight;
+      for (const s of [1, .86, .74]) for (const spot of spots) {
+        const p = spot(s, w * s); if (!p) continue;
+        const b = {left: p.x, top: p.y, right: p.x + w * s, bottom: p.y + h * s};
+        if (b.left < 8 || b.top < top || b.right > W - 14 || b.bottom > H - 14 || hit(b, keep) || hit(b, barBox) || hit(b, avoid)) continue;
+        hint.style.left = b.left + 'px'; hint.style.top = b.top + 'px'; hint.style.transform = `scale(${s})`; return b;
+      }
+      hint.hidden = true; return null;
+    };
+    // The arrow's tip is at (8.7, 5) of the hint, 12 px under the toolbar.
+    const pen = rect(bar?.querySelector('[data-tool="pen"]')) ?? barBox, drawHint = el.querySelector('.es-draw');
+    let drawn = null;
+    if (pen && barBox) drawn = place(drawHint, [(s) => ({x: (pen.left + pen.right) / 2 + 4 - 8.7 * s, y: barBox.bottom + 12 - 5 * s})]);
+    else drawHint.hidden = true;
+    // Toward the chat: Cadrega puts it on the canvas's left, or on its right with the panes swapped.
+    const ask = el.querySelector('.es-ask'), host = this.host.getBoundingClientRect(), flip = host.width > 0 && host.left + host.width / 2 < window.innerWidth / 2 - 40;
+    ask.classList.toggle('is-flip', flip);
+    const x = (s, w) => (flip ? W - 50 - w : 50), mid = (start.top + start.bottom) / 2;
+    place(ask, [(s, w) => ({x: x(s, w), y: mid + 65}), (s, w) => ({x: x(s, w), y: keep.bottom})], drawn);
+  }
+  /** A file held over the empty page: the picture leans in and the line says where to let go.
+   * dragover repeats while the file is held, so the look ends by itself once it stops. */
+  setDropping(on) {
+    clearTimeout(this.dropTimer);
+    this.$('empty-state')?.classList.toggle('is-dropping', on);
+    if (on) this.dropTimer = setTimeout(() => this.setDropping(false), 400);
+  }
   renderMode() {
     const preview = this.mode === 'preview', grid = this.mode === 'grid';
     this.world.hidden = preview || grid; this.$('board-labels').hidden = preview || grid; this.$('selection-layer').hidden = preview || grid;
     this.$('toolbars').hidden = preview; this.$('page-gutter').hidden = preview;
     this.$('preview-toolbar').hidden = !preview; this.$('preview-stage').hidden = !preview; this.$('grid-stage').hidden = !grid;
-    this.$('empty-state').hidden = preview || grid || this.allKeys().length > 0;
+    this.updateEmpty();
     this.viewport.querySelector('.preview-pager')?.remove();
     if (preview) this.renderPreview(); if (grid) this.renderGrid(); if (preview || grid) this.$('floating-toolbar').hidden = true;
   }
@@ -655,7 +763,7 @@ class CanvasEditor {
     this.showMenu('color-' + target, anchor, 'color-menu', html);
   }
   shapesMenu(anchor) { this.showMenu('shapes', anchor, 'shapes-menu', `<div class="caption">${esc(t('canvas.tool.shapes'))}</div><div class="shape-grid">` + ['rectangle','rounded','circle','line','arrow','diamond','triangle','star'].map(shape => `<button data-action="shape-type" data-value="${shape}" aria-label="${esc(shapeLabel(shape))}" data-tip="${esc(shapeLabel(shape))}" class="${this.tool === 'shape' && this.shapeTool === shape ? 'active' : ''}">${icon(shape)}</button>`).join('') + '</div>'); }
-  setToolbar(mode) { this.app.classList.toggle('simple', mode === 'simple'); }
+  setToolbar(mode) { this.app.classList.toggle('simple', mode === 'simple'); this.layoutEmpty(); }
   /** Dictation into the selected note: the chat's recorder, the text appended when it stops. */
   dictate() {
     const key = [...this.selection].find(k => k.startsWith('n:')); if (!key || !this.options.dictation) return;
@@ -794,8 +902,9 @@ class CanvasEditor {
     });
     this.app.addEventListener('pointerout', e => { if (e.target.closest('[data-tip]')) { clearTimeout(this.tipTimer); this.$('tooltip').hidden = true; } });
     this.$('file-input').addEventListener('change', e => { this.importFiles([...e.target.files]); e.target.value = ''; });
-    this.viewport.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
-    this.viewport.addEventListener('drop', e => { if (e.dataTransfer?.files.length) { e.preventDefault(); this.importFiles([...e.dataTransfer.files]); } });
+    this.viewport.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!this.$('empty-state').hidden) this.setDropping(true); } });
+    this.viewport.addEventListener('dragleave', e => { if (!this.viewport.contains(e.relatedTarget)) this.setDropping(false); });
+    this.viewport.addEventListener('drop', e => { this.setDropping(false); if (e.dataTransfer?.files.length) { e.preventDefault(); this.importFiles([...e.dataTransfer.files]); } });
   }
   action(action, el) {
     if (!['modal-confirm','modal-close','font-tab','dictate'].includes(action) && this.editing) this.finishEdit();
@@ -997,6 +1106,8 @@ class CanvasEditor {
       if (e.key === 'Tab') { const els = [...this.$('modal-layer').querySelectorAll('button,input,textarea,select')].filter(x => !x.disabled), first = els[0], last = els[els.length - 1]; if (e.shiftKey && this.root.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && this.root.activeElement === last) { e.preventDefault(); first?.focus(); } }
       return;
     }
+    // «sfoglia i file» answers Enter and Space as a button does, not as the canvas would (Space pans).
+    if ((e.key === 'Enter' || e.key === ' ') && target.closest?.('#empty-state button')) return;
     if (input) { if (e.key === 'Escape' && this.editing) { e.preventDefault(); this.finishEdit(); } else if (this.editing && mod && ['b', 'i'].includes(key)) { e.preventDefault(); this.finishEdit(); const n = this.selectedNote(); if (n) this.applyNotes(key === 'b' ? 'bold' : 'italic', !(key === 'b' ? (n.bold || (this.isTitle(n) && n.bold !== false)) : n.italic)); } return; }
     if (e.key === 'Escape') { e.preventDefault(); if (this.currentMenu) this.closeMenus(); else if (this.mode === 'preview') this.exitPreview(); else { this.select(null); this.setTool('select'); } return; }
     if (this.currentMenu && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
@@ -1132,7 +1243,7 @@ class CanvasEditor {
   }
   destroy() {
     this.finishEdit(); this.rememberCamera(); void this.flush();
-    this.dictation?.dispose(); this.gutter?.destroy(); this.unsubLocale?.(); clearTimeout(this.warmTimer); clearTimeout(this.previewAskTimer); this.unsubscribe?.(); this.observer?.disconnect(); this.lifetime.abort(); clearTimeout(this.saveTimer); clearTimeout(this.toastTimer); clearTimeout(this.tipTimer);
+    this.dictation?.dispose(); this.gutter?.destroy(); this.unsubLocale?.(); clearTimeout(this.emptyTimer); clearTimeout(this.dropTimer); clearTimeout(this.warmTimer); clearTimeout(this.previewAskTimer); this.unsubscribe?.(); this.observer?.disconnect(); this.lifetime.abort(); clearTimeout(this.saveTimer); clearTimeout(this.toastTimer); clearTimeout(this.tipTimer);
     this.root.replaceChildren();
   }
 }

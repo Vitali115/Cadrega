@@ -45,10 +45,22 @@ pub(crate) struct TitleRename {
     _events: gpui::Subscription,
 }
 
-/// The title's pill and the field it is renamed in: 30 high, 10 of padding either side, so the
-/// title's text stays where it is at rest (the header's own 20) while the pill opens round it.
-const PILL_H: f32 = 30.;
+/// The title's pill and the field it is renamed in: one capsule (`R = h / 2`), as high as the
+/// circles at the header's end (`ACTION`), so the header's controls begin and end on one line;
+/// 10 of padding either side, so the title's text stays where it is at rest (the header's own
+/// 20) while the pill opens round it.
+const PILL_H: f32 = ACTION;
 const PILL_PAD: f32 = 10.;
+/// One of the header's actions, a glyph alone: a circle of 32, 1:1 (`kit::elements::circle`),
+/// 9 from the row's top and foot as the titlebar's own (`titlebar::TOOL`, `TOOL_TOP`) and the
+/// tabs' strip's beside it (`strip_layout::BUTTON`).
+pub(crate) const ACTION: f32 = 32.;
+/// The header's padding at its end, and how far its actions reach back into it: their last
+/// circle ends 9 from the column's end, where the strip's own last circle ends in its strip
+/// (`strip::PAD`), so the control at the window's end stays where it is as the panel opens (it
+/// was 9.5, half a point off the strip's).
+const END_PAD: f32 = 12.;
+pub(crate) const ACTIONS_END: f32 = 3.;
 /// The field: no narrower than this, no wider than this beside the title it was opened on, and
 /// never past the column (it shrinks with it).
 const FIELD_MIN: f32 = 240.;
@@ -207,7 +219,7 @@ pub fn header(
     // Voce & Chiamate 3.5: no phone up here, on a chat nor on a Bot's: a call starts from the
     // composer's own round (Grok's two separate buttons), and lives in its Floating Call Pill.
     let is_bot = chat.is_some_and(|c| c.bot.is_some());
-    let actions = (!is_bot).then(|| div().flex().items_center().mr(px(-2.5)).children(panel_actions.draw(panel, theme, placed_at, cx)));
+    let actions = (!is_bot).then(|| div().flex().items_center().mr(px(-ACTIONS_END)).children(panel_actions.draw(panel, theme, placed_at, cx)));
     div()
         .absolute()
         .left(px(column.x))
@@ -219,7 +231,7 @@ pub fn header(
         .gap(px(7.))
         // A Bot's pill is centred on the column (`.bot-pill-header`: 12 on either side).
         .pl(px(if is_bot { 12. } else { inset }))
-        .pr(px(12.))
+        .pr(px(END_PAD))
         .window_control_area(gpui::WindowControlArea::Drag)
         .text_color(theme.header.title)
         .typeset(kind(14., 20., 400., Tracking::Body), theme.font)
@@ -266,21 +278,12 @@ fn title_pill(c: &Conversation, menu_open: bool, lead: f32, theme: &Theme, place
         .into_any_element()
 }
 
-/// The field the title is renamed in, in the pill's place: the pill's height and padding, corners
-/// of 9, a nearly solid ground and the accent's ring round it, 1.5 thick; `width` wide, less in
-/// a column that has no room for it.
+/// The field the title is renamed in, in the pill's place: the pill's own capsule (its height,
+/// its padding, its round ends: the shape does not change as the title is taken up to be
+/// written), a nearly solid ground and the accent's ring round it, 1.5 thick; `width` wide, less
+/// in a column that has no room for it.
 fn title_field(field: Entity<TextField>, width: f32, lead: f32, theme: &Theme) -> AnyElement {
-    let mut ring = div()
-        .id("hd-rename")
-        .flex_shrink()
-        .min_w_0()
-        .w(px(width))
-        .h(px(PILL_H))
-        .ml(px(lead))
-        .px(px(PILL_PAD - 1.5))
-        .flex()
-        .items_center()
-        .rounded(px(9.))
+    let mut ring = title_field_box(width, lead)
         .bg(field_ground(theme))
         .border_color(theme.accent)
         // A press on it is the field's alone: it neither moves the window's focus to the shell's
@@ -400,8 +403,13 @@ impl Shell {
     }
 }
 
-/// The chat's controls (`.chat-actions .icon-button`): 32 square, corners of 8, grey glyphs
-/// on their ground while hovered. The summary's switch keeps the grey while it is on:
+/// The capsule the title is renamed in, before its ink: `title_pill`'s height and round ends.
+fn title_field_box(width: f32, lead: f32) -> gpui::Stateful<gpui::Div> {
+    div().id("hd-rename").flex_shrink().min_w_0().w(px(width)).h(px(PILL_H)).ml(px(lead)).px(px(PILL_PAD - 1.5)).flex().items_center().rounded_full()
+}
+
+/// The chat's controls (`.chat-actions .icon-button`): circles of 32, 1:1 (`ACTION`), grey
+/// glyphs on their ground while hovered. The summary's switch keeps the grey while it is on:
 /// the header's rule outranks the switch's own (`.activity-toggle[aria-pressed]`).
 struct ChatButton {
     id: &'static str,
@@ -415,20 +423,17 @@ fn chat_button(id: &'static str, glyph: &'static str, size: f32, theme: &Theme) 
 }
 
 impl ChatButton {
-    fn on_click(self, f: impl Fn(&ClickEvent, &mut Window, &mut gpui::App) + 'static) -> gpui::Stateful<gpui::Div> {
+    /// Its circle with its glyph, before what a press does.
+    fn face(self) -> gpui::Stateful<gpui::Div> {
         let (ground, hover, rest) = (self.ink.button_ground, self.ink.button_hover, self.ink.button);
-        div()
-            .id(self.id)
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .size(px(32.))
-            .rounded(px(8.))
+        crate::kit::elements::circle(self.id, ACTION)
             .text_color(rest)
             .hover(move |s| s.bg(ground).text_color(hover))
-            .child(icon(self.glyph).size(px(self.size)).in_button(32., 32.))
-            .on_click(f)
+            .child(icon(self.glyph).size(px(self.size)).in_button(ACTION, ACTION))
+    }
+
+    fn on_click(self, f: impl Fn(&ClickEvent, &mut Window, &mut gpui::App) + 'static) -> gpui::Stateful<gpui::Div> {
+        self.face().on_click(f)
     }
 }
 
@@ -463,12 +468,12 @@ pub(crate) fn tabs_box_face(id: &'static str, count: Option<usize>, theme: &Them
 /// the menu): kept for its caller in paired.rs.
 pub(crate) fn picture_actions(_menu: bool, panel: &Panel, u: impl Fn(f32) -> gpui::Pixels, theme: &Theme) -> gpui::Div {
     let ink = &theme.header;
-    let glyph = |name: &'static str, size: f32| div().flex_none().size(u(32.)).flex().items_center().justify_center().text_color(ink.button).child(icon(name).size(u(size)));
+    let glyph = |name: &'static str, size: f32| div().flex_none().size(u(ACTION)).flex().items_center().justify_center().text_color(ink.button).child(icon(name).size(u(size)));
     let count = tab_count(panel);
     div()
         .flex()
         .items_center()
-        .mr(u(-2.5))
+        .mr(u(-ACTIONS_END))
         .child(glyph("environmentList", 17.))
         .when(!panel.open, |d| {
             d.child(div().w(u(1.)).h(u(18.)).mx(u(7.)).bg(ink.sep))
@@ -495,7 +500,7 @@ pub fn picture(chat: &Conversation, (x, y, w): (f32, f32, f32), k: f32, moving: 
         .items_center()
         .gap(u(7.))
         .pl(u(20.))
-        .pr(u(12.))
+        .pr(u(END_PAD))
         .overflow_hidden()
         .text_color(ink.title)
         .typeset(kind(crate::kit::text::moving_text(14. * k, moving), 20. * k, 400., Tracking::Body), theme.font)
@@ -1064,6 +1069,29 @@ mod tests {
         assert_eq!(title_to_save(&"à".repeat(300), "Alpha plan").map(|t| t.chars().count()), Some(200), "200 characters at most");
     }
 
+    /// The header's forms follow the grammar (a sheet holds, a capsule groups or acts with
+    /// words, a circle acts with a glyph alone): each of its actions is a circle, 1:1, where it
+    /// was 32 square with corners of 8; its title's pill and the field the title is renamed in
+    /// are one capsule, where the field had corners of 9; all as high as each other, on the
+    /// titlebar's own line.
+    #[test]
+    fn header_its_actions_are_circles_and_its_title_a_capsule_on_the_titlebar_s_line() {
+        use crate::kit::elements::shapes::{drawn, is_capsule, is_circle};
+        let theme = Theme::flat_dark();
+        for (glyph, size) in [("environmentList", 17.), ("expandCorners", 22.), ("tabsBox", 16.), ("tabsBoxEmpty", 16.)] {
+            assert!(is_circle(&mut chat_button("action", glyph, size, &theme).face(), ACTION), "{glyph}");
+        }
+        assert!(is_capsule(&mut title_field_box(240., -PILL_PAD), PILL_H));
+        assert_eq!(drawn(&mut title_field_box(240., -PILL_PAD)).0, Some(240.), "the field keeps its width: a capsule, not a circle");
+        // One height for the capsule and the circles, 9 from the row's top and foot: the
+        // titlebar's tools' and the strip's buttons', on the line the window's lights are on (25).
+        assert_eq!((ACTION, PILL_H), (32., 32.));
+        assert_eq!(((HEADER - ACTION) / 2., ACTION), (crate::titlebar::TOOL_TOP, crate::titlebar::TOOL));
+        assert_eq!(ACTION, crate::panel::strip_layout::BUTTON);
+        // The last of them ends 9 from the column's end, on whole points.
+        assert_eq!(END_PAD - ACTIONS_END, 9.);
+    }
+
     #[test]
     fn header_the_title_in_front_is_renamed_in_its_pill_and_keeps_the_keys() {
         let mut app = TestAppContext::single();
@@ -1074,7 +1102,7 @@ mod tests {
         let column = shell.read_with(cx, |shell, _| shell.pano_home(&shell.current.clone()).2);
         assert!((f32::from(pill.origin.x) - (column.x + 20. - PILL_PAD)).abs() < 0.5, "the pill opens round a title that stays 20 in: {pill:?} in {column:?}");
         assert!(f32::from(pill.size.width) < 240. && column.w > 480., "as wide as its title and its chevron, not the row: {pill:?} in {column:?}");
-        // 30 high, centred in the header's row; the menu's anchor reaches 3 under it.
+        // As high as the header's circles, centred in its row; the menu's anchor reaches 3 under it.
         assert!((f32::from(pill.origin.y) - (HEADER - PILL_H) / 2.).abs() < 0.5 && (f32::from(pill.size.height) - (PILL_H + 3.)).abs() < 0.5, "{pill:?}");
         // ⌥⌘R: the title in a field in the pill's place, all of it selected, with the keys; no dialog.
         cx.simulate_keystrokes("alt-cmd-r");

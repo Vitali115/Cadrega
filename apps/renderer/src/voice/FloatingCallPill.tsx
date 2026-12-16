@@ -188,9 +188,10 @@ function Pill({
     for (const el of [pill.current, pop.current]) if (el) observer.observe(el);
     return () => observer.disconnect();
   });
+  const hasBotAvatar = !!identity.conversation?.bot;
   // What the page takes of the pointer, said whenever it moves or changes size: the places
   // where the pieces rest, so nothing is cut while they come in.
-  const tagAt = { x: at.x + 46, y: at.y + size.height - 6 };
+  const tagAt = { x: at.x + (hasBotAvatar ? 46 : 16), y: at.y + size.height - 6 };
   const place = popoverPlace({ ...at, ...size }, popSize, viewport);
   const report = useCallback(() => {
     if (!onRects) return;
@@ -283,6 +284,7 @@ function Pill({
         className="vc-pill"
         data-phase={state.phase}
         data-dragging={drag ? "" : undefined}
+        data-no-avatar={!hasBotAvatar && state.phase !== "ringing" && state.phase !== "failed" ? "" : undefined}
         data-call-pill=""
         style={{ transform: `translate3d(${at.x}px, ${at.y}px, 0)` }}
         onPointerDown={onPointerDown}
@@ -347,30 +349,56 @@ function Pill({
           </div>
         ) : (
           <>
-            <button
-              type="button"
-              className="vc-who"
-              aria-label={conversationId ? t("voice.pill.openChatAria", { title: identity.title }) : identity.title}
-              title={conversationId ? t("voice.pill.openChatTip", { title: identity.title }) : identity.title}
-              disabled={!conversationId}
-              onClick={() => conversationId && callNav.openChat(conversationId)}
-            >
-              <CallAvatar identity={identity} state={state} size={32} levels={() => store.levels()} />
-            </button>
-            <span className="vc-mid">
-              {live ? (
-                <CallWave active={!state.switching} levels={() => store.levels()} bars={13} />
-              ) : (
-                <span className="vc-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
+            {hasBotAvatar && (
+              <button
+                type="button"
+                className="vc-who"
+                aria-label={conversationId ? t("voice.pill.openChatAria", { title: identity.title }) : identity.title}
+                title={conversationId ? t("voice.pill.openChatTip", { title: identity.title }) : identity.title}
+                disabled={!conversationId}
+                onClick={() => conversationId && callNav.openChat(conversationId)}
+              >
+                <CallAvatar identity={identity} state={state} size={32} levels={() => store.levels()} />
+              </button>
+            )}
+            {hasBotAvatar ? (
+              <span className="vc-mid">
+                {live ? (
+                  <CallWave active={!state.switching} levels={() => store.levels()} bars={13} />
+                ) : (
+                  <span className="vc-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+                <span className="vc-time" data-clock={clock ? "" : undefined} role={clock ? "timer" : "status"}>
+                  {status}
                 </span>
-              )}
-              <span className="vc-time" data-clock={clock ? "" : undefined} role={clock ? "timer" : "status"}>
-                {status}
               </span>
-            </span>
+            ) : (
+              <button
+                type="button"
+                className="vc-mid is-link"
+                aria-label={conversationId ? t("voice.pill.openChatAria", { title: identity.title }) : identity.title}
+                title={conversationId ? t("voice.pill.openChatTip", { title: identity.title }) : identity.title}
+                disabled={!conversationId}
+                onClick={() => conversationId && callNav.openChat(conversationId)}
+              >
+                {live ? (
+                  <CallWave active={!state.switching} levels={() => store.levels()} bars={13} />
+                ) : (
+                  <span className="vc-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+                <span className="vc-time" data-clock={clock ? "" : undefined} role={clock ? "timer" : "status"}>
+                  {status}
+                </span>
+              </button>
+            )}
             <span className="vc-actions">
               <button
                 type="button"

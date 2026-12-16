@@ -17,7 +17,7 @@ export const CODEX_ICONS: Record<string, { viewBox: string; body: string }> = {
   codexWidget: glyph(line('<rect x="3.5" y="4.5" width="17" height="15" rx="2.15"/><rect x="6.2" y="11.174999999999999" width="3.1" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/><rect x="10.85" y="11.174999999999999" width="6.95" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/><rect x="6.2" y="14.924999999999999" width="6.95" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/><rect x="14.7" y="14.924999999999999" width="3.1" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/>', 1.9)),
   codexDevice: glyph(line('<rect x="6.55" y="2.55" width="10.9" height="18.9" rx="1.7"/><path d="M10.3 18.25H13.7"/>')),
   codexPage: SPAZIO_ICONS.page,
-  codexCanvas: lineIcon("brush"),
+  codexCanvas: lineIcon("palette"),
   codexWriting: lineIcon("edit"),
   codexPlusLg: lineIcon("plus"),
   codexTextBubble: lineIcon("chatBubble"),

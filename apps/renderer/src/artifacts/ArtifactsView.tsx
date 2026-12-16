@@ -258,6 +258,7 @@ function Collection(props: ArtifactsViewProps & { keep: string }) {
       </div>
       {question && (
         <Confirm
+          icon="trash"
           title={question.title}
           body={question.body}
           action={busy ? t("artifacts.view.deleting") : question.action}
@@ -521,7 +522,6 @@ function ArtifactsGrid({
       caption={artifactCaption}
       segments={{
         label: t("artifacts.view.segmentsLabel"),
-        menuBelow: 420,
         value: segment,
         onChange: (value) => isSegment(value) && setSegment(value),
         options: [

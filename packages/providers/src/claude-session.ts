@@ -46,6 +46,7 @@ export interface ClaudeSessionOptions {
   effort?: string;
   fastTier?: string;
   permissionMode: PermissionMode;
+  plan?: boolean;
   instruction: string;
   browser?: { url: string; token: string };
   canvas?: { url: string; token: string };
@@ -135,7 +136,7 @@ export class ClaudeSession implements SessionRuntime {
       options.model ?? "",
       options.effort ?? "",
       options.fastTier ?? "",
-      options.permissionMode,
+      options.plan ? "plan" : options.permissionMode,
       options.bot ? "bot" : "",
       options.browser ? "browser" : "",
       options.canvas ? "canvas" : "",
@@ -198,7 +199,7 @@ export class ClaudeSession implements SessionRuntime {
       // Stays open: later turns and steering come through the channel.
       yield* channel;
     })();
-    const permission = claudePermissionConfig(options.permissionMode);
+    const permission = claudePermissionConfig(options.permissionMode, options.plan);
     this.owner = typeof options.env.CADREGA_PROCESS_OWNER === "string" ? options.env.CADREGA_PROCESS_OWNER : undefined;
     const sdkOptions: Options = {
       // Read by the SDK's own spawn (0.3.321 `Kk`: `onProcessSpawned: e?.onProcessSpawned`), not in

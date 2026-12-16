@@ -141,8 +141,9 @@ pub const TIMELINE_WIDTH: f32 = 1040.;
 pub const GUTTER: f32 = 44.;
 /// design.css `@container (max-width: 500px)`, on the chat's `.leaf` (the column less the
 /// shell's slack): its own rules, whatever the window (media queries ask the window).
+pub const NARROW_COLUMN: f32 = 500.;
 pub fn narrow(column: f32) -> bool {
-    column <= 500.
+    column <= NARROW_COLUMN
 }
 /// A person's message in a narrow column (`.user-message { font-size: 16px }`).
 pub const USER_NARROW_SIZE: f32 = 16.;

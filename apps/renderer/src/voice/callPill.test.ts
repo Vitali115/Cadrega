@@ -45,8 +45,10 @@ describe("what the pill draws", () => {
     expect(html).toContain('class="vc-wave is-live');
     expect((html.match(/<i><\/i>/g) ?? []).length).toBe(13);
     expect(html).toContain("Voce e motore · Grok · Liora");
-    // A chat's call wears the voice's orb; the colour it draws with is set on the pill.
-    expect(html).toContain('data-kind="orb"');
+    // A regular chat call omits the static voice orb in the top pill; the tint still drives the waveform.
+    expect(html).not.toContain('data-kind="orb"');
+    expect(html).not.toContain("voice-orb");
+    expect(html).toContain('data-no-avatar=""');
     expect(html).toMatch(/--vc-tint:\s*#[0-9a-f]{6}/i);
     expect(html).not.toContain("L’agente sta lavorando");
     expect(html).not.toContain("data-leaving");

@@ -98,6 +98,7 @@ function DeleteBot({ client, conversation: c }: { client: Client; conversation: 
   const close = () => botDelete.set(null);
   return (
     <Confirm
+      icon="trash"
       title={t("bots.delete.title", { name: c.bot!.name || c.title })}
       body={
         c.group

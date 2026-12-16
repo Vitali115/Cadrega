@@ -15,6 +15,7 @@
 #![allow(dead_code)]
 pub mod assets;
 pub mod composer_ink;
+pub mod confirm;
 pub mod css;
 pub mod edges;
 pub mod elements;

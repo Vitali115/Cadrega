@@ -266,7 +266,7 @@ describe("4. a drop while a send is on its way", () => {
   it("in this chat's draft; from a new chat's page, into the chat its message made", () => {
     const after = sourceText.slice(sourceText.indexOf('method: "run.start",'), sourceText.indexOf("await onCreated(c.id, undefined, placeVisit);"));
     expect(after).toContain("const left = leftAfterSend(latest.current, snapshot);");
-    expect(after).toContain('update(conversation ? { text: "", files: [], ...left } : { text: "", files: [], chats: [], artifacts: [] });');
+    expect(after).toContain('update(conversation ? { text: "", modes: undefined, files: [], ...left } : { text: "", files: [], chats: [], artifacts: [], modes: undefined });');
     expect(after).toContain("keepDraft(c.id, { ...into, chats: withChats(into.chats, left.chats, c.id), artifacts: mergeDraftArtifacts(into.artifacts, left.artifacts) });");
     expect(after).not.toContain('update({ text: "", files: [], chats: [], artifacts: [] });\n      edit?.onClose(true);');
   });

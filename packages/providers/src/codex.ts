@@ -63,6 +63,7 @@ function codexBridgeSplit(
  */
 
 export const codex: Adapter = async (c) => {
+  const goalMode = c.modes?.includes("goal") && !c.modes.includes("plan");
   const emitter = new TurnEmitter(c);
   const normalizer = new CodexNormalizer(emitter);
   normalizer.seed(c.agents ?? []);
@@ -87,7 +88,9 @@ export const codex: Adapter = async (c) => {
           effort: c.effort,
           fastTier: c.fastTier,
           permissionMode: c.permissionMode ?? "ask",
-          instruction: c.instruction,
+          instruction: c.instruction + (goalMode
+            ? "\nFor the active native Codex thread goal, use update_goal when available to mark it complete once verified. If blocked, report the blocker. Avoid repeating a reply already delivered."
+            : ""),
           browser: prepared?.access.browser,
           canvas: prepared?.access.canvas,
           bots: prepared?.access.bots,
@@ -112,6 +115,7 @@ export const codex: Adapter = async (c) => {
   let turnId = "",
     ended = false;
   let waitingForChildren = false;
+  let goalWake: NodeJS.Timeout | undefined;
   let continuing = false;
   let continuation: Promise<void> | undefined;
   /** A message opened a turn over paused agents: the parent still owes their results. */
@@ -129,6 +133,39 @@ export const codex: Adapter = async (c) => {
   // Attach rejection handling immediately while initialization requests are pending.
   void done.catch(() => {});
   const threadIdOf = () => live.threadId;
+  let nativePlan = c.modes?.includes("plan");
+  const startTurn = async (input: unknown[]) => {
+    const model = c.model || live.model;
+    const params = {
+      threadId: threadIdOf(),
+      ...codexTurnPermissions(c.permissionMode),
+      ...(c.modes?.includes("plan")
+        ? { approvalPolicy: "on-request", approvalsReviewer: "user", sandboxPolicy: { type: "readOnly" } }
+        : {}),
+      input,
+      ...(c.effort ? { effort: c.effort } : {}),
+      serviceTierForTurn: c.fastTier ?? "default",
+      ...(c.model ? { model: c.model } : {}),
+    };
+    if (nativePlan && model) {
+      try {
+        return await live.request("turn/start", {
+          ...params,
+          collaborationMode: { mode: "plan", settings: {
+            model, reasoning_effort: c.effort ?? null, developer_instructions: null,
+          } },
+        });
+      } catch (error) {
+        // Retry only on an explicit parameter rejection, never a transport
+        // failure where the first request may have already started a turn.
+        if (c.signal.aborted || live.closed || !(error instanceof Error) ||
+            !/collaboration[_ ]?mode/i.test(error.message) ||
+            !/unknown|unsupported|not supported|invalid|experimental|unrecognized/i.test(error.message)) throw error;
+        nativePlan = false;
+      }
+    }
+    return live.request("turn/start", params);
+  };
   const continueParent = () => {
     if (
       !waitingForChildren ||
@@ -145,25 +182,17 @@ export const codex: Adapter = async (c) => {
     waitingForChildren = false;
     normalizer.rootWaiting = false;
     if (turnId) retiredRootTurns.add(turnId);
-    continuation = live
-      .request("turn/start", {
-        threadId: threadIdOf(),
-        ...codexTurnPermissions(c.permissionMode),
-        input: [
-          {
-            type: "text",
-            text:
-              "Continue the current task now that the delegated agents have finished. Integrate their results, validate the work, and provide the final response. Do not repeat completed delegation." +
-              (stoppedAgents.size
-                ? ` The user deliberately stopped these agents: ${[...stoppedAgents].join(", ")}. Do not wait for their final responses or restart them.`
-                : ""),
-            text_elements: [],
-          },
-        ],
-        ...(c.effort ? { effort: c.effort } : {}),
-        serviceTierForTurn: c.fastTier ?? "default",
-        ...(c.model ? { model: c.model } : {}),
-      })
+    continuation = startTurn([
+      {
+        type: "text",
+        text:
+          "Continue the current task now that the delegated agents have finished. Integrate their results, validate the work, and provide the final response. Do not repeat completed delegation." +
+          (stoppedAgents.size
+            ? ` The user deliberately stopped these agents: ${[...stoppedAgents].join(", ")}. Do not wait for their final responses or restart them.`
+            : ""),
+        text_elements: [],
+      },
+    ])
       .then((result) => {
         if (ended || c.signal.aborted) return;
         turnId = result.turn.id;
@@ -285,7 +314,13 @@ export const codex: Adapter = async (c) => {
     const nativeTurnId = p.turnId ?? p.turn?.id;
     if (!child && nativeTurnId && retiredRootTurns.has(nativeTurnId)) return;
     try {
+      if (goalWake && !child && m.method?.startsWith("thread/goal/") && live.goal?.status !== "active") {
+        finish();
+        return;
+      }
       if (!child && m.method === "turn/started") {
+        clearTimeout(goalWake);
+        goalWake = undefined;
         // Some provider versions wake the parent themselves. That native turn
         // wins over our fallback continuation once it has started.
         if (waitingForChildren && nativeTurnId && nativeTurnId !== turnId) {
@@ -357,6 +392,18 @@ export const codex: Adapter = async (c) => {
               ? { kind: "codex-turn", id: completedTurnId }
               : undefined,
           );
+        // A live goal can span several native turns. Codex wakes its own
+        // next turn after the reply, including the final status check.
+        if (goalMode && live.goal?.status === "active" && p.turn?.status === "completed" && !c.signal.aborted) {
+          turnId = "";
+          // A CLI which does not wake the parent must not strand an active
+          // timer after the process is released. Leave that goal resumable.
+          goalWake = setTimeout(() => {
+            if (ended || c.signal.aborted || live.goal?.status !== "active") return finish();
+            void live.setGoal({ status: "paused" }).then(() => finish(), finish);
+          }, 5000);
+          return;
+        }
         // The voice is still on: this was one of the turns it handed to Codex.
         if (voiceActive && !c.signal.aborted) {
           if (p.turn?.status === "failed") {
@@ -394,6 +441,7 @@ export const codex: Adapter = async (c) => {
     }
   };
   let killTimer: NodeJS.Timeout | undefined;
+  let unregisterGoal: (() => void) | undefined;
   let unregisterSteer: (() => void) | undefined;
   let unregisterControl: (() => void) | undefined;
   let unregisterVoice: (() => void) | undefined;
@@ -483,7 +531,12 @@ export const codex: Adapter = async (c) => {
     // subAgentActivity row), where Claude's CLI does: without this the turn ended with the
     // child's words alone, and a started chat had no answer of its own for its starter.
     if (c.continuation) waitingForChildren = true;
-    live.attach(sink, c);
+    // A thread/resume may replay the previous goal. Its objective and
+    // status must never override the new request while turn/start is pending.
+    let activating = goalMode && !c.continuation;
+    live.attach(sink, { ...c, goalUpdated: goal => {
+      if (!activating) c.goalUpdated?.(goal);
+    } });
     if (live.closed) throw live.exited ?? new Error("Codex session is closed");
     unregisterVoice = c.registerVoice?.({
       start: startVoice,
@@ -500,6 +553,10 @@ export const codex: Adapter = async (c) => {
       // A run that hosts the voice from its start: no prompt, only the call.
       const { sdp } = await startVoice(c.voice);
       c.voiceEvent?.({ type: "sdp", sdp });
+    } else if (!c.continuation && c.text === "/compact" && !c.attachments?.length) {
+      // The app-server starts its own turn and reports turn/started, compaction
+      // items and turn/completed through the same stream as a normal prompt.
+      await live.request("thread/compact/start", { threadId });
     } else if (!c.continuation) {
       const split = codexBridgeSplit(c, recovered);
       let prompt = split.fallback;
@@ -524,17 +581,28 @@ export const codex: Adapter = async (c) => {
         }
         c.signal.throwIfAborted();
       }
-      const result = await live.request("turn/start", {
-        threadId,
-        ...codexTurnPermissions(c.permissionMode),
-        input: await codexInput(prompt, c.attachments ?? []),
-        ...(c.effort ? { effort: c.effort } : {}),
-        serviceTierForTurn: c.fastTier ?? "default",
-        ...(c.model ? { model: c.model } : {}),
-      });
+      if (goalMode && c.replaceGoal && !live.replaced) await live.clearGoal();
+      const input = await codexInput(prompt, c.attachments ?? []);
+      c.signal.throwIfAborted();
+      const result = await startTurn(input);
       turnId = result.turn.id;
       emitter.nativeTurn({ turnId });
+      // 0.177.1 auto-starts an idle thread on goal activation. Bind the goal
+      // to the explicit turn so attachments, effort and sandbox apply once.
+      if (goalMode && !c.signal.aborted) {
+        const objective = c.goalObjective ? c.goalObjective() : split.prompt;
+        if (objective) {
+          try {
+            activating = false;
+            await live.setGoal({ objective, status: "active" });
+          } catch (error) {
+            // CLIs predating native goals run under Cadrega's goal lifecycle.
+            if ((error as { code?: number })?.code !== -32601) throw error;
+          }
+        }
+      }
     } else continueParent();
+    unregisterGoal = c.registerGoalControl?.(live);
     unregisterSteer = c.registerSteer?.(async (input) => {
       if (continuing) await continuation;
       if (ended || c.signal.aborted || !turnId)
@@ -559,14 +627,7 @@ export const codex: Adapter = async (c) => {
         waitingForChildren = false;
         normalizer.rootWaiting = false;
         retiredRootTurns.add(retired);
-        const opening = live.request("turn/start", {
-          threadId: threadIdOf(),
-          ...codexTurnPermissions(c.permissionMode),
-          input: content,
-          ...(c.effort ? { effort: c.effort } : {}),
-          serviceTierForTurn: c.fastTier ?? "default",
-          ...(c.model ? { model: c.model } : {}),
-        });
+        const opening = startTurn(content);
         continuation = opening.then(
           () => {},
           () => {},
@@ -661,6 +722,7 @@ export const codex: Adapter = async (c) => {
     live.abortRequests();
     await Promise.allSettled([...live.approvalTasks]);
     unregisterSteer?.();
+    unregisterGoal?.();
     unregisterControl?.();
     unregisterVoice?.();
     if (voiceActive) {
@@ -669,6 +731,7 @@ export const codex: Adapter = async (c) => {
       c.voiceEvent?.({ type: "closed", reason: "run-ended" });
     }
     c.signal.removeEventListener("abort", abort);
+    clearTimeout(goalWake);
     if (killTimer) clearTimeout(killTimer);
     // Children still at work belong to the session, not to this turn: the core
     // keeps the session and opens a turn when they speak again.

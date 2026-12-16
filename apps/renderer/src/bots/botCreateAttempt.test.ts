@@ -398,7 +398,7 @@ describe("«Nuovo Bot» named attempt state machine against a fake door", () => 
   });
 });
 
-describe("CreateBotDialog rendering: «Vive su» choices, remote form arming, away state, and local dialog unchanged", () => {
+describe("CreateBotDialog rendering: one «Nuovo Bot» for this Mac and paired Computers, remote arming, away state", () => {
   const choices: BotHomeChoice[] = [
     { computer: null, name: "Questo Mac", available: true },
     { computer: PIN_MINI, name: "Mac mini", available: true },
@@ -426,12 +426,13 @@ describe("CreateBotDialog rendering: «Vive su» choices, remote form arming, aw
     expect(html).toContain(`data-bot-home="${PIN_STUDIO}"`);
     expect(html).toContain('data-bot-home-available="0"');
     expect(html).toContain('data-bot-home-reason="1"');
-    // Local page does NOT show remote model selectors or arming marks.
-    expect(html).not.toContain("data-bot-model-fields");
+    // The same form as afar: composer and inline model fields, but never the arming marks.
+    expect(html).toContain("data-bot-model-fields");
+    expect(html).toContain('data-bot-field="description"');
     expect(html).not.toContain("data-arm-control");
   });
 
-  it("renders this Mac's standalone dialog unchanged except saying «Vive su: Questo Mac»", () => {
+  it("renders this Mac's standalone dialog in the same form: «Questo Mac» badge, composer, model and voice", () => {
     const html = decode(
       renderToStaticMarkup(
         createElement(CreateBotDialog, {
@@ -444,8 +445,54 @@ describe("CreateBotDialog rendering: «Vive su» choices, remote form arming, aw
     expect(html).toContain("Vive su");
     expect(html).toContain("Questo Mac");
     expect(html).toContain('data-bot-create-computer="here"');
-    expect(html).not.toContain("data-bot-model-fields");
+    expect(html).toMatch(/<span class="cb-device is-static"[^>]*data-bot-home="here"/);
+    expect(html).toContain('data-bot-field="description"');
+    expect(html).toContain("data-bot-model-fields");
+    expect(html).toContain('data-bot-field="model"');
+    // This Mac's voice is chosen here; nothing is armed on this Mac.
+    expect(html).toContain('data-bot-create-voice="settings"');
     expect(html).not.toContain("data-arm-control");
+  });
+
+  it("on this Mac, offers its own catalog's providers and models with reasoning inline", () => {
+    const html = decode(
+      renderToStaticMarkup(
+        createElement(CreateBotDialog, {
+          client: fakeClient(true, MINI_CATALOG),
+          onCreated: vi.fn(),
+          onClose: vi.fn(),
+        }),
+      ),
+    );
+    expect(html).toContain('<optgroup label="Claude">');
+    expect(html).toContain('<optgroup label="Codex">');
+    expect(html).toContain("Claude Opus 4.6");
+    expect(html).toContain("GPT-5.4");
+    expect(html).toContain('data-bot-field="effort"');
+    expect(html).not.toContain("data-arm-control");
+  });
+
+  it("this Mac's voice goes into the local payload only, never to another Computer's door", () => {
+    const local = buildBotCreatePayload({
+      createId: CREATE_ID,
+      name: "Ada",
+      shape: "star",
+      color: "cyan",
+      selection: { provider: "codex", model: "gpt-5.4", effort: "medium", fast: false },
+      voice: { engine: "codex", voice: "juniper" },
+    });
+    expect(local.profile.voice).toEqual({ engine: "codex", voice: "juniper" });
+    const afar = buildBotCreatePayload({
+      createId: CREATE_ID,
+      name: "Ada",
+      shape: "star",
+      color: "cyan",
+      selection: { provider: "codex", model: "gpt-5.4", effort: "medium", fast: false },
+    });
+    expect(afar.profile).not.toHaveProperty("voice");
+    expect(botCreateRequestSchema.safeParse(afar).success).toBe(true);
+    // The door refuses a voice: the dialog never puts one in a remote payload.
+    expect(botCreateRequestSchema.safeParse(local).success).toBe(false);
   });
 
   it("on a remote Computer page, shows that Computer's provider/model/effort selectors and arms «Crea»", () => {
@@ -478,6 +525,9 @@ describe("CreateBotDialog rendering: «Vive su» choices, remote form arming, aw
     expect(html).toContain(`data-arm="bot-create:8:${PIN_MINI}:editing"`);
     expect(html).toContain("data-arm-control");
     expect(html).toContain("data-bot-create-submit");
+    // The voice stays that Computer's to set (BOT_HOME_ONLY.voice): said, not chosen.
+    expect(html).toContain('data-bot-create-voice="remote"');
+    expect(html).not.toContain('aria-haspopup="listbox"');
   });
 
   it("when the remote Computer is away before send, keeps typed data, names the Computer, and disables «Crea»", () => {

@@ -770,6 +770,7 @@ body.synara-light .pane-header .pane-title-rename {
 .chat-composer .context-usage-percent {
   display: none;
 }
+.side-chat .chat-body > .followup-wrap,
 .leaf:not(.bot-chat) > .chat-body > .followup-wrap {
   padding-bottom: 18px;
 }

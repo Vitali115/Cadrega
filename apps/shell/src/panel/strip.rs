@@ -37,7 +37,7 @@ use crate::tips::{Side as TipSide, Tip, tipped};
 use crate::kit::Theme;
 use crate::kit::assets::icon;
 use crate::kit::css::Paint;
-use crate::kit::elements::paint_surface;
+use crate::kit::elements::{circle, paint_surface};
 use crate::kit::fonts::UiFont;
 use crate::kit::text::{Type, Typeset};
 use crate::layout::{Regions, STRIP};
@@ -71,16 +71,31 @@ pub(crate) fn inset(sidebar_open: bool, rail: bool, full: bool, swapped: bool) -
         _ => PAD,
     }
 }
-/// `.tool-tab`: 37 high, 6 from the strip's top; its padding 14 before its icon and 9 after
-/// its end, 8 between its icon, title, "×" and pin. How wide is strip_layout.rs's.
-const TAB_Y: f32 = 6.;
-const TAB_H: f32 = 37.;
+/// Where a control `h` high stands in the strip: centred on the middle of the titlebar's row
+/// (25 of its 50), the line the chat's header, the titlebar's tools and the window's lights are
+/// on, so a circle of the strip and one of the header beside it begin and end at one height.
+/// The rule under the strip takes nothing from it (its controls were centred in the 49 over the
+/// rule, half a point above the header's).
+pub(super) fn on_line(h: f32) -> f32 {
+    (STRIP - h) / 2.
+}
+
+/// A tab (`.tool-tab`): a sheet of 36, the scale's control, on the strip's line (7 from its
+/// top); 14 before its icon, 8 between its icon, title, "×" and pin. How wide is
+/// strip_layout.rs's.
+const TAB_H: f32 = 36.;
+const TAB_Y: f32 = (STRIP - TAB_H) / 2.;
 const TAB_LEFT: f32 = 14.;
-const TAB_RIGHT: f32 = 9.;
 const TAB_GAP: f32 = 8.;
-/// "×" (22 square, 8 after the title) and a pinned tab's pin (17 wide, 4 after "×").
-const CLOSE: f32 = 22.;
+/// "×": a circle of 24, the scale's button inside a row or a tab, 8 after the title; and a
+/// pinned tab's pin (17 wide, 4 after "×").
+const CLOSE: f32 = 24.;
 const PIN: f32 = 17.;
+/// After a tab's end: what leaves "×" as far from the sheet's end as from its top and its foot
+/// (6), a circle in the sheet's corner rather than a box beside its edge.
+const TAB_RIGHT: f32 = (TAB_H - CLOSE) / 2.;
+/// A hairline of the strip, between two tabs and before its controls: 12 high, on its line.
+const RULE: f32 = 12.;
 /// A press on a tab becomes a drag past 4 points.
 const DRAG_START: f32 = 4.;
 /// How far above or below its tab the pointer pulls a tab out of the strip.
@@ -186,10 +201,12 @@ pub(crate) fn plan(panel: &Panel, caps: Caps) -> Plan {
 const CHAT_MAX: f32 = 232.;
 /// Its mark, the chat's bubble.
 const CHAT_MARK: f32 = 18.;
+/// After its title: it has no "×" to end on, and its title keeps 9 from its sheet's end.
+const CHAT_RIGHT: f32 = 9.;
 /// The most of the room the chat's tab takes, so the tabs between keep theirs.
 const CHAT_SHARE: f32 = 0.4;
-/// The arrow back beside the chat: a round button, its chevron.
-const RESTORE: f32 = 30.;
+/// The arrow back beside the chat: a circle as the strip's other buttons are, its chevron.
+const RESTORE: f32 = BUTTON;
 const RESTORE_GLYPH: f32 = 15.;
 
 /// The full view's fixed left zone, in the strip's points: never scrolled, whatever the tabs do.
@@ -209,7 +226,7 @@ pub(crate) struct Lead {
 
 /// The chat's tab with its whole title.
 fn chat_natural(title_w: f32) -> f32 {
-    (TAB_LEFT + CHAT_MARK + TAB_GAP + title_w + TAB_RIGHT).ceil()
+    (TAB_LEFT + CHAT_MARK + TAB_GAP + title_w + CHAT_RIGHT).ceil()
 }
 
 /// The fixed zone from `left`, out of `room` (what the tabs would have from there to the
@@ -790,9 +807,9 @@ fn drawn_radius(radius: f32, h: f32) -> f32 {
     radius.min(h / 2.).max(0.)
 }
 
-/// The way out: the style's raised button (Fumé's rim and all, `bot_pill`), 37 high as the tab in
-/// front, the collapsing corners and the label beside them. Under the pointer its ground is the
-/// pill's own shape (`hover_ground`), never a box of another radius.
+/// The way out: the style's raised button (Fumé's rim and all, `bot_pill`), a capsule of 36 as
+/// high as the tab in front, the collapsing corners and the label beside them. Under the pointer
+/// its ground is the pill's own shape (`hover_ground`), never a box of another radius.
 fn exit_button(id: impl Into<ElementId>, width: f32, theme: &Theme) -> Stateful<Div> {
     let (surface, corners) = (theme.bot_pill.clone(), theme.corners);
     let hover = hover_ground(&surface, theme.bot_pill_hover);
@@ -896,27 +913,22 @@ fn title_box(mark: f32, width: f32, share: f32, titled: bool, room: f32, scale: 
         .opacity(if titled { share * share } else { share.powi(6) })
 }
 
-/// One of the strip's buttons (`.tools-header .icon-button`): its glyph at rest and under
-/// the pointer, its ground then, the one that is on in the field's surface.
+/// One of the strip's buttons (`.tools-header .icon-button`), a glyph alone: a circle of 32,
+/// 1:1 (`kit::elements::circle`), as the header's actions beside it and the arrow back are. Its
+/// glyph at rest and under the pointer, its ground then, the one that is on in the field's
+/// surface, a circle too.
 fn strip_button(id: impl Into<ElementId>, glyph: &'static str, size: f32, on: bool, theme: &Theme) -> Stateful<Div> {
     let ink = &theme.panel;
     let (rest, hover, ground) = (if on { ink.button_hover } else { ink.button }, ink.button_hover, ink.button_ground);
-    let on_surface = ink.button_on.clone();
+    let on_surface = round_surface(&ink.button_on, BUTTON);
     let corners = theme.corners;
     let glyph = match glyph {
         // The full view's corners at 22 with the 20 px glyphs' line (`.corners-glyph`).
         "expandCorners" | "collapseCorners" => icon(glyph).size(px(size)).strokes(1.45),
         _ => icon(glyph).size(px(size)),
     };
-    div()
-        .id(id)
+    circle(id, BUTTON)
         .relative()
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .size(px(BUTTON))
-        .rounded(px(8.))
         .text_color(rest)
         .when(on, |d| d.child(canvas(|_, _, _| (), move |b, _, w, _| paint_surface(b, &on_surface, corners, w)).absolute().inset_0()))
         // An active split button still needs hover entry and exit for its glyph.
@@ -924,20 +936,18 @@ fn strip_button(id: impl Into<ElementId>, glyph: &'static str, size: f32, on: bo
         .child(glyph.in_button(BUTTON, BUTTON))
 }
 
-/// The arrow back beside the chat after the chat's tab at full view: round under the pointer,
-/// its chevron in the panel's ink.
+/// A surface of the strip as the ground of a circle `side` across: its corners the circle's.
+pub(super) fn round_surface(surface: &Surface, side: f32) -> Surface {
+    Surface { radius: side / 2., ..surface.clone() }
+}
+
+/// The arrow back beside the chat after the chat's tab at full view: the strip's circle, round
+/// under the pointer, its chevron in the panel's ink.
 fn restore_button(id: impl Into<ElementId>, theme: &Theme) -> Stateful<Div> {
     let ink = &theme.panel;
     let (rest, hover, ground) = (ink.button, ink.button_hover, ink.button_ground);
-    div()
-        .id(id)
+    circle(id, RESTORE)
         .relative()
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .size(px(RESTORE))
-        .rounded_full()
         .text_color(rest)
         .hover(move |s| s.bg(ground).text_color(hover))
         .child(icon("chevronRight").size(px(RESTORE_GLYPH)))
@@ -963,7 +973,7 @@ fn strip_ground(pill: Option<(f32, f32)>, xs: &[f32], boxes: &[(f32, f32)], them
     }
     let covered = |x: f32| pill.iter().chain(boxes.iter()).any(|&(l, w)| x >= l - 3. && x <= l + w + 3.);
     for x in xs.iter().skip(1).map(|x| x - 2.).filter(|x| !covered(*x)) {
-        out.push(div().absolute().left(px(x)).top(px(TAB_Y + 12.)).w(px(1.)).h(px(13.)).bg(theme.panel.tab_rule).into_any_element());
+        out.push(div().absolute().left(px(x)).top(px(on_line(RULE))).w(px(1.)).h(px(RULE)).bg(theme.panel.tab_rule).into_any_element());
     }
     out
 }
@@ -980,7 +990,8 @@ fn add_place(last: Option<(f32, f32, f32)>, laid: &Laid, scroll: f32, theme: &Th
         .absolute()
         .left(px(add_at - if laid.overflow { FADE } else { 0. }))
         .top_0()
-        .h_full()
+        // The strip's whole height, not the view's over its rule: "+" on the strip's line.
+        .h(px(STRIP))
         .flex()
         .items_center()
         // The fade lets the pointer through to the tab under it (`pointer-events: none` on
@@ -1001,21 +1012,14 @@ fn virgin_ink(lit: bool, theme: &Theme) -> Hsla {
 
 /// The hairline before the strip's controls: 4 in from the tabs, with 4 either side.
 fn controls_rule(theme: &Theme) -> AnyElement {
-    div().w(px(1.)).h(px(13.)).ml(px(2. * GAP)).mr(px(GAP)).bg(theme.panel.tab_rule).into_any_element()
+    div().w(px(1.)).h(px(RULE)).ml(px(2. * GAP)).mr(px(GAP)).bg(theme.panel.tab_rule).into_any_element()
 }
 
-/// A tab's "×": 22 square, its ground under the pointer.
+/// A tab's "×": a circle of 24, 1:1, inside the tab's sheet, its ground under the pointer.
 fn close_button(id: SharedString, theme: &Theme) -> Stateful<Div> {
     let (rest, hover_ink, ground) = (theme.panel.close, theme.panel.close_hover, theme.panel.close_ground);
-    div()
-        .id(id)
+    circle(id, CLOSE)
         .group("tab-close")
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .size(px(CLOSE))
-        .rounded(px(6.))
         .hover(move |s| s.bg(ground))
         .child(div().text_color(rest).group_hover("tab-close", move |s| s.text_color(hover_ink)).child(icon("close").size(px(14.)).strokes(2.).in_button(CLOSE, CLOSE)))
 }
@@ -1281,7 +1285,7 @@ impl Shell {
             self.strip_frame(strip, dx, opacity, &theme)
                 .children(lead)
                 .child(tabs_view)
-                .child(div().absolute().left(px(view.x + view.w)).top_0().h(px(STRIP - 1.)).flex().items_center().children(controls))
+                .child(div().absolute().left(px(view.x + view.w)).top_0().h(px(STRIP)).flex().items_center().children(controls))
                 // A press on a tab is followed wherever the pointer goes, until it is let go
                 // (listening always, so a click quicker than a frame is not lost).
                 .when(front_strip && owner.is_some(), |d| {
@@ -1591,7 +1595,7 @@ impl Shell {
                                                 .items_center()
                                                 .justify_center()
                                                 .w(px(PIN))
-                                                .h(px(22.))
+                                                .h(px(CLOSE))
                                                 .ml(px(if close { -4. } else { 0. }))
                                                 .child(icon("cxPinFilled").size(px(17.)).color(if lit { theme.panel.pin_lit } else { theme.panel.pin })),
                                             format!("tab-pin:{}", tab.id),
@@ -1735,7 +1739,7 @@ impl Shell {
                         Some(keys) => Tip::new(c.label).keys(keys),
                         None => Tip::new(c.label),
                     };
-                    out.push(div().absolute().left(px(x)).top(px((STRIP - 1. - RESTORE) / 2.)).child(tipped(button, c.id, tip, &self.sidebar.placed, cx)).into_any_element());
+                    out.push(div().absolute().left(px(x)).top(px(on_line(RESTORE))).child(tipped(button, c.id, tip, &self.sidebar.placed, cx)).into_any_element());
                 }
                 _ => {}
             }
@@ -1754,7 +1758,7 @@ impl Shell {
         let lit = front || self.panel.strip.hovered.as_deref() == Some(CHAT_TAB);
         let ink = if lit { theme.tabs.active } else { theme.tabs.idle };
         let (surface, corners) = (theme.tab.clone(), theme.corners);
-        let room = width - TAB_LEFT - TAB_RIGHT - CHAT_MARK - TAB_GAP;
+        let room = width - TAB_LEFT - CHAT_RIGHT - CHAT_MARK - TAB_GAP;
         let share = if zone.titled { 1. } else { 0. };
         let tip = (!zone.whole).then(|| Tip::new(title.to_string()));
         let text = (zone.titled && room > 1.).then(|| self.panel.strip.cut(window, title, room, false, theme.font));
@@ -2519,7 +2523,64 @@ mod tests {
             }
         }
         assert_eq!(EXIT_LABEL, "Esci dalla visualizzazione completa");
-        assert_eq!(TAB_H, 37.);
+        // As high as the tab in front: a capsule of 36, the scale's control.
+        assert_eq!(TAB_H, 36.);
+    }
+
+    /// The strip's forms follow the grammar (a sheet holds, a capsule groups or acts with words,
+    /// a circle acts with a glyph alone). Its buttons were 32 square with corners of 8 beside an
+    /// arrow back that was round, and a tab's "×" 22 square with corners of 6: each is a circle
+    /// now, 1:1, the strip's buttons one size.
+    #[test]
+    fn the_strips_buttons_and_a_tabs_close_are_circles() {
+        use crate::kit::elements::shapes::is_circle;
+        let theme = Theme::flat_dark();
+        for (glyph, size, on) in [("plus", 13., false), ("expandCorners", 22., false), ("collapseCorners", 22., false), ("panelSplit", 20., true), ("panelSplit", 20., false), ("environmentList", 15., true)] {
+            assert!(is_circle(&mut strip_button("button", glyph, size, on, &theme), BUTTON), "{glyph} {on}");
+        }
+        assert!(is_circle(&mut restore_button("restore", &theme), BUTTON));
+        assert_eq!(RESTORE, BUTTON, "the arrow back is the strip's circle, not one of its own size");
+        assert!(is_circle(&mut close_button("close".into(), &theme), CLOSE));
+        // The ground of the button that is on is the circle too, in every certified style and
+        // mode, whatever corners the style gives the surface it is drawn in.
+        let appearance = crate::kit::theme::Appearance::default();
+        for style in crate::kit::style::StyleDoc::certified() {
+            for mode in [crate::kit::Mode::Dark, crate::kit::Mode::Light] {
+                let t = Theme::new(&appearance, &style, mode);
+                assert_eq!(round_surface(&t.panel.button_on, BUTTON).radius, BUTTON / 2., "{} {mode:?}", style.id);
+            }
+        }
+    }
+
+    /// The top band is one line. The chat's header, the titlebar's tools and the window's
+    /// lights are centred on the middle of the row (25 of 50); the strip's controls were centred
+    /// in the 49 over its rule, half a point above the header's circles beside them. Every
+    /// control of the strip stands on that line now, on whole points.
+    #[test]
+    fn the_strips_controls_stand_on_the_headers_line() {
+        use crate::layout::HEADER;
+        assert_eq!(STRIP, HEADER);
+        let line = HEADER / 2.;
+        // A circle of the strip: 9 from the row's top and foot, as the header's and the titlebar's.
+        assert_eq!((BUTTON, on_line(BUTTON)), (crate::header::ACTION, (HEADER - crate::header::ACTION) / 2.));
+        assert_eq!((BUTTON, on_line(BUTTON)), (crate::titlebar::TOOL, crate::titlebar::TOOL_TOP));
+        // A tab: the scale's 36, from 7 to 43; the way out and the chat's tab are as high.
+        assert_eq!((TAB_Y, TAB_H, TAB_Y + TAB_H / 2.), (7., 36., line));
+        // The hairlines between the tabs and before the controls: 12, from 19 to 31.
+        assert_eq!((on_line(RULE), on_line(RULE) + RULE / 2.), (19., line));
+        // "×": the scale's 24, as far from the tab's end as from its top and its foot.
+        assert_eq!((CLOSE, TAB_RIGHT, (TAB_H - CLOSE) / 2.), (24., 6., 6.));
+        assert_eq!(TAB_Y + (TAB_H - CLOSE) / 2. + CLOSE / 2., line);
+        // What a tab needs for its whole title: its icon, its title, "×" and their gaps.
+        let look = Look { title: String::new(), italic: false, mark: 16., pinned: false, state: None };
+        assert_eq!(look.natural(100.), 14. + 16. + 8. + 100. + 8. + 24. + 6.);
+        // The chat's tab has no "×": its title keeps 9 from its sheet's end.
+        assert_eq!(chat_natural(100.), 14. + CHAT_MARK + 8. + 100. + 9.);
+        // Its last circle ends 9 from the strip's end, as the header's last ends in its column.
+        assert_eq!(PAD, 9.);
+        // The tabs' view is still what is over the rule: the rule is never drawn over.
+        assert_eq!(view_of(474., 2, PAD).h, STRIP - 1.);
+        assert!(TAB_Y + TAB_H <= STRIP - 1. && on_line(BUTTON) + BUTTON <= STRIP - 1.);
     }
 
     #[test]
@@ -3060,7 +3121,7 @@ mod tests {
     }
 
     /// «Esci»'s ground under the pointer has the pill's own radius, as `paint_surface` draws the
-    /// pill in its 37-high box: never a box of another radius past the pill's corners.
+    /// pill in its 36-high box: never a box of another radius past the pill's corners.
     #[test]
     fn the_way_outs_hover_has_the_pills_own_shape() {
         let pill = Surface { fill: Paint::Solid(gpui::black()), rim: None, border: None, edge: None, shadows: Vec::new(), radius: 999. };

@@ -92,12 +92,12 @@ pub use style::{
     StyleSummary, ViewsShape, hex_rgba,
 };
 pub use timeline::{
-    Activity, AgentLane, BridgeMode, BridgeReceipt, Collaboration, EventContext, FileRef, Item, ItemComplete, ItemDelta, ItemKind, ItemPart, ItemStart,
+    Activity, AgentLane, BridgeMode, BridgeReceipt, Collaboration, EventContext, FileRef, GoalCompleted, Item, ItemComplete, ItemDelta, ItemKind, ItemPart, ItemStart,
     ItemStatus, ItemUpdate, NativeReferences, Page, PartDescriptor, PartEvent, PartOperation, Turn, TurnCompleted, TurnNative, TurnPhase,
     TurnPhaseChange, TurnStarted, TurnStatus, WorkspaceDiffEvent, utf16_len,
 };
 pub use types::{
-    Approval, BotGroup, BotInboxEntry, BotPreview, BotProfile, BotPulse, Bootstrap, Conversation, FlagOp, ForkBase, LaunchSelection, ModelCatalog, ModelDescriptor,
+    Approval, BotGroup, BotInboxEntry, BotPreview, BotProfile, BotPulse, Bootstrap, Conversation, ConversationGoal, ConversationGoalStatus, FlagOp, ForkBase, LaunchSelection, ModelCatalog, ModelDescriptor,
     NewConversation, QueuedMessage, ReadPair, StopAnswer, StopOutcome, StopTarget, ForkChats, ForkedChat, LinkNote, LinkStalled, OrchestraAsk, OrchestraDeliver, OrchestraForked, OrchestraHeld, OrchestraLink, OrchestraReport, OrchestraScore, OrchestraSettings, OrchestraSpent, OrchestraTreeState, OverBudget, Provider, ProviderInfo, ConversationWork, WorkLink, WorkMilestone,
     PulseMoment, ReadMarker, Resume, RunActivity, RunState, ScoreRef, ScoreTask, TreeBudget, TreeChats, TreeWork, TurnFailure, WorktreeRequest,
 };

@@ -123,6 +123,7 @@ const CANVAS_READS: Record<string, string> = {
 
 /** `readFolder`'s callers. Listings apply the exclusions here, shared watches at broadcast. */
 const WALKS: Record<string, string> = {
+  "packages/core/src/composer-commands.ts:scan": "bounded local skill and command folders, never scanned from another Computer",
   "packages/core/src/apps/package.ts:copyPackage": "a package's copy (apps.preview, apps.update), from the admitted folder",
   "packages/workspace/src/watch.ts:add": "Linux's shared directory watches, like the native recursive watcher. Engine.workspaceChanged filters names against all remote leases",
   "packages/workspace/src/files.ts:listFiles": "a folder's files outside Git, with the exclusions the engine passes",
@@ -152,6 +153,7 @@ describe("every walk of a tree under a folder a request named goes through readF
   it("the engine hands each walk the folder as the rule admitted it, and Git's walks its exclusions", () => {
     const engine = read("packages/core/src/engine.ts");
     for (const call of [
+      "cwd: folder?.cwd, exclusions: folder?.exclusions",
       "listFiles(cmd.cwd, folder.exclusions)",
       "listDirectory(cmd.cwd, cmd.dir, folder.exclusions)",
       "summary(target, folder.exclusions)",

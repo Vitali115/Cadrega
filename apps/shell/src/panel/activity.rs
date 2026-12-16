@@ -195,6 +195,17 @@ impl Reveal {
     }
 }
 
+/// Extra air above the timeline when a pinned card occupies its top.
+const SUMMARY_GAP: f32 = 10.;
+
+/// Keep at least one single-line bubble and the list's own padding visible.
+/// A long card scrolls in its existing scroller instead of covering the composer.
+fn stacked_limit(room: f32) -> f32 {
+    use crate::timeline::{list, style};
+    let first = list::PAD_TOP + style::USER_LINE + 2. * (style::USER_PAD_Y + style::USER_BORDER) + list::PAD_BOTTOM;
+    (room - SUMMARY_GAP - first.min(room * 0.5)).floor().max(0.)
+}
+
 /// The card's height before it has laid itself out: its window opens this tall, unseen.
 const UNMEASURED: f32 = 200.;
 /// How often the chat's terminals and agents are read while its card shows (environment.ts).
@@ -517,7 +528,7 @@ impl Shell {
     /// panel, no tab in front, not the floating card), in a column wide enough; the chat in front
     /// on its card's curve, held out of sight (a layer, the Panoramica, a switch) where it was;
     /// another chat on screen (a switch crossing) beside its card if it has it pinned, as its card
-    /// lands there at once. Anything else floats the card over the chat, as it always did.
+    /// lands there at once. Narrow columns reserve vertical space separately (`summary_top`).
     pub(crate) fn summary_dock_of(&self, conversation: &Front, column_w: f32) -> crate::poses::Dock {
         let none = crate::poses::Dock::default();
         if conversation.local().is_none() || conversation.paired().is_some() || self.remote_owner(conversation).is_some() || !self.has_summary(conversation) {
@@ -607,12 +618,35 @@ impl Shell {
         cx.notify();
     }
 
+    /// The same measured card, capped by the space above this column's footer,
+    /// for the live list, its hit area and its picture. Never use another owner's height.
+    pub(crate) fn summary_top(&self, conversation: &Front, width: f32, room: f32) -> f32 {
+        if width >= crate::poses::SUMMARY_DOCK_MIN_COLUMN || !self.activity_open(conversation) || !self.has_summary(conversation) {
+            return 0.;
+        }
+        let pose = Pose::of(&self.panel_of(conversation));
+        if pose == Pose::FullTab { return 0.; }
+        let s = &self.panel.summary;
+        let h = if s.opened_for.as_ref().is_some_and(|t| t.front == *conversation && t.pose == pose) {
+            s.height
+        } else {
+            self.summary_kept_height(&Target { front: conversation.clone(), pose }).unwrap_or(0.)
+        };
+        let shown = h.min(stacked_limit(room));
+        if shown > 0. { shown + SUMMARY_GAP } else { 0. }
+    }
+
     /// Where the Riepilogo of `target` stands now, in the window.
     fn summary_place_for(&self, target: &Target) -> SummaryPlace {
         let (frame, _) = self.frame_for(&target.front);
         let regions = frame.regions();
         let column = regions.chat.unwrap_or(regions.workspace);
-        summary_place(target.pose, column, regions.workspace, regions.strip, self.frame.height)
+        let mut place = summary_place(target.pose, column, regions.workspace, regions.strip, self.frame.height);
+        if target.pose != Pose::FullTab && place.within.w < crate::poses::SUMMARY_DOCK_MIN_COLUMN {
+            let (footer, top) = self.column_bands(&target.front, place.within.w, place.within.h);
+            place.max_h = place.max_h.min(stacked_limit(place.within.h - footer - top));
+        }
+        place
     }
 
     fn summary_reveal(&mut self, p: SummaryPlace, opening: bool, since: Option<Instant>, now: Instant) -> Reveal {
@@ -858,6 +892,11 @@ impl Shell {
             self.panel.summary.shown = None;
             return;
         };
+        if p.max_h <= 0. {
+            self.summary_want(None, window, cx);
+            self.panel.summary.shown = None;
+            return;
+        }
         let mut card = card;
         if let (Some(agents), Some(timeline)) = (&mut card.agents, &self.native) {
             let timeline = timeline.read(cx);
@@ -958,10 +997,8 @@ impl Shell {
                         replaced = true;
                     }
                 }
-                if native.rect != rect {
-                    native.rect = rect;
-                    popover::place(handle, window, place, cx);
-                }
+                popover::sync_frame(handle, window, place, native.rect != rect, cx);
+                native.rect = rect;
                 if native.interactive != interactive {
                     native.interactive = interactive;
                     popover::interactive(handle, interactive, cx);
@@ -995,6 +1032,7 @@ impl Shell {
                 if let Some((handle, view)) = handle.zip(made) {
                     // It stays while pinned: its window's own, not above every app.
                     popover::attach(handle, window, cx);
+                    popover::sync_frame(handle, window, place, false, cx);
                     popover::fade(handle, alpha, cx);
                     self.panel.summary.native = Some(Native { handle, view, rect, alpha, interactive, opened, shape });
                 }
@@ -1627,12 +1665,16 @@ mod tests {
         fn full_tab(pin: bool) -> Value { json!({"open":true,"view":"full","active":"t1","activity":pin}) }
 
         fn with(layout: Value, f: impl FnOnce(&mut Shell, &mut gpui::Context<Shell>)) {
+            with_window(layout, |s, _, cx| f(s, cx));
+        }
+
+        fn with_window(layout: Value, f: impl FnOnce(&mut Shell, &mut Window, &mut gpui::Context<Shell>)) {
             let mut cx = gpui::TestAppContext::single();
             let window = cx.add_window(|_, _| Blank);
             let (helper, _wire) = Helper::piped();
             let shell = cx.new(|cx| Shell::new(helper, cx));
             window
-                .update(&mut cx, |_, _, cx| {
+                .update(&mut cx, |_, window, cx| {
                     shell.update(cx, |s, cx| {
                         s.model = Some(model());
                         s.frame.width = 1440.;
@@ -1643,7 +1685,7 @@ mod tests {
                         // The window's own workspace numbers (a fixture: what it does is what holds).
                         s.workspace_revision = 1;
                         s.workspace_receive(doc(layout), 1, None);
-                        f(s, cx);
+                        f(s, window, cx);
                     })
                 })
                 .unwrap();
@@ -1861,10 +1903,14 @@ mod tests {
                 assert!(mid.shift < 0. && mid.shift > docked.shift && mid.narrow < docked.narrow, "{mid:?} vs {docked:?}");
                 let p = crate::poses::summary_dock_progress(true, 130., 0.);
                 assert!((mid.shift - docked.shift * p).abs() < 1.5, "{mid:?} at {p}");
-                // At rest open: beside it; below the threshold: the card floats, as it always did.
+                // At rest open: beside it, or below its measured height in a narrow column.
                 s.panel.summary.coming = None;
                 assert_eq!(s.summary_dock_of(&a, wide), docked);
-                assert_eq!(s.summary_dock_of(&a, crate::poses::SUMMARY_DOCK_MIN_COLUMN - 1.), Dock::default());
+                s.panel.summary.height = 191.;
+                let narrow = crate::poses::SUMMARY_DOCK_MIN_COLUMN - 1.;
+                assert_eq!(s.summary_dock_of(&a, narrow), Dock::default());
+                assert_eq!(s.summary_top(&a, narrow, 800.), 201.);
+                assert_eq!(s.summary_top(&a, wide, 800.), 0.);
                 // Held out of sight (a window-wide layer): it stays where it was, no jump.
                 s.overlay = Some(json!({"kind":"usage"}));
                 s.summary_reconcile(cx);
@@ -1900,6 +1946,77 @@ mod tests {
                 assert_eq!(s.summary_dock_of(&Front::here("bot").unwrap(), wide), Dock::default());
                 assert_eq!(s.summary_dock_of(&Front::here("b").unwrap(), wide), Dock::default(), "b stands beside its panel");
             });
+        }
+
+        #[test]
+        fn pinned_card_leaves_the_first_message_and_scroll_anchor_reachable() {
+            use crate::timeline::list::{Item, List, PAD_TOP};
+            for layout in [normal(true), split(true), full_chat(true)] {
+                with_window(layout, |s, window, cx| {
+                    let a = s.current.clone();
+                    s.frame.sidebar_open = false;
+                    s.panel_width = Some(600.);
+                    s.summary_reconcile(cx);
+                    let target = s.panel.summary.target().unwrap().clone();
+                    let mut list = List::default();
+                    list.replace((0..50).map(|i| Item::new(i.to_string(), 0., 46., ())).collect(), PAD_TOP);
+                    list.set_viewport(800.);
+                    list.pinned = false; // Reading a previous turn, away from the live tail.
+                    list.scroll_to(347.);
+                    let anchor = list.anchor();
+                    for width in [380., 381., 1034., 1035., 1036., 381.] {
+                        s.frame.width = width + if target.pose == Pose::Split { 600. + crate::layout::DIVIDER } else { 0. };
+                        let r = home(s).1;
+                        let column = r.chat.unwrap_or(r.workspace);
+                        assert_eq!(column.w, width);
+                        for height in [128., 1900., 128.] {
+                            s.panel.summary.height = height;
+                            let mut p = crate::column::ColumnPlace::home(column, 0., 1.);
+                            p.underlap = 50.;
+                            s.place_column(std::ptr::null_mut(), &a, p);
+                            let _ = s.native_column_footers(window, cx);
+                            let area = s.column.areas.pop().unwrap();
+                            let card = s.summary_place_for(&target);
+                            assert_eq!(card.w, (width - 20.).min(361.));
+                            let shown = height.min(card.max_h);
+                            let top = if width < 1035. { shown + 10. } else { 0. };
+                            assert_eq!(area.timeline.y, column.y + top);
+                            let foot = s.composer.footer_height(&a).unwrap_or_default();
+                            assert_eq!(area.timeline.h, column.h - foot - top);
+                            assert_eq!(area.timeline, area.clip);
+                            assert_eq!(area.home_timeline, area.timeline);
+                            assert_eq!(s.column_timeline_size(&a, p.size), (width, area.timeline.h));
+                            list.set_viewport(area.timeline.h);
+                            assert_eq!(list.anchor(), anchor);
+                            if width < 1035. {
+                                assert_eq!(area.underlap, 0.);
+                                assert!(area.clip.y > card.y + shown);
+                                list.scroll_to(0.);
+                                let first = area.timeline.y + list.items[0].y - list.shown();
+                                assert!(first >= card.y + shown + 10.);
+                                assert!(first + 46. <= area.clip.y + area.clip.h);
+                                list.scroll_to(347.);
+                            }
+                            assert!(s.activity_open(&a));
+                        }
+                    }
+                    for _ in 0..3 {
+                        s.toggle_activity(cx);
+                        s.summary_reconcile(cx);
+                        assert_eq!(s.summary_top(&a, 381., 600.), 0.);
+                        s.toggle_activity(cx);
+                        s.summary_reconcile(cx);
+                        s.panel.summary.height = 1900.;
+                        let top = s.summary_top(&a, 381., 600.);
+                        assert_eq!(top, 510., "a full bubble fits after the capped card");
+                    }
+                    set(s, full_tab(true));
+                    s.summary_reconcile(cx);
+                    s.toggle_summary(cx);
+                    s.panel.summary.height = 250.;
+                    assert_eq!(s.summary_top(&a, 381., 600.), 0.);
+                });
+            }
         }
 
         #[test]

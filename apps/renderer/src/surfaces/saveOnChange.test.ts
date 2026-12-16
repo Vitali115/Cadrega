@@ -81,7 +81,7 @@ it("no effect of Composer.tsx saves a field's draft to this Mac: every update an
   // The follow-up of a model pick (what the chat saved) is not the person's change either.
   expect(source).toContain("if (after.selection !== latest.current.selection) update({ selection: after.selection }, false, false);");
   // The page's copy emptied after a send: on the page only (the arbiter emptied it on this Mac).
-  expect(source).toContain('keepDraft(key, { ...draft, text: "", files: draft.files.filter((file) => file.loading), chats: [], ...(clear !== undefined ? { clear } : {}) }, false, false);');
+  expect(source).toContain('keepDraft(key, { ...draft, text: "", modes: undefined, files: draft.files.filter((file) => file.loading), chats: [], ...(clear !== undefined ? { clear } : {}) }, false, false);');
   // «Nuovo tentativo» (version 5.1: by its receipt, inside the key's lock): the page's copy shows what the
   // arbiter now holds, on the page only; the field shows it without a save.
   expect(source).toContain("keepDraft(key, draftGiven(draft?.files ?? [], given, clear, draft?.selection), false, false);");

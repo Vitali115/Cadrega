@@ -1,4 +1,4 @@
-//! Capture the actual editor subtree once at home size. Miniatures use only the
+//! Capture the actual editor subtree once at home size. Miniatures prefer the
 //! kept Metal texture and never register their hidden editor as a pointer target.
 use super::*;
 use gpui::{Bounds, ContentMask, Corners, KeptPicture, canvas, point, size};
@@ -15,6 +15,8 @@ pub(super) struct FooterPicture {
     kept: Option<KeptPicture>,
     serial: u64,
     miniature: bool,
+    failures: u8,
+    pub(super) retry_at: Option<Instant>,
     pub(super) dirty: bool,
     /// The last keystroke that changed the draft shown (executor time): while the person types,
     /// the live composer is drawn as it is and its picture is taken once the typing pauses.
@@ -30,6 +32,7 @@ impl FooterPicture {
     pub(super) fn clear(&mut self, window: &mut Window) {
         self.serial += 1;
         self.capture = None;
+        self.retry_at = None;
         self.look = None;
         if let Some(picture) = self.kept.take() {
             window.release_kept_picture(picture);
@@ -140,7 +143,7 @@ impl Shell {
         h.finish()
     }
 
-    fn composer_capture(
+    pub(super) fn composer_capture(
         &mut self,
         dest: ComposerTarget,
         id: gpui::EntityId,
@@ -166,6 +169,8 @@ impl Shell {
                     && slot.picture.serial == serial
                 {
                     if let Some(new) = result {
+                        slot.picture.failures = 0;
+                        slot.picture.retry_at = None;
                         if let Some(old) = slot.picture.kept.replace(new) {
                             window.release_kept_picture(old);
                         }
@@ -175,7 +180,27 @@ impl Shell {
                             cx.notify();
                         }
                     } else {
-                        slot.picture.capture = None;
+                        let cache = &mut slot.picture;
+                        cache.capture = None;
+                        if cache.miniature {
+                            // Even at rest the card needs another frame. A permanently unavailable
+                            // GPU must never turn this into a redraw at the display refresh rate.
+                            let delay = std::time::Duration::from_millis(80 << cache.failures.min(5));
+                            cache.failures = cache.failures.saturating_add(1);
+                            cache.retry_at = Some(cx.background_executor().now() + delay);
+                            cx.spawn(async move |this, cx| {
+                                cx.background_executor().timer(delay).await;
+                                let _ = this.update(cx, |shell, cx| {
+                                    if let Some(slot) = shell.composer.mounted.get_mut(&dest)
+                                        && slot.view.entity_id() == id && slot.picture.serial == serial
+                                        && slot.picture.miniature && (slot.visible || slot.pictured)
+                                    {
+                                        slot.picture.retry_at = None;
+                                        cx.notify();
+                                    }
+                                });
+                            }).detach();
+                        }
                     }
                 } else if let Some(old) = result {
                     window.release_kept_picture(old);
@@ -223,14 +248,28 @@ impl Shell {
                 if let Some(entry) = shell.composer.side_pictures.get_mut(&dest)
                     && entry.serial == serial
                 {
-                    entry.pending = None;
                     if let Some(new) = result {
+                        entry.pending = None;
                         entry.stamp = stamp;
                         entry.kept_size = dims;
                         if let Some(old) = entry.kept.replace(new) {
                             window.release_kept_picture(old);
                         }
                         cx.notify();
+                    } else {
+                        // Keep this stamp pending during cooldown so another side chat
+                        // can use the single camera, even if this one keeps failing.
+                        cx.spawn(async move |this, cx| {
+                            cx.background_executor().timer(std::time::Duration::from_secs(1)).await;
+                            let _ = this.update(cx, |shell, cx| {
+                                if let Some(entry) = shell.composer.side_pictures.get_mut(&dest)
+                                    && entry.serial == serial
+                                {
+                                    entry.pending = None;
+                                    if shell.pano_showing() { cx.notify(); }
+                                }
+                            });
+                        }).detach();
                     }
                 } else if let Some(old) = result {
                     window.release_kept_picture(old);
@@ -253,6 +292,7 @@ impl Shell {
         let look = self.composer_picture_look(window);
         let cache = &mut self.composer.mounted.get_mut(&dest).unwrap().picture;
         cache.miniature = false;
+        cache.retry_at = None;
         cache.layout = None;
         if cache.capture == Some(dims) && cache.look == Some(look) && !cache.dirty {
             return view.into_any_element();
@@ -331,8 +371,10 @@ impl Shell {
         let vp = window.viewport_size();
         let viewport = (f32::from(vp.width), f32::from(vp.height));
         let look = self.composer_picture_look(window);
+        let generation = self.composer_generation(&dest);
         let slot = self.composer.mounted.get_mut(&dest);
         let (view, height) = if let Some(slot) = slot
+            && slot.connection.as_ref().map(|b| b.generation) == generation
             && !slot.picture.dirty
             && slot.picture.look == Some(look)
             && let Some((size, place, window_size, height)) = slot.picture.layout
@@ -370,18 +412,19 @@ impl Shell {
             .map_or(footer, |clip| crate::column::intersect(footer, clip));
         let dims = (width, height);
         let cache = &mut self.composer.mounted.get_mut(&dest).unwrap().picture;
-        if cache.capture != Some(dims) || cache.look != Some(look) {
+        if cache.look != Some(look) || cache.capture.is_some_and(|size| size != dims) {
             cache.clear(window);
         }
         let picture = cache.kept.clone();
-        let needs_capture = cache.dirty || cache.capture.is_none();
+        let needs_capture = (cache.dirty || cache.capture.is_none())
+            && cache.retry_at.is_none_or(|at| cx.background_executor().now() >= at);
         cache.miniature = true;
         if needs_capture && width > 0. && height > 0. {
             // Hoist the off-screen capture to the root render tree (outside `in_main`) so
             // sidebar content masks never clip the left edge of the captured Metal texture.
             let tx = self.composer_capture(dest.clone(), view.entity_id(), dims, look, window, cx);
             self.composer.captures.push(
-                capture_view(view, false, tx)
+                capture_view(view.clone(), false, tx)
                     .absolute()
                     .left_0()
                     .top_0()
@@ -404,7 +447,26 @@ impl Shell {
                 };
                 paint_picture_quad(shown, footer, p.opacity, radius, pic)
             }
-            None => div().absolute().size_0().into_any_element(),
+            None => {
+                // A fresh draft may never have had a live frame. Draw its measured card
+                // and first line passively until the texture arrives. No editor hit target.
+                let v = view.read(cx);
+                let layout = v.layout();
+                let text = &v.snapshot().draft.text;
+                let label = if text.is_empty() { layout.map_or("", |l| l.placeholder.as_str()) } else { text };
+                let card = layout.map_or(Rect { x: 0., y: 0., w: width, h: height }, |l| l.card);
+                let k = p.scale;
+                div().absolute().left(px(shown.x)).top(px(shown.y)).w(px(shown.w)).h(px(shown.h))
+                    .opacity(p.opacity).overflow_hidden()
+                    .child(div().absolute()
+                        .left(px(footer.x - shown.x + card.x * k)).top(px(footer.y - shown.y + card.y * k))
+                        .w(px(card.w * k)).h(px(card.h * k)).rounded(px(layout.map_or(12., |l| l.radius) * k))
+                        .bg(self.theme.raised).border_1().border_color(self.theme.border)
+                        .p(px(12. * k)).text_size(px(14. * k)).overflow_hidden()
+                        .text_color(if text.is_empty() { self.theme.muted } else { self.theme.text })
+                        .child(label.lines().next().unwrap_or_default().chars().take(128).collect::<String>()))
+                    .into_any_element()
+            },
         };
         (height, element)
     }
@@ -614,11 +676,12 @@ impl Shell {
             if visual_changed {
                 cache.dirty = true;
             }
-            if cache.capture != Some(dims) || cache.look != Some(look) {
+            if cache.look != Some(look) || cache.capture.is_some_and(|size| size != dims) {
                 cache.clear(window);
             }
             let pic = cache.kept.clone();
-            let needs_capture = cache.dirty || cache.capture.is_none();
+            let needs_capture = (cache.dirty || cache.capture.is_none())
+                && cache.retry_at.is_none_or(|at| cx.background_executor().now() >= at);
             cache.miniature = true;
             if needs_capture && width > 0. && height > 0. {
                 let tx = self.composer_capture(dest, view.entity_id(), dims, look, window, cx);

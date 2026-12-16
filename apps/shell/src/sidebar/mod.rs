@@ -1665,13 +1665,40 @@ pub(crate) fn event(cx: &mut Context<Shell>, event: Event) -> impl Fn(&ClickEven
 }
 
 fn sidebar_empty_view(ink: &Ink, glyph: &str, title: &'static str, detail: &'static str) -> gpui::Div {
+    empty_lines(ink, glyph, title, detail, |_| {})
+}
+
+// Center intrinsic, unwrapped lines once, in flex layout. A stretched text node with a
+// separate wrap width can have a different alignment origin at paint time.
+fn empty_lines(ink: &Ink, glyph: &str, title: &'static str, detail: &'static str, mut observe: impl FnMut(&gpui::TextLayout)) -> gpui::Div {
     let t = &ink.t;
+    let room = (ink.list_w - 32.).clamp(1., 245.);
+    let mut lines = Vec::new();
+    let mut line = String::new();
+    for word in detail.split_whitespace() {
+        let next = if line.is_empty() { word.to_owned() } else { format!("{line} {word}") };
+        if !line.is_empty() && ink.measure.as_ref().is_some_and(|m| m.width(&next, Type::META, false) > room) {
+            lines.push(line);
+            line = word.to_owned();
+        } else {
+            line = next;
+        }
+    }
+    lines.push(line);
+    let title = gpui::StyledText::new(title);
+    observe(title.layout());
+    let mut subtitle = div().flex().flex_col().items_center();
+    for line in lines {
+        let detail = gpui::StyledText::new(line);
+        observe(detail.layout());
+        subtitle = subtitle.child(div().whitespace_nowrap().typeset(Type::META, t.font).text_color(t.side.fg.opacity(0.34)).child(detail));
+    }
     div()
-        .w_full().flex().flex_col().items_center().justify_center().text_center()
+        .w_full().flex().flex_col().items_center().justify_center()
         .px(px(16.)).pt(px(28.)).pb(px(18.)).gap(px(7.))
         .child(div().mb(px(4.)).child(icon(glyph).size(px(42.)).color(t.side.fg.opacity(0.32))))
-        .child(div().typeset(Type::ROW, t.font).text_color(t.side.fg.opacity(0.48)).child(title))
-        .child(div().w_full().max_w(px(220.)).typeset(Type::META, t.font).text_color(t.side.fg.opacity(0.34)).child(detail))
+        .child(div().whitespace_nowrap().typeset(Type::ROW, t.font).text_color(t.side.fg.opacity(0.48)).child(title))
+        .child(subtitle)
 }
 
 /// The 18 px column a row leads with: a folder's icon, a row's state.
@@ -1786,7 +1813,7 @@ fn computer_chip(name: &str, ink: &Ink, cx: &mut Context<Shell>) -> impl IntoEle
 }
 
 /// The sidebar's own top row, in the sidebar layout: the lights' room, the name, Usage and
-/// the toggle (design.css `.icon-button`).
+/// the toggle, each a circle of 32 as the titlebar's own are (`ButtonKind::Panel`).
 fn top_row(width: f32, ink: &Ink, placed_at: &Placed, cx: &mut Context<Shell>) -> impl IntoElement {
     use crate::kit::elements::{ButtonKind, IconButton};
     let t = &ink.t;
@@ -1889,11 +1916,16 @@ fn footer(width: f32, connected: bool, imagine: bool, fade: f32, ink: &Ink, plac
                 .relative()
                 .opacity(fade)
                 .child(placed(placed_at, "sb-settings"))
+                // Only Settings yields space. The kit row starts w_full, and its
+                // intrinsic text width must not push the last button past the edge.
                 .flex_1()
+                .flex_basis(px(0.))
+                .min_w_0()
                 .w_auto()
+                .overflow_hidden()
                 .child(lead(icon("sidebar/settings").size(px(18.))))
                 .child(div().flex_1().min_w_0().truncate().child(cadrega_i18n::t("shell.sidebar.settings")))
-                .when(!connected, |d| d.child(div().flex_none().truncate().typeset(Type::META, t.font).text_color(t.side.section).child(cadrega_i18n::t("shell.sidebar.connectingStatus"))))
+                .when(!connected, |d| d.child(div().min_w_0().truncate().typeset(Type::META, t.font).text_color(t.side.section).child(cadrega_i18n::t("shell.sidebar.connectingStatus"))))
                 .on_click(event(cx, Event::Settings(""))),
         )
         .child(div().flex_none().opacity(fade).child(tipped(
@@ -1944,7 +1976,7 @@ fn footer(width: f32, connected: bool, imagine: bool, fade: f32, ink: &Ink, plac
                 .typeset(Type::FOOTER, t.font)
                 .hover(|s| s.text_color(t.side.fg))
                 .when(!narrow, |d| d.child(div().relative().child(icon("inline/mcp").size(px(15.)))))
-                .child(div().relative().child("Connect"))
+                .child(div().relative().flex_none().whitespace_nowrap().child("Connect"))
                 .on_click(event(cx, Event::Settings("connect"))),
         )
 }
@@ -2563,5 +2595,95 @@ mod stops_tests {
         assert_eq!(kept[0].taken, still - 100.);
         let (wake, kept) = s.step_later_at(&SidebarState::default(), &chats, "b", 200. + cadrega_sidebar::HELD_REST, still);
         assert_eq!((wake, kept.len()), (None, 0));
+    }
+}
+
+#[test]
+fn footer_keeps_connect_inside_the_sidebar_in_both_languages() {
+    use gpui::AppContext;
+    // Locale is process-wide. Don't switch it under the rest of the suite.
+    if std::env::var_os("CADREGA_TEST_FOOTER_LOCALE").is_none() {
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "sidebar::footer_keeps_connect_inside_the_sidebar_in_both_languages"])
+            .env("CADREGA_TEST_FOOTER_LOCALE", "1").output().unwrap();
+        let output = String::from_utf8_lossy(&result.stdout);
+        assert!(result.status.success() && output.contains("1 passed"), "{output} {}", String::from_utf8_lossy(&result.stderr));
+        return;
+    }
+    let mut app = gpui::TestAppContext::single();
+    app.update(crate::app::init_test);
+    let cx = app.add_empty_window();
+    struct Probe(gpui::Entity<Shell>, f32, bool, Placed);
+    impl gpui::Render for Probe {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let ink = Ink::new(&Theme::flat_dark(), Marks::dark());
+            self.0.update(cx, |_, cx| footer(self.1, self.2, false, 1., &ink, &self.3, cx).w(px(self.1)))
+        }
+    }
+    let shell = cx.new(|cx| Shell::new(crate::helper::Helper::none().0, cx));
+    let ink = Ink::new(&Theme::flat_dark(), Marks::dark());
+    let label = cx.update(|window, _| text_width(window, "Connect", Type::FOOTER, ink.t.font));
+    for locale in [cadrega_i18n::Locale::It, cadrega_i18n::Locale::En] {
+        cadrega_i18n::set_locale(locale);
+        for w in [240., 244., 245., 280., 320.] {
+            for connected in [true, false] {
+                let placed = Placed::default();
+                cx.draw(Default::default(), gpui::size(px(w), px(FOOTER)), |_, app| {
+                    app.new(|_| Probe(shell.clone(), w, connected, placed.clone())).into_any_element()
+                });
+                let boxes = placed.borrow();
+                let settings = boxes["sb-settings"];
+                let images = boxes["sb-images"];
+                let connect = boxes["sb-connect"];
+                assert!(settings.right() < images.left() && images.right() < connect.left(), "{boxes:?}");
+                assert!(connect.right() <= px(w - m::SIDE + 0.5), "{w} {locale:?} {boxes:?}");
+                let trim = if w <= 244. { 16. } else { 18. + 6. + 15. };
+                assert!(connect.size.width >= px(label + trim - 1.), "{w} {label} {boxes:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn empty_state_painted_lines_are_centered() {
+    struct Probe(f32, &'static str, &'static str, Vec<gpui::TextLayout>);
+    impl gpui::Render for Probe {
+        fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let mut ink = Ink::new(&Theme::flat_dark(), Marks::dark());
+            ink.measure = Some(end::Measure { system: window.text_system().clone(), font: ink.t.font });
+            ink.list_w = self.0;
+            self.3.clear();
+            div().w(px(self.0)).child(empty_lines(&ink, "inline/activity-empty", self.1, self.2, |line| self.3.push(line.clone())))
+        }
+    }
+    let mut app = gpui::TestAppContext::single();
+    app.update(crate::app::init_test);
+    for width in [386., 220.] {
+        for (title, detail) in [
+            ("Nessun progetto", "Le cartelle che aggiungi da + compariranno qui."),
+            ("Ancora nessuna chat", "Le tue conversazioni appariranno qui."),
+            ("Niente per dopo", "Dal menu ⋯ di una chat"),
+        ] {
+            let handle = app.add_window(|_, _| Probe(width, title, detail, vec![]));
+            app.simulate_display_frame(handle.into());
+            app.run_until_parked();
+            handle.update(&mut app, |view, _, _| {
+                // No text alignment transform: the first and last glyph advances
+                // in each TextLayout are the actual painted line's endpoints.
+                let center = |tl: &gpui::TextLayout| {
+                    let start = tl.position_for_index(0).unwrap();
+                    let end = tl.position_for_index(tl.text().len()).unwrap();
+                    assert_eq!(start.y, end.y);
+                    f32::from(start.x + end.x) / 2.
+                };
+                assert!(view.3.len() >= 2);
+                assert_eq!(view.3[1..].iter().map(|l| l.text().to_string()).collect::<Vec<_>>().join(" "), detail);
+                let heading = center(&view.3[0]);
+                assert!((heading - width / 2.).abs() <= 2.);
+                for line in &view.3[1..] {
+                    assert!((center(line) - heading).abs() <= 2., "{width}: {} vs {heading}", center(line));
+                }
+            }).unwrap();
+        }
     }
 }

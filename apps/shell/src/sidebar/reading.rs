@@ -99,15 +99,14 @@ fn said(r: Row, item: Item, x: &Ctx, parent: &str, level: Said) -> Vec<Node<Shel
 fn bot_nodes(bots: &super::bots::Section, plus: &super::bots::Plus, invite: bool, front: Option<&crate::front::ChatKey>, model: Option<&crate::model::Model>) -> (Node<Shell>, Vec<Node<Shell>>) {
     use super::bots::{NEW_BOT, Names, Plus, Shape};
     use cadrega_core_client::BotsPlace;
-    let create = || Event::Overlay(serde_json::json!({ "kind": "bot.create" }));
+    let create = || says(plus.create());
     let (section, label, add) = match plus {
         Plus::There(computer, name) => {
             let pin = computer.pin().map_or("", |p| p.as_str());
-            let add = node(format!("bot-new:{pin}"), Role::Button, cadrega_i18n::tf("shell.sidebar.newBotOn", &[("name", &(name).to_string())])).on_press(says(Event::NewBot(computer.clone())));
+            let add = node(format!("bot-new:{pin}"), Role::Button, cadrega_i18n::tf("shell.sidebar.newBotOn", &[("name", &(name).to_string())])).on_press(create());
             (format!("sb-bots:{pin}"), format!("Bot · {name}"), add)
         }
-        Plus::Here => ("sb-bots".to_string(), "Bot".to_string(), node(NEW_BOT, Role::Button, cadrega_i18n::t("shell.sidebar.newBot")).on_press(says(create()))),
-        Plus::Anywhere => ("sb-bots".to_string(), "Bot".to_string(), node(NEW_BOT, Role::Button, cadrega_i18n::t("shell.sidebar.newBot")).on_press(|shell: &mut Shell, window, cx| shell.new_bot(window, cx))),
+        Plus::Here | Plus::Anywhere => ("sb-bots".to_string(), "Bot".to_string(), node(NEW_BOT, Role::Button, cadrega_i18n::t("shell.sidebar.newBot")).on_press(create())),
     };
     let mut inside = Vec::new();
     if !matches!(plus, Plus::There(..)) {
@@ -133,7 +132,7 @@ fn bot_nodes(bots: &super::bots::Section, plus: &super::bots::Plus, invite: bool
         }
     }
     if invite {
-        inside.push(node("bots-first", Role::Button, cadrega_i18n::t("shell.sidebar.createYourFirstBot")).on_press(says(create())));
+        inside.push(node("bots-first", Role::Button, cadrega_i18n::t("shell.sidebar.createYourFirstBot")).on_press(create()));
     }
     let inside = inside.into_iter().map(|n| n.parent(section.clone())).collect();
     (node(section, Role::List, label), inside)
@@ -360,6 +359,23 @@ mod tests {
             (more.as_str(), "Opzioni di Segretario2 · Mac-mini", None, p, false, true),
             (pinned.as_str(), "Fissa Segretario2 · Mac-mini", None, p, false, true),
         ]);
+    }
+
+    #[test]
+    fn the_readers_combined_plus_opens_the_form_in_one_press() {
+        use gpui::AppContext;
+        let paired = computers(&[('A', "Mac-mini", true, vec![])], &[]);
+        let (_, nodes) = bot_nodes(&listed(None, paired.entries()), &Plus::Anywhere, true, None, None);
+        let mut app = gpui::TestAppContext::single();
+        let cx = app.add_empty_window();
+        let shell = cx.new(|cx| Shell::new(crate::helper::Helper::none().0, cx));
+        let press = nodes.iter().find(|n| n.said().0 == "bots-new").unwrap().pressed().unwrap();
+        cx.update(|window, app| shell.update(app, |s, cx| {
+            press(s, window, cx);
+            assert!(s.bot.form.is_some());
+            assert_eq!(s.overlay.as_ref().unwrap()["kind"], "bot.create");
+            assert!(!s.sidebar.menu.is_open("bots-new"));
+        }));
     }
 
     #[test]

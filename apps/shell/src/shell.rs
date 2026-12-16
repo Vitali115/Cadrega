@@ -16,7 +16,7 @@ use crate::refresh::HighRate;
 use crate::residency::Residency;
 use crate::surfaces::{Place, Surfaces, key_code, send_edit};
 use crate::kit::Theme;
-use crate::switch::{COMMIT, Decision, FLICK, Gesture, HOLD, Pending, START, Scroll, Switch};
+use crate::switch::{Bounce, COMMIT, Decision, FLICK, Gesture, HOLD, Owner, Pending, Scroll, Switch, drag_offset};
 use cocoa::base::id;
 use gpui::{
     App, Bounds, Context, CursorStyle, ElementInputHandler, EntityInputHandler, FocusHandle, Focusable, KeyDownEvent, MouseButton, MouseDownEvent,
@@ -108,6 +108,8 @@ pub struct Shell {
     gesture: Option<Gesture>,
     /// Where the chat in front sits, under the fingers.
     held: f32,
+    /// Once released, the spring owns the offset until the chat is home.
+    bounce: Option<Bounce>,
     /// What the window showed when its popovers opened (chrome.rs): they close when it changes.
     stage: Option<Stage>,
     /// How far, in points, the Panoramica's windows of the chat in front are from home at its
@@ -687,6 +689,7 @@ impl Shell {
             rested: Vec::new(),
             gesture: None,
             held: 0.,
+            bounce: None,
             stage: None,
             pano_reach: 0.,
             resizing: None,
@@ -785,7 +788,7 @@ impl Shell {
     }
 
     pub(crate) fn native_core_ready(&mut self, url: String, token: String, window: &mut Window, cx: &mut Context<Self>) {
-        if self.core.as_ref().is_none_or(|(known, _)| *known != url) {
+        if self.core.as_ref().is_none_or(|(known, key)| *known != url || *key != token) {
             self.connect(&url, &token, window, cx);
             self.side_forget();
         }
@@ -906,13 +909,7 @@ impl Shell {
                 if reason == "limit" {
                     return;
                 }
-                // Opened again, the composer's page is told its layout anew.
-                if id == crate::column::COMPOSER {
-                    self.column.forget_told();
-                }
-                if id == crate::side::SIDE_COMPOSER {
-                    self.side.forget_told();
-                }
+                self.forget_composer_page(&id);
                 cx.notify();
             }
             FromHelper::Cursor { id, cursor } => {
@@ -1120,6 +1117,8 @@ impl Shell {
             while let Some((motion, on)) = motions.next().await {
                 if this
                     .update(cx, |shell, cx| {
+                        // DidEndLiveResize also schedules the final summary_card_sync:
+                        // AppKit may have moved the child after the last size sample.
                         shell.moving.set(motion, on);
                         cx.notify();
                     })
@@ -1228,7 +1227,8 @@ impl Shell {
     /// its next wait ends (no frame may come meanwhile: the window idle). A page asked again a
     /// second time has the window's sight told again too, which wakes a page left frozen.
     fn watch_surfaces(&mut self, cx: &mut Context<Self>) {
-        let looked = self.surfaces.watch(&self.helper);
+        let mut looked = self.surfaces.watch(&self.helper);
+        self.watch_composer(Instant::now(), &mut looked);
         if looked.insisted {
             self.sight_told = None;
         }
@@ -1646,14 +1646,13 @@ impl Shell {
                     this.forget_lost_spaces(cx);
                     // The island's limits read the usage from the start (notch/mod.rs).
                     this.notch_bootstrapped(usage);
-                    let Some(model) = this.model.as_mut() else { return };
-                    let default_cwd = model.state.default_cwd.clone();
+                    if this.model.is_none() { return }
                     if let Ok(snapshot) = sidebar {
                         crate::sidebar::receive(this, snapshot.sidebar, snapshot.revision, None);
                     }
-                    // The new chat's folder starts as the core's own.
+                    // The core's workspace is not an explicit project choice.
                     if this.sidebar.directory.is_empty() {
-                        this.sidebar.directory = default_cwd;
+                        this.sidebar.directory = cadrega_sidebar::NO_PROJECT.into();
                     }
                     // The fork menu's first choice for a chat that started chats.
                     this.read_orchestra_settings(cx);
@@ -1878,35 +1877,64 @@ impl Shell {
 
     // The switch.
 
+    fn swipe_offset(&self) -> f32 {
+        self.bounce.as_ref().map_or(self.held, Bounce::offset)
+    }
+
+    fn swipe_active(&self) -> bool {
+        self.held != 0. || self.bounce.is_some()
+    }
+
+    /// Consume the inertial tail as well, so it cannot drag the next page.
+    fn reset_swipe(&mut self) {
+        self.held = 0.;
+        self.bounce = None;
+        if let Some(g) = self.gesture.as_mut().filter(|g| matches!(g.owner, Owner::Moveset)) {
+            g.switched = true;
+        }
+    }
+
+    fn release_swipe(&mut self, cx: &mut Context<Self>) {
+        if self.held == 0. { return }
+        let offset = self.held;
+        self.reset_swipe();
+        self.bounce = (!crate::motion::reduced_cached()).then(|| Bounce::new(offset, Instant::now()));
+        cx.notify();
+    }
+
+    fn step_bounce(&mut self, now: Instant) {
+        if self.bounce.as_mut().is_some_and(|bounce| bounce.step(now)) {
+            self.bounce = None;
+        }
+    }
+
+    /// Drag resistance and navigation use the same starting point, including
+    /// a pending switch and a draft outside the row (→ first, ← last).
+    fn swipe_neighbor(&self, dir: f32) -> Option<Front> {
+        let pending = self.pending.as_ref().and_then(|p| p.to.chat());
+        crate::model::step(&self.order, self.current.chat(), pending, dir)
+            .map(Front::Chat).filter(|to| self.may_come_in(to))
+    }
+
     /// The chat beside the one in front, in the moveset's order.
     pub fn go(&mut self, dir: f32, v: f32, cx: &mut Context<Self>) {
         // From the list as it shows now, whatever brought the chat in front.
         self.refresh_order();
-        if self.order.is_empty() {
-            return;
-        }
-        // A chat in front that is not in the row stands outside it: → the first, ← the last. A
-        // switch still waiting to bring its chat in: one further from that chat (the moment of
-        // the switch itself stays as it is).
-        let pending = self.pending.as_ref().and_then(|p| p.to.chat().cloned());
-        let next = crate::model::step(&self.order, self.current.chat(), pending.as_ref(), dir);
+        let next = self.swipe_neighbor(dir);
         if crate::switches::shell_debug().is_some() {
+            let pending = self.pending_chat();
             eprintln!("moveset: {} (coming {pending:?}) {} → {next:?}", self.current, if dir > 0. { "→" } else { "←" });
         }
         match next {
-            Some(key) => {
+            Some(to) => {
                 // A step of the walk: the chat it brings in front is not read for that
                 // (docs/shell.md, "A swipe does not mark a chat read").
-                self.walked = Some(key.clone());
+                self.walked = to.chat().cloned();
                 // The person's walk: a reminder is taken only where it rests (sidebar/later.rs `Taking`).
-                self.later_brought(&Front::Chat(key.clone()));
-                self.switch_to(Front::Chat(key), dir, v, cx);
+                self.later_brought(&to);
+                self.switch_to(to, dir, v, cx);
             }
-            // Past the ends there is nothing but a bounce.
-            None => {
-                self.held = 0.;
-                cx.notify();
-            }
+            None => self.release_swipe(cx),
         }
     }
 
@@ -1922,10 +1950,20 @@ impl Shell {
 
     fn switch_to(&mut self, id: Front, dir: f32, v: f32, cx: &mut Context<Self>) {
         if id == self.current && self.pending.is_none() {
+            // New chat, Images and Artifacts share a single front.
+            if self.swipe_active() {
+                self.reset_swipe();
+                cx.notify();
+            }
             return;
         }
         if !self.may_come_in(&id) {
+            self.release_swipe(cx);
             return;
+        }
+        // A new switch picks up the outgoing page where it was drawn.
+        if let Some(bounce) = self.bounce.take() {
+            self.held = bounce.offset();
         }
         if dir != 0. {
             self.walk_dir = dir.signum();
@@ -1954,7 +1992,6 @@ impl Shell {
         let to = pending.to.clone();
         self.pending = None;
         self.switch = None;
-        self.held = 0.;
         self.set_current(to, cx);
         cx.notify();
         true
@@ -1964,7 +2001,7 @@ impl Shell {
         self.cancel_field();
         self.pending = None;
         self.walked = None;
-        self.held = 0.;
+        self.reset_swipe();
     }
 
     fn start_pending(&mut self, now: Instant, cx: &mut Context<Self>) {
@@ -2006,13 +2043,13 @@ impl Shell {
         }
         let pending = self.pending.take().unwrap();
         let to = pending.to.clone();
+        let offset = self.swipe_offset();
         let from = self.set_current(pending.to, cx);
         // A switch still under way is taken from where it is (switch.rs `Switch::then`).
         self.switch = Some(match self.switch.as_ref() {
-            Some(prev) => Switch::then(prev, from, &to, pending.dir, self.held, pending.v, now),
-            None => Switch::new(from, pending.dir, self.held, pending.v, now),
+            Some(prev) => Switch::then(prev, from, &to, pending.dir, offset, pending.v, now),
+            None => Switch::new(from, pending.dir, offset, pending.v, now),
         });
-        self.held = 0.;
     }
 
     /// What the window keeps by chat and by tab, for those that still are: a chat deleted, a
@@ -2078,6 +2115,7 @@ impl Shell {
     ///
     /// A paired front writes nothing to this Mac's core and takes none of its pinned tabs.
     pub(crate) fn set_current(&mut self, to: Front, cx: &mut Context<Self>) -> Front {
+        self.reset_swipe();
         if to != self.current {
             self.references.navigation += 1;
             self.close_bot_form();
@@ -2363,7 +2401,7 @@ impl Shell {
         self.finish_resize(cx);
         self.tips.hide(cx);
         self.switch = None;
-        self.held = 0.;
+        self.reset_swipe();
         match self.pano.as_mut() {
             Some(pano) => pano.retarget(1., now),
             None => {
@@ -2531,13 +2569,12 @@ impl Shell {
     /// One transform for a chat and its Riepilogo, including a gesture held
     /// short of a switch. Never attach a skipped owner's content to a new one.
     pub(crate) fn chat_travel(&self, owner: &Front) -> (f32, f32) {
-        if let Some(sw) = &self.switch {
-            if owner == &self.current { return sw.placement(false); }
-            if owner == &sw.from { return sw.placement(true); }
-        } else if owner == &self.current {
-            return (self.held, 1. - (self.held.abs() / 1000.).min(0.12));
+        if owner == &self.current {
+            let (x, opacity) = self.switch.as_ref().map_or((0., 1.), |sw| sw.placement(false));
+            let offset = self.swipe_offset();
+            return (x + offset, opacity * (1. - (offset.abs() / 1000.).min(0.12)));
         }
-        (0., 0.)
+        self.switch.as_ref().filter(|sw| owner == &sw.from).map_or((0., 0.), |sw| sw.placement(true))
     }
 
     pub(crate) fn pano_is_open(&self) -> bool {
@@ -2607,9 +2644,13 @@ impl Shell {
         }
     }
 
-    /// Nothing of the moveset moves or waits: no switch, no chat asked for, no hold, no resize.
+    fn chat_moving(&self) -> bool {
+        self.switch.is_some() || self.pending.is_some() || self.swipe_active()
+    }
+
+    /// Nothing of the moveset moves or waits: no switch, no drag or return, no resize.
     pub(crate) fn moveset_rests(&self) -> bool {
-        self.switch.is_none() && self.pending.is_none() && self.held == 0. && self.resizing.is_none()
+        !self.chat_moving() && self.resizing.is_none()
     }
 
     /// Before the first bar frame or immediately after creating a space, use the order
@@ -3254,6 +3295,8 @@ impl Shell {
         let (scope, composer, bot) = self.keyboard_names.of_page(&front, native, place, &page, read_only);
         let bot = bot.filter(|id| self.surfaces.has(id));
         let scene = crate::keyboard::Scene { layer, settings, pano, read_only, front: scope, composer, bot, composer_meant };
+        let preview = (self.pano.is_some() && native && !read_only).then_some(page.as_str());
+        self.surfaces.composer_preview(&self.helper, preview);
         self.keyboard.settle(&scene, &mut self.surfaces, &self.helper);
         if self.side.return_focus && !matches!(place, ChatPlace::Side { .. }) && !pano && !layer && !settings {
             self.side.return_focus = false;
@@ -3651,8 +3694,12 @@ impl Shell {
     /// Two fingers over a surface: the page's, unless they go sideways where the page does
     /// not scroll sideways (or ⌘ is held), when they are the moveset's.
     pub(crate) fn wheel(&mut self, event: &ScrollWheelEvent, cx: &mut Context<Self>) {
+        self.wheel_at(event, Instant::now(), cx);
+    }
+
+    fn wheel_at(&mut self, event: &ScrollWheelEvent, now: Instant, cx: &mut Context<Self>) {
         let (x, y) = (f32::from(event.position.x), f32::from(event.position.y));
-        self.quick_until = Some(Instant::now() + Duration::from_millis(600));
+        self.quick_until = Some(now + Duration::from_millis(600));
         if self.pano_probe.is_some() && self.pano_is_open() {
             let (unit, dx, dy) = match event.delta {
                 ScrollDelta::Pixels(p) => ("pixels", f32::from(p.x), f32::from(p.y)),
@@ -3666,8 +3713,8 @@ impl Shell {
         if self.modal() {
             cx.stop_propagation();
             // The fingers that held the chat aside are the layer's now: it goes home.
-            if self.held != 0. && self.pending.is_none() {
-                self.held = 0.;
+            if self.swipe_active() && self.pending.is_none() {
+                self.reset_swipe();
                 cx.notify();
             }
             return self.modal_wheel(event, x, y);
@@ -3694,7 +3741,7 @@ impl Shell {
             self.helper.send(&ToHelper::Input {id, event:wheel});
             return;
         };
-        let scroll = Scroll { phase: event.touch_phase, dx: f32::from(d.x), dy: f32::from(d.y), x, y };
+        let scroll = Scroll { at: now, phase: event.touch_phase, dx: f32::from(d.x), dy: f32::from(d.y), x, y };
         if crate::timeline::native::list_log() {
             eprintln!("wheel {:.1} {:?} {:.1} at {x:.0},{y:.0}", crate::timeline::native::epoch_ms(), scroll.phase, scroll.dy);
         }
@@ -3702,29 +3749,26 @@ impl Shell {
         if command {
             self.command.spoil();
         }
-        if self.pano_wheel(event.touch_phase, scroll.dx, scroll.dy, command, cx) {
-            cx.stop_propagation();
+        let started = matches!(scroll.phase, gpui::TouchPhase::Started) || self.gesture.is_none();
+        if started {
+            // A cancelled gesture may never have sent Ended. A committed
+            // switch keeps its offset until the outgoing page can cross.
+            if self.bounce.is_some() || self.held != 0. && self.pending.is_none() {
+                self.reset_swipe();
+                cx.notify();
+            }
+            self.computers.remote_gesture = self.remote_at(x, y);
+            self.gesture = Some(Gesture::new(scroll));
+        }
+        // Once sideways, keep the release too (even a zero delta with ⌘).
+        let sideways = !self.pano_is_open() && self.gesture.as_ref().is_some_and(|g| matches!(g.owner, Owner::Moveset));
+        cx.stop_propagation();
+        if !sideways && self.pano_wheel(event.touch_phase, scroll.dx, scroll.dy, command, cx) {
             return;
         }
-        let decision = match (event.touch_phase, self.gesture.as_mut()) {
-            (gpui::TouchPhase::Started, _) | (_, None) => {
-                // The gesture before held the chat aside and never said it ended (cancelled,
-                // it ends as a move): this one starts from home.
-                if self.held != 0. && self.pending.is_none() {
-                    self.held = 0.;
-                    cx.notify();
-                }
-                self.computers.remote_gesture = self.remote_at(x,y);
-                self.gesture = Some(Gesture::new(scroll));
-                Decision::Wait
-            }
-            (_, Some(_)) => {
-                let sideways_ok = !self.surface_at(x, y).is_some_and(|id| self.surfaces.over_scroller(&id, x, y));
-                let gesture = self.gesture.as_mut().unwrap();
-                gesture.feed(scroll, command, sideways_ok)
-            }
-        };
-        cx.stop_propagation();
+        if started { return }
+        let sideways_ok = !self.surface_at(x, y).is_some_and(|id| self.surfaces.over_scroller(&id, x, y));
+        let decision = self.gesture.as_mut().unwrap().feed(scroll, command, sideways_ok);
         match decision {
             Decision::Wait => {}
             Decision::Page(events) => {
@@ -3745,26 +3789,27 @@ impl Shell {
                 }
             }
             Decision::Moveset => {
-                let gesture = self.gesture.as_mut().unwrap();
+                // Refresh on taking the gesture, not on every trackpad sample.
+                if !sideways { self.refresh_order(); }
+                let gesture = self.gesture.as_ref().unwrap();
                 if gesture.switched {
                     return;
                 }
-                let (raw, ended, v) = (gesture.raw, matches!(event.touch_phase, gpui::TouchPhase::Ended), gesture.speed());
-                if raw.abs() >= COMMIT {
-                    gesture.switched = true;
-                    self.go(raw.signum(), v, cx);
-                } else if ended {
-                    let flick = raw.abs() > 40. && v.signum() == raw.signum() && v.abs() > FLICK;
-                    gesture.switched = true;
-                    if flick {
-                        self.go(raw.signum(), v, cx);
-                    } else {
-                        self.held = 0.;
+                let (raw, v) = (gesture.raw, gesture.speed());
+                let ended = matches!(scroll.phase, gpui::TouchPhase::Ended);
+                let neighbor = self.swipe_neighbor(raw.signum()).is_some();
+                let flick = ended && raw.abs() > 40. && v.signum() == raw.signum() && v.abs() > FLICK;
+                let commit = neighbor && (raw.abs() >= COMMIT || flick);
+                if commit || ended {
+                    self.gesture.as_mut().unwrap().switched = true;
+                    if commit { self.go(raw.signum(), v, cx); }
+                    else { self.release_swipe(cx); }
+                } else {
+                    let offset = drag_offset(raw, neighbor);
+                    if offset != self.held {
+                        self.held = offset;
                         cx.notify();
                     }
-                } else if raw.abs() > START {
-                    self.held = -(raw - START * raw.signum());
-                    cx.notify();
                 }
             }
         }
@@ -4064,7 +4109,6 @@ impl Render for Shell {
             window.request_animation_frame();
         }
         self.surfaces.set_zoom(window.zoom());
-        self.surfaces.set_window(self.frame.width, self.frame.height);
         bench::frame(self, window, now);
         self.tips_asked(window, cx);
         // The input method lets go of a composition the page no longer has, once nothing in
@@ -4075,6 +4119,7 @@ impl Render for Shell {
         let viewport = window.viewport_size();
         self.frame.width = f32::from(viewport.width);
         self.frame.height = f32::from(viewport.height);
+        self.surfaces.set_window(self.frame.width, self.frame.height);
         // The sidebar as the core keeps it, or as its edge is being dragged.
         let sidebar = self.model.as_ref().and_then(|m| m.sidebar.as_ref());
         self.frame.sidebar = self.sidebar_width.or(sidebar.and_then(|s| s.width).map(|w| w as f32)).unwrap_or(crate::layout::SIDEBAR_DEFAULT);
@@ -4084,6 +4129,10 @@ impl Render for Shell {
         self.panel.strip.frame += 1;
         self.step_chrome(window, cx);
         self.step_panel_edge(window);
+        if self.modal() && self.pending.is_none() {
+            self.reset_swipe();
+        }
+        self.step_bounce(now);
         self.popovers_stage(window, cx);
         let regions = self.frame.regions();
         let view = Self::view(window);
@@ -4127,7 +4176,6 @@ impl Render for Shell {
         }
         // Other Computers' helpers that said `ready`: the window's accessibility token.
         self.computers_frame(view);
-        if !self.native_footer(&self.current) { self.watch_composer(self.sight != Some(false)); }
         self.step_bot(now);
         self.start_pending(now, cx);
         let chat_id = crate::bot::chat_page(&self.current);
@@ -4137,7 +4185,7 @@ impl Render for Shell {
             let main = self.main_clip();
             self.surfaces.area(view, (main.x, main.y, main.w, main.h));
         }
-        let mut moving = self.frame.chrome.is_some() || self.pending.is_some() || self.windows_moving(now);
+        let mut moving = self.frame.chrome.is_some() || self.pending.is_some() || self.bounce.is_some() || self.windows_moving(now);
         let mut homes: Vec<(Front, Regions, Panel, f32, f32)> = Vec::new();
         self.side.top_fade = None;
         let mut pano_leaving = Vec::new();
@@ -4200,19 +4248,18 @@ impl Render for Shell {
                     }
                     None => pano_hits = self.pano_windows(view, &current, home, step.p, &|_| (0., 0.), 1.,window,cx),
                 }
-            } else if let Some(switch) = self.switch.as_mut() {
-                moving = true;
-                let crossing = switch.step(now);
-                let from = switch.from.clone();
-                if crossing.done {
-                    self.switch = None;
-                }
-                let current = self.current.clone();
-                for (chat, dx, opacity) in [(from, crossing.gone, crossing.gone_opacity), (current, crossing.x, crossing.opacity)] {
-                    let (regions, panel) = self.place_home(view, &chat, dx, opacity,window,cx);
-                    homes.push((chat, regions, panel, dx, opacity));
-                }
             } else {
+                if let Some(switch) = self.switch.as_mut() {
+                    moving = true;
+                    let crossing = switch.step(now);
+                    let from = switch.from.clone();
+                    if crossing.done {
+                        self.switch = None;
+                    }
+                    let (regions, panel) = self.place_home(view, &from, crossing.gone, crossing.gone_opacity, window, cx);
+                    homes.push((from, regions, panel, crossing.gone, crossing.gone_opacity));
+                }
+                // A second drag can already be following the incoming chat.
                 let current = self.current.clone();
                 let (held, opacity) = self.chat_travel(&current);
                 let (regions, panel) = self.place_home(view, &current, held, opacity,window,cx);
@@ -4302,6 +4349,11 @@ impl Render for Shell {
         self.summary_grid(&pano_hits);
         // The Riepilogo's state for this frame, then its place (panel/activity.rs).
         self.summary_reconcile(cx);
+        // A handle held: the composers' pages keep the layout of the press (drag_freeze.rs).
+        self.freeze_frame();
+        if !crate::composer::host::enabled() || !self.column.computers.is_empty() { self.tell_column(window.zoom()); }
+        let mut native_footers = self.native_column_footers_by_chat(window,cx); // Native column (column.rs, CADREGA_NATIVE_TIMELINE=1)
+        // Cap the pinned card with the native composer's height from this very frame.
         if !view.is_null() {
             self.place_preview(now, window, cx);
             self.place_summary(view, window, cx);
@@ -4313,10 +4365,6 @@ impl Render for Shell {
             // Voce & Chiamate 3.5: the call's page, when a call is asked, on or ringing.
             self.place_call(view, window, cx);
         }
-        // A handle held: the composers' pages keep the layout of the press (drag_freeze.rs).
-        self.freeze_frame();
-        if !crate::composer::host::enabled() || !self.column.computers.is_empty() { self.tell_column(window.zoom()); }
-        let mut native_footers = self.native_column_footers_by_chat(window,cx); // Native column (column.rs, CADREGA_NATIVE_TIMELINE=1)
         // Native timeline (shell/timeline.rs): in each column's timeline area, before the
         // columns' ground takes their areas; its islands placed in this frame's transaction.
         self.diff_in_use = false;
@@ -4351,7 +4399,7 @@ impl Render for Shell {
         // flight, only synchronize layer presentation when a web surface is actually visible in the
         // workspace (pure native chats stay zero-stall Metal).
         let carried = self.frame.chrome.is_some() && self.surfaces.shows_in_workspace();
-        window.set_present_with_layers(std::mem::take(&mut self.present_layers).decide(self.resizing.is_some() || carried));
+        window.set_present_with_layers(std::mem::take(&mut self.present_layers).decide(self.resizing_columns() || carried));
         self.surfaces.hide_unplaced();
         if let Some(place) = home_chat.filter(|_| homes.iter().any(|(chat, _, _, _, opacity)| *chat == self.current && *opacity > 0.)) {
             self.audit_placed_chat(place, cx);
@@ -4413,7 +4461,9 @@ impl Render for Shell {
         if self.accessibility.wanted() {
             self.accessible(&pano_hits, regions.workspace);
         }
-        if moving || self.pending.is_some() {
+        // Fingers held still need no animation frames, but this is not home yet.
+        let at_rest = !moving && !self.chat_moving();
+        if !at_rest {
             self.rested_at = None;
         } else if self.rested_at.is_none() {
             self.rested_at = Some(now);
@@ -4424,7 +4474,7 @@ impl Render for Shell {
             })
             .detach();
         }
-        if !moving {
+        if at_rest {
             let origin = desktop;
             let mut ids = vec![self.column_surface(&self.current), SETTINGS.to_string(), OVERLAY.to_string()];
             ids.extend(self.front_tab().and_then(|t| Self::tab_page_name(&self.current, &t)));
@@ -4499,7 +4549,10 @@ impl Render for Shell {
         let (floating, pano_floating) = if bar.is_some() { (Vec::new(), floating) } else { (floating, Vec::new()) };
         let sidebar = regions.sidebar;
         let workspace = regions.workspace;
-        let (native, native_top) = self.chrome(&regions, &homes, window, cx);
+        let (native, mut native_top) = self.chrome(&regions, &homes, window, cx);
+        if homes.iter().any(|(chat, _, _, dx, _)| chat == &self.current && *dx != 0.) {
+            self.clip_sliding_header(main, &mut native_top);
+        }
         // Normal-Full and Split: the veil the content passes under at the window's top, over the
         // timelines and under the header (veil.rs); Split's hairline under the chat's header.
         let veil = if bar.is_some() { Vec::new() } else { self.veil_elements(&homes) };
@@ -4779,6 +4832,12 @@ pub(crate) struct Stage {
 }
 
 impl Shell {
+    /// Both AppKit's live resize and an in-window divider change column
+    /// geometry every frame. Present the editor with this frame's clip.
+    pub(crate) fn resizing_columns(&self) -> bool {
+        self.resizing.is_some() || self.moving.resize
+    }
+
     /// The main column's clip rect in window points (`in_main`), outside the sidebar.
     pub(crate) fn main_clip(&self) -> Rect {
         let regions = self.frame.regions();
@@ -4790,12 +4849,20 @@ impl Shell {
         }
     }
 
+    /// chrome.rs puts the optional fixed titlebar tools first. Keep those
+    /// over the sidebar, clipping the sliding header like its page.
+    fn clip_sliding_header(&self, main: Rect, top: &mut Vec<gpui::AnyElement>) {
+        let tools = usize::from(crate::titlebar::row(self.frame).is_some());
+        let header = top.split_off(tools);
+        top.push(in_main(main, (self.frame.width, self.frame.height), header));
+    }
+
     /// The window's stage this frame; a change closes the popovers, before anything is drawn.
     fn popovers_stage(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let panel = self.panel_of(&self.current.clone());
         let stage = Stage {
             chat: self.current.clone(),
-            moving: self.switch.is_some() || self.pending.is_some() || self.held != 0.,
+            moving: self.chat_moving(),
             pano: self.pano.is_some(),
             size: (self.frame.width.round() as i32, self.frame.height.round() as i32),
             sidebar: (self.frame.sidebar_open, self.frame.rail),
@@ -5242,7 +5309,7 @@ impl Shell {
         let now_sight = cx.background_executor().now();
         // The overview keeps resting windows on their stills to spare the window server.
         // Placement has already removed the overview or swipe on its landing frame.
-        self.surfaces.calm = self.pending.is_none() && self.switch.is_none() && self.resizing.is_none()
+        self.surfaces.calm = self.moveset_rests()
             && !self.windows_moving(now_sight) && self.pano.is_none();
         self.last_tabs_ahead = tabs_ahead;
         self.apply_surface_lifetimes(pin_due, true, now_sight, closable_tabs, cx);
@@ -5626,6 +5693,182 @@ mod short_tests {
 
 #[cfg(test)]
 mod idle_test;
+
+#[cfg(test)]
+mod swipe_tests {
+    use super::*;
+    use gpui::TouchPhase::{self, Ended, Moved, Started};
+
+    fn with_shell(order: &[&str], test: impl FnOnce(&mut Shell, &mut Context<Shell>)) {
+        let mut app = gpui::TestAppContext::single();
+        let shell = app.new(|cx| Shell::new(Helper::none().0, cx));
+        app.update(|cx| shell.update(cx, |s, cx| {
+            crate::motion::reduced_for_test(false);
+            s.order = order.iter().map(|id| ChatKey::here(id).unwrap()).collect();
+            if let Some(first) = s.order.first() { s.current = Front::Chat(first.clone()); }
+            test(s, cx);
+        }));
+        app.quit();
+    }
+
+    // Sample at deterministic intervals so flicks do not depend on test runner speed.
+    fn swipe(s: &mut Shell, cx: &mut Context<Shell>, samples: &[(TouchPhase, f32)]) {
+        let start = Instant::now();
+        for (i, &(touch_phase, dx)) in samples.iter().enumerate() {
+            let event = ScrollWheelEvent {
+                touch_phase,
+                position: point(px(450.), px(300.)),
+                delta: ScrollDelta::Pixels(point(px(dx), px(0.))),
+                ..Default::default()
+            };
+            s.wheel_at(&event, start + Duration::from_millis(i as u64 * 10), cx);
+        }
+    }
+
+    fn returns_home(s: &mut Shell, offset: f32) {
+        assert_eq!(s.held, 0.);
+        assert_eq!(s.chat_travel(&s.current).0, offset);
+        assert!(s.bounce.is_some() && !s.moveset_rests());
+        let now = Instant::now();
+        s.step_bounce(now + Duration::from_millis(80));
+        let halfway = s.chat_travel(&s.current).0 / offset;
+        assert!(halfway > 0. && halfway < 1.);
+        s.step_bounce(now + Duration::from_millis(400));
+        assert_eq!(s.chat_travel(&s.current), (0., 1.));
+        assert!(s.bounce.is_none() && s.moveset_rests());
+    }
+
+    #[test]
+    fn empty_and_single_chat_edges_never_commit_or_strand_the_page() {
+        for order in [&[][..], &["a"][..]] {
+            with_shell(order, |s, cx| {
+                let original = s.current.clone();
+                for dir in [-1., 1.] {
+                    swipe(s, cx, &[(Started, 0.), (Moved, dir * 110.), (Moved, dir * 50.), (Moved, dir * 340.)]);
+                    let offset = s.held;
+                    assert_eq!(offset, drag_offset(-dir * 500., false));
+                    assert!(offset * dir > 0. && offset.abs() < 52.);
+                    assert!(!s.gesture.as_ref().unwrap().switched && s.pending.is_none());
+                    swipe(s, cx, &[(Ended, 0.), (Moved, dir * 200.)]); // momentum
+                    returns_home(s, offset);
+
+                    swipe(s, cx, &[(Started, 0.), (Moved, dir * 20.), (Moved, dir * 10.), (Moved, dir * 40.), (Ended, 0.)]);
+                    assert!(s.gesture.as_ref().unwrap().speed().abs() > FLICK);
+                    returns_home(s, drag_offset(-dir * 70., false));
+
+                    s.held = dir * 105.;
+                    s.go(-dir, 0., cx);
+                    returns_home(s, dir * 105.);
+                    s.go(-dir, 0., cx);
+                    assert!(s.moveset_rests());
+                    assert_eq!(s.current, original);
+                }
+            });
+        }
+    }
+
+    #[test]
+    fn a_drag_can_reverse_at_the_edge_and_commit_once_towards_a_neighbor() {
+        with_shell(&["a", "b"], |s, cx| {
+            swipe(s, cx, &[(Started, 0.), (Moved, 150.)]);
+            assert!(!s.gesture.as_ref().unwrap().switched && s.held < 52.);
+            swipe(s, cx, &[(Moved, -145.)]);
+            assert_eq!(s.held, 0.);
+            swipe(s, cx, &[(Moved, -85.)]);
+            assert_eq!(s.held, -65.);
+            swipe(s, cx, &[(Moved, -50.), (Ended, 0.)]);
+            assert_eq!(s.pending_chat(), Front::here("b"));
+            assert!(s.swipe_neighbor(1.).is_none(), "walk from pending b");
+            let now = Instant::now();
+            s.start_pending(now, cx);
+            assert_eq!(s.current, Front::here("b").unwrap());
+            assert_eq!(s.switch.as_ref().unwrap().placement(true).0, -65.);
+            assert!(!s.swipe_active());
+        });
+    }
+
+    #[test]
+    fn a_partial_drag_returns_but_a_flick_changes_chats() {
+        with_shell(&["a", "b"], |s, cx| {
+            swipe(s, cx, &[(Started, 0.), (Moved, -70.), (Ended, 0.)]);
+            returns_home(s, -55.);
+            swipe(s, cx, &[(Started, 0.), (Moved, -20.), (Moved, -10.), (Moved, -40.), (Ended, 0.)]);
+            assert_eq!(s.pending_chat(), Front::here("b"));
+            assert!(s.bounce.is_none());
+        });
+    }
+
+    #[test]
+    fn reduced_motion_and_navigation_leave_no_spring_or_stale_drag() {
+        with_shell(&[], |s, cx| {
+            let drag = [(Started, 0.), (Moved, -160.), (Ended, 0.)];
+            crate::motion::reduced_for_test(true);
+            swipe(s, cx, &drag);
+            assert!(s.moveset_rests());
+            assert_eq!(s.chat_travel(&s.current), (0., 1.));
+            crate::motion::reduced_for_test(false);
+            swipe(s, cx, &drag);
+            assert!(s.bounce.is_some());
+            swipe(s, cx, &[(Started, 0.)]);
+            assert!(s.moveset_rests());
+            swipe(s, cx, &drag);
+            s.sidebar_event(crate::sidebar::Event::Imagine, cx);
+            assert!(s.sidebar.imagine && s.moveset_rests());
+            swipe(s, cx, &drag[..2]);
+            s.sidebar_event(crate::sidebar::Event::Artifacts, cx);
+            swipe(s, cx, &[(Moved, -40.), (Ended, 0.)]);
+            assert!(s.sidebar.artifacts && s.moveset_rests());
+        });
+    }
+
+    #[test]
+    fn sliding_header_is_masked_at_the_sidebar_but_titlebar_tools_are_not() {
+        struct Probe(gpui::Entity<Shell>, std::rc::Rc<std::cell::RefCell<Vec<Pixels>>>);
+        impl Render for Probe {
+            fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                self.0.update(cx, |s, cx| {
+                    s.frame.width = w.viewport_size().width.into();
+                    s.frame.height = w.viewport_size().height.into();
+                    let regions = s.frame.regions();
+                    let homes = [(s.current.clone(), regions, Panel::default(), -105., 1.)];
+                    let (_, top) = s.chrome(&regions, &homes, w, cx);
+                    self.1.borrow_mut().clear();
+                    let mut top = top.into_iter().map(|part| {
+                        let masks = self.1.clone();
+                        let record = canvas(|_, _, _| (), move |_, _, w, _| {
+                            masks.borrow_mut().push(w.content_mask().bounds.left());
+                        });
+                        div().absolute().size_full().child(part).child(record.absolute().size_full()).into_any_element()
+                    }).collect();
+                    s.clip_sliding_header(s.main_clip(), &mut top);
+                    div().relative().size_full().children(top)
+                })
+            }
+        }
+        let mut app = gpui::TestAppContext::single();
+        app.update(crate::app::init_test);
+        for rail in [false, true] {
+            let shell = app.new(|cx| {
+                let mut s = Shell::new(Helper::none().0, cx);
+                if rail {
+                    s.load_fixture(serde_json::from_value(json!({
+                        "bootstrap": { "conversations": [
+                            {"id":"bot","title":"Bot","cwd":"/","provider":"demo","state":"completed","updatedAt":1,"bot":{"name":"Bot"}}
+                        ], "approvals":[], "providers":[], "defaultCwd":"/" }
+                    })).unwrap());
+                }
+                s.frame.rail = rail;
+                s
+            });
+            let masks = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+            let (_, cx) = app.add_window_view(|_, _| Probe(shell.clone(), masks.clone()));
+            let edge = cx.read(|app| px(shell.read(app).main_clip().x));
+            let expected = if rail { vec![px(0.), edge] } else { vec![edge] };
+            assert_eq!(*masks.borrow(), expected);
+        }
+        app.quit();
+    }
+}
 
 #[cfg(test)]
 mod remote_look_test;
@@ -6275,4 +6518,79 @@ mod settings_sheet_tests {
         });
         cx.quit();
     }
+}
+
+#[test]
+fn live_resize_keeps_the_native_composer_controls_inside_the_paint_mask() {
+    if !crate::composer::host::enabled() {
+        let run = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "shell::live_resize_keeps_the_native_composer_controls_inside_the_paint_mask"])
+            .env("CADREGA_NATIVE_COMPOSER", "1").output().unwrap();
+        let output = String::from_utf8_lossy(&run.stdout);
+        assert!(run.status.success() && output.contains("1 passed"), "{output} {}", String::from_utf8_lossy(&run.stderr));
+        return;
+    }
+    let mut app = gpui::TestAppContext::single();
+    app.update(crate::app::init_test);
+    struct Probe(gpui::Entity<Shell>);
+    impl Render for Probe {
+        fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            self.0.update(cx, |s, cx| {
+                let viewport = w.viewport_size();
+                s.frame.width = viewport.width.into();
+                s.frame.height = viewport.height.into();
+                s.column.areas.clear();
+                s.place_home(std::ptr::null_mut(), &s.current.clone(), 0., 1., w, cx);
+                s.freeze_frame();
+                let footers = s.native_column_footers(w, cx);
+                div().relative().size_full().child(in_main(s.main_clip(), (s.frame.width, s.frame.height), footers))
+            })
+        }
+    }
+    let shell = app.new(|cx| {
+        let mut s = Shell::new(crate::helper::Helper::none().0, cx);
+        s.current = Front::here("a").unwrap();
+        s.frame.sidebar = 240.;
+        s.moving.resize = true;
+        s
+    });
+    let handle = app.add_window(|_, _| Probe(shell.clone()));
+    for divider in [false, true] {
+        let mut previous: Option<(f32, f32)> = None;
+        for width in [560., 510., 501., 500., 499., 450., 422., 380., 500., 501., 520.] {
+            let sidebar = if divider { 800. - width } else { 240. };
+            shell.update(&mut app, |s, cx| {
+                s.moving.resize = !divider;
+                s.resizing = divider.then_some(Resize::Sidebar { x0: 240., w0: 240. });
+                s.frame.sidebar = sidebar;
+                cx.notify();
+            });
+            app.simulate_window_resize(handle.into(), gpui::size(px(sidebar + width), px(770.)));
+            handle.update(&mut app, |_, w, _| w.refresh()).unwrap();
+            app.simulate_display_frame(handle.into());
+            app.run_until_parked();
+            shell.update(&mut app, |s, cx| {
+                assert!(!s.drag_freeze.armed());
+                let main = s.main_clip();
+                let dest = crate::composer::host::target(&s.current);
+                let v = s.composer.view(&dest).unwrap().read(cx);
+                let layout = v.layout().unwrap();
+                let (bounds, mask) = v.painted_bounds.get();
+                let hit = s.composer.hits[0].0;
+                assert_eq!((main.x, main.w), (sidebar, width));
+                assert_eq!(hit.w, layout.width);
+                assert!((f32::from(bounds.left()) - hit.x).abs() <= 1.);
+                assert!((f32::from(bounds.right()) - hit.x - hit.w).abs() <= 1.);
+                assert!(mask.left() <= bounds.left() && mask.right() >= bounds.right());
+                for (control, rect) in &layout.controls {
+                    assert!(rect.x >= 0. && rect.x + rect.w <= hit.w + 0.5, "{control:?} {rect:?} in {hit:?}");
+                }
+                if let Some((column, footer)) = previous {
+                    assert!((hit.w - footer).abs() <= (width - column).abs(), "{column} → {width}");
+                }
+                previous = Some((width, hit.w));
+            });
+        }
+    }
+    app.quit();
 }

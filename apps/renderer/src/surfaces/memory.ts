@@ -361,7 +361,7 @@ export function fieldAfterRead<T extends { clear?: number; text?: string; files:
   const loading = current.files.filter((file) => file.loading);
   return stored
     ? ({ ...stored, files: [...(stored.files ?? []).map((file) => ({ ...file })), ...loading] } as T)
-    : ({ ...current, text: "", files: loading, chats: [], clear: now } as T);
+    : ({ ...current, text: "", files: loading, chats: [], modes: undefined, clear: now } as T);
 }
 const parsed = (raw: string | undefined) => {
   if (raw === undefined) return undefined;
@@ -408,8 +408,8 @@ export function storeShows(key: string) {
 }
 /** A draft with nothing in it: let go on disk (sent or emptied). */
 const empty = (draft: unknown) => {
-  const d = draft as { text?: string; files?: unknown[]; chats?: unknown[]; artifacts?: unknown[] } | null;
-  return !d || (!d.text && !d.files?.length && !d.chats?.length && !d.artifacts?.length);
+  const d = draft as { text?: string; files?: unknown[]; chats?: unknown[]; modes?: unknown[]; artifacts?: unknown[] } | null;
+  return !d || (!d.text && !d.files?.length && !d.chats?.length && !d.modes?.length && !d.artifacts?.length);
 };
 
 const memoryOnly = new Set<string>();

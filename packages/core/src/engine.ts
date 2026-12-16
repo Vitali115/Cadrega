@@ -18,6 +18,7 @@ import { mobileSource, refuseFromAfar, type MobileSource, type MobileVisitor } f
 import type { CodexAccounts } from "../../providers/src/codex-accounts";
 import type { ClaudeAccounts } from "../../providers/src/claude-accounts";
 import type { AntigravityAccounts } from "../../providers/src/antigravity-accounts";
+import { CodexSession } from "../../providers/src/codex-session";
 import type { CodexLaunch } from "../../providers/src/codex-instance";
 import type { ClaudeLaunch } from "../../providers/src/claude-instance";
 import { isTurnGoalsTool, isTurnPlanTool, TURN_GOALS_TOOL, TURN_PLAN_TOOL, turnPlanSteps, turnPlanWindow, turnProvider, type Activity, type TurnPlan, type TurnPlanStep, askedChats, COMPUTERS_TOOLS, jobAskerTitle, type JobOriginMark, canonicalModel, childStopSubjectOf, instanceId, launchOf, markedUnread, sameChildStopSubject, type AgentStopAnswer, type ChildStopAnswer, type ChildStopSubject, type ExecutionSummary, type StopAnswer, movingModel, readStateOf, readThrough, sameInstance, modelMatches, sameLaunchSubject, SubjectRefusal, type LaunchSubject, type ModelDescriptor, type ModelSelection, type ReadState, type VisualRef } from "@cadrega/contracts";
@@ -34,6 +35,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import {
   commandSchema,
   type ParsedCommand,
+  type TurnMode,
   type BotProfile,
   type MobileActiveInvite,
   type MobileBotVoicePatch,
@@ -124,6 +126,7 @@ import {
   type HistorySearchHit,
   historySettingsSchema,
   type Conversation,
+  type ConversationGoal,
   type CatalogActivity,
   type CatalogProjects,
   approvalChats,
@@ -196,6 +199,8 @@ import {
   TurnEmitter,
   type Adapter,
   type ProviderContext,
+  type GoalChange,
+  type GoalControl,
   type SteerInput,
   type SteerResult,
   type InputControl,
@@ -413,6 +418,7 @@ import type { ProviderVersionService } from "./provider-versions";
 import { PULL_REQUESTS_INSTRUCTION } from "./pull-requests/mcp";
 import type { DeviceService } from "./device/DeviceService";
 import { DEVICES_INSTRUCTION } from "./device/devices-mcp";
+import { composerInput, listComposerCommands, modeInstruction } from "./composer-commands";
 import { createChatFolder, projectlessInstruction, VOICE_CHAT_FOLDER } from "./chat-workspace";
 import { CallManager, type CallSource } from "./realtime/calls";
 import { registerVoicePeer } from "./realtime/remote-voice";
@@ -464,7 +470,20 @@ type AccountLease = {
 };
 /** How long a message refused by a closing turn waits for that turn to close. */
 const STEER_CLOSING_WAIT_MS = 15_000;
+function changedGoal(goal: ConversationGoal, change: GoalChange, now = Date.now()): ConversationGoal {
+  const elapsed = goal.status === "active" ? Math.max(0, Math.floor((now - goal.updatedAt) / 1000)) : 0;
+  return { ...goal, ...change, updatedAt: now, timeUsedSeconds: goal.timeUsedSeconds + elapsed };
+}
+
+function newGoal(objective: string, now = Date.now()): ConversationGoal {
+  return { objective, status: "active", native: false, createdAt: now, updatedAt: now, timeUsedSeconds: 0 };
+}
+
 interface Run {
+  goalControl?: GoalControl;
+  replaceGoal?: boolean;
+  goalReply?: string;
+  goalCompleted?: boolean;
   /** Only ordinary user turns track possible mobile replies. No message content. */
   mobileReplies?: Map<string, ReplyItem>;
   /** Wire 4: the Outbox row and the revision of its «sending» transition that opened this turn. */
@@ -529,6 +548,7 @@ interface Run {
   emit?: (event: Event, how?: EmitHow) => void;
   inputs: Set<Promise<unknown>>;
   permissionMode: PermissionMode;
+  modes?: TurnMode[];
   /** A job's turn that did not run (delivery 4: its provider runs no jobs, its place changed): its report's failure. */
   jobRefused?: { class: "selection" | "place"; message: string };
   setPermission?: (mode: PermissionMode) => Promise<boolean>;
@@ -855,6 +875,7 @@ export class Engine {
       unknown?: boolean;
       /** The permission mode the session runs with. */
       mode: PermissionMode;
+      modes?: TurnMode[];
       snapshot: Conversation;
       releaseAccount?: () => void;
       provider: Provider;
@@ -958,8 +979,10 @@ export class Engine {
     const held = this.runtimes.get(c.id);
     if (held && !sameInstance(c, held.snapshot) && (held.runtime.liveTasks() > 0 || held.runtime.pendingActivity?.()))
       throw new Error("Termina le attività in background con Stop prima di cambiare account.");
-    const permissionMode = permissionModeFor(c.permissions, c.provider);
+    // A provider wake continues the same work, including any planning restrictions.
+    const permissionMode = entry.modes?.includes("plan") ? "ask" : permissionModeFor(c.permissions, c.provider);
     const run: Run = {
+      modes: entry.modes,
       id: randomUUID(),
       turnId: randomUUID(),
       bindingId: randomUUID(),
@@ -1517,6 +1540,8 @@ export class Engine {
         }
         this.conversations.set(c.id, withRowSource({
           ...c,
+          // A crashed process cannot keep working through downtime.
+          ...(c.goal?.status === "active" ? { goal: { ...c.goal, status: "paused" as const } } : {}),
           // A session kept past its turn does not outlive the process that kept it.
           ...(c.backgroundTurnId ? { backgroundTurnId: undefined } : {}),
           voice: undefined,
@@ -1627,6 +1652,9 @@ export class Engine {
     expectedRunId?: string,
   ): Promise<{ runId: string; delivery: "new_turn" | SteerResult["delivery"] }> {
     const c = this.require(message.conversationId);
+    // A steer cannot switch the permissions or system instruction of a running turn.
+    if (mode === "steer" && composerInput(message.text, message.modes).modes.length)
+      throw new SteerUnavailable("Plan and Goal require a new turn. Your message remains queued.");
     if (mode === "interrupt_and_send") {
       const run = this.runs.get(c.id);
       if (!run || run.controller.signal.aborted)
@@ -1694,6 +1722,7 @@ export class Engine {
               method: "run.start",
               conversationId: c.id,
               text: message.text,
+              modes: message.modes,
               attachments: message.attachments.map((a) => a.id),
               ...(message.chats?.length ? { chats: message.chats.map(attachedChatOf) } : {}),
               ...(message.artifacts?.length ? { artifacts: message.artifacts } : {}),
@@ -1730,6 +1759,7 @@ export class Engine {
             method: "run.start",
             conversationId: c.id,
             text: message.text,
+            modes: message.modes,
             attachments: message.attachments.map((a) => a.id),
             // Delivery 4: each with its Computer (a bare id is a chat of this one): never a chat of
             // another Computer turned into a chat here that has the same id.
@@ -4090,6 +4120,17 @@ export class Engine {
         this.needEvent(cmd.accountId, { kind: "disabled" });
         return removed;
       }
+      case "composer.commands": {
+        const chat = cmd.conversationId ? this.require(cmd.conversationId) : undefined;
+        const provider = cmd.provider ?? chat?.provider ?? this.catalogSeen?.models[0]?.provider ?? (this.adapters.demo ? "demo" : "codex");
+        const cwd = cmd.cwd ?? chat?.cwd;
+        if (cwd && !isAbsolute(cwd)) throw new Error("Choose an absolute workspace directory");
+        const folder = cwd ? this.requireKnownFolder(cwd, actor, "read") : undefined;
+        // A paired window never enumerates the host's dotfolders or provider homes.
+        return listComposerCommands(actor === "remote" ? { provider } : {
+          provider, cwd: folder?.cwd, exclusions: folder?.exclusions, home: this.options.home ?? homedir(),
+        });
+      }
       case "models.list": {
         const catalog = await (this.options.catalog?.(cmd.refresh) ?? Promise.resolve({ models: [], errors: {} } as ModelCatalog));
         if (catalog.models.length) this.catalogSeen = catalog;
@@ -4666,6 +4707,14 @@ export class Engine {
         this.takenUp(cmd.conversationId);
         return { sent: true };
       }
+      case "goal.set":
+      case "goal.clear": {
+        const change = cmd.method === "goal.clear" ? null : {
+          ...(cmd.objective ? { objective: cmd.objective } : {}),
+          ...(cmd.status ? { status: cmd.status } : {}),
+        };
+        return this.changeGoal(cmd.conversationId, change);
+      }
       case "run.start": {
         // Marked at once, before any await: the chat's account and provider cannot change
         // while this turn is admitted (`atRest`), so the turn's adapter and context come
@@ -4707,7 +4756,8 @@ export class Engine {
             // The turn names models, and pins a moving one, from the catalog: read once if not yet.
             if (!this.catalogSeen || movingModel(this.require(original.id).model)) await this.catalogNow();
             let c = this.require(original.id);
-            if (!cmd.text && !cmd.attachments.length && !cmd.chats?.length && !cmd.artifacts?.length)
+            const input = composerInput(cmd.text, cmd.modes);
+            if (!input.text && !cmd.attachments.length && !cmd.chats?.length && !cmd.artifacts?.length)
               throw new Error("Add a message or attachment");
             const chats = this.chatReferences(cmd.chats ?? [], c.id);
             const artifacts = dedupeArtifactReferences(cmd.artifacts ?? []);
@@ -4791,7 +4841,8 @@ export class Engine {
                 ...this.saidRows(news.said),
                 {
                   title: asker ? jobAskerTitle(asker.name) : "You",
-                  text: cmd.text,
+                  text: input.text,
+                  ...(input.modes.length ? { modes: input.modes } : {}),
                   ...(context?.remoteSpeech ? { voice: true } : {}),
                   attachments: attachments?.map(attachmentMetadata),
                   ...(chats.length ? { chats } : {}),
@@ -4808,10 +4859,13 @@ export class Engine {
                     : {}),
                 },
               ],
+              modes: input.modes,
+              goal: input.modes.includes("goal") && !input.modes.includes("plan")
+                ? newGoal(input.text || attachments?.[0]?.name || chats[0]?.title || "Attachment") : undefined,
               providerText: (() => {
                 const note = this.interruptedNextNote.get(c.id);
                 if (note) this.interruptedNextNote.delete(c.id);
-                return (voiceFrame ? "[Frame dalla videochiamata allegato]\n" : "") + (note ? `${note}\n\n` : "") + news.text + this.personText(c, cmd.text, reply, chats, masks, readable, artifactNote);
+                return (voiceFrame ? "[Frame dalla videochiamata allegato]\n" : "") + (note ? `${note}\n\n` : "") + news.text + this.personText(c, input.text, reply, chats, masks, readable, artifactNote);
               })(),
               attachments: voiceFrame ? [...(attachments ?? []), voiceFrame] : attachments,
               turn: {
@@ -5259,6 +5313,71 @@ export class Engine {
       }
     }
   }
+  private async changeGoal(id: string, change: GoalChange | null): Promise<{ goal: ConversationGoal | null } | { ok: true }> {
+    const c = this.require(id);
+    const run = this.runs.get(id);
+    const previous = c.goal;
+    if (change && !previous && !change.objective) return { goal: null };
+    if (change && !change.status && !change.objective) return { goal: previous ?? null };
+    if (c.group) throw new Error("A group cannot run a goal");
+    const goal = change ? changedGoal(previous ?? newGoal(change.objective!), change) : null;
+    const goalTurn = run?.modes?.includes("goal") && !run.modes.includes("plan");
+    if (run && !goalTurn && goal?.status === "active")
+      throw new Error("Wait for the current turn before starting a goal");
+    // A provider without a native editor would otherwise complete the old
+    // request and incorrectly mark the edited objective as achieved.
+    if (run && goalTurn && previous?.status === "active" && !previous.native &&
+        goal?.status === "active" && goal.objective !== previous.objective) {
+      const paused = changedGoal(previous, { objective: goal.objective, status: "paused" });
+      this.update({ ...c, goal: paused });
+      await this.cancelRun(id, false, run);
+      await run.done;
+      if (this.require(id).goal !== paused || this.runs.has(id)) return { goal: this.require(id).goal ?? null };
+      return this.changeGoal(id, { status: "active" });
+    }
+    const starting = goal?.status === "active" && (!previous || change?.status === "active") && !run;
+    if (starting) {
+      // Resume through a real admission. The objective stays in the original
+      // user row, with no second message attributed to the person.
+      if (this.isAdmitting(id) || this.permissionChanges.has(id) || this.saturated())
+        throw new Error("Cannot resume the goal while the chat or execution slots are busy");
+      const adapter = this.adapters[c.provider];
+      if (!adapter) throw new Error(c.provider + " is not available");
+      this.openTurn(c, adapter, {
+        items: [], modes: ["goal"], goal: { ...goal, native: !!goal.native && c.provider === "codex" },
+        providerText: "Continue work on this goal, keeping any completed work.\n" + goal.objective,
+        title: c.title, touch: true, botHop: 0,
+      }, "person");
+    } else {
+      const control = run?.goalControl ?? this.runtimes.get(id)?.runtime.goalControl;
+      let next = goal;
+      if (previous?.native && c.provider === "codex") {
+        if (control) {
+          if (change) next = await control.setGoal(change);
+          else await control.clearGoal();
+        } else {
+          const lease = this.leaseFor(c);
+          try {
+            await lease?.verify();
+            const session = await this.storage.session(id, c.provider, resolve(c.cwd), instanceId(c));
+            if (!session) throw new Error("The native goal session is unavailable");
+            next = await CodexSession.changeIdleGoal(c.cwd, lease?.codexLaunch, session.nativeId, change);
+          } finally { lease?.release(); }
+        }
+      }
+      if (this.runs.get(id) !== run) return change ? { goal: this.require(id).goal ?? null } : { ok: true };
+      const current = this.require(id);
+      if (JSON.stringify(current.goal) !== JSON.stringify(next)) this.update({ ...current, goal: next });
+      if (run && next?.status === "complete" && previous?.status !== "complete") run.goalCompleted = true;
+      if (run && goalTurn && previous?.status === "active" && (!next || next.status === "paused")) {
+        await this.cancelRun(id, false, run);
+        await run.done;
+      }
+    }
+    await this.flush();
+    return change ? { goal: this.require(id).goal ?? null } : { ok: true };
+  }
+
   private openTurn(
     c: Conversation,
     adapter: Adapter,
@@ -5273,6 +5392,8 @@ export class Engine {
         }
       >;
       providerText: string;
+      goal?: ConversationGoal;
+      modes?: TurnMode[];
       attachments?: ResolvedAttachment[];
       turn?: Partial<Pick<Turn, "resumedQuestion" | "inputQueueId">>;
       /** Wire 4: the Outbox row, at its «sending» revision, whose admission opens this turn. */
@@ -5319,7 +5440,8 @@ export class Engine {
       : movingModel(held_.model) && !movingModel(c.model)
         ? `${this.movingName(held_)} → ${this.modelName(c)}`
         : this.modelChange(c);
-    const permissionMode = permissionModeFor(c.permissions, c.provider);
+    // A turn override never changes the conversation's saved preferences.
+    const permissionMode = input.modes?.includes("plan") ? "ask" : permissionModeFor(c.permissions, c.provider);
     const run: Run = {
       id: randomUUID(),
       turnId: randomUUID(),
@@ -5333,6 +5455,8 @@ export class Engine {
       open: new Set(),
       inputs: new Set(),
       permissionMode,
+      modes: input.modes,
+      replaceGoal: !!input.goal && !input.goal.native && !!held_.goal?.native,
       botHop: input.botHop,
       asked: c.model,
       first,
@@ -5394,6 +5518,7 @@ export class Engine {
     const { titleSource: _caller, ...base } = c;
     this.update({
       ...base,
+      ...(input.goal ? { goal: input.goal } : latest?.goal !== undefined ? { goal: latest.goal } : {}),
       ...(latest?.imported ? { imported: latest.imported } : {}),
       ...(latest?.orchestra ? { orchestra: latest.orchestra } : {}),
       // And the routines: a person's send prepared over a routine's creation keeps it (docs/routine.md).
@@ -8240,7 +8365,10 @@ export class Engine {
     let turnList = turnToolsList();
     let withTurn = turnList.length > 0;
     const walletOwner = { conversationId: c.id, cwd: c.cwd, bot: !!c.bot, provider: c.provider };
-    const keyOf = (mode = run.permissionMode, sel: { model: string; effort?: string; fast?: boolean } = c) => [c.provider, ...(run.accountLease && run.accountLease.launch.instanceId !== `${c.provider}:default` ? [run.accountLease.launch.key] : []), c.cwd, sel.model, sel.effort ?? "", sel.fast ? "fast" : "", mode, c.bot ? "bot" : "", this.options.browser && appOn("browser") ? "browser" : "", withCanvas() ? "canvas" : "", ...(withBots ? ["bots"] : []), ...(withPullRequests ? ["pullRequests"] : []), ...(withDevices ? ["devices"] : []), ...(withImports ? ["imports"] : []), ...(withOrchestra ? [!startsChats ? "orchestra:note" : c.orchestra ? "orchestra:started" : "orchestra"] : []), ...(withComputers ? ["computers"] : []), ...(withTurn ? [`turn:${turnList.join(",")}`] : [])].join("|");
+    // Claude and Codex bind system instructions at session start. An ordinary turn
+    // must never reuse a process started with a mode-specific system prompt.
+    const boundModes = c.provider === "claude" || c.provider === "codex" ? run.modes : undefined;
+    const keyOf = (mode = run.permissionMode, sel: { model: string; effort?: string; fast?: boolean } = c) => [c.provider, ...(run.accountLease && run.accountLease.launch.instanceId !== `${c.provider}:default` ? [run.accountLease.launch.key] : []), c.cwd, sel.model, sel.effort ?? "", sel.fast ? "fast" : "", mode, ...(boundModes?.length ? [boundModes.join(",")] : []), c.bot ? "bot" : "", this.options.browser && appOn("browser") ? "browser" : "", withCanvas() ? "canvas" : "", ...(withBots ? ["bots"] : []), ...(withPullRequests ? ["pullRequests"] : []), ...(withDevices ? ["devices"] : []), ...(withImports ? ["imports"] : []), ...(withOrchestra ? [!startsChats ? "orchestra:note" : c.orchestra ? "orchestra:started" : "orchestra"] : []), ...(withComputers ? ["computers"] : []), ...(withTurn ? [`turn:${turnList.join(",")}`] : [])].join("|");
     // Only the permissions differ: the session takes the chat's present ones alive if it can
     // (Claude can narrow its mode), else it is retired below. Never a wider mode than the chat shows.
     let keptGone: "exited" | "permissions" | undefined;
@@ -8412,6 +8540,8 @@ export class Engine {
       const eventItem = event.type === "item.start" ? event.item.id : "itemId" in event ? event.itemId : undefined;
       if ((scope && scope !== "root") || (eventItem && tracked.has(eventItem)))
         this.summaryDirty.add(c.id);
+      if (event.type === "item.start" && event.item.kind === "assistant" && (!scope || scope === "root") && !event.item.parentItemId)
+        run.goalReply = event.item.id;
       // The text a Bot writes after chat_reply_to answers the message it chose.
       if (event.type === "item.start" && event.item.kind === "assistant" && run.replyTo && (!scope || scope === "root") && !event.item.parentItemId) {
         event = { ...event, item: { ...event.item, replyTo: run.replyTo } };
@@ -8566,7 +8696,9 @@ export class Engine {
       }
       // The model's alone, at the head of the turn's text, once: never in the journal, never steered.
       const heads = [bridge?.text, jobPrefix, recalled].filter(Boolean);
-      const bridgePrefix = heads.length ? heads.join("\n\n") + "\n\n" : undefined;
+      const nativePrefix = c.provider !== "antigravity" ? ""
+        : run.modes?.includes("plan") ? "/plan " : run.modes?.includes("goal") ? "/goal " : "";
+      const bridgePrefix = nativePrefix + (heads.length ? heads.join("\n\n") + "\n\n" : "");
       if (session) {
         run.bindingId = session.bindingId;
         run.generation = session.generation;
@@ -8604,6 +8736,7 @@ export class Engine {
             .map((e) => ({ agentId: e.id, name: e.name, taskId: e.taskId, toolUseIds: e.activations.flatMap((a) => (a.nativeItemId ? [a.nativeItemId] : [])), kind: e.kind === "agent" ? ("agent" as const) : ("command" as const), ...(e.nativeThreadId ? { nativeThreadId: e.nativeThreadId } : {}), ...(e.activations.at(-1) ? { activationId: e.activations.at(-1)!.id } : {}) }))
         : [];
       let control!: TurnEmitter;
+      let controlForGoal: GoalControl | undefined;
       const context: ProviderContext = {
         codexLaunch: run.accountLease?.codexLaunch,
         claudeLaunch: run.accountLease?.claudeLaunch,
@@ -8625,6 +8758,30 @@ export class Engine {
         model: c.model,
         effort: c.effort,
         fastTier: c.fast ? model?.fastTier : undefined,
+        modes: run.modes,
+        goalObjective: () => this.conversations.get(c.id)?.goal?.objective,
+        replaceGoal: run.replaceGoal,
+        registerGoalControl: control => {
+          run.goalControl = controlForGoal = control;
+          return () => { if (run.goalControl === control) run.goalControl = undefined; };
+        },
+        goalUpdated: goal => {
+          const current = this.conversations.get(c.id);
+          const active = this.runs.get(c.id);
+          // A kept session may still speak between turns, never over a replacement.
+          if (!current || this.closing || this.failure || (active !== run &&
+              (active || !controlForGoal || this.runtimes.get(c.id)?.runtime.goalControl !== controlForGoal))) return;
+          if (active && run.controller.signal.aborted) return;
+          if (goal === null && !current.goal?.native) return;
+          if (JSON.stringify(current.goal) === JSON.stringify(goal)) return;
+          if (goal?.status === "complete" && current.goal?.status !== "complete") {
+            run.goalCompleted = true;
+            if (!active && run.goalReply && this.lastTurnIds.get(c.id) === run.turnId)
+              this.emit({ type: "item.update", conversationId: c.id, itemId: run.goalReply,
+                patch: { goalCompleted: { elapsedSeconds: goal.timeUsedSeconds } } });
+          }
+          this.update({ ...current, goal });
+        },
         permissionMode: run.permissionMode,
         permissionsReady: (mode) => {
           if (this.runs.get(c.id) !== run || run.controller.signal.aborted) return;
@@ -8633,6 +8790,7 @@ export class Engine {
           this.update({ ...this.require(c.id), runningPermissionMode: mode });
         },
         registerPermissionControl: (set) => {
+          if (run.modes?.includes("plan")) return () => {};
           run.setPermission = set;
           return () => { if (run.setPermission === set) run.setPermission = undefined; };
         },
@@ -8671,7 +8829,7 @@ export class Engine {
           // A fork with an Antigravity handoff: its session bridge tells the original chat; without one
           // (an archive that cannot give it), the history CLI does, and only while History is on.
           (historyHandoff ? (historyOn && !bridge?.text ? HANDOFF_FORK_HISTORY : HANDOFF_FORK_NOTE) : "") +
-          (!session && treeMemory ? `\n${treeMemory}` : ""),
+          (!session && treeMemory ? `\n${treeMemory}` : "") + modeInstruction(run.modes),
         sessionLost: (detail): SessionLostRecovery | undefined => {
           // Once a turn, for the session it was to resume, before anything is bound; never for a fresh
           // session's own answer. Nothing changes yet: the switch is made when the fresh id is bound
@@ -8685,7 +8843,7 @@ export class Engine {
           if (lost?.text) this.traceBridge(c, run, lost.text, lost.receipt);
           return {
             instruction: context.instruction + (treeMemory ? `\n${treeMemory}` : "") + (lost?.text ? "" : lostSessionNote(providerName(c.provider), detail, historyOn)),
-            textPrefix: lost?.text ? lost.text + "\n\n" : "",
+            textPrefix: nativePrefix + (lost?.text ? lost.text + "\n\n" : ""),
           };
         },
         env: {
@@ -9096,7 +9254,7 @@ export class Engine {
         // is the model it runs on, as the chat says now.
         if (run.pinned) c = { ...c, model: run.pinned };
         // A session whose model is not known stays not known (`unknown`): the next turn asks again.
-        const entry = { runtime: kept, key: keyOf(), mode: run.permissionMode, provider: c.provider, snapshot: c, ...(attached?.unknown && attached.runtime === kept ? { unknown: true } : {}), ...(run.inherited && attached?.runtime === kept ? {} : { turnId: run.turnId }), releaseAccount: attached?.releaseAccount ?? run.accountLease?.release, history: history!, historyRunId, bots, pullRequests: pullRequestTools, imports: importTools, devices: deviceTools, orchestra: orchestraTools, computers: computersTools, turn: turnTools, wallet: walletTools, ...(apps ? { apps } : {}) };
+        const entry = { runtime: kept, key: keyOf(), mode: run.permissionMode, modes: run.modes, provider: c.provider, snapshot: c, ...(attached?.unknown && attached.runtime === kept ? { unknown: true } : {}), ...(run.inherited && attached?.runtime === kept ? {} : { turnId: run.turnId }), releaseAccount: attached?.releaseAccount ?? run.accountLease?.release, history: history!, historyRunId, bots, pullRequests: pullRequestTools, imports: importTools, devices: deviceTools, orchestra: orchestraTools, computers: computersTools, turn: turnTools, wallet: walletTools, ...(apps ? { apps } : {}) };
         if (attached) run.accountLease?.release();
         this.runtimes.set(c.id, entry);
         if (run.endSession) {
@@ -9220,6 +9378,18 @@ export class Engine {
                 : {}),
             updatedAt: Date.now(),
           };
+          const goalTurn = run.modes?.includes("goal") && !run.modes.includes("plan");
+          if (goalTurn && record.goal?.status === "active") {
+            if (state !== "completed") {
+              record.goal = changedGoal(record.goal, { status: "paused" });
+            } else if (!record.goal.native) {
+              record.goal = changedGoal(record.goal, { status: "complete" });
+              run.goalCompleted = true;
+            }
+          }
+          if (run.goalCompleted && record.goal?.status === "complete" && run.goalReply)
+            emit({ type: "item.update", conversationId: c.id, itemId: run.goalReply,
+              patch: { goalCompleted: { elapsedSeconds: record.goal.timeUsedSeconds } } });
           // Routine: the run this turn was ends in the same record, in the turn's end (one transaction).
           const routinesEnded = this.routines.endedRecord(record, run.turnId, state === "completed" ? "completed" : state === "interrupted" ? "interrupted" : "failed");
           if (routinesEnded) record.routines = routinesEnded;

@@ -67,6 +67,7 @@ macro_rules! print {
 }
 
 mod composer;
+mod goal;
 mod accessibility;
 mod app;
 mod artifact_thumbs;

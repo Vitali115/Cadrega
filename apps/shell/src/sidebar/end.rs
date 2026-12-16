@@ -123,6 +123,18 @@ pub struct EndInk {
     pub tail_hover: Hsla,
 }
 
+pub fn goal_width(time: &str, shown: Shown, measure: &Measure) -> f32 {
+    14. + if shown.goal_time { m::GAP_IN + measure.width(time, TEXT, true) } else { 0. }
+}
+
+pub fn goal_sign(time: &str, shown: Shown, color: Hsla) -> gpui::Div {
+    let mut sign = div().flex().flex_none().items_center().text_color(color).gap(px(m::GAP_IN))
+        .child(icon("inline/command-goal").size(px(14.)).color(color))
+        .when(shown.goal_time, |d| d.child(time.to_owned()));
+    sign.text_style().get_or_insert_with(Default::default).font_features = Some(tabular());
+    sign
+}
+
 /// What a row may carry at its end.
 pub struct End<'a> {
     pub key: &'a str,
@@ -131,6 +143,7 @@ pub struct End<'a> {
     pub pull_request: Option<&'a PullRequest>,
     pub computer: Option<&'a Mark>,
     pub orchestra: Option<(Indicator, Option<String>)>,
+    pub goal: Option<String>,
     pub tail: Option<Tail>,
     /// Pin and archive, when the row offers them and the pointer is on it.
     pub actions: Option<AnyElement>,
@@ -145,6 +158,8 @@ pub struct Shown {
     pub later: bool,
     pub pr_number: bool,
     pub orchestra_number: bool,
+    pub goal_time: bool,
+    pub goal: bool,
     pub pr: bool,
     /// Activity's time with its words («waiting for approval · 3m»), else its short form
     /// («approval · 3m», `GiveWay::TimeWords`).
@@ -160,7 +175,7 @@ impl Shown {
     /// `order`'s first `step` signs given way (Projects' or Activity's).
     pub fn after_in(order: &[GiveWay], step: usize) -> Self {
         let gone = |w: GiveWay| order.iter().take(step).any(|g| *g == w);
-        Shown { later: !gone(GiveWay::Later), pr_number: !gone(GiveWay::PullRequestNumber) && !gone(GiveWay::PullRequest), orchestra_number: !gone(GiveWay::OrchestraNumber), pr: !gone(GiveWay::PullRequest), time_words: !gone(GiveWay::TimeWords) }
+        Shown { goal_time: !gone(GiveWay::GoalTime), goal: !gone(GiveWay::Goal), later: !gone(GiveWay::Later), pr_number: !gone(GiveWay::PullRequestNumber) && !gone(GiveWay::PullRequest), orchestra_number: !gone(GiveWay::OrchestraNumber), pr: !gone(GiveWay::PullRequest), time_words: !gone(GiveWay::TimeWords) }
     }
 }
 
@@ -221,7 +236,7 @@ impl End<'_> {
 
     /// The signs as the end has them at rest (`hovered` false) or under the pointer.
     fn signs_at(&self, hovered: bool) -> Vec<EndSign> {
-        let has = EndSigns { later: self.later.is_some(), pull_request: self.pull_request.is_some(), computer: self.computer.is_some(), orchestra: self.orchestra.is_some(), tail: self.tail_shown() };
+        let has = EndSigns { goal: self.goal.is_some(), later: self.later.is_some(), pull_request: self.pull_request.is_some(), computer: self.computer.is_some(), orchestra: self.orchestra.is_some(), tail: self.tail_shown() };
         projects_end(has, hovered && self.actions.is_some()).into_iter().filter(|s| *s != EndSign::Actions || self.actions.is_some()).collect()
     }
 
@@ -257,6 +272,7 @@ impl End<'_> {
                 }
                 EndSign::Computer => self.computer.map(|c| computer_glyph(c).width(m::MAC_H) + c.initial.map_or(0., |_| m::GAP_IN + m::INITIAL)),
                 EndSign::Actions => Some(m::ACTIONS),
+                EndSign::Goal => self.goal.as_deref().filter(|_| shown.goal).map(|g| goal_width(g, shown, measure)),
                 EndSign::Orchestra => self.orchestra.as_ref().map(|(o, _)| m::ORCH + if shown.orchestra_number { m::GAP_IN + measure.width(&o.number().to_string(), TEXT, true) } else { 0. }),
                 EndSign::Tail => Some(measure.width(&self.tail_text(), TEXT, true) + if self.hovered && matches!(self.tail, Some(Tail::Family { .. })) { m::GAP_IN + glyphs::CHEVRON.width(m::CHEVRON_H) } else { 0. }),
             })
@@ -307,6 +323,10 @@ impl End<'_> {
                 EndSign::Actions => match actions.take() {
                     // Its box is its glyphs' span: the buttons' air hangs over the gaps.
                     Some(a) => row.child(div().relative().flex_none().w(px(m::ACTIONS)).h(px(28.)).child(div().absolute().top_0().left(px(-m::ACTION_AIR)).child(a))),
+                    None => row,
+                },
+                EndSign::Goal => match self.goal.as_deref().filter(|_| shown.goal) {
+                    Some(g) => row.child(goal_sign(g, shown, self.ink.text).debug_selector({ let id = key.clone(); move || format!("goal-row-{id}") }).relative().children(probe(placed_at, &format!("chat:{key}#goal")))),
                     None => row,
                 },
                 EndSign::Orchestra => match self.orchestra.clone() {
@@ -511,6 +531,16 @@ mod tests {
     }
 
     #[test]
+    fn narrow_goal_gives_up_the_timer_before_the_target() {
+        let signs = |s: Shown| 22. + if !s.goal { 0. } else if s.goal_time { 72. } else { 24. };
+        let wide = activity_shown(380., 160., [60.; 2], signs);
+        assert!(wide.goal && wide.goal_time);
+        let small = activity_shown(240., 160., [60.; 2], signs);
+        assert!(small.goal && !small.goal_time);
+        assert!(!activity_shown(160., 160., [60.; 2], signs).goal);
+    }
+
+    #[test]
     fn a_glyph_is_as_wide_as_its_ink_at_its_height() {
         // fine-riga.css: the pull request 13 tall, the Computer 14 wide, the chevron 10 tall.
         assert!((glyphs::PR.width(m::PR_H) - 12.40).abs() < 0.01);
@@ -522,13 +552,13 @@ mod tests {
 
     #[test]
     fn giving_way_takes_the_bookmark_then_the_pull_requests_number_then_orchestras_then_the_pull_request() {
-        let all = Shown { later: true, pr_number: true, orchestra_number: true, pr: true, time_words: true };
+        let all = Shown { goal_time: true, goal: true, later: true, pr_number: true, orchestra_number: true, pr: true, time_words: true };
         assert_eq!(Shown::after(0), all);
         assert_eq!(Shown::after(1), Shown { later: false, ..all });
         assert_eq!(Shown::after(2), Shown { later: false, pr_number: false, ..all });
         assert_eq!(Shown::after(3), Shown { later: false, pr_number: false, orchestra_number: false, ..all });
-        assert_eq!(Shown::after(4), Shown { later: false, pr_number: false, orchestra_number: false, pr: false, time_words: true });
+        assert_eq!(Shown::after(4), Shown { goal_time: true, goal: true, later: false, pr_number: false, orchestra_number: false, pr: false, time_words: true });
         // Activity's last step: the time's words.
-        assert_eq!(Shown::after_in(&cadrega_sidebar::ACTIVITY_GIVE_WAY, 5), Shown { later: false, pr_number: false, orchestra_number: false, pr: false, time_words: false });
+        assert_eq!(Shown::after_in(&cadrega_sidebar::ACTIVITY_GIVE_WAY, 5), Shown { goal_time: true, goal: true, later: false, pr_number: false, orchestra_number: false, pr: false, time_words: false });
     }
 }

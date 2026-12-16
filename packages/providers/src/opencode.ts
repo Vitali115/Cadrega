@@ -580,6 +580,11 @@ export const opencode: Adapter = async (c) => {
     if (c.continuation) {
       idleSeen = !normalizer.busy.has(sid);
       if (!normalizer.busyChildren().length) settle();
+    } else if (turn.text === "/compact" && !turn.attachments?.length && selected) {
+      // Manual compaction has its own request and no user message to await.
+      if (!await client.summarize(sid, selected, c.signal)) throw new Error("OpenCode declined context compaction");
+      if (!normalizer.compacted) normalizer.event({ type: "session.compacted", properties: { sessionID: sid } });
+      settle(standingError());
     } else await send(await opencodeParts(turn, images));
     const registered = c.registerSteer?.((input) => {
       const taken = steering.then(() => steer(input));

@@ -1058,3 +1058,93 @@ fn a_worktree_armed_for_the_new_chat_is_asked_with_its_first_message_and_named_a
     launcher_loaded(&mut s, &t, "codex");
     assert!(s.dispatch(t.clone(), armed(Some("main"))).is_empty());
 }
+
+#[test]
+fn command_modes_travel_in_the_attempt_and_never_steer() {
+    let mut store = ComposerStore::default();
+    let chat = target(ComposerComputer::Local);
+    loaded(&mut store, &chat);
+    let snapshot = FooterSnapshot {
+        running: true,
+        run: Some("original".into()),
+        running_provider: Some(cadrega_core_client::Provider::Codex),
+        can_steer: true,
+        selection: Some(selection("codex:default")),
+        ..Default::default()
+    };
+    store.dispatch(chat.clone(), ComposerIntent::Footer { generation: 1, sequence: 1, snapshot });
+    store.dispatch(chat.clone(), ComposerIntent::ToggleMode(TurnMode::Goal));
+    store.dispatch(chat.clone(), ComposerIntent::Text("verifica".into()));
+    let Effect::Begin { content, .. } = store.dispatch(chat, submit()).remove(0).action else { panic!() };
+    assert_eq!(content.mode, AttemptMode::Queue);
+    assert_eq!(json!(content.message())["modes"], json!(["goal"]));
+}
+
+fn request_models(store: &mut ComposerStore, t: &ComposerTarget) -> ComposerEffect {
+    store.dispatch(t.clone(), ComposerIntent::ReadModels { refresh: false }).remove(0)
+}
+
+#[test]
+fn accounts_change_during_models_read_queues_one_reread() {
+    for fail in [false, true] {
+        let mut store = ComposerStore::default();
+        let t = target(ComposerComputer::Local);
+        loaded(&mut store, &t);
+        let first = request_models(&mut store, &t);
+        for refresh in [fail, false] {
+            assert!(store.dispatch(t.clone(), ComposerIntent::ReadModels { refresh }).is_empty());
+        }
+        let reply = if fail { Err("offline".into()) } else { Ok(json!({"models":[]})) };
+        let mut next = store.dispatch(t.clone(), ComposerIntent::Complete(first.operation, reply));
+        assert_eq!(next.len(), 1);
+        assert!(matches!(&next[0].action, Effect::Rpc { method: "models.list", params } if params["refresh"] == fail));
+        assert!(complete(&mut store, next.remove(0), json!({"models":[]})).is_empty());
+    }
+}
+
+#[test]
+fn old_chat_dispatch_cannot_replace_newer_shared_catalog() {
+    let mut store = ComposerStore::default();
+    let a = target(ComposerComputer::Local);
+    let b = ComposerTarget { place: ComposerPlace::Chat("b".into()), ..a.clone() };
+    let c = ComposerTarget { place: ComposerPlace::Chat("c".into()), ..a.clone() };
+    loaded(&mut store, &a);
+    loaded(&mut store, &b);
+    let partial = json!({"models":[{"provider":"grok","model":"grok","label":"Grok"}]});
+    let first = request_models(&mut store, &a);
+    complete(&mut store, first, partial.clone());
+    let slow = request_models(&mut store, &a);
+    let fast = request_models(&mut store, &b);
+    let mut full = partial.clone();
+    full["models"].as_array_mut().unwrap().push(json!({"provider":"antigravity","model":"gemini-4-neon","label":"Gemini 4 Neon"}));
+    complete(&mut store, fast, full);
+    assert_eq!(store.snapshot_seeded(&a, None, false).catalog.unwrap().models.len(), 2);
+    store.dispatch(a.clone(), ComposerIntent::Text("bozza".into()));
+    store.dispatch(a.clone(), ComposerIntent::Footer { generation: 1, sequence: 1, snapshot: Default::default() });
+    complete(&mut store, slow, partial);
+    for t in [&a, &b, &c] {
+        assert_eq!(store.snapshot_seeded(t, None, false).catalog.unwrap().models.len(), 2);
+    }
+}
+
+#[test]
+fn retired_generation_cannot_publish_catalog() {
+    let mut store = ComposerStore::default();
+    let a = target(ComposerComputer::Local);
+    let b = ComposerTarget { place: ComposerPlace::Chat("b".into()), ..a.clone() };
+    let other = target(paired());
+    for t in [&a, &b, &other] { loaded(&mut store, t); }
+    let old = json!({"models":[{"provider":"grok","model":"grok","label":"Grok"}]});
+    let first = request_models(&mut store, &a);
+    complete(&mut store, first, old.clone());
+    let late = request_models(&mut store, &a);
+    let retired = request_models(&mut store, &b);
+    store.dispatch(b.clone(), ComposerIntent::Connect(2));
+    assert!(store.snapshot_seeded(&b, None, false).catalog.is_none());
+    assert!(store.snapshot(&a).catalog.is_none());
+    complete(&mut store, late, old.clone());
+    complete(&mut store, retired, old);
+    for t in [&a, &b, &other] {
+        assert!(store.snapshot_seeded(t, None, false).catalog.is_none());
+    }
+}

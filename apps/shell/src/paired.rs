@@ -727,7 +727,7 @@ impl Shell {
         // list, drawn and pressed the same way.
         let panel = self.panel_of(front);
         let actions = cx.filter(|_| !picture && self.remote_owner(front).is_some()).map(|cx| {
-            div().flex().items_center().mr(u(-2.5)).children(crate::header::Actions::of(self, front, &panel).draw(&panel, theme, &self.sidebar.placed, cx))
+            div().flex().items_center().mr(u(-crate::header::ACTIONS_END)).children(crate::header::Actions::of(self, front, &panel).draw(&panel, theme, &self.sidebar.placed, cx))
         });
         Some(
             div()

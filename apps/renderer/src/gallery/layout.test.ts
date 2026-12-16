@@ -13,7 +13,8 @@ import {
   datesLabel,
   DEFAULT_CELL,
   easeInOut,
-  FOLD,
+  FOLDS,
+  foldsAt,
   momentLabel,
   motionOf,
   mountedRows,
@@ -246,8 +247,25 @@ describe("time and words", () => {
     expect(datesLabel([undefined])).toBe("");
     expect(momentLabel(new Date(2026, 10, 19, 3, 0, 42).getTime())).toBe("19 novembre 2026 alle ore 03:00:42");
   });
-  it("gives way in the toolbar at the widths gallery.css says", () => {
+  it("folds whole pieces of the toolbar away by the names gallery.css hides by, in order", () => {
     const css = readFileSync(join(__dirname, "gallery.css"), "utf8");
-    for (const [name, width] of Object.entries(FOLD)) expect(css, name).toContain(`@container gl (max-width: ${width - 0.02}px)`);
+    for (const name of FOLDS) expect(css, name).toContain(`.gl-bar-grid[data-fold~="${name}"]`);
+    expect(foldsAt(0)).toEqual([]);
+    expect(foldsAt(2)).toEqual(["search", "title"]);
+    // What a panel asks for whatever the room keeps its place in the order.
+    expect(foldsAt(1, ["segments"])).toEqual(["search", "segments"]);
+    expect(foldsAt(FOLDS.length)).toEqual([...FOLDS]);
+  });
+  it("never narrows a round button to make room: one rule sizes it, the same on both axes", () => {
+    const css = readFileSync(join(__dirname, "gallery.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const sized = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }))
+      // The button itself (whatever its state), not a drawing inside it.
+      .filter((rule) => rule.selector.split(",").some((part) => /\.gl-icon-button\S*$/.test(part.trim()) && !part.includes("::")))
+      .filter((rule) => /(^|[;\s])(width|height|min-width|max-width|flex)\s*:/.test(rule.body));
+    expect(sized.map((rule) => rule.selector)).toEqual([".gl-icon-button"]);
+    expect(sized[0]!.body).toMatch(/width:\s*var\(--gl-ctl\);\s*height:\s*var\(--gl-ctl\);\s*aspect-ratio:\s*1;/);
+    expect(sized[0]!.body).toMatch(/flex:\s*none;/);
+    expect(css).toMatch(/--gl-ctl:\s*36px;/);
   });
 });

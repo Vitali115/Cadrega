@@ -1,7 +1,8 @@
-/* Spazio's pages (docs/spazio.md): the home of a Pagina tab, in Cadrega's tokens
-   (design.css): the tools' boxes, fields and toggles as the File tab draws them,
-   the dialogs' primary button, the new tab's cards. The light theme redefines the
-   tokens, so it follows by itself. */
+/* Spazio's pages (docs/spazio.md): the home of a Pagina tab, in the app's one
+   geometry (a band of 52, controls of 36, sheets at R 12, tiles at R 8, a control
+   with one icon a circle) and Cadrega's tokens (design.css and the style's own
+   --s-* families). The light theme redefines the tokens, so it follows by itself;
+   what is said again for it here are the values Flat has no token for. */
 
 .spz-page,
 .spz-pmenu {
@@ -22,94 +23,171 @@
   line-height: 20px;
 }
 
-/* ── The home: the filters, then Griglia · Elenco, Cerca, Nuova pagina; the pages ── */
-.spz-home { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; container-type: inline-size; }
-.spz-home-inner { --pad: 40px; max-width: 1180px; margin: 0 auto; padding: 18px var(--pad) 40px; box-sizing: border-box; }
-
-/* Questa chat · Progetto · Tutte · Cestino on the left, the tools on the right */
-.spz-tabs { display: flex; align-items: center; gap: 12px; }
-.spz-tablist { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.spz-tab {
-  flex: none;
-  height: 31px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: default;
-  white-space: nowrap;
+/* ── The home: one bar (PagesToolbar.tsx), then the pages ─────────────────
+   The pane scrolls under the bar, which stays at its top as the gallery's does. It is a size
+   container: the cards and the rows answer to its width, the empty home to its height too. */
+.spz-home {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  container-type: size;
 }
-.spz-tab:hover { background: var(--tool-hover); color: var(--text); }
-.spz-tab.is-on { background: var(--tool-fill); box-shadow: inset 0 0 0 1px var(--tool-edge); color: var(--text); }
-.spz-tab-tools { display: flex; align-items: center; gap: 2px; flex: none; }
-.spz-tab-tools .spz-search { margin-left: 6px; }
-.spz-tab-tools .spz-new-button { margin-left: 6px; }
-/* Filtra: the icon alone; its menu chooses Griglia or Elenco. */
-.spz-circle {
+
+/* The bar is the gallery's (docs/galleria.md, «La barra»; gallery.css): a band 52 high, its
+   controls 36, a capsule's radius half its height, the target inside it a circle of 28 at 4 from
+   the edge, a control with one icon a circle at every width. It is drawn with the gallery's own
+   pieces (.gl-segmented, .gl-capsule, .gl-icon-button, .gl-search), so here it is given the
+   gallery's scale and materials, the same values .gl-root has (spazio/pagesToolbar.test.ts holds
+   the two together): the capsules and the cursor are the `button` family, the track, the search
+   field and a pressed target the `field` family. Flat sets none of those tokens, so the values
+   here are Flat's. */
+.spz-bar {
+  --gl-accent: #0a84ff;
+  --gl-text: var(--text, #dedede);
+  --gl-muted: var(--muted, #969696);
+  --gl-faint: var(--faint, #656565);
+  --gl-ground: var(--tool-surface, var(--bg, #141414));
+  --gl-ctl: 36px;
+  --gl-pad: 4px;
+  --gl-gap: 8px;
+  --gl-raised: var(--s-button-bg, #292929);
+  --gl-raised-shadow: var(--s-button-shadow, 0 0 transparent);
+  --gl-raised-edge: rgb(0 0 0 / 0.6);
+  --gl-well: var(--s-field-bg, #161616);
+  --gl-well-shadow: var(--s-field-shadow, 0 0 transparent), inset 0 0 0 1px var(--s-field-edge, #303030);
+  --gl-veil: rgb(255 255 255 / 0.07);
+  --gl-groove: var(--s-divider-color, #333333);
+  /* «Nuova pagina»: the `primary` family, and the veil the pointer lays on it. */
+  --spz-pearl: var(--s-primary-bg, #e7e7e7);
+  --spz-pearl-ink: var(--s-primary-ink, #262626);
+  --spz-pearl-veil: rgb(0 0 0 / 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--gl-gap);
+  height: 52px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  color: var(--gl-text);
+  font: 400 13px/1.35 var(--font);
+}
+body.synara-light .spz-bar {
+  --gl-accent: #007aff;
+  --gl-text: #262626;
+  --gl-muted: #6e6e6e;
+  --gl-faint: #9a9a9a;
+  --gl-raised: var(--s-button-bg, #ffffff);
+  --gl-raised-shadow: var(--s-button-shadow, inset 0 0 0 1px #dadada);
+  --gl-raised-edge: rgb(0 0 0 / 0.2);
+  --gl-well: var(--s-field-bg, #e9e9e9);
+  --gl-well-shadow: var(--s-field-shadow, 0 0 transparent), inset 0 0 0 1px var(--s-field-edge, #d9d9d9);
+  --gl-veil: rgb(0 0 0 / 0.05);
+  --gl-groove: var(--s-divider-color, #dddddd);
+  --spz-pearl: var(--s-primary-bg, #181818);
+  --spz-pearl-ink: var(--s-primary-ink, #e7e7e7);
+  --spz-pearl-veil: rgb(255 255 255 / 0.1);
+}
+/* No opaque band: what scrolls under it is blurred and faded into the pane's ground. */
+.spz-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -16px;
+  z-index: -1;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--gl-ground) 82%, transparent) 30%, color-mix(in srgb, var(--gl-ground) 0%, transparent));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  pointer-events: none;
+}
+/* The view, the search and «Nuova pagina» keep the bar's end. */
+.spz-bar-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--gl-gap);
+  margin-left: auto;
+}
+/* «Nuova pagina»: a circle in the pearl, 36 on both axes, that nothing may stretch or squeeze. */
+.spz-new {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  flex: none;
+  width: var(--gl-ctl);
+  height: var(--gl-ctl);
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
+  border-radius: 50%;
+  background: var(--spz-pearl);
+  box-shadow: var(--s-primary-shadow, none);
+  color: var(--spz-pearl-ink);
   cursor: default;
+  transition: filter 180ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.spz-circle:hover,
-.spz-circle.is-open { color: var(--text); }
-.spz-circle-icon { width: 17px; height: 17px; }
-/* Cerca: the tree's filter field (code.css). */
-.spz-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 220px;
-  height: 32px;
-  box-sizing: border-box;
-  padding: 0 10px;
-  border-radius: var(--s-field-radius,9px);
-  background: var(--s-field-bg,var(--tool-fill));
-  box-shadow: var(--s-field-shadow,inset 0 0 0 1px var(--tool-edge));
-  color: var(--muted);
+.spz-new::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--spz-pearl-veil);
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
-.spz-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); font: inherit; }
-.spz-search input::placeholder { color: var(--faint); }
-/* Nuova pagina: the dialogs' primary button (cx.css). */
-.spz-new-button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 13px 0 10px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--text);
-  color: var(--bg);
-  font: inherit;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: default;
-}
-.spz-new-button:hover { opacity: 0.88; }
+.spz-new .icon { width: 18px; height: 18px; }
+.spz-new:hover::before { opacity: 1; }
+.spz-new:active { filter: brightness(0.92); transition-duration: 80ms; }
+.spz-new:focus-visible { outline: 1.5px solid var(--gl-accent); outline-offset: 2px; }
 
-/* Elenco: Nome · Ultima attività */
-.spz-list { margin-top: 18px; }
+/* Giving way as the pane narrows: whole pieces, by priority, never a narrower control.
+   PagesToolbar.tsx measures the row and names what has folded, in PAGE_FOLDS' order: the search
+   field becomes its round button (which opens it over the row), then the filters become one
+   capsule with the chosen word and a menu. gallery.css keeps the round button and the capsule
+   hidden until then. */
+.spz-bar[data-fold~="search"] .gl-search { display: none; }
+.spz-bar[data-fold~="search"] .gl-search-round { display: inline-flex; }
+.spz-bar[data-fold~="search"] .gl-search.is-open {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  width: auto;
+}
+.spz-bar[data-fold~="segments"] .gl-segmented { display: none; }
+.spz-bar[data-fold~="segments"] .gl-segment-picker { display: inline-flex; }
+/* With everything folded and still no room (a long tag in a sliver of a pane) the one capsule
+   with words gives up letters; a circle never gives up a side. */
+.spz-bar[data-fold~="segments"] .gl-segment-picker { flex: 0 1 auto; min-width: 56px; }
+
+/* Elenco: Nome · Ultima attività. A row is a tile (R 8) of 36; its «⋯» a circle of 28. */
+.spz-list { flex: none; padding: 4px 12px 40px; }
 .spz-list-head,
-.spz-row { display: grid; grid-template-columns: 1fr 140px; align-items: center; }
+.spz-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; align-items: center; }
 .spz-list-head {
-  height: 34px;
+  height: 32px;
   padding: 0 10px;
-  border-bottom: 1px solid var(--tool-rule);
+  box-shadow: inset 0 -1px 0 var(--s-divider-color, var(--tool-rule));
   color: var(--muted);
   font-size: 13px;
 }
 .spz-row {
   position: relative;
-  height: 40px;
+  height: 36px;
+  margin-top: 2px;
   padding: 0 10px;
   border-radius: 8px;
   outline: none;
@@ -133,37 +211,160 @@
   cursor: default;
 }
 .spz-row-muted { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.spz-row-more {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  margin-top: -14px;
+/* «⋯» of a row and of a card: a circle of 28, one measure for both axes. */
+.spz-row-more,
+.spz-card-more {
   display: grid;
   place-items: center;
+  flex: none;
   width: 28px;
   height: 28px;
+  aspect-ratio: 1;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50%;
   background: none;
   color: var(--muted);
   opacity: 0;
+  cursor: default;
 }
-.spz-row-more:hover { background: var(--tool-fill-hover); color: var(--text); }
+.spz-row-more { position: absolute; right: 4px; top: 50%; margin-top: -14px; }
+.spz-row-more:hover,
+.spz-card-more:hover { background: var(--tool-hover); color: var(--text); }
+.spz-row-more.is-open,
+.spz-card-more.is-open { background: var(--tool-hover); color: var(--text); }
 .spz-row:hover .spz-row-more,
 .spz-row:focus-visible .spz-row-more,
+.spz-row-more:focus-visible,
 .spz-row-more.is-open { opacity: 1; }
 
-.spz-empty { display: grid; justify-items: center; gap: 7px; padding: 80px 0; text-align: center; }
-.spz-empty .empty-glyph { margin-bottom: 4px; }
+/* A page that is gone, said in its place (PageView.tsx). */
+.spz-empty { display: grid; justify-items: center; gap: 7px; padding: 80px 24px; text-align: center; }
 .spz-empty-title { font-weight: 500; }
 .spz-empty-text { max-width: 340px; font-size: 14px; line-height: 20px; }
+
+/* ── Nothing to show (PagesEmpty.tsx): the canvas's empty page, for pages ──
+   One ink at several strengths over the page's own ground, the same strengths the other panels'
+   drawings use (design.css .illustrated-empty), so Pagina reads as Subagenti and Widget do in
+   every style, dark and light. The corner's fold and the pencil are Pagina's own. It sits where
+   the gallery's empty state does (gallery.css .gl-empty). */
+.spz-blank {
+  --es-ink: var(--text);
+  --es-page: var(--s-page-solid, var(--bg));
+  --es-title: color-mix(in srgb, var(--es-ink) var(--es-k-title), var(--es-page));
+  --es-sub: color-mix(in srgb, var(--es-ink) var(--es-k-sub), var(--es-page));
+  --es-hand: color-mix(in srgb, var(--es-ink) var(--es-k-hand), var(--es-page));
+  --es-line: color-mix(in srgb, var(--es-ink) var(--es-k-line), var(--es-page));
+  --es-fill: color-mix(in srgb, var(--es-ink) var(--es-k-fill), var(--es-page));
+  --es-back: color-mix(in srgb, var(--es-ink) var(--es-k-back), var(--es-page));
+  --es-fold: color-mix(in srgb, var(--es-ink) var(--es-k-fold), var(--es-page));
+  --es-edge: color-mix(in srgb, var(--es-ink) var(--es-k-edge), var(--es-page));
+  --es-detail: color-mix(in srgb, var(--es-ink) var(--es-k-detail), var(--es-page));
+  --es-bright: color-mix(in srgb, var(--es-ink) var(--es-k-bright), var(--es-page));
+  --es-tip: color-mix(in srgb, var(--es-ink) var(--es-k-tip), var(--es-page));
+  --es-lead: color-mix(in srgb, var(--es-ink) var(--es-k-lead), var(--es-page));
+  --es-wood: color-mix(in srgb, var(--es-ink) var(--es-k-wood), var(--es-page));
+  --es-wood-lit: color-mix(in srgb, var(--es-ink) var(--es-k-wood-lit), var(--es-page));
+  --es-wood-shade: color-mix(in srgb, var(--es-ink) var(--es-k-wood-shade), var(--es-page));
+  --es-rubber: color-mix(in srgb, var(--es-ink) var(--es-k-rubber), var(--es-page));
+  --es-k-title: 68%;
+  --es-k-sub: 52%;
+  --es-k-hand: 62%;
+  --es-k-line: 40%;
+  --es-k-fill: 4%;
+  --es-k-back: 15%;
+  --es-k-fold: 26%;
+  --es-k-edge: 44%;
+  --es-k-detail: 70%;
+  --es-k-bright: 82%;
+  --es-k-tip: 86%;
+  --es-k-lead: 40%;
+  --es-k-wood: 62%;
+  --es-k-wood-lit: 78%;
+  --es-k-wood-shade: 46%;
+  --es-k-rubber: 56%;
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  box-sizing: border-box;
+  padding: 12px 32px 80px;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* On a light page the ink is the dark one: the pencil keeps its light from the left. */
+body.synara-light .spz-blank {
+  --es-k-title: 74%;
+  --es-k-sub: 64%;
+  --es-k-hand: 61%;
+  --es-k-line: 45%;
+  --es-k-fill: 3%;
+  --es-k-back: 9%;
+  --es-k-fold: 19%;
+  --es-k-edge: 35%;
+  --es-k-detail: 52%;
+  --es-k-bright: 68%;
+  --es-k-tip: 16%;
+  --es-k-lead: 70%;
+  --es-k-wood: 46%;
+  --es-k-wood-lit: 30%;
+  --es-k-wood-shade: 62%;
+  --es-k-rubber: 40%;
+}
+.spz-blank-art { display: block; flex: none; max-width: 100%; margin-bottom: 15px; overflow: visible; }
+/* Where a page can be made the drawing makes one. */
+.spz-blank-make { display: block; flex: none; margin-bottom: 15px; padding: 0; border: 0; border-radius: 17px; background: none; cursor: pointer; }
+.spz-blank-make .spz-blank-art { margin-bottom: 0; }
+.spz-blank-make:focus-visible { outline: 1.5px solid var(--es-title); outline-offset: 4px; }
+.spz-blank.is-aside .spz-blank-art { opacity: 0.68; }
+.spz-blank-title { color: var(--es-title); font: 500 16px/22px var(--font); letter-spacing: -0.03em; }
+.spz-blank-text { max-width: 355px; margin-top: 7px; color: var(--es-sub); font: 400 14px/21px var(--font); letter-spacing: -0.016em; }
+/* Under the pointer (or the arrow's) the sheets part and the pencil lifts. */
+.spz-blank-art > g,
+.spz-art-rays { transform-box: fill-box; transform-origin: center; transition: transform 320ms cubic-bezier(0.15, 0.83, 0.26, 1.28); }
+.spz-blank-make:is(:hover, :focus-visible) .spz-art-back,
+.spz-blank:has(.spz-hint:hover) .spz-art-back { transform: translate(5px, -3px) rotate(6deg); }
+.spz-blank-make:is(:hover, :focus-visible) .spz-art-front,
+.spz-blank:has(.spz-hint:hover) .spz-art-front { transform: translate(-3px, 1px) rotate(-4deg); }
+.spz-blank-make:is(:hover, :focus-visible) .spz-art-pencil,
+.spz-blank:has(.spz-hint:hover) .spz-art-pencil { transform: translate(4px, -3px) rotate(-7deg); }
+.spz-blank-make:is(:hover, :focus-visible) .spz-art-rays,
+.spz-blank:has(.spz-hint:hover) .spz-art-rays { transform: translate(-4px, -5px); }
+/* The hand-drawn way to «Nuova pagina»: words (paths, PagesEmpty.tsx) and an arrow whose head
+   stands under the bar's last circle (its centre 30 from the pane's edge), above the bar's ground. */
+.spz-hint {
+  position: absolute;
+  top: 0;
+  right: 21px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 67px;
+  color: var(--es-hand);
+  transform-origin: 100% 0;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.spz-hint:hover { color: var(--es-title); }
+.spz-hint svg { display: block; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.56; stroke-linecap: round; stroke-linejoin: round; }
+.spz-hint-writing { width: auto; height: 28px; transform: rotate(-4deg); transform-origin: right center; }
+.spz-hint-script { display: block; white-space: nowrap; font: italic 400 18px/30px "Bradley Hand", "Segoe Print", "Chalkboard SE", cursive; transform: rotate(-4deg); transform-origin: right center; }
+.spz-hint-curl { align-self: flex-start; width: 69px; height: 50px; }
+/* The arrow, or the drawing, under the pointer: the button they lead to answers. */
+.spz-home:has(.spz-hint:hover, .spz-blank-make:hover) .spz-new { transform: translateY(-1px); }
+.spz-home:has(.spz-hint:hover, .spz-blank-make:hover) .spz-new::before { opacity: 1; }
 
 /* ── Griglia: Claude's artifact gallery, in the new tab's cards ───────── */
 .spz-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  flex: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 16px;
-  margin-top: 18px;
+  padding: 6px 18px 40px;
 }
 .spz-card {
   position: relative;
@@ -261,39 +462,40 @@ body.synara-light .spz-card-preview {
 .spz-card-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .spz-card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .spz-card-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; line-height: 18px; }
-.spz-card-more {
-  position: relative;
-  z-index: 3;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  opacity: 0;
-  cursor: default;
-}
+.spz-card-more { position: relative; z-index: 3; }
 .spz-card:hover .spz-card-more,
 .spz-card-more.is-open,
 .spz-card-more:focus-visible { opacity: 1; }
-.spz-card-more:hover { background: var(--tool-hover); color: var(--text); }
 
-/* A narrower panel: the tools under the filters, the search taking the room. */
-@container (max-width: 900px) {
-  .spz-tabs { flex-wrap: wrap; row-gap: 10px; }
-  /* The filters scroll edge to edge, not cut short at the margin. */
-  .spz-tablist { flex: 1 1 100%; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scroll-padding-inline: var(--pad); }
-  .spz-tab-tools { flex: 1 1 100%; }
-  .spz-tab-tools .spz-search { flex: 1; width: auto; min-width: 0; margin-left: 4px; }
-}
+/* A narrower pane: the bar folds by itself (above); the pages take less margin. */
 @container (max-width: 640px) {
-  .spz-home-inner { --pad: 20px; padding-top: 14px; padding-bottom: 32px; }
-  /* «Nuova pagina» keeps its icon alone. */
-  .spz-new-button { width: 32px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
-  .spz-cards { gap: 12px; }
+  .spz-cards { gap: 12px; padding-inline: 12px; padding-bottom: 32px; }
+  .spz-list { padding-inline: 8px; padding-bottom: 32px; }
   .spz-list-head,
-  .spz-row { grid-template-columns: 1fr 84px; }
+  .spz-row { grid-template-columns: minmax(0, 1fr) 84px; }
+}
+/* The empty home as its pane shrinks: the arrow steps back, then leaves before it could meet
+   the drawing; a low pane takes a smaller drawing. */
+@container (max-width: 435px) {
+  .spz-blank { padding-inline: 20px; }
+  .spz-hint { transform: scale(0.88); }
+}
+@container (max-width: 350px) {
+  .spz-hint { transform: scale(0.8); }
+}
+@container (max-height: 460px) {
+  .spz-hint { display: none; }
+}
+@container (max-height: 434px) {
+  .spz-blank { padding-bottom: 32px; }
+  .spz-blank-art { width: 76px; height: 59px; margin-bottom: 10px; }
+  .spz-blank-make { margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spz-new,
+  .spz-new::before,
+  .spz-hint,
+  .spz-blank-art > g,
+  .spz-art-rays { transition: none; }
+  .spz-home:has(.spz-hint:hover, .spz-blank-make:hover) .spz-new { transform: none; }
 }

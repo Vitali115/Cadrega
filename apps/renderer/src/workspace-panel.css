@@ -162,7 +162,7 @@
 /* The chat's controls at the end of its header (04.28.52 recording, section 9):
    the summary, a 1 × 18 hairline, the tabs' box, each 32 × 32 and about 7 px
    apart, the box 9.5 px from the window's edge. Glyphs 15 to 16 px, grey, on a
-   #303130 square while hovered or open. The chat's menu is its title's (runtime.css). */
+   #303130 circle while hovered or open. The chat's menu is its title's (runtime.css). */
 .chat-actions {
   display: flex;
   align-items: center;
@@ -172,7 +172,6 @@
   width: 32px;
   min-width: 32px;
   height: 32px;
-  border-radius: 8px;
   color: #989898;
 }
 .chat-actions .icon-button:hover,
@@ -253,7 +252,6 @@
 .tools-header .tool-tab .tab-close {
   width: 22px;
   height: 22px;
-  border-radius: 6px;
 }
 .tool-tab .tab-close .icon {
   width: 14px;
@@ -695,11 +693,10 @@
   margin-left: auto;
   margin-right: -2px;
 }
-.tool-tab .tab-more {
+.tools-header .tool-tab .tab-more {
   width: 22px;
   min-width: 22px;
   height: 22px;
-  border-radius: 6px;
   color: #a1a1a1;
   flex: none;
 }

@@ -14,6 +14,10 @@ import {
   STYLE_FAMILY_IDS,
   STYLE_MATERIAL_IDS,
   appearanceSchema,
+  composerCommandsSchema,
+  commandSchema,
+  conversationGoalSchema,
+  turnModeSchema,
   exceptionPaint,
   orchestraSettingsSchema,
   sidebarStateSchema,
@@ -367,6 +371,22 @@ const orchestraSettings = {
 export function fixtures() {
   const custom = styleSample();
   return {
+    goal: {
+      set: commandSchema.parse({ method: "goal.set", conversationId: uuid(1), objective: "Ship", status: "paused" }),
+      clear: commandSchema.parse({ method: "goal.clear", conversationId: uuid(1) }),
+      answer: { goal: conversationGoalSchema.parse({ objective: "Ship", status: "usageLimited", createdAt: 1000, updatedAt: 5000, timeUsedSeconds: 4, tokensUsed: 200, tokenBudget: null, native: true }) },
+      user: { id: uuid(2), kind: "user", status: "completed", modes: [turnModeSchema.parse("goal")] },
+      assistant: { id: uuid(3), kind: "assistant", status: "completed", goalCompleted: { elapsedSeconds: 4 } },
+    },
+    composer: composerCommandsSchema.parse({
+      provider: "claude",
+      commands: [
+        { id: "plan", command: "/plan", title: "Plan", description: "Plan first", kind: "mode", mode: "plan", provider: "claude", source: "cadrega", native: true },
+        { id: "goal", command: "/goal", title: "Goal", description: "Finish the goal", kind: "mode", mode: "goal", source: "cadrega", native: false },
+        { id: "review", command: "/review", title: "Review", description: "", kind: "native", source: "cli" },
+        { id: "check", command: "/check", title: "Check", description: "", kind: "skill", source: "project" },
+      ],
+    }),
     schemas: {
       workspaceState: entry("workspaceState", workspaceStateSchema, workspace, true),
       sidebarState: entry("sidebarState", sidebarStateSchema, sidebar, true),

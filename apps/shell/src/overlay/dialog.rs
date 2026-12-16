@@ -3,6 +3,7 @@
 //! `Confirm`), and the two the shell itself asks for: a confirmation (`confirm`) and what
 //! went wrong (`error`). Plain data: the sheet draws it (view.rs), the window sends what it
 //! decides to the core (mod.rs).
+use crate::kit::confirm;
 use cadrega_core_client::Conversation;
 use serde_json::{Value, json};
 
@@ -61,11 +62,13 @@ pub(crate) struct Dialog {
     pub error: Option<String>,
 }
 
-/// cx.css: the dialog's width and padding, its field, its buttons.
-pub(crate) const WIDTH: f32 = 420.;
-pub(crate) const PADDING: f32 = 20.;
+/// The dialog's width and margin and its buttons: the confirmation sheet's own (kit/confirm.rs),
+/// so a dialog in the middle of the window and a confirmation over the composer are one sheet.
+/// Its field is cx.css's.
+pub(crate) const WIDTH: f32 = confirm::WIDTH;
+pub(crate) const PADDING: f32 = confirm::PAD;
 pub(crate) const FIELD: f32 = 36.;
-pub(crate) const BUTTON: f32 = 32.;
+pub(crate) const BUTTON: f32 = confirm::ACTION;
 
 impl Dialog {
     fn new(title: impl Into<String>, action: &str, tone: Tone, act: Act) -> Self {
@@ -124,6 +127,21 @@ impl Dialog {
     /// What the core refused, in place of the dialog that asked it (a deletion: nothing to edit).
     pub(crate) fn failed(message: &str) -> Self {
         Self::error(&json!({ "title": cadrega_i18n::t("shell.dialog.actionFailed"), "message": message }))
+    }
+
+    /// The signal beside the title, as the confirmation sheet draws it (kit/confirm.rs): none
+    /// over a field (a form, not a confirmation); amber where the dialog tells what went wrong;
+    /// red where confirming destroys (the bin for a deletion); neutral for a plain choice.
+    pub(crate) fn signal(&self) -> Option<(confirm::Tone, &'static str)> {
+        if self.field.is_some() {
+            return None;
+        }
+        Some(match (&self.act, self.tone) {
+            (Act::Dismiss, _) => (confirm::Tone::Caution, "alert"),
+            (Act::Call(Some(call)), Tone::Danger) if call.method.ends_with(".delete") => (confirm::Tone::Danger, "trash"),
+            (_, Tone::Danger) => (confirm::Tone::Danger, "alert"),
+            _ => (confirm::Tone::Neutral, "info"),
+        })
     }
 
     /// The action's words now.

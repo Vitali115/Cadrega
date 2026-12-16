@@ -108,13 +108,22 @@ export function laterWords(saved: number, due: number) {
   return due === 0 ? chats : `${chats}, ${due === 1 ? t("sidebar.sidebar.1ReminderDue") : t("sidebar.sidebar.remindersDue", { due })}`;
 }
 
+/** The header's width from which «Organizza chat» is offered, as the native shell's
+ * (`fit_header`): only a wide header, with «Per dopo» in full; everyday widths never show it. */
+export const VIEW_BUTTON_MIN_WIDTH = 380;
+/** The header's fits, widest first: «Organizza chat» goes before the tabs tighten. */
+export const viewHeaderFits = (width: number) =>
+  width >= VIEW_BUTTON_MIN_WIDTH
+    ? (["wide", "full", "compact", "narrow", "tight", "minimum"] as const)
+    : (["full", "compact", "narrow", "tight", "minimum"] as const);
+
 /** Fit the switch into the space left by the actual tools. Measure the rendered
  * text so language, font, style and the number of saved chats all count. */
 function fitViewHeader(tabs: HTMLElement) {
   const slot = tabs.parentElement!;
   const header = slot.parentElement!;
   if (!header.clientWidth) return;
-  for (const fit of ["full", "compact", "narrow", "tight", "minimum"]) {
+  for (const fit of viewHeaderFits(header.clientWidth)) {
     header.dataset.fit = fit;
     if (tabs.getBoundingClientRect().right <= slot.getBoundingClientRect().right) break;
   }

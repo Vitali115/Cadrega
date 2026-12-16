@@ -1,7 +1,6 @@
 export type EmptyGlyphKind =
   | "bot" | "projects" | "activity" | "later"
-  | "artifacts" | "media" | "pages" | "agents"
-  | "review" | "widgets" | "files" | "terminal";
+  | "pages" | "review" | "terminal";
 
 // The sidebar drawings match apps/shell/assets/inline/*-empty.svg.
 // Activity shares its frame with the other landscape cards.
@@ -69,25 +68,6 @@ const glyphs = {
       <rect x="15.9" y="13.2" width="4.2" height="4.2" rx="0.7" fill="currentColor" fillOpacity="0.82" />
     </>
   ),
-  artifacts: (
-    <>
-      <rect x="9.5" y="4.5" width="21.5" height="20.5" rx="2" fill="currentColor" fillOpacity="0.045" />
-      <path d="M24.5 4.5H29A2 2 0 0 1 31 6.5V11" stroke="currentColor" strokeOpacity="0.40" strokeWidth="1.5" strokeLinecap="square" />
-      <rect x="4.5" y="10.5" width="22" height="21" rx="2" fill="currentColor" fillOpacity="0.075" />
-      <path d="M6.5 10.5H24.5A2 2 0 0 1 26.5 12.5V15H4.5V12.5A2 2 0 0 1 6.5 10.5Z" fill="currentColor" fillOpacity="0.10" />
-      <path {...brackets} d="M4.5 17V12.5A2 2 0 0 1 6.5 10.5H11M20 10.5H24.5A2 2 0 0 1 26.5 12.5V17M26.5 25V29.5A2 2 0 0 1 24.5 31.5H20M11 31.5H6.5A2 2 0 0 1 4.5 29.5V25" />
-      <rect x="9.5" y="15.8" width="5.2" height="5.2" rx="0.7" fill="currentColor" fillOpacity="0.82" />
-      <rect x="16.5" y="15.8" width="5.2" height="5.2" rx="0.7" fill="currentColor" fillOpacity="0.40" />
-      <rect x="9.5" y="23.2" width="12.2" height="2.4" rx="0.6" fill="currentColor" fillOpacity="0.52" />
-    </>
-  ),
-  media: (
-    <>
-      {card}
-      <rect x="10" y="12.2" width="4" height="4" rx="0.7" fill="currentColor" fillOpacity="0.82" />
-      <path d="M9 25L15.5 18.2L20.2 22.8L23.2 19.8L27 23.6V25H9Z" fill="currentColor" fillOpacity="0.58" />
-    </>
-  ),
   pages: (
     <>
       <path d="M9.5 4.5H21.2L28.5 11.8V29.5A2 2 0 0 1 26.5 31.5H9.5A2 2 0 0 1 7.5 29.5V6.5A2 2 0 0 1 9.5 4.5Z" fill="currentColor" fillOpacity="0.065" />
@@ -99,15 +79,6 @@ const glyphs = {
       <rect x="12" y="24.0" width="6.8" height="2.2" rx="0.6" fill="currentColor" fillOpacity="0.38" />
     </>
   ),
-  agents: (
-    <>
-      {card}
-      <path d="M18 15V18H12.5V20.5M18 18H23.5V20.5" stroke="currentColor" strokeOpacity="0.44" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter" />
-      <rect x="15.8" y="10.6" width="4.4" height="4.4" rx="0.7" fill="currentColor" fillOpacity="0.82" />
-      <rect x="10.6" y="20.6" width="3.8" height="3.8" rx="0.7" fill="currentColor" fillOpacity="0.66" />
-      <rect x="21.6" y="20.6" width="3.8" height="3.8" rx="0.7" fill="currentColor" fillOpacity="0.66" />
-    </>
-  ),
   review: (
     <>
       {card}
@@ -115,22 +86,6 @@ const glyphs = {
       <rect x="16.4" y="14.1" width="10.2" height="2.3" rx="0.6" fill="currentColor" fillOpacity="0.72" />
       <path d="M9.6 21.4H13.6" stroke="currentColor" strokeOpacity="0.46" strokeWidth="1.65" strokeLinecap="square" />
       <rect x="16.4" y="20.3" width="7.4" height="2.3" rx="0.6" fill="currentColor" fillOpacity="0.36" />
-    </>
-  ),
-  widgets: (
-    <>
-      {card}
-      <rect x="9.4" y="11.8" width="7.4" height="12.6" rx="1" fill="currentColor" fillOpacity="0.72" />
-      <rect x="19" y="11.8" width="7.6" height="5.4" rx="1" fill="currentColor" fillOpacity="0.40" />
-      <rect x="19" y="19" width="7.6" height="5.4" rx="1" fill="currentColor" fillOpacity="0.56" />
-    </>
-  ),
-  files: (
-    <>
-      <rect x="7.5" y="4.5" width="21" height="27" rx="2" fill="currentColor" fillOpacity="0.065" />
-      <path d="M9.5 4.5H26.5A2 2 0 0 1 28.5 6.5V10.4H7.5V6.5A2 2 0 0 1 9.5 4.5Z" fill="currentColor" fillOpacity="0.10" />
-      <path {...brackets} d="M7.5 12V6.5A2 2 0 0 1 9.5 4.5H14M22 4.5H26.5A2 2 0 0 1 28.5 6.5V12M28.5 24V29.5A2 2 0 0 1 26.5 31.5H22M14 31.5H9.5A2 2 0 0 1 7.5 29.5V24" />
-      <path d="M15 15L11.6 18.4L15 21.8M21 15L24.4 18.4L21 21.8" stroke="currentColor" strokeOpacity="0.82" strokeWidth="1.65" strokeLinecap="square" strokeLinejoin="miter" />
     </>
   ),
   terminal: (
@@ -146,5 +101,150 @@ export function EmptyGlyph({ kind, className, size = 36 }: { kind: EmptyGlyphKin
     <svg className={className ? `empty-glyph ${className}` : "empty-glyph"} viewBox="0 0 36 36" width={size} height={size} fill="none" aria-hidden="true">
       {glyphs[kind]}
     </svg>
+  );
+}
+
+// The panel illustrations use the canvas's ink levels. The opaque front
+// hides the card behind it even on a translucent panel.
+const agents = (
+  <>
+    <path d="M66 61c12 0 6 9 18 9M96 45v8q0 4-2 6" stroke="var(--es-peak)" strokeWidth="2" strokeDasharray="2.1 4.5" />
+    <g transform="rotate(10 81 30)">
+      <path d="M81 17V9" stroke="var(--es-peak)" strokeWidth="2.3" />
+      <circle cx="81" cy="8" r="3.1" fill="var(--es-detail)" />
+      <rect x="60" y="17" width="43" height="33" rx="8" fill="var(--es-back)" stroke="var(--es-edge)" strokeWidth="2" />
+      <path d="M63 24q0-4 5-4h26" stroke="var(--es-ink)" strokeOpacity=".06" strokeWidth="1.7" />
+      <g fill="var(--es-detail)">
+        <rect x="73" y="27" width="4.3" height="9.5" rx="1.6" />
+        <rect x="86" y="27" width="4.3" height="9.5" rx="1.6" />
+      </g>
+      <path d="M79 41h5" stroke="var(--es-sub)" strokeWidth="2.4" />
+    </g>
+    <g transform="rotate(-8 44 55)">
+      <path d="M44 34V23" stroke="var(--es-peak)" strokeWidth="2.8" />
+      <circle cx="44" cy="22" r="4.2" fill="var(--es-bright)" />
+      <rect x="15" y="33" width="58" height="44" rx="10" fill="var(--es-fill)" stroke="var(--es-line)" strokeDasharray="17 7 11 7 16 6" strokeDashoffset="5" strokeWidth="2.6" strokeLinecap="butt" />
+      <g fill="var(--es-title)">
+        <rect x="31" y="46" width="6" height="12" rx="2" />
+        <rect x="51" y="46" width="6" height="12" rx="2" />
+      </g>
+      <path d="M38 64q6 3.2 12 0" stroke="var(--es-sub)" strokeWidth="2.8" />
+    </g>
+    {/* Orchestra */}
+    <path transform="translate(82 58)" d="M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9" fill="var(--es-fill)" stroke="var(--es-detail)" strokeWidth="2.45" />
+    <path d="m13 34-7-2m12-5-6-7m14 4-.7-5" stroke="var(--es-line)" strokeWidth="2.4" />
+  </>
+);
+
+const pointer = "M77 57q-.3-1.8 1.4-1L101 68q1.8 1-.2 1.6l-9.2 2.2-5.4 8.7q-1 1.4-1.6-.2Z";
+const widgets = (
+  <>
+    <g transform="rotate(11 80 32)">
+      <rect x="56" y="11" width="46" height="39" rx="7" stroke="var(--es-edge)" strokeWidth="2.1" fill="var(--es-back)" />
+      <path d="M65 36l8-8 6 4 11-11" stroke="var(--es-detail)" strokeWidth="2.6" />
+      <circle cx="90" cy="21" r="2.8" fill="var(--es-detail)" />
+    </g>
+    <g transform="rotate(-7 47 51)">
+      <rect x="15" y="25" width="64" height="50" rx="8" fill="var(--es-fill)" />
+      <path d="M15 38v-5q0-8 8-8h48q8 0 8 8v5Z" fill="var(--es-back)" />
+      <rect x="15" y="25" width="64" height="50" rx="8" stroke="var(--es-line)" strokeWidth="2.6" strokeDasharray="15 7 14 7 15 7 12 7 12 7" strokeDashoffset="4" strokeLinecap="butt" />
+      <circle cx="24" cy="32" r="1.7" fill="var(--es-sub)" />
+      <circle cx="30" cy="32" r="1.7" fill="var(--es-edge)" />
+      <rect x="26" y="55" height="10" width="7.5" rx="1.8" fill="var(--es-peak)" />
+      <rect x="38" y="45" height="20" width="7.5" rx="1.8" fill="var(--es-detail)" />
+      <rect x="50" y="51" height="14" width="7.5" rx="1.8" fill="var(--es-edge)" />
+      <rect x="62" y="42" height="23" width="7.5" rx="1.8" fill="var(--es-bright)" />
+    </g>
+    <path d={pointer} stroke="var(--es-page)" fill="var(--es-page)" strokeWidth="6" />
+    <path d={pointer} stroke="var(--es-cursor)" fill="var(--es-pointer)" strokeWidth="2.2" />
+    <path d="m13 22-6-3m13-3-4-7m13 5 1-5" stroke="var(--es-line)" strokeWidth="2.4" />
+  </>
+);
+
+const files = (
+  <>
+    <g transform="rotate(-6 52 51)">
+      <path d="M17 67V30q0-6 6-6h15q3 0 5 3l4 5h31q6 0 6 6v29q0 7-7 7H24q-7 0-7-7Z" stroke="var(--es-edge)" strokeWidth="2.25" fill="var(--es-back)" />
+      <path d="M21 33v-2q0-3 3-3h12" stroke="var(--es-fold)" strokeWidth="1.7" />
+    </g>
+    <g className="es-back">
+      <g transform="rotate(10 68 36)">
+        <path d="M47 58V14q0-6 6-6h23l13 13v37Z" stroke="var(--es-peak)" strokeWidth="2.2" fill="var(--es-back)" />
+        <path d="M76 8v10q0 3 3 3h10" stroke="var(--es-peak)" strokeWidth="2.1" fill="var(--es-fold)" />
+        <path d="m60 25-5 5 5 5m15-10 5 5-5 5m-6-12-3.5 14" stroke="var(--es-bright)" strokeWidth="2.45" />
+      </g>
+    </g>
+    <g className="es-front">
+      <g transform="rotate(-6 52 51)">
+        <path d="m18 68 5-20q1.5-6 8-6h53q7 0 5 7l-6 20q-1.6 6-8 6H24q-8 0-6-7Z" fill="var(--es-fill)" stroke="var(--es-line)" strokeWidth="2.6" strokeDasharray="14 7 12 7 14 7" strokeLinecap="butt" />
+        <path d="M33 53h13" stroke="var(--es-peak)" strokeWidth="3.15" />
+      </g>
+    </g>
+    <g className="es-pointer">
+      <path d="m73 56 24 12-10 3-6 9Z" fill="var(--es-page)" stroke="var(--es-page)" strokeWidth="6.5" />
+      <path d="M73 56q-.4-1.6 1.4-.8L97 67q1.8 1-.2 1.5l-9.2 2.4-5.3 8.6q-1.1 1.6-1.7-.2Z" fill="var(--es-pointer)" stroke="var(--es-cursor)" strokeWidth="2.15" />
+    </g>
+    <path className="es-rays" d="m13 24-6-3m12-3-4-7m13 5 1-6" stroke="var(--es-line)" strokeWidth="2.4" />
+  </>
+);
+
+const artifacts = (
+  <>
+    <g transform="rotate(12 74 36)">
+      <rect x="49" y="12" width="49" height="51" rx="7" stroke="var(--es-edge)" fill="var(--es-back)" strokeWidth="2.1" />
+      <path d="M62 23h25M75 31h12" stroke="var(--es-sub)" strokeWidth="3" />
+      <rect x="77" y="39" width="11" height="11" rx="2.2" fill="var(--es-line)" />
+    </g>
+    <g transform="rotate(-8 47 51)">
+      <rect x="18" y="24" width="58" height="52" rx="8" fill="var(--es-fill)" stroke="var(--es-line)" strokeWidth="2.6" strokeDasharray="15 7 13 7 14 7 16 7 11 7" strokeLinecap="butt" strokeDashoffset="4" />
+      <path d="m47 34 14 8v16l-14 8-14-8V42Z" fill="var(--es-back)" />
+      <path d="m33 42 14-8 14 8-14 8Z" fill="var(--es-edge)" />
+      <path d="m33 42 14 8v16l-14-8Z" fill="var(--es-fold)" />
+      <path d="m47 34 14 8v16l-14 8-14-8V42Zm-14 8 14 8 14-8m-14 8v16" stroke="var(--es-detail)" strokeWidth="2.15" />
+    </g>
+    <path d="m15 22-6-2m12-4-4-7m13 5 1-5" stroke="var(--es-line)" strokeWidth="2.4" />
+  </>
+);
+
+const media = (
+  <>
+    <g transform="rotate(11 80 32)">
+      <rect x="55" y="11" width="48" height="40" rx="6" fill="var(--es-back)" stroke="var(--es-edge)" strokeWidth="2.1" />
+      <path d="M62 17h34m-34 28h34" stroke="var(--es-peak)" strokeWidth="2.3" strokeDasharray="2.6 5.2" strokeLinecap="square" />
+      <path d="M78 24q0-1.6 1.5-.8L91 30q1.5.9 0 1.8l-11.5 6.8Q78 39.4 78 38Z" fill="var(--es-bright)" />
+    </g>
+    <g transform="rotate(-8 45 53)">
+      <rect x="14" y="28" width="62" height="47" rx="7" stroke="var(--es-line)" strokeWidth="2.6" strokeDasharray="16 7 15 7 13 7 13 7 10 7" strokeDashoffset="5" strokeLinecap="butt" fill="var(--es-fill)" />
+      <circle cx="54" cy="42" r="4.6" fill="var(--es-bright)" />
+      <path d="m38 64 16-14q1.6-1.5 3.2.3L68 64" fill="var(--es-back)" stroke="var(--es-peak)" strokeWidth="2.1" />
+      <path d="m23 64 13-16q2.2-2.6 4.4 0L54 64Z" fill="var(--es-fold)" />
+      <path d="m23 64 13-16q2.2-2.6 4.4 0L54 64" stroke="var(--es-detail)" strokeWidth="2.45" />
+    </g>
+    <path d="M13 25 6 22m13-3-5-7m14 5 1.6-6" stroke="var(--es-line)" strokeWidth="2.4" />
+  </>
+);
+
+const illustrations = { agents, widgets, files, artifacts, media };
+
+export function IllustratedEmpty({ kind, title, text, filtered, action }: {
+  kind: keyof typeof illustrations;
+  title?: string;
+  text: string;
+  filtered?: boolean;
+  action?: { label: string; onClick: () => void };
+}) {
+  const drawing = (
+    <svg viewBox="0 0 116 90" width="110" height="85" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" opacity={filtered ? 0.68 : undefined}>
+      {illustrations[kind]}
+    </svg>
+  );
+  return (
+    <div className="illustrated-empty" data-kind={kind}>
+      {action ? (
+        <button type="button" aria-label={action.label} onClick={action.onClick}>{drawing}</button>
+      ) : drawing}
+      {title && <strong>{title}</strong>}
+      <span>{text}</span>
+    </div>
   );
 }

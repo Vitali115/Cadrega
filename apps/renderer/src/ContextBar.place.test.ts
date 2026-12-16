@@ -217,11 +217,12 @@ describe("the tray's chips", () => {
     expect(html).not.toContain("Crea il nuovo ramo");
   });
 
-  it("no project: «Scegli progetto» muted, said, no «×» and no «•••»", () => {
+  it("no project: «Senza progetto» muted, said, no «×» and no «•••»", () => {
     const html = draw({ directory: NO_PROJECT });
     expect(html).toContain('class="cb-chip is-muted"');
     expect(html).toContain('data-tip="Seleziona un progetto in cui eseguire la chat"');
-    expect(html).toContain(">Scegli progetto<");
+    expect(html).toContain(">Senza progetto<");
+    expect(draw({ directory: "" })).toContain(">Scegli progetto<");
     expect(html).not.toContain("cb-chip-clear");
     expect(html).not.toContain("data-more-chip");
   });

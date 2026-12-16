@@ -383,19 +383,12 @@ export async function antigravityPrompt(
   const inline = supportsImages
     ? await inlineImages(c.attachments ?? [])
     : { images: [], skipped: (c.attachments ?? []).filter(isImage) };
+  const words = { type: "text", text: c.text + attachmentText(c) + skippedImagesText(inline.skipped) };
+  const system = c.instruction ? [{ type: "text", text: `Cadrega instructions for this turn:\n${c.instruction}` }] : [];
+  // ACP slash commands must start the first text block, including on a resumed turn.
+  const slash = /^\/(?:plan|goal|compact)(?:\s|$)/.test(c.text);
   return [
-    ...(c.instruction
-      ? [
-          {
-            type: "text",
-            text: `Cadrega instructions for this turn:\n${c.instruction}`,
-          },
-        ]
-      : []),
-    {
-      type: "text",
-      text: c.text + attachmentText(c) + skippedImagesText(inline.skipped),
-    },
+    ...(slash ? [words, ...system] : [...system, words]),
     ...inline.images.map(({ type, data }) => ({
       type: "image",
       mimeType: type,

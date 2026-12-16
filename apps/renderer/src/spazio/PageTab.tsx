@@ -1,10 +1,11 @@
-import { EmptyGlyph } from "../EmptyState";
 import { useEffect, useMemo, useState } from "react";
 import type { Client } from "@cadrega/client";
 import type { Conversation, QueuedMessage, SpazioPageSummary } from "@cadrega/contracts";
 import { t, useT } from "../i18n";
-import { Icon, useCell } from "../ui";
+import { useCell } from "../ui";
 import { workspaceStore, type WorkspaceTab } from "../workspaceState";
+import { PagesEmpty } from "./PagesEmpty";
+import { PagesToolbar } from "./PagesToolbar";
 import { PageView } from "./PageView";
 import { SpazioCard } from "./SpazioCard";
 import { SpIcon, tintClass } from "./SpazioUI";
@@ -111,7 +112,7 @@ function emptyState(kind: "chat" | "project" | "all" | "trash" | "tag", t: Retur
   }
 }
 
-/** The tab without a page: the pages to open, as cards or rows, and a new one. */
+/** The tab without a page: the bar (the filters, the view, the search, a new page), then the pages to open, as cards or rows. */
 function PagesHome({
   client,
   conversation,
@@ -154,7 +155,6 @@ function PagesHome({
     chosen ?? (chatId && pages.some((p) => p.conversationId === chatId) ? "chat" : project && pages.some((p) => p.project === project) ? "project" : "all");
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState<{ page: SpazioPageSummary; x: number; y: number } | null>(null);
-  const [viewMenu, setViewMenu] = useState<{ x: number; y: number } | null>(null);
   const untitled = t("spazio.untitled");
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -191,113 +191,69 @@ function PagesHome({
           { label: t("common.delete"), icon: "trash", danger: true, onSelect: () => void store.trash(p.id) },
         ];
   const empty = emptyState(shown.startsWith("tag:") ? "tag" : (shown as "chat" | "project" | "all" | "trash"), t);
+  // Where a page can be made (not in the Cestino, under a tag or a search) the empty home invites to.
+  const inviting = !query && (shown === "chat" || shown === "project" || shown === "all");
   return (
     <div className="spz-home">
-      <div className="spz-home-inner">
-        <header className="spz-tabs">
-          <div className="spz-tablist" role="tablist">
-            {filters.map((f) => (
+      <PagesToolbar
+        filters={filters}
+        filter={shown}
+        onFilter={(id) => {
+          setFilter(id as Filter);
+          onFilter(id as Filter);
+        }}
+        layout={layout}
+        onLayout={(next) => store.setLayout(next)}
+        query={query}
+        onQuery={setQuery}
+        onCreate={() => void create()}
+      />
+      {!list.length ? (
+        <PagesEmpty title={query ? t("spazio.empty.searchTitle") : empty.title} text={query ? undefined : empty.text} onCreate={inviting ? () => void create() : undefined} />
+      ) : layout === "grid" ? (
+        <div className="spz-cards" role="list" aria-label={t("spazio.pages.title")}>
+          {list.map((p) => (
+            <SpazioCard key={p.id} page={p} menuOpen={menu?.page.id === p.id} onOpen={() => open(p)} onMenu={(x, y) => setMenu({ page: p, x, y })} />
+          ))}
+        </div>
+      ) : (
+        <div className="spz-list" role="table" aria-label={t("spazio.pages.title")}>
+          <div className="spz-list-head" role="row">
+            <span role="columnheader">{t("spazio.table.name")}</span>
+            <span role="columnheader">{shown === "trash" ? t("spazio.table.deleted") : t("spazio.table.lastActivity")}</span>
+          </div>
+          {list.map((p) => (
+            <div key={p.id} className="spz-row" role="row" tabIndex={0} onDoubleClick={() => open(p)} onKeyDown={(e) => e.key === "Enter" && open(p)}>
+              <span className="spz-row-name" role="cell">
+                <span className={`spz-tile ${tintClass(p.color)}`}>
+                  <SpIcon name="page" size={17} />
+                </span>
+                <button type="button" className="spz-row-open" onClick={() => open(p)}>
+                  {p.title || untitled}
+                </button>
+                {p.pinned && <SpIcon name="pin" size={14} className="spz-row-pin" />}
+              </span>
+              <span className="spz-row-muted" role="cell">
+                {activityLabel(p.trashedAt ?? p.updatedAt)}
+              </span>
               <button
-                key={f.id}
                 type="button"
-                role="tab"
-                aria-selected={shown === f.id}
-                className={`spz-tab ${shown === f.id ? "is-on" : ""}`}
-                onClick={() => {
-                  setFilter(f.id);
-                  onFilter(f.id);
+                className={`spz-row-more ${menu?.page.id === p.id ? "is-open" : ""}`}
+                aria-label={t("spazio.action.moreFor", { title: p.title || untitled })}
+                aria-haspopup="menu"
+                aria-expanded={menu?.page.id === p.id}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setMenu({ page: p, x: r.right - 220, y: r.bottom + 4 });
                 }}
               >
-                {f.label}
+                <SpIcon name="more" size={17} />
               </button>
-            ))}
-          </div>
-          <div className="spz-tab-tools">
-            <button
-              type="button"
-              className={`spz-circle ${viewMenu ? "is-open" : ""}`}
-              aria-label={t("spazio.action.filter")}
-              data-tip={t("spazio.action.filter")}
-              aria-haspopup="menu"
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                setViewMenu({ x: r.right - 200, y: r.bottom + 4 });
-              }}
-            >
-              <Icon name="filter" className="spz-circle-icon" />
-            </button>
-            <label className="spz-search">
-              <SpIcon name="search" size={16} />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("common.search")} aria-label={t("spazio.search.ariaLabel")} />
-            </label>
-            <button type="button" className="spz-new-button" aria-label={t("spazio.action.newPage")} data-tip={t("spazio.action.newPage")} onClick={() => void create()}>
-              <SpIcon name="newPage" size={16} />
-              {t("spazio.action.newPage")}
-            </button>
-          </div>
-        </header>
-        {!list.length ? (
-          <div className="spz-empty">
-            <EmptyGlyph kind="pages" size={46} />
-            <div className="spz-empty-title">{query ? t("spazio.empty.searchTitle") : empty.title}</div>
-            {!query && <div className="spz-empty-text">{empty.text}</div>}
-          </div>
-        ) : layout === "grid" ? (
-          <div className="spz-cards" role="list" aria-label={t("spazio.pages.title")}>
-            {list.map((p) => (
-              <SpazioCard key={p.id} page={p} menuOpen={menu?.page.id === p.id} onOpen={() => open(p)} onMenu={(x, y) => setMenu({ page: p, x, y })} />
-            ))}
-          </div>
-        ) : (
-          <div className="spz-list" role="table" aria-label={t("spazio.pages.title")}>
-            <div className="spz-list-head" role="row">
-              <span role="columnheader">{t("spazio.table.name")}</span>
-              <span role="columnheader">{shown === "trash" ? t("spazio.table.deleted") : t("spazio.table.lastActivity")}</span>
             </div>
-            {list.map((p) => (
-              <div key={p.id} className="spz-row" role="row" tabIndex={0} onDoubleClick={() => open(p)} onKeyDown={(e) => e.key === "Enter" && open(p)}>
-                <span className="spz-row-name" role="cell">
-                  <span className={`spz-tile ${tintClass(p.color)}`}>
-                    <SpIcon name="page" size={17} />
-                  </span>
-                  <button type="button" className="spz-row-open" onClick={() => open(p)}>
-                    {p.title || untitled}
-                  </button>
-                  {p.pinned && <SpIcon name="pin" size={14} className="spz-row-pin" />}
-                </span>
-                <span className="spz-row-muted" role="cell">
-                  {activityLabel(p.trashedAt ?? p.updatedAt)}
-                </span>
-                <button
-                  type="button"
-                  className={`spz-row-more ${menu?.page.id === p.id ? "is-open" : ""}`}
-                  aria-label={t("spazio.action.moreFor", { title: p.title || untitled })}
-                  aria-haspopup="menu"
-                  onClick={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    setMenu({ page: p, x: r.right - 220, y: r.bottom + 4 });
-                  }}
-                >
-                  <SpIcon name="more" size={17} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-      {menu && <SpMenu at={{ x: menu.x, y: menu.y }} width={220} items={items(menu.page)} onClose={() => setMenu(null)} />}
-      {viewMenu && (
-        <SpMenu
-          at={viewMenu}
-          width={200}
-          onClose={() => setViewMenu(null)}
-          items={[
-            { kind: "heading", label: t("spazio.view.heading") },
-            { label: t("spazio.view.grid"), icon: "grid", checked: layout === "grid", onSelect: () => store.setLayout("grid") },
-            { label: t("spazio.view.list"), icon: "list", checked: layout === "list", onSelect: () => store.setLayout("list") },
-          ]}
-        />
+          ))}
+        </div>
       )}
+      {menu && <SpMenu at={{ x: menu.x, y: menu.y }} width={220} items={items(menu.page)} onClose={() => setMenu(null)} />}
     </div>
   );
 }

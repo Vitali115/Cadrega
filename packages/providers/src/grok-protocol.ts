@@ -157,19 +157,12 @@ export async function grokPrompt(
   const inline = images
     ? await inlineImages(c.attachments ?? [])
     : { images: [], skipped: (c.attachments ?? []).filter(isImage) };
+  const words = { type: "text", text: c.text + attachmentText(c) + skippedImagesText(inline.skipped) };
+  const system = c.instruction
+    ? [{ type: "text", text: `Cadrega runtime instructions for this turn (replace previous Cadrega instructions):\n${c.instruction}` }]
+    : [];
   const prompt: Record<string, unknown>[] = [
-    ...(c.instruction
-      ? [
-          {
-            type: "text",
-            text: `Cadrega runtime instructions for this turn (replace previous Cadrega instructions):\n${c.instruction}`,
-          },
-        ]
-      : []),
-    {
-      type: "text",
-      text: c.text + attachmentText(c) + skippedImagesText(inline.skipped),
-    },
+    ...(c.text === "/compact" ? [words, ...system] : [...system, words]),
     ...inline.images.map(({ type, data }) => ({
       type: "image",
       mimeType: type,

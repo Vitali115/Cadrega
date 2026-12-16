@@ -7,6 +7,7 @@ use super::palette::{self, Category, Laid, Palette};
 use super::viewer::{self, Viewer};
 use super::window::Backdrop;
 use super::{Content, Layer, Picture};
+use crate::kit::confirm;
 use crate::kit::css::Shadow;
 use crate::kit::elements::surface;
 use crate::kit::fonts::Tracking;
@@ -34,10 +35,10 @@ const SEARCH: Type = kind(16., 22.4, 400.);
 const SEARCH_SMALL: Type = kind(15., 20., 400.);
 const SEARCH_KEY: Type = kind(14., 20., 400.);
 const SEARCH_QUERY: Type = kind(QUERY, 28., 400.);
-/// A dialog's text and its title (`.cx-dialog`, `.cx-dialog h2`), what went wrong under a field.
+/// A dialog's text and a form's title (`.cx-dialog`, `.cx-dialog h2`), what went wrong under a
+/// field. A dialog's own title and text are the confirmation sheet's (kit/confirm.rs).
 pub(super) const DIALOG: Type = kind(DIALOG_TEXT, 20., 400.);
 pub(super) const DIALOG_TITLE: Type = kind(16., 20., 600.);
-const DIALOG_BODY: Type = kind(DIALOG_TEXT, 21., 400.);
 pub(super) const DIALOG_ERROR: Type = kind(13., 18., 400.);
 /// The viewer's (`.iv`: 400 14.5px/22px).
 const VIEWER: Type = kind(14.5, 22., 400.);
@@ -50,12 +51,16 @@ pub(super) fn field_type(layer: &Layer) -> Type {
     }
 }
 
+/// A dialog with a field: its title's one line (the sheet's title: 16/22) and the gap under it.
+const FIELD_TITLE: f32 = confirm::TITLE.line;
+const FIELD_GAP: f32 = 14.;
+
 /// The dialog's box in the window, for one with a field: its height is what its parts come to
-/// (the padding, the title, the field, what went wrong, the buttons), so the field in the
+/// (the margin, the title, the field, what went wrong, the capsules), so the field in the
 /// shell's window lies where the sheet shows it.
 fn field_dialog_rect(dialog: &Dialog, window: (f32, f32)) -> [f32; 4] {
     let w = dialog::WIDTH.min(window.0 - 32.).max(0.);
-    let h = dialog::PADDING * 2. + 20. + 14. + dialog::FIELD + if dialog.error.is_some() { 8. + 18. } else { 0. } + 18. + dialog::BUTTON;
+    let h = dialog::PADDING * 2. + FIELD_TITLE + FIELD_GAP + dialog::FIELD + if dialog.error.is_some() { 8. + 18. } else { 0. } + confirm::ACTIONS_GAP + dialog::BUTTON;
     [((window.0 - w) / 2.).round(), ((window.1 - h) / 2.).round(), w, h]
 }
 
@@ -70,7 +75,7 @@ pub(super) fn field_rect(layer: &Layer) -> Option<[f32; 4]> {
         Content::Dialog(dialog) if dialog.field.is_some() => {
             let [x, y, w, _] = field_dialog_rect(dialog, layer.size);
             // The field's border and its padding (`padding: 0 11px` inside a 1px border).
-            Some([x + dialog::PADDING + 12., y + dialog::PADDING + 20. + 14., (w - 2. * dialog::PADDING - 24.).max(0.), dialog::FIELD])
+            Some([x + dialog::PADDING + 12., y + dialog::PADDING + FIELD_TITLE + FIELD_GAP, (w - 2. * dialog::PADDING - 24.).max(0.), dialog::FIELD])
         }
         _ => None,
     }
@@ -348,39 +353,30 @@ impl Layer {
 
     // ── Dialogs ─────────────────────────────────────────────────────────────────
 
-    pub(super) fn dialog_button(&self, id: &'static str, label: String, tone: Option<Tone>, enabled: bool, cx: &mut Context<Self>, press: fn(&mut Layer, &mut Context<Layer>)) -> Stateful<Div> {
-        let ink = &self.theme.overlay.dialog;
-        let radius = ink.button.radius.min(dialog::BUTTON / 2.);
-        let base = match tone {
-            None => {
-                let hover = ink.button_hover;
-                surface(&ink.button, self.theme.corners).text_color(ink.button_text).when(enabled, |d| {
-                    d.child(div().absolute().inset_0().rounded(px(radius)).group_hover(id, move |s| s.bg(hover)))
-                })
-            }
-            Some(Tone::Primary) => {
-                let hover = ink.primary_hover;
-                div().relative().rounded(px(radius)).bg(ink.primary).text_color(ink.primary_text).when(enabled, |d| d.hover(move |s| s.bg(hover)))
-            }
+    /// A capsule of a dialog's foot (kit/confirm.rs): «Annulla» raised (no tone), the pearl that
+    /// confirms, or the red that destroys. As wide as its words, 36 high.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn dialog_button(&self, id: &'static str, label: String, tone: Option<Tone>, enabled: bool, window: &Window, cx: &mut Context<Self>, press: fn(&mut Layer, &mut Context<Layer>)) -> Stateful<Div> {
+        let which = match tone {
+            None => confirm::Capsule::Cancel,
+            Some(Tone::Primary) => confirm::Capsule::Confirm,
             // The page's own rule turns it grey under the pointer (`button:hover` outweighs
             // `.is-danger`): here it stays what it says it is.
-            Some(Tone::Danger) => div().relative().rounded(px(radius)).bg(ink.danger).text_color(ink.danger_text),
+            Some(Tone::Danger) => confirm::Capsule::Destroy,
         };
-        base.id(id)
-            .group(id)
-            .flex_none()
-            .h(px(dialog::BUTTON))
-            .px(px(14.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .when(!enabled, |d| d.opacity(0.45))
-            .child(div().relative().child(label))
+        let measure = confirm::Shaped { window, font: self.theme.font };
+        confirm::capsule(id, label, which, false, enabled, &self.theme.overlay.confirm, self.theme.font, self.theme.corners, &measure)
+            .debug_selector(move || id.to_string())
             .when(enabled, |d| d.on_click(cx.listener(move |layer, _, _, cx| press(layer, cx))))
     }
 
-    fn render_dialog(&self, dialog: &Dialog, strip: Option<[f32; 4]>, cx: &mut Context<Self>) -> AnyElement {
+    /// A dialog, in the confirmation sheet's grammar (kit/confirm.rs): its signal beside the
+    /// title, its text at its own measure, two capsules at the foot, and no height but what
+    /// those come to. One with a field is the same sheet without a signal: its title on one
+    /// line, the field, the capsules.
+    fn render_dialog(&self, dialog: &Dialog, strip: Option<[f32; 4]>, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let ink = self.theme.overlay.dialog.clone();
+        let look = self.theme.overlay.confirm.clone();
         let font = self.theme.font;
         let text = self.text(cx);
         let w = dialog::WIDTH.min(self.size.0 - 32.).max(0.);
@@ -396,35 +392,31 @@ impl Layer {
             )
         });
         let with_field = field.is_some();
-        let actions = div()
-            .flex()
-            .justify_end()
-            .gap(px(8.))
-            .mt(px(18.))
-            .children(dialog.cancel.clone().map(|label| self.dialog_button("dialog-cancel", label, None, dialog.can_cancel(), cx, |layer, cx| layer.cancel(cx))))
-            .child(self.dialog_button("dialog-action", dialog.action_label().to_string(), Some(dialog.tone), dialog.can_confirm(&text), cx, |layer, cx| layer.confirm(cx)));
+        let cancel = dialog.cancel.clone().map(|label| self.dialog_button("dialog-cancel", label, None, dialog.can_cancel(), window, cx, |layer, cx| layer.cancel(cx)));
+        let action = self.dialog_button("dialog-action", dialog.action_label().to_string(), Some(dialog.tone), dialog.can_confirm(&text), window, cx, |layer, cx| layer.confirm(cx));
+        let actions: Vec<Stateful<Div>> = cancel.into_iter().chain([action]).collect();
+        let inside = if with_field {
+            div()
+                .p(px(dialog::PADDING))
+                .flex()
+                .flex_col()
+                // One line over a field, so the field lies where the shell's window has it.
+                .child(div().h(px(FIELD_TITLE)).mb(px(FIELD_GAP)).truncate().typeset(confirm::TITLE, font).text_color(look.title).child(dialog.title.clone()))
+                .children(field)
+                .children(dialog.error.clone().map(|words| div().mt(px(8.)).h(px(18.)).truncate().typeset(DIALOG_ERROR, font).text_color(ink.error).child(words)))
+                .child(div().mt(px(confirm::ACTIONS_GAP)).flex().justify_end().gap(px(confirm::ACTION_GAP)).children(actions))
+        } else {
+            let words = confirm::Words { title: &dialog.title, body: dialog.body.as_deref(), note: None, cancel: dialog.cancel.as_deref(), action: dialog.action_label() };
+            confirm::content(&words, dialog.signal(), &look, font, self.theme.corners, actions)
+        };
         let sheet = self
             .sheet(&ink.sheet, ink.blur.map(|blur| (blur, 1.3)))
+            .debug_selector(|| "dialog-sheet".into())
             .w(px(w))
-            .p(px(dialog::PADDING))
-            .flex()
-            .flex_col()
             .typeset(DIALOG, font)
-            .text_color(ink.title)
+            .text_color(look.title)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(
-                div()
-                    .relative()
-                    .mb(px(14.))
-                    .typeset(DIALOG_TITLE, font)
-                    // One line over a field, so the field lies where the shell's window has it.
-                    .when(with_field, |d| d.h(px(20.)).truncate())
-                    .child(dialog.title.clone()),
-            )
-            .children(dialog.body.clone().map(|body| div().relative().mb(px(4.)).typeset(DIALOG_BODY, font).text_color(ink.body).child(body)))
-            .children(field)
-            .children(dialog.error.clone().filter(|_| with_field).map(|words| div().relative().mt(px(8.)).h(px(18.)).truncate().typeset(DIALOG_ERROR, font).text_color(ink.error).child(words)))
-            .child(actions.relative());
+            .child(inside.relative());
         div()
             .id("overlay-dialog")
             .size_full()
@@ -667,9 +659,9 @@ impl Render for Layer {
         let strip = super::window::traffic_strip(&lights);
         let drawn = match &self.content {
             Content::Palette(palette) => self.render_palette(palette, strip, cx),
-            Content::Dialog(dialog) => self.render_dialog(dialog, strip, cx),
+            Content::Dialog(dialog) => self.render_dialog(dialog, strip, window, cx),
             Content::Viewer(viewer) => self.render_viewer(viewer, strip, cx),
-            Content::Form(form) => super::form::render(self, form, strip, cx),
+            Content::Form(form) => super::form::render(self, form, strip, window, cx),
         };
         // A press on the layer in an app that is not in front brings it in front: its window
         // never takes the keyboard, so nothing else would give the shell's window the keys.

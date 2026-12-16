@@ -14,6 +14,7 @@ import { appsOff, appViewCards, offTools } from "./settings/appsStore";
 import type { AppViewCard } from "@cadrega/contracts";
 import { domOccluded, pageCover, panelMoving, trackLayout } from "./chatOverlay";
 import { TOOL_CARDS, type ToolType } from "./workspaceState";
+import { ToolSheet } from "./BrowserTools";
 import { AddressField, searchQuery, searchUrl } from "./BrowserAddress";
 import { fold } from "../../../packages/browser/src/omnibox";
 import { HeldNotice } from "./BrowserHeld";
@@ -709,34 +710,28 @@ export function BrowserView({
               {onTool && !viewedHost && (
                 <>
                   <h3 className="newtab-heading">{t("browser.view.toolsHeading")}</h3>
-                  <div className="newtab-tools">
-                    {TOOL_CARDS.filter((card) => (!card.chat || sideChat) && !offTools(off).has(card.type)).map((card) => (
-                      <button
-                        key={card.type}
-                        type="button"
-                        className="newtab-card"
-                        data-tool={card.type}
-                        onClick={() => onTool(card.type)}
-                      >
-                        <Icon name={card.icon} />
-                        <span className="newtab-card-label">{card.label}</span>
-                        {card.keys && (
-                          <kbd className="newtab-keys">{card.keys.join("")}</kbd>
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  <ToolSheet
+                    cards={TOOL_CARDS.filter((card) => (!card.chat || sideChat) && !offTools(off).has(card.type)).map((card) => ({
+                      key: card.type,
+                      label: card.label,
+                      icon: card.icon,
+                      keys: card.keys,
+                      attrs: { "data-tool": card.type },
+                      onSelect: () => onTool(card.type),
+                    }))}
+                  />
                   {onApp && !!appCards.length && (
                     <>
                       <h3 className="newtab-heading">{t("browser.view.appsHeading")}</h3>
-                      <div className="newtab-tools">
-                        {appCards.map((card) => (
-                          <button key={JSON.stringify(card.target)} type="button" className="newtab-card" data-app={card.label} onClick={() => onApp(card)}>
-                            <Icon name="layers" />
-                            <span className="newtab-card-label">{card.label}</span>
-                          </button>
-                        ))}
-                      </div>
+                      <ToolSheet
+                        cards={appCards.map((card) => ({
+                          key: JSON.stringify(card.target),
+                          label: card.label,
+                          icon: "layers",
+                          attrs: { "data-app": card.label },
+                          onSelect: () => onApp(card),
+                        }))}
+                      />
                     </>
                   )}
                 </>

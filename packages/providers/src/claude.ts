@@ -80,7 +80,8 @@ async function claudeTurn(
   // profile Cadrega launched, or what the default profile's CLI reported (failure.ts `claudeCredential`).
   const normalizer = new ClaudeNormalizer(emit, (keySource) => claudeCredential(c.claudeLaunch, session?.account, keySource));
   normalizer.seed(c.agents ?? []);
-  const initialMode = c.permissionMode ?? "ask";
+  const plan = c.modes?.includes("plan") ?? false;
+  const initialMode = plan ? "ask" : c.permissionMode ?? "ask";
   const input = c.continuation ? undefined : await claudePrompt(c);
   c.signal.throwIfAborted();
   // A kept session whose process ended while this turn was prepared: a turn with a prompt
@@ -109,6 +110,7 @@ async function claudeTurn(
           effort: c.effort,
           fastTier: c.fastTier,
           permissionMode: initialMode,
+          plan,
           instruction: c.instruction,
           browser: prepared?.access.browser,
           canvas: prepared?.access.canvas,
@@ -233,6 +235,7 @@ async function claudeTurn(
     // Bypass capability is opted into only when the user starts a full-access run.
     // Do not launch every manual/Auto session with the dangerous opt-in flag.
     if (
+      plan ||
       !initialized ||
       turnOver() ||
       live.closed ||
@@ -465,7 +468,7 @@ async function claudeTurn(
         const nativeMode = (raw as { permissionMode?: string }).permissionMode;
         if (
           nativeMode &&
-          nativeMode !== claudePermissionConfig(initialMode).permissionMode
+          nativeMode !== claudePermissionConfig(initialMode, plan).permissionMode
         )
           throw new Error(
             `Claude selected an unexpected permission mode: ${nativeMode}`,

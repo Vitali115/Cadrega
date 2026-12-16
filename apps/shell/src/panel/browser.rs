@@ -30,14 +30,23 @@ use gpui::{
 use std::collections::HashMap;
 use std::time::Instant;
 
-/// The row's height, and its insets and gaps: Codex's 22 and 14, or 12 and 8 in a panel
-/// 600 points wide or less (the stylesheet's container query).
-pub const NAV: f32 = 56.;
-const PILL: f32 = 38.;
-const BUTTON: f32 = 30.;
-const ROUND: f32 = 36.;
+/// The row is a bar of the system's one scale: 52 high, every control in it 36. The arrows'
+/// capsule and the address are 36 high (corners of 18); the downloads and "⋯" are circles of 36,
+/// one size for both axes. Inside a capsule a target is a circle of 28, 4 from the capsule's
+/// edge, so the two curves are concentric by construction: 18 = 14 + 4 (R = r + pad).
+/// Its insets and gaps: Codex's 22 and 14, or 12 and 8 in a panel 600 points wide or less (the
+/// stylesheet's container query).
+pub const NAV: f32 = 52.;
+const PILL: f32 = 36.;
+const PAD: f32 = 4.;
+const BUTTON: f32 = PILL - 2. * PAD;
+const ROUND: f32 = PILL;
+/// A glyph of the row, in a target of 28.
+const GLYPH: f32 = 16.;
 /// The full view's address: over the page's column, 877 at most.
 const ADDRESS_MAX: f32 = 877.;
+/// The address's words stand this far in from its capsule's ends.
+const ADDRESS_PAD: f32 = 14.;
 fn placeholder_text() -> &'static str { cadrega_i18n::t("shell.panel.searchOrEnterAURL") }
 
 /// What a browser tab's page says of itself, for its row.
@@ -537,7 +546,7 @@ fn pill_at(theme: &Theme, round: bool, k: f32) -> gpui::Div {
         .items_center()
         .h(px(size))
         .when(round, |d| d.w(px(size)).justify_center())
-        .when(!round, |d| d.px(px(4. * k)))
+        .when(!round, |d| d.px(px(PAD * k)))
         .child(canvas(|_, _, _| (), move |b, _, w, _| paint_surface(b, &ground, corners, w)).absolute().inset_0())
 }
 
@@ -545,7 +554,7 @@ fn pill_at(theme: &Theme, round: bool, k: f32) -> gpui::Div {
 /// column, 877 at most, the arrows at the left and the tools at the right. The widths of its
 /// three columns in a row `w` wide.
 fn full_columns(w: f32, inset: f32, gap: f32) -> (f32, f32, f32) {
-    let (left, right) = (4. + 2. * BUTTON + 7. + BUTTON + 4., ROUND.max(PILL + 50.));
+    let (left, right) = (PAD + 2. * BUTTON + 7. + BUTTON + PAD, ROUND.max(PILL + 50.));
     let free = w - 2. * inset - 2. * gap;
     let middle = (free - left - right).clamp(0., ADDRESS_MAX);
     // The flexible columns share what the address leaves, each at least its content.
@@ -692,7 +701,7 @@ impl Shell {
                 .text_color(ink.pill_ink)
                 .when(!enabled, |d| d.opacity(0.35))
                 .when(enabled, |d| d.hover(move |s| s.bg(hover)))
-                .child(icon(glyph).size(px(17.)))
+                .child(icon(glyph).size(px(GLYPH)))
         };
         let reload = div()
             .id("browser-reload")
@@ -708,7 +717,7 @@ impl Shell {
                 let hover = ink.pill_hover;
                 d.hover(move |s| s.bg(hover)).on_click(cx.listener(|this, _, _, cx| this.browser_command(Command::Reload, cx)))
             })
-            .child(svg().path("icons/refresh.svg").size(px(17.)).flex_none().text_color(ink.pill_ink).with_transformation(Transformation::rotate(percentage(turn))));
+            .child(svg().path("icons/refresh.svg").size(px(GLYPH)).flex_none().text_color(ink.pill_ink).with_transformation(Transformation::rotate(percentage(turn))));
         let nav = pill(&theme, false)
             .child(button("browser-back", "back", info.back).when(info.back, |d| d.on_click(cx.listener(|this, _, _, cx| this.browser_command(Command::Back, cx)))))
             .child(button("browser-forward", "forward", info.forward).when(info.forward, |d| d.on_click(cx.listener(|this, _, _, cx| this.browser_command(Command::Forward, cx)))))
@@ -717,7 +726,8 @@ impl Shell {
         // The downloads' list is the web build's own panel, over the pages (OverlaySurface.tsx).
         // Dimmed for a page of another Computer's browser: these are this Mac's downloads.
         let away = self.tab_away(tab);
-        let tools = pill(&theme, false).child(button("browser-downloads", "download", !away).when(!away, |d| d.on_click(cx.listener(|this, _, _, cx| this.browser_command(Command::Panel("downloads"), cx)))));
+        // A circle as "⋯" is, its target of 28 in its middle: the two are one size, side by side.
+        let tools = pill(&theme, true).child(button("browser-downloads", "download", !away).when(!away, |d| d.on_click(cx.listener(|this, _, _, cx| this.browser_command(Command::Panel("downloads"), cx)))));
         let more_place = {
             let row_right = body.x + dx + body.w - inset;
             (row_right - ROUND, body.y + (NAV - ROUND) / 2.)
@@ -730,7 +740,7 @@ impl Shell {
                 // The pill paints its own opaque ground. Put the hover over it, under the icon.
                 d.child(div().absolute().inset_0().rounded(px(ROUND / 2.)).group_hover("browser-more", move |s| s.bg(hover)))
             })
-            .child(div().text_color(ink.pill_ink).child(icon("more").size(px(17.))))
+            .child(div().text_color(ink.pill_ink).child(icon("more").size(px(GLYPH))))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |this, _, window, cx| {
@@ -877,7 +887,7 @@ impl Shell {
         let narrow = w <= 600.;
         let (inset, gap) = if narrow { (12., 8.) } else { (22., 14.) };
         let glyph = |name: &'static str, on: bool| {
-            div().flex().flex_none().items_center().justify_center().size(u(BUTTON)).text_color(ink.pill_ink).when(!on, |d| d.opacity(0.35)).child(icon(name).size(u(17.)))
+            div().flex().flex_none().items_center().justify_center().size(u(BUTTON)).text_color(ink.pill_ink).when(!on, |d| d.opacity(0.35)).child(icon(name).size(u(GLYPH)))
         };
         let reload = div()
             .flex()
@@ -886,10 +896,10 @@ impl Shell {
             .justify_center()
             .size(u(BUTTON))
             .when(!live, |d| d.opacity(0.35))
-            .child(svg().path("icons/refresh.svg").size(u(17.)).flex_none().text_color(ink.pill_ink));
+            .child(svg().path("icons/refresh.svg").size(u(GLYPH)).flex_none().text_color(ink.pill_ink));
         let nav = pill_at(theme, false, k).child(glyph("back", info.back)).child(glyph("forward", info.forward)).child(div().w(u(1.)).h(u(16.)).mx(u(3.)).bg(ink.pill_rule)).child(reload);
-        let tools = pill_at(theme, false, k).child(glyph("download", true));
-        let more = pill_at(theme, true, k).child(div().text_color(ink.pill_ink).child(icon("more").size(u(17.))));
+        let tools = pill_at(theme, true, k).child(glyph("download", true));
+        let more = pill_at(theme, true, k).child(div().text_color(ink.pill_ink).child(icon("more").size(u(GLYPH))));
         let ground = Surface { radius: PILL * k / 2., ..ink.address.clone() };
         let corners = theme.corners;
         let (text, color) = if info.url.is_empty() { (placeholder_text().to_string(), ink.address_placeholder) } else { (host(&info.url), ink.address_text) };
@@ -952,8 +962,8 @@ impl Shell {
             .flex()
             .items_center()
             .h(px(PILL))
-            .pl(px(14.))
-            .pr(px(4.))
+            .pl(px(ADDRESS_PAD))
+            .pr(px(PAD))
             .child(
                 canvas(
                     move |b, _, _| {
@@ -1495,22 +1505,27 @@ pub fn held_notice(held: Held, now_ms: f64) -> String {
     cadrega_i18n::tf("shell.panel.youreUsingThePage", &[("then", &(then).to_string())])
 }
 
-/// Use the same line in the live row and its Panoramica picture. A nested, auto-sized
-/// truncating div clips the text to a few letters even when the address has ample room.
-fn centred(text: String, color: Hsla, scale: f32) -> impl IntoElement {
+/// The address's words at rest, the same line in the live row and its Panoramica picture: in
+/// the capsule's middle while they fit, 14 from either end; in a field narrower than they are
+/// they begin where the field does and end in "…". Never cut at both ends, as a line centred
+/// over a box too narrow for it was («ɔ inserisci |» for «Cerca o inserisci un URL»).
+///
+/// The line is a flex item as wide as its words that may shrink to nothing (`min_w_0`): with
+/// room it keeps its width and `justify_center` puts it in the middle; without, it takes the
+/// room there is and cuts its words there (vendor/CADREGA.md: a truncating line measured again
+/// at the width it is given, never at a 0 px probe's).
+fn centred(text: impl IntoElement, color: Hsla, scale: f32) -> impl IntoElement {
     div()
         .absolute()
-        .left(px(14. * scale))
-        .right(px(14. * scale))
+        .left(px(ADDRESS_PAD * scale))
+        .right(px(ADDRESS_PAD * scale))
         .top_0()
         .bottom_0()
         .flex()
         .items_center()
         .justify_center()
         .text_color(color)
-        .overflow_hidden()
-        .whitespace_nowrap()
-        .child(text)
+        .child(div().flex_initial().min_w_0().truncate().child(text))
 }
 
 #[cfg(test)]
@@ -1823,5 +1838,173 @@ mod tests {
         }
         assert_eq!(host("https://www.example.com/a/b"), "example.com");
         assert_eq!(host("about:blank"), "about:blank");
+    }
+
+    #[test]
+    fn the_row_is_on_the_one_scale_and_its_capsules_are_concentric() {
+        // A bar of 52; every control in it 36; a target inside a capsule 28, 4 from its edge.
+        assert_eq!((NAV, PILL, ROUND, BUTTON, PAD), (52., 36., 36., 28., 4.));
+        // The downloads and "⋯" are one circle: it was 38 beside 36.
+        assert_eq!(ROUND, PILL);
+        // R = r + pad: the capsule's corner is its target's and the distance between them.
+        assert_eq!(PILL / 2., BUTTON / 2. + PAD);
+        // A control stands 8 from the bar's top and foot, as in the gallery's bar of 52 beside it.
+        assert_eq!((NAV - PILL) / 2., 8.);
+        // The arrows' capsule (4 + 28 + 28 + 3 + 1 + 3 + 28 + 4) and the two circles 14 apart
+        // are the full view's side columns where the address takes the rest.
+        assert_eq!(full_columns(400., 22., 14.), (99., 143., 86.));
+        // The theme draws them so in every certified style and mode: corners of 18.
+        let appearance = crate::kit::theme::Appearance::default();
+        for style in crate::kit::style::StyleDoc::certified() {
+            for mode in [crate::kit::Mode::Dark, crate::kit::Mode::Light] {
+                let t = Theme::new(&appearance, &style, mode);
+                assert_eq!((t.panel.pill.radius, t.panel.address.radius), (PILL / 2., PILL / 2.), "{} {mode:?}", style.id);
+            }
+        }
+    }
+
+    /// The row's controls as `browser_row` builds them, with nothing to press.
+    struct Row(Theme);
+
+    impl gpui::Render for Row {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let target = || div().flex_none().size(px(BUTTON));
+            div()
+                .flex()
+                .items_center()
+                .h(px(NAV))
+                .gap(px(8.))
+                .child(
+                    pill(&self.0, false)
+                        .debug_selector(|| "nav".into())
+                        .child(target().debug_selector(|| "nav-first".into()))
+                        .child(target())
+                        .child(div().w(px(1.)).h(px(16.)).mx(px(3.)))
+                        .child(target().debug_selector(|| "nav-last".into())),
+                )
+                .child(pill(&self.0, true).debug_selector(|| "downloads".into()).child(target().debug_selector(|| "downloads-target".into())))
+                .child(pill(&self.0, true).debug_selector(|| "more".into()))
+        }
+    }
+
+    #[gpui::test]
+    fn the_row_s_circles_are_square_and_its_targets_four_from_the_capsule_s_edge(cx: &mut gpui::TestAppContext) {
+        let (_, cx) = cx.add_window_view(|_, _| Row(Theme::flat_dark()));
+        cx.run_until_parked();
+        let at = |cx: &mut gpui::VisualTestContext, part: &'static str| {
+            let b = cx.debug_bounds(part).unwrap_or_else(|| panic!("{part} is drawn"));
+            (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height))
+        };
+        let (nav, downloads, more) = (at(cx, "nav"), at(cx, "downloads"), at(cx, "more"));
+        // One height, one line: nothing is 2 points off its neighbour.
+        assert_eq!((nav.3, downloads.3, more.3), (36., 36., 36.));
+        assert_eq!((nav.1, downloads.1, more.1), (8., 8., 8.));
+        // The circles are 1:1, the two alike.
+        assert_eq!((downloads.2, downloads.3), (36., 36.));
+        assert_eq!((more.2, more.3), (36., 36.));
+        // The capsule: 99 wide, its first and last targets 28 square, 4 from its ends and edges.
+        assert_eq!(nav.2, 99.);
+        let (first, last) = (at(cx, "nav-first"), at(cx, "nav-last"));
+        assert_eq!((first.0 - nav.0, first.1 - nav.1, first.2, first.3), (4., 4., 28., 28.));
+        assert_eq!((nav.0 + nav.2 - (last.0 + last.2), last.1 - nav.1, last.2, last.3), (4., 4., 28., 28.));
+        // The downloads' target in the circle's middle: concentric with it, 4 all round.
+        let target = at(cx, "downloads-target");
+        assert_eq!((target.0 - downloads.0, target.1 - downloads.1, target.2, target.3), (4., 4., 28., 28.));
+    }
+
+    type Slot<T> = std::rc::Rc<std::cell::RefCell<Option<T>>>;
+
+    /// The address's capsule at rest as `address`, `address_still` and `browser_picture` build
+    /// it: its ground's box `w` wide (times `k` in a picture), the row's type, its words through
+    /// `centred`. It tells where the capsule and its line were drawn, and what the line says.
+    struct Address {
+        words: String,
+        w: f32,
+        k: f32,
+        line: Slot<gpui::TextLayout>,
+        capsule: Slot<gpui::Bounds<gpui::Pixels>>,
+    }
+
+    impl gpui::Render for Address {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let (k, capsule) = (self.k, self.capsule.clone());
+            let words = gpui::StyledText::new(self.words.clone());
+            *self.line.borrow_mut() = Some(words.layout().clone());
+            // The narrow row beside the chat: the arrows, the address taking what is left.
+            div().flex().items_center().h(px(NAV * k)).typeset(Type { size: Type::TAB.size * k, line: Type::TAB.line * k, ..Type::TAB }, crate::kit::fonts::UiFont::default()).child(
+                div()
+                    .relative()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .w(px(self.w * k))
+                    .h(px(PILL * k))
+                    .child(canvas(move |b, _, _| *capsule.borrow_mut() = Some(b), |_, _, _, _| ()).absolute().inset_0())
+                    .child(centred(words, gpui::white(), k)),
+            )
+        }
+    }
+
+    /// What the address `w` wide says of `words`, and its line's left and right in the capsule
+    /// and the capsule's width, as drawn.
+    fn address_drawn(app: &mut gpui::TestAppContext, words: &str, w: f32, k: f32) -> (String, f32, f32, f32) {
+        let (line, capsule) = (Slot::default(), Slot::default());
+        let handle = app.add_window(|_, _| Address { words: words.to_string(), w, k, line: line.clone(), capsule: capsule.clone() });
+        app.simulate_display_frame(handle.into());
+        app.run_until_parked();
+        let (line, capsule): (gpui::TextLayout, gpui::Bounds<gpui::Pixels>) = (line.borrow().clone().expect("the line is laid out"), capsule.borrow().expect("the capsule is drawn"));
+        let at = line.bounds();
+        let left = f32::from(at.origin.x - capsule.origin.x);
+        (line.text(), left, left + f32::from(at.size.width), f32::from(capsule.size.width))
+    }
+
+    /// «ɔ inserisci |»: beside a narrow chat the address is 100 to 160 points wide, less than
+    /// «Cerca o inserisci un URL» needs, and a line centred over it lost its letters at both
+    /// ends. With room the words stand whole in the capsule's middle; without, they begin 14
+    /// from its start and end in "…" 14 before its end. The same in a Panoramica's picture.
+    #[test]
+    fn the_address_s_words_are_centred_with_room_and_cut_at_their_end_without() {
+        let mut app = gpui::TestAppContext::single();
+        app.update(crate::app::init_test);
+        let words = placeholder_text();
+        assert!(words.chars().count() > 12, "the placeholder is a line of words: {words:?}");
+
+        // With room: whole, in the middle, clear of the capsule's ends.
+        let (said, left, right, w) = address_drawn(&mut app, words, 480., 1.);
+        assert_eq!(said, words);
+        assert!(left >= ADDRESS_PAD && ((w - right) - left).abs() <= 1., "centred in {w}: {left} to {right}");
+        let whole = right - left;
+        assert!(whole > 160. - 2. * ADDRESS_PAD, "the words are wider than a narrow address holds: {whole}");
+
+        // Without: from the field's start, cut at its end with "…", inside the capsule's padding.
+        for narrow in [120., 132., 144., 160.] {
+            let (said, left, right, w) = address_drawn(&mut app, words, narrow, 1.);
+            assert_eq!(w, narrow);
+            let kept = said.strip_suffix('…').unwrap_or_else(|| panic!("at {narrow} the words end in …: {said:?}"));
+            assert!(!kept.is_empty() && words.starts_with(kept), "at {narrow} they are cut at their end alone, never at their start: {said:?}");
+            assert!((left - ADDRESS_PAD).abs() <= 0.5, "at {narrow} they begin where the field does: {left}");
+            assert!(right <= w - ADDRESS_PAD + 0.5, "at {narrow} they end inside the capsule: {right} of {w}");
+            // The room is used: no more than a letter and the "…" is left empty.
+            assert!(right >= w - ADDRESS_PAD - 24., "at {narrow} the words fill the field: {right} of {w}");
+        }
+        // More room keeps more letters, down to the "…" alone in a field with none.
+        let kept = |app: &mut gpui::TestAppContext, w: f32| address_drawn(app, words, w, 1.).0.chars().count();
+        assert!(kept(&mut app, 160.) > kept(&mut app, 120.));
+        let (said, left, right, w) = address_drawn(&mut app, words, 44., 1.);
+        assert!(said.ends_with('…') && left >= ADDRESS_PAD - 0.5 && right <= w - ADDRESS_PAD + 0.5, "a field of {w}: {said:?} {left} to {right}");
+
+        // A host that fits a narrow address is whole and centred there, as it was.
+        let (said, left, right, w) = address_drawn(&mut app, "cadrega.ai", 160., 1.);
+        assert_eq!(said, "cadrega.ai");
+        assert!(left > ADDRESS_PAD && ((w - right) - left).abs() <= 1., "centred in {w}: {left} to {right}");
+
+        // The Panoramica's picture of the row, at its scale: the same rule on its own points.
+        let k = 0.5;
+        let (said, left, right, w) = address_drawn(&mut app, words, 480., k);
+        assert_eq!(said, words);
+        assert!(left >= ADDRESS_PAD * k && ((w - right) - left).abs() <= 1., "centred in {w}: {left} to {right}");
+        let (said, left, right, w) = address_drawn(&mut app, words, 140., k);
+        assert!(said.ends_with('…') && words.starts_with(said.trim_end_matches('…')), "{said:?}");
+        assert!((left - ADDRESS_PAD * k).abs() <= 0.5 && right <= w - ADDRESS_PAD * k + 0.5, "in {w}: {left} to {right}");
     }
 }

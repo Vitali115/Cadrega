@@ -1419,9 +1419,13 @@ fn heard(cx: &mut gpui::VisualTestContext, view: &gpui::Entity<super::render::Co
                 E::VoiceEnd => "voice end".into(),
                 E::OpenAsk { chat, title } => format!("ask {chat} {title}"),
                 E::OpenReview { run } => format!("review {run}"),
+                E::Intent(I::ToggleMode(mode)) => format!("mode {mode:?}"),
                 E::Intent(I::Stop(_)) => "stop".into(),
                 E::Intent(I::StopStarted(turn)) => format!("stop started {turn}"),
                 E::Intent(I::OrchestraDeliver { turn_id }) => format!("orchestra deliver {}", turn_id.as_deref().unwrap_or("none")),
+                E::Intent(I::GoalPause(pause)) => format!("pause {pause}"),
+                E::Intent(I::GoalEdit(text)) => format!("edit {text}"),
+                E::Intent(I::GoalClear) => "clear".into(),
                 E::Intent(I::OrchestraResume) => "orchestra resume".into(),
                 E::Intent(I::Resume) => "resume".into(),
                 E::Tray(item) => format!("tray {item:?}"),
@@ -2725,7 +2729,7 @@ fn the_new_chats_tray_stands_computer_project_more_and_each_chip_does_its_part(c
     let events = heard(cx, &view);
     cx.update(|window, cx| view.update(cx, |v, cx| {
         v.set_frame(FooterFrame { width: 754., container_width: 900., column_height: 800. }, cx);
-        v.tray = Some(TraySpec { project: Some("cadrega".into()), machine: Some("Locale".into()), branch: Some("feat/native-composer".into()), more: true, worktree: None });
+        v.tray = Some(TraySpec { projectless: false, project: Some("cadrega".into()), machine: Some("Locale".into()), branch: Some("feat/native-composer".into()), more: true, worktree: None });
         let l = v.measure_now(window, cx);
         let (tray, chips) = l.tray.clone().expect("the tray, tucked behind the card");
         // Where it runs first, then its project, then «•••»; the Notes at the right end.
@@ -2759,7 +2763,7 @@ fn the_new_chats_tray_stands_computer_project_more_and_each_chip_does_its_part(c
     }));
     // Another Computer's page says where and which project, and offers no «•••» either.
     cx.update(|window, cx| view.update(cx, |v, cx| {
-        v.tray = Some(TraySpec { project: Some("cadrega".into()), machine: Some("Mac-mini".into()), branch: Some("main".into()), more: false, worktree: None });
+        v.tray = Some(TraySpec { projectless: false, project: Some("cadrega".into()), machine: Some("Mac-mini".into()), branch: Some("main".into()), more: false, worktree: None });
         let (_, chips) = v.measure_now(window, cx).tray.unwrap();
         assert_eq!(chips.iter().map(|(i, _)| *i).collect::<Vec<_>>(), vec![TrayItem::Machine, TrayItem::Project]);
     }));
@@ -2773,7 +2777,7 @@ fn the_new_chats_tray_stands_computer_project_more_and_each_chip_does_its_part(c
     assert_eq!(TraySpec::default().project_label(), "Scegli progetto");
     // A project chosen: its name, and the room of its «×» (2 px after the name, 20 px, 5 px
     // inside the chip's end) whether or not the pointer is on it, so nothing moves when it shows.
-    let project = TraySpec { project: Some("cadrega".into()), machine: Some("Locale".into()), branch: Some("main".into()), more: true, worktree: None };
+    let project = TraySpec { projectless: false, project: Some("cadrega".into()), machine: Some("Locale".into()), branch: Some("main".into()), more: true, worktree: None };
     let chosen = chips_of(project.clone(), 754.);
     assert_eq!(chosen[1].1.w, 10.5 + 16. + 9.5 + words(7) + 2. + 20. + 5.);
     let clear = tray_project_clear(&project, chosen[1].1).expect("the room of its «×»");
@@ -2811,7 +2815,7 @@ fn split_tray() -> (ComposerSnapshot, TraySpec) {
     let mut s = snap("");
     s.stash = Some(stash_of(98));
     let worktree = Some(TrayWorktree { base: Some("feat/native-composer-orchestra".into()) });
-    (s, TraySpec { project: Some("Cadrega-3".into()), machine: Some("Locale".into()), branch: Some("feat/native-composer-orchestra".into()), more: true, worktree })
+    (s, TraySpec { projectless: false, project: Some("Cadrega-3".into()), machine: Some("Locale".into()), branch: Some("feat/native-composer-orchestra".into()), more: true, worktree })
 }
 
 #[test]
@@ -3747,7 +3751,7 @@ fn launcher_view<'a>(cx: &'a mut gpui::TestAppContext, spec: TraySpec) -> (gpui:
 }
 
 fn renteq_tray() -> TraySpec {
-    TraySpec { project: Some("Renteq".into()), machine: Some("Locale".into()), branch: Some("codex/founder-taxonomy-v7".into()), more: true, worktree: None }
+    TraySpec { projectless: false, project: Some("Renteq".into()), machine: Some("Locale".into()), branch: Some("codex/founder-taxonomy-v7".into()), more: true, worktree: None }
 }
 
 #[gpui::test]
@@ -4327,6 +4331,9 @@ fn vetro_geometry_and_outside_click_in_light_and_dark(cx: &mut gpui::TestAppCont
         appearance.menus.enabled = blur;
         let theme = Theme::new(&appearance, &StyleDoc::certified_one(style).unwrap(), mode);
         assert_eq!(theme.glass.menus.is_some(), blur);
+        let paper = super::picker::vetro_paper(&theme);
+        assert_eq!(paper.a, if !blur { 1. } else if mode == Mode::Light { 0.84 } else { 0.76 });
+        assert!(contrast(theme.text, theme.bg.blend(paper)) > 4.5);
         let state = PickerState::Model(many_accounts());
         let h = state.preferred_height(276.);
         let (view, cx) = cx.add_window_view(|_, _| PickerView::new(state, theme));
@@ -4352,4 +4359,193 @@ fn vetro_geometry_and_outside_click_in_light_and_dark(cx: &mut gpui::TestAppCont
         cx.run_until_parked();
         assert!(closed.get());
     }
+}
+
+#[test]
+fn main_and_side_cards_share_the_same_bottom_and_goal_placeholder_respects_plan() {
+    use cadrega_core_client::composer::TurnMode;
+    for text in ["", "one\ntwo"] {
+        let mut s = snap(text);
+        s.draft.modes = vec![TurnMode::Goal];
+        for (placement, width) in [(Placement::Main, 820.), (Placement::Side, 390.)] {
+            let frame = LayoutConstraints { placement, started: true, ..c(width) };
+            assert_eq!(placeholder_text(&s, &frame), cadrega_i18n::t("composer.goal.placeholder"));
+            let l = measure(&s, &frame, &metrics());
+            assert_eq!(l.height - l.card.y - l.card.h, 18.);
+        }
+        s.draft.modes.push(TurnMode::Plan);
+        assert_ne!(placeholder_text(&s, &c(820.)), cadrega_i18n::t("composer.goal.placeholder"));
+    }
+}
+
+#[gpui::test]
+fn goal_band_controls_and_editing_are_independent_of_the_draft(app: &mut gpui::TestAppContext) {
+    use super::{above::ChatFacts, render::ComposerView};
+    app.update(|cx| cx.bind_keys(super::editor::bindings()));
+    let (view, cx) = app.add_window_view(|window, cx| ComposerView::new(chat_target(), Placement::Main, snap("draft"), Theme::flat_dark(), window, cx));
+    let events = heard(cx, &view);
+    let set = |cx: &mut gpui::VisualTestContext, status: &str| {
+        let row = serde_json::from_value(json!({"id":"c","title":"C","cwd":"","provider":"demo","state":"idle","updatedAt":1000,
+            "goal":{"status":status,"objective":"Ship","createdAt":1000,"updatedAt":2000,"timeUsedSeconds":42}})).unwrap();
+        cx.update(|window, cx| view.update(cx, |v, cx| {
+            v.set_chat(ChatFacts::of(&row, &[], true), cx);
+            let l = v.measure_now(window, cx);
+            assert_eq!(l.bands.iter().any(|(b, _)| *b == Band::Goal), status != "complete");
+            if status != "complete" {
+                let r = l.bands.iter().find(|(b, _)| *b == Band::Goal).unwrap().1;
+                assert_eq!(r.y + r.h, l.card.y);
+            }
+        }));
+        cx.run_until_parked();
+    };
+    set(cx, "active");
+    click(cx, "goal-pause");
+    set(cx, "paused");
+    click(cx, "goal-resume");
+    click(cx, "goal-edit");
+    click(cx, "goal-cancel");
+    click(cx, "goal-edit");
+    cx.simulate_keystrokes("cmd-right x cmd-enter");
+    cx.run_until_parked();
+    click(cx, "goal-edit");
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    click(cx, "goal-edit");
+    click(cx, "goal-save");
+    click(cx, "goal-delete");
+    assert_eq!(&*events.borrow(), &["pause true", "pause false", "edit Shipx", "edit Ship", "clear"]);
+    set(cx, "complete");
+    cx.read(|cx| assert!(view.read(cx).chat().goal.is_none()));
+}
+
+#[test]
+fn both_modes_fit_after_the_model_before_send() {
+    use cadrega_core_client::composer::TurnMode;
+    for text in ["hello", "one\ntwo"] {
+        let mut s = snap(text);
+        s.draft.modes = vec![TurnMode::Plan, TurnMode::Goal];
+        for width in [320., 400., 539., 540., 650., 900.] {
+            let layout = measure(&s, &c(width), &metrics());
+            let mut end = 0.;
+            for control in [Control::Model, Control::Plan, Control::Goal, Control::Mic, Control::Send] {
+                let r = layout.rect(control).unwrap();
+                if control.mode().is_some() {
+                    assert!(r.x >= end + 5.);
+                    assert_eq!(r.h, 30.);
+                }
+                assert!(r.x >= end - 0.1, "{width} {control:?}");
+                end = r.x + r.w;
+            }
+            assert!(end <= width, "{width} {end}");
+        }
+    }
+}
+
+#[test]
+fn command_picker_filters_localized_modes_and_routes_editor_typing() {
+    use super::picker::commands::{Choice, Commands};
+    let mut picker = Commands {
+        all: std::rc::Rc::new(serde_json::from_value(json!([
+            {"id":"plan","mode":"plan","title":"Plan","kind":"mode","description":"","command":"/plan"},
+            {"id":"goal","mode":"goal","title":"Goal","kind":"mode","description":"","command":"/goal"},
+            {"id":"compact","title":"compact","kind":"native","description":"","command":"/compact"}
+        ])).unwrap()),
+        provider: "Claude".into(),
+        modes: vec![],
+        context: ContextView::of(None),
+        query: String::new(),
+        slash: true,
+        highlight: 0,
+        loading: false,
+    };
+    assert_eq!(picker.handle(&PickerKey::Text("p".into())), KeyOutcome::Ignored);
+    assert_eq!(picker.handle(&PickerKey::Up), KeyOutcome::Handled);
+    assert!(matches!(picker.handle(&PickerKey::Enter), KeyOutcome::Commit(Choice::Command(c,_)) if c.id == "compact"));
+    picker.highlight = 0;
+    for (q,id) in [("pla","plan"), ("ob","goal"), ("go","goal"), ("comp","compact")] {
+        picker.query = q.into();
+        assert_eq!(picker.height(), 49.);
+        assert!(matches!(picker.handle(&PickerKey::Tab), KeyOutcome::Commit(Choice::Command(c,_)) if c.id == id));
+    }
+    picker.slash = false;
+    picker.query.clear();
+    picker.handle(&PickerKey::Text("allega".into()));
+    assert_eq!(picker.handle(&PickerKey::Enter), KeyOutcome::Commit(Choice::Attach));
+    assert_eq!(picker.handle(&PickerKey::Escape), KeyOutcome::Close);
+}
+
+#[gpui::test]
+fn command_picker_uses_the_real_editor_without_submitting(app: &mut gpui::TestAppContext) {
+    use super::render::ComposerView;
+    use gpui::Focusable as _;
+    app.update(|cx| cx.bind_keys(super::editor::bindings()));
+    let (view, cx) = app.add_window_view(|window, cx| {
+        ComposerView::new(chat_target(), Placement::Main, snap(""), Theme::flat_dark(), window, cx)
+    });
+    let events = heard(cx, &view);
+    cx.run_until_parked();
+    cx.update(|window, cx| view.update(cx, |v, cx| {
+        v.command_rows = std::rc::Rc::new(serde_json::from_value(json!([
+            {"id":"plan","mode":"plan","title":"Plan","kind":"mode","description":"","command":"/plan"},
+            {"id":"compact","title":"compact","kind":"native","description":"","command":"/compact"}
+        ])).unwrap());
+        v.editor().read(cx).focus_handle(cx).focus(window);
+    }));
+    cx.simulate_keystrokes("/ p l a enter");
+    cx.read(|cx| {
+        assert_eq!(view.read(cx).editor().read(cx).text(), "");
+        assert_eq!(view.read(cx).popover(), None);
+    });
+    assert!(events.borrow().iter().any(|e| e == "mode Plan"), "{events:?}");
+    cx.update(|window, cx| view.update(cx, |v, cx| v.click(Control::Attach, window, cx)));
+    cx.simulate_keystrokes("c o m p tab");
+    cx.read(|cx| assert_eq!(view.read(cx).editor().read(cx).text(), "/compact "));
+    assert!(!events.borrow().iter().any(|e| e.starts_with("submit")));
+}
+
+pub(super) fn progressive_models(full: bool) -> serde_json::Value {
+    let mut catalog = json!({"models":[{"provider":"grok","model":"grok","label":"Grok"}]});
+    if full {
+        catalog["models"].as_array_mut().unwrap().extend([
+            json!({"provider":"antigravity","model":"gemini-4-neon","label":"Gemini 4 Neon","efforts":["low","medium","high","xhigh"]}),
+            json!({"provider":"antigravity","model":"gemini-4-pro","label":"Gemini 4 Pro"}),
+        ]);
+    }
+    catalog
+}
+
+#[test]
+fn partial_catalog_keeps_antigravity_selection_and_recovers_in_place() {
+    let sel = selection(Provider::Antigravity, None, "gemini-4-neon", "xhigh");
+    let partial = serde_json::from_value(progressive_models(false)).unwrap();
+    let full = serde_json::from_value(progressive_models(true)).unwrap();
+    let ctx = PickerContext::default();
+    let mut p = ModelPickerState::new(Some(&partial), None, &sel, &ctx);
+    assert!(p.current().is_none() && p.levels.is_empty());
+    assert_eq!(p.heading().0, "Molto alto");
+    assert_eq!(p.set_effort(0), KeyOutcome::Handled);
+    assert_eq!(p.selection, sel);
+    p.sync(Some(&full), None, &sel, &ctx);
+    assert_eq!(p.step, ModelStep::Effort);
+    assert_eq!(p.heading(), ("Molto alto".into(), "Gemini 4 Neon".into()));
+    assert_eq!(p.levels, ["low", "medium", "high", "xhigh"]);
+    assert_eq!(p.effort, 3);
+    assert_eq!(p.selection, sel);
+}
+
+#[test]
+fn catalog_update_preserves_open_search() {
+    let sel = selection(Provider::Antigravity, None, "gemini-4-neon", "xhigh");
+    let partial = serde_json::from_value(progressive_models(false)).unwrap();
+    let full = serde_json::from_value(progressive_models(true)).unwrap();
+    let ctx = PickerContext::default();
+    let mut p = ModelPickerState::new(Some(&partial), None, &sel, &ctx);
+    p.toggle_models();
+    p.handle_key(&PickerKey::Text("gemini".into()));
+    let before = PickerState::Model(p.clone()).preferred_height(360.);
+    p.sync(Some(&full), None, &sel, &ctx);
+    assert_eq!(p.query, "gemini");
+    assert_eq!(p.step, ModelStep::Catalog);
+    assert_eq!(p.rows.iter().filter(|r| matches!(r, ModelRow::Model { .. })).count(), 2);
+    assert!(PickerState::Model(p).preferred_height(360.) > before);
 }

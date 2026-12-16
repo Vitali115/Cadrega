@@ -1,6 +1,7 @@
 import { useT } from "./i18n";
-import { Fragment, useLayoutEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
-import type { PullRequest } from "@cadrega/contracts";
+import { Fragment, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { ModeIcon, goalLabel, useGoalTime } from "./Goal";
+import type { ConversationGoal, PullRequest } from "@cadrega/contracts";
 import { OrchestraMark } from "./OrchestraMark";
 import { PullRequestGlyph } from "./pullRequests";
 import { BOOKMARK_INK, SideIcon } from "./sidebarIcons";
@@ -112,6 +113,18 @@ export function EndOrchestra({ o }: { o: OrchestraIndicator }) {
   );
 }
 
+export function EndGoal({ goal }: { goal: ConversationGoal }) {
+  useT();
+  const elapsed = useGoalTime(goal);
+  const el = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    refitRow(el.current?.closest(".sb-chat") ?? null);
+  }, [elapsed.replace(/\d/g, "0")]);
+  return <span ref={el} className="fr-goal" data-sign="goal" title={`${goalLabel(goal)} · ${elapsed}`}>
+    <ModeIcon mode="goal" /><span>{elapsed}</span>
+  </span>;
+}
+
 /** How a chat saved «Per dopo» stands: saved, or its reminder has come (`laterDue`). */
 export type LaterMark = "saved" | "due";
 
@@ -140,6 +153,7 @@ export function RowEnd({
   later,
   pr,
   orchestra,
+  goal,
   actions,
   tail,
   rest = true,
@@ -149,11 +163,12 @@ export function RowEnd({
   later?: LaterMark | undefined;
   pr?: PullRequest | undefined;
   orchestra?: OrchestraIndicator | undefined;
+  goal?: ConversationGoal | undefined;
   actions: ReactNode;
   tail?: ReactNode;
   rest?: boolean;
 }) {
-  const has = { later: !!later, pullRequest: !!pr, computer: false, orchestra: !!orchestra, tail: !!tail };
+  const has = { later: !!later, pullRequest: !!pr, computer: false, goal: !!goal, orchestra: !!orchestra, tail: !!tail };
   const atRest = projectsEnd(has, false),
     hovered = projectsEnd(has, true);
   // The actions go where the pointer's order puts them: before the first sign after them that
@@ -166,6 +181,7 @@ export function RowEnd({
     later: later && <EndLater mark={later} />,
     "pull-request": pr && <EndPullRequest pr={pr} />,
     actions: <span className="fr-actions">{actions}</span>,
+    goal: goal && <EndGoal goal={goal} />,
     orchestra: orchestra && <EndOrchestra o={orchestra} />,
     tail: tail && (
       <span className="fr-tail" data-rest={rest || undefined}>
@@ -174,7 +190,7 @@ export function RowEnd({
     ),
   };
   // With nothing at rest the end keeps no gap and the title runs to the margin.
-  const quiet = !later && !pr && !orchestra && (!tail || !rest);
+  const quiet = !later && !pr && !goal && !orchestra && (!tail || !rest);
   return (
     <span className="fr" data-level={level} data-void={quiet || undefined}>
       {order.map((sign) => (

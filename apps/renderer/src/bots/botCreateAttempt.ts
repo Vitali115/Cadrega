@@ -8,6 +8,7 @@ import {
   type BotShape,
   type ModelCatalog,
   type ModelSelection,
+  type RealtimeEngine,
 } from "@cadrega/contracts";
 import { t } from "../i18n";
 
@@ -27,6 +28,12 @@ export type BotCreateState = "editing" | "submitting" | "created" | "refused" | 
 
 export type BotCreateRefusalKind = BotRefusalCode | "older" | "unreachable" | "error";
 
+/** The voice a Bot of this Mac is made with (`botVoiceSchema`): never sent to another Computer (`BOT_HOME_ONLY.voice`). */
+export interface BotCreateVoice {
+  engine: RealtimeEngine;
+  voice: string;
+}
+
 export interface BotCreatePayload {
   method: "bot.create";
   createId: string;
@@ -35,6 +42,7 @@ export interface BotCreatePayload {
     shape: BotShape;
     color: BotColor;
     description?: string;
+    voice?: BotCreateVoice;
   };
   selection: BotSelection;
 }
@@ -83,6 +91,8 @@ export function buildBotCreatePayload(input: {
   shape: BotShape;
   color: BotColor;
   selection: ModelSelection;
+  /** This Mac only: the door of another Computer refuses a voice (`BOT_HOME_ONLY.voice`). */
+  voice?: BotCreateVoice | null;
 }): BotCreatePayload {
   const trimmedName = input.name.trim();
   const trimmedDescription = (input.description ?? "").trim();
@@ -94,6 +104,7 @@ export function buildBotCreatePayload(input: {
       shape: input.shape,
       color: input.color,
       ...(trimmedDescription ? { description: trimmedDescription } : {}),
+      ...(input.voice?.voice ? { voice: { engine: input.voice.engine, voice: input.voice.voice } } : {}),
     },
     selection: toBotSelection(input.selection),
   };

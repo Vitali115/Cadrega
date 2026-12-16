@@ -28,6 +28,14 @@ describe("the row's end gives way", () => {
     expect(all.el.dataset.give).toBe("later pull-request-number orchestra-number pull-request");
   });
 
+  it("keeps the target while only the timer needs to give way", () => {
+    for (const steps of [PROJECTS_GIVE_WAY, ACTIVITY_GIVE_WAY]) {
+      const row = end(65, { "goal-time": 40, goal: 24 });
+      fitGiveWay(row.el, steps, row.short);
+      expect(row.el.dataset.give?.split(" ").at(-1)).toBe("goal-time");
+    }
+  });
+
   it("is undone as soon as there is room again", () => {
     const e = end(40, { "pull-request-number": 20, "orchestra-number": 10, "pull-request": 14 });
     fitGiveWay(e.el, PROJECTS_GIVE_WAY, e.short);
@@ -39,8 +47,8 @@ describe("the row's end gives way", () => {
 
   it("Activity's second line gives way as Projects, then says its time short: the name, the time and Orchestra's square never go", () => {
     const e = end(0, {});
-    expect(fitGiveWay(e.el, ACTIVITY_GIVE_WAY, e.short)).toBe(5);
-    expect(e.el.dataset.give).toBe("later pull-request-number orchestra-number pull-request time-words");
+    expect(fitGiveWay(e.el, ACTIVITY_GIVE_WAY, e.short)).toBe(7);
+    expect(e.el.dataset.give).toBe("later pull-request-number orchestra-number pull-request time-words goal-time goal");
   });
 });
 

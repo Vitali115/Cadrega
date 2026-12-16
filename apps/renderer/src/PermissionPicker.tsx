@@ -66,15 +66,31 @@ export function PermissionPicker({ client, conversation, provider, draftPermissi
     </span>}
     {/* From the labelled button the menu starts at its left edge; from the icon
         on a one-line composer it is centred over it. */}
-    {anchor && <Popover anchor={anchor} onClose={close} width={600}
+    {/* The question is a narrower sheet than the menu: a column of words, not a row of them
+        (permissions.css, the confirmations' grammar). */}
+    {anchor && <Popover anchor={anchor} onClose={close} width={confirm ? 440 : 600}
       align={anchor.closest(".chat-composer.is-compact") ? undefined : "start"}
-      className="permission-menu" label={t("composer.permissionPicker.permissionsWithValue", { provider })} role={confirm ? "dialog" : "menu"}>
+      className={`permission-menu ${confirm ? "is-confirm" : ""}`} label={t("composer.permissionPicker.permissionsWithValue", { provider })} role={confirm ? "dialog" : "menu"}>
       {confirm ? <div className="permission-warning">
+        <span className="permission-warning-signal" aria-hidden="true"><PermissionIcon mode="fullAccess" /></span>
         <strong>{t("composer.permissionPicker.enable")} {rows.find(row => row.id === "fullAccess")?.label}?</strong>
         <p>{t("composer.permissionPicker.theProviderWillBeAbleToAccess")}</p>
-        {running && <p>{t("composer.permissionPicker.ifTheProcessCantApplyItNow")}</p>}
-        <div><button type="button" disabled={busy} onClick={() => setConfirm(false)}>{t("chat.shared.cancel")}</button>
-          <button type="button" disabled={busy} data-danger onClick={() => void choose("fullAccess")}>{t("composer.permissionPicker.enableFullAccess")}</button></div>
+        {running && <>
+          <span className="permission-warning-mark" aria-hidden="true"><Icon name="clock" /></span>
+          <p className="permission-warning-note">{t("composer.permissionPicker.ifTheProcessCantApplyItNow")}</p>
+        </>}
+        {/* «Annulla» holds the focus: Return alone never lifts the approvals. The arrows move between the two. */}
+        <div className="permission-warning-actions" onKeyDown={(e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+          const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+          if (at < 0) return;
+          e.preventDefault(); e.stopPropagation();
+          buttons[(at + (e.key === "ArrowLeft" ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+        }}>
+          <button type="button" autoFocus disabled={busy} onClick={() => setConfirm(false)}>{t("chat.shared.cancel")}</button>
+          <button type="button" className="permission-warning-ok" disabled={busy} onClick={() => void choose("fullAccess")}>{t("composer.permissionPicker.enableFullAccess")}</button>
+        </div>
       </div> : <div onKeyDown={(e) => {
         if (e.nativeEvent.isComposing || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
         const row = /^[1-4]$/.test(e.key) ? rows[Number(e.key) - 1] : undefined;

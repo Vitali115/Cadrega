@@ -53,6 +53,19 @@ vi.mock("./json-rpc", () => ({
 import { codex } from "./codex";
 import type { ProviderContext } from "./types";
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+it("dispatches /compact to the native thread and waits for its turn boundary", async () => {
+  mock.rpc = null;
+  const run = codex({
+    conversationId: "c", runId: "r", turnId: "t", provider: "codex", cwd: "/tmp", model: "",
+    text: "/compact", instruction: "", session: null, signal: new AbortController().signal,
+    env: {}, emit() {}, approve: async () => ({ allow: false }),
+  });
+  await vi.waitFor(() => expect(mock.rpc?.requests).toContainEqual({ method: "thread/compact/start", params: { threadId: "root" } }));
+  expect(mock.rpc.requests.some((r: any) => r.method === "turn/start")).toBe(false);
+  mock.rpc.onMessage({ method: "turn/started", params: { threadId: "root", turn: { id: "compact" } } });
+  mock.rpc.onMessage({ method: "turn/completed", params: { threadId: "root", turn: { id: "compact", status: "completed" } } });
+  await run;
+});
 it("enables native questions only for Bots and forwards their answer to Codex", async () => {
   const approve = vi.fn(async () => ({
     allow: true,
@@ -1367,4 +1380,81 @@ it("falls back silently to inline prepending if thread/inject_items is refused, 
   } finally {
     mock.onRequest = undefined;
   }
+});
+
+function modeContext(modes: ProviderContext["modes"]): ProviderContext {
+  return {
+    conversationId: "c", runId: "r", turnId: "t", provider: "codex", cwd: "/tmp",
+    model: "gpt-6.2-sol", effort: "low", modes, text: "Ship", instruction: "scope",
+    session: null, signal: new AbortController().signal, env: {}, emit() {}, approve: async () => ({ allow: false }),
+  };
+}
+
+it.each([false, true])("uses read-only native Plan before Goal, including old CLI fallback (%s)", async legacy => {
+  mock.onRequest = (method, params) => {
+    if (method === "turn/start" && legacy && params.collaborationMode) throw new Error("unknown field collaborationMode");
+  };
+  try {
+    const run = codex(modeContext(["goal", "plan"]));
+    await tick();
+    const rpc = mock.rpc;
+    expect(rpc.requests[0].params.capabilities.experimentalApi).toBe(true);
+    const starts = rpc.requests.filter((r: any) => r.method === "turn/start");
+    expect(starts).toHaveLength(legacy ? 2 : 1);
+    expect(starts[0].params.collaborationMode).toEqual({ mode: "plan", settings: {
+      model: "gpt-6.2-sol", reasoning_effort: "low", developer_instructions: null,
+    } });
+    for (const start of starts) expect(start.params).toMatchObject({ sandboxPolicy: { type: "readOnly" }, approvalPolicy: "on-request" });
+    if (legacy) expect(starts[1].params).not.toHaveProperty("collaborationMode");
+    expect(rpc.requests.some((r: any) => r.method === "thread/goal/set")).toBe(false);
+    rpc.onMessage({ method: "turn/completed", params: { threadId: "root", turn: { id: legacy ? "continued" : "rt", status: "completed" } } });
+    await run;
+  } finally { mock.onRequest = undefined; }
+});
+
+it("binds the native objective once, accepts only the root goal and follows its automatic next turn", async () => {
+  const goal = { threadId: "root", objective: "Ship", status: "active", createdAt: 1000, updatedAt: 1001, timeUsedSeconds: 1 };
+  const goalUpdated = vi.fn();
+  mock.onRequest = (method, params) => method === "thread/goal/set" ? { goal: { ...goal, status: params.status } } : undefined;
+  try {
+    const run = codex({ ...modeContext(["goal"]), goalUpdated });
+    await tick();
+    const rpc = mock.rpc;
+    expect(rpc.requests).toContainEqual({ method: "thread/goal/set", params: { threadId: "root", objective: "Ship", status: "active", origin: "user" } });
+    expect(goalUpdated).toHaveBeenCalledWith(expect.objectContaining({ createdAt: 1000000, updatedAt: 1001000, native: true }));
+    rpc.onMessage({ method: "thread/goal/updated", params: { goal: { ...goal, threadId: "child", status: "blocked" } } });
+    expect(goalUpdated).toHaveBeenCalledTimes(1);
+    rpc.onMessage({ method: "turn/completed", params: { threadId: "root", turn: { id: "rt", status: "completed" } } });
+    await tick();
+    expect(rpc.dispose).not.toHaveBeenCalled();
+    rpc.onMessage({ method: "turn/started", params: { threadId: "root", turn: { id: "next" } } });
+    rpc.onMessage({ method: "thread/goal/updated", params: { goal: { ...goal, status: "complete", timeUsedSeconds: 9 } } });
+    rpc.onMessage({ method: "turn/completed", params: { threadId: "root", turn: { id: "next", status: "completed" } } });
+    await run;
+    expect(goalUpdated).toHaveBeenLastCalledWith(expect.objectContaining({ status: "complete", timeUsedSeconds: 9 }));
+    expect(rpc.requests.filter((r: any) => r.method === "turn/start")).toHaveLength(1);
+  } finally { mock.onRequest = undefined; }
+});
+
+it("keeps root goal controls and notifications alive while the session is detached", async () => {
+  const { CodexSession } = await import("./codex-session");
+  const session = new CodexSession({ cwd: "/tmp", instruction: "", permissionMode: "ask", env: {} });
+  const goalUpdated = vi.fn();
+  const goal = { threadId: "root", objective: "Edited", status: "paused", createdAt: 1000, updatedAt: 1001, timeUsedSeconds: 1 };
+  mock.onRequest = method => method === "thread/goal/set" ? { goal } : undefined;
+  try {
+    await session.start();
+    session.attach(() => {}, { ...modeContext(["goal"]), goalUpdated });
+    session.detach();
+    await session.setGoal({ objective: "Edited", status: "paused" });
+    expect(mock.rpc.requests.at(-1)).toEqual({ method: "thread/goal/set", params: { threadId: "root", origin: "user", objective: "Edited", status: "paused" } });
+    mock.rpc.onMessage({ method: "thread/goal/updated", params: { goal: { ...goal, status: "blocked" } } });
+    expect(goalUpdated).toHaveBeenLastCalledWith(expect.objectContaining({ status: "blocked" }));
+    await session.clearGoal();
+    expect(mock.rpc.requests.at(-1)).toEqual({ method: "thread/goal/clear", params: { threadId: "root", origin: "user" } });
+    goalUpdated.mockClear();
+    mock.rpc.onMessage({ method: "thread/goal/cleared", params: { threadId: "root" } });
+    expect(goalUpdated).toHaveBeenCalledWith(null);
+    expect(session.pendingActivity()).toBe(false);
+  } finally { mock.onRequest = undefined; await session.close(); }
 });

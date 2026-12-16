@@ -29648,14 +29648,18 @@
       "later",
       "pull-request-number",
       "orchestra-number",
-      "pull-request"
+      "pull-request",
+      "goal-time",
+      "goal"
     ],
     "activity": [
       "later",
       "pull-request-number",
       "orchestra-number",
       "pull-request",
-      "time-words"
+      "time-words",
+      "goal-time",
+      "goal"
     ]
   },
   "decks": [
