@@ -1,3 +1,4 @@
+import { EmptyGlyph } from "./EmptyState";
 import { intlLocale, t, useT } from "./i18n";
 import { modelMatches } from "@cadrega/contracts";
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -432,8 +433,10 @@ function Overview({
   return (
     <div className="sa-view">
       {listed && !executions.length && !jobs.length && (
-        <div className="sa-empty">
-          {t("orchestra.agentsView.noSubagentsOrBackgroundProcessesInThis")}
+        <div className="sa-empty sa-empty-list">
+          <EmptyGlyph kind="agents" size={44} />
+          <strong>{t("orchestra.agentsView.noSubagentsTitle")}</strong>
+          <span>{t("orchestra.agentsView.noSubagentsOrBackgroundProcessesInThis")}</span>
         </div>
       )}
       {section("live", t("chat.shared.running"), running)}

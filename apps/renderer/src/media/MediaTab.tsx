@@ -1,3 +1,4 @@
+import { EmptyGlyph } from "../EmptyState";
 import { useMemo, useState } from "react";
 import { useKeptState } from "../tabView";
 import type { Client } from "@cadrega/client";
@@ -5,7 +6,7 @@ import { artifactReferenceKey, type ArtifactReference, type ChatMedia } from "@c
 import { mediaItemActions } from "../artifacts/artifactActions";
 import { artifactPins, usePinKeys } from "../artifacts/pins";
 import { useAttachOffer } from "../artifacts/attach";
-import { Icon, useCell } from "../ui";
+import { useCell } from "../ui";
 import type { CxItem } from "../CxMenu";
 import { Gallery } from "../gallery/Gallery";
 import type { GalleryAction } from "../gallery/types";
@@ -328,7 +329,7 @@ function MediaGrid({
         </div>
       ) : (
         <div className="media-empty">
-          <Icon name="image" />
+          <EmptyGlyph kind="media" size={46} />
           <strong>
             {media.length
               ? t("media.empty.filtered")

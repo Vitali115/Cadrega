@@ -1,3 +1,4 @@
+import { EmptyGlyph } from "./EmptyState";
 import { agentArrow } from "./inlineIcons";
 import {
   lazy,
@@ -736,8 +737,9 @@ export const TabBody = memo(function TabBody({
                 <TerminalPanel client={client} conversationId={chatId!} />
               </Suspense>
             ) : (
-              <div key={tab.id} className="tool-view-empty">
-                {t("workspace.panel.emptyTerminal")}
+              <div key={tab.id} className="tool-view-empty tool-empty-state">
+                <EmptyGlyph kind="terminal" size={44} />
+                <span>{t("workspace.panel.emptyTerminal")}</span>
               </div>
             )
           ) : null
@@ -767,8 +769,9 @@ export const TabBody = memo(function TabBody({
                 )}
               </Suspense>
             ) : (
-              <div key={tab.id} className="tool-view-empty">
-                {t("workspace.panel.emptyFiles")}
+              <div key={tab.id} className="tool-view-empty tool-empty-state">
+                <EmptyGlyph kind="files" size={44} />
+                <span>{t("workspace.panel.emptyFiles")}</span>
               </div>
             )
           ) : null
@@ -791,8 +794,9 @@ export const TabBody = memo(function TabBody({
             chatId ? (
               <MediaTab key={`${tab.id}:${chatId}`} client={client} conversationId={chatId!} viewKey={`${tab.id}:${chatId}`} />
             ) : (
-              <div key={tab.id} className="tool-view-empty">
-                {t("workspace.panel.emptyMedia")}
+              <div key={tab.id} className="tool-view-empty tool-empty-state">
+                <EmptyGlyph kind="media" size={44} />
+                <span>{t("workspace.panel.emptyMedia")}</span>
               </div>
             )
           ) : null

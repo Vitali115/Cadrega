@@ -8,6 +8,7 @@
  * landed, the stage shows and its content renders settled. Closing (`10-chiusura-33ms.jpg`) is the
  * reverse, into the tile scrolled into view behind, the ring showing on landing.
  */
+import { EmptyGlyph } from "../EmptyState";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import type { CxItem } from "../CxMenu";
@@ -31,6 +32,20 @@ export const ZOOM_FACTOR = 1.25;
 type Phase = "grid" | "opening" | "open" | "closing";
 
 const keptNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
+
+function GalleryEmptyIcon({ icon }: { icon: string }) {
+  switch (icon) {
+    case "artifacts":
+    case "codexCanvas":
+      return <EmptyGlyph kind="artifacts" size={46} />;
+    case "image":
+      return <EmptyGlyph kind="media" size={46} />;
+    case "codexWidget":
+      return <EmptyGlyph kind="widgets" size={46} />;
+    default:
+      return <Icon name={icon} />;
+  }
+}
 
 export function Gallery<T extends GalleryItem>(props: GalleryProps<T>) {
   const t = useT();
@@ -386,7 +401,7 @@ export function Gallery<T extends GalleryItem>(props: GalleryProps<T>) {
           paging={props.paging}
           empty={
             <div className="gl-empty">
-              <Icon name={props.empty.icon} />
+              <GalleryEmptyIcon icon={props.empty.icon} />
               <strong>{props.narrowed && props.empty.filtered ? props.empty.filtered : props.empty.title}</strong>
               <span>{props.empty.text}</span>
             </div>

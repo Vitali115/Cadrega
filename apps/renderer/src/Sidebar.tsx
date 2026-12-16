@@ -1,3 +1,4 @@
+import { EmptyGlyph } from "./EmptyState";
 import { t, useT } from "./i18n";
 import { BrandName } from "./BrandName";
 export { BrandMark, BrandName } from "./BrandName";
@@ -105,6 +106,18 @@ export const homePath = (cwd: string) =>
 export function laterWords(saved: number, due: number) {
   const chats = saved === 0 ? t("sidebar.sidebar.noSavedChats") : saved === 1 ? t("sidebar.sidebar.1SavedChat") : t("sidebar.sidebar.savedChats", { saved });
   return due === 0 ? chats : `${chats}, ${due === 1 ? t("sidebar.sidebar.1ReminderDue") : t("sidebar.sidebar.remindersDue", { due })}`;
+}
+
+/** Fit the switch into the space left by the actual tools. Measure the rendered
+ * text so language, font, style and the number of saved chats all count. */
+function fitViewHeader(tabs: HTMLElement) {
+  const slot = tabs.parentElement!;
+  const header = slot.parentElement!;
+  if (!header.clientWidth) return;
+  for (const fit of ["full", "compact", "narrow", "tight", "minimum"]) {
+    header.dataset.fit = fit;
+    if (tabs.getBoundingClientRect().right <= slot.getBoundingClientRect().right) break;
+  }
 }
 
 /** What a row's state column draws: the shared rule's (sidebarView.ts `rowStatus`). */
@@ -390,8 +403,6 @@ export function Sidebar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [t, stop, conversations, arrangement, attention, pullRequests, laterNow, heldKey, keptKey],
   );
-  /** The groups the list shows now: the third view's, or the grouping's. */
-  const listGroups = laterView?.groups ?? groups;
   const projects = useMemo(
     () => groups.filter((g) => g.cwd).map((g) => ({ ...g, cwd: g.cwd! })),
     [groups],
@@ -400,13 +411,6 @@ export function Sidebar({
     () => new Set(arrangement.pinned),
     [arrangement.pinned],
   );
-  const allCollapsed =
-    listGroups.length > 0 &&
-    listGroups.every((g) =>
-      g.cwd
-        ? arrangement.collapsed.includes(g.cwd)
-        : arrangement.collapsedGroups.includes(g.id),
-    );
   const [showAllFor, setShowAllFor] = useState("");
   const showAll =
     showAllFor === `${shown}:${arrangement.view.filter}`;
@@ -666,22 +670,26 @@ export function Sidebar({
       pill.style.transition = "";
     }
   };
+  // Measure before placing the pill, including when switching to Projects adds a tool.
   useLayoutEffect(() => {
-    const el = viewSwitch.current;
-    placePill(el?.dataset.slide === "1");
-    if (el) delete el.dataset.slide;
-  }, [shown]);
-  // The third button grows with its number, its dot, or crossing the compact width threshold:
-  // its ground follows at once, without sliding.
-  const laterShape = `${count.saved ? String(count.saved).length : 0}:${count.due > 0}`;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => placePill(false), [laterShape]);
-  useEffect(() => {
-    void document.fonts?.ready.then(() => placePill(false));
-    const el = viewSwitch.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => placePill(false));
-    ro.observe(el);
+    const tabs = viewSwitch.current;
+    if (!tabs) return;
+    fitViewHeader(tabs);
+    placePill(tabs.dataset.slide === "1");
+    delete tabs.dataset.slide;
+  }, [shown, count.saved, count.due, t]);
+  useLayoutEffect(() => {
+    const tabs = viewSwitch.current;
+    if (!tabs || typeof ResizeObserver === "undefined") return;
+    const resize = () => {
+      if (!tabs.isConnected) return;
+      fitViewHeader(tabs);
+      placePill(false);
+    };
+    void document.fonts?.ready.then(resize);
+    const ro = new ResizeObserver(resize);
+    ro.observe(tabs.closest(".sb-view-header")!);
+    ro.observe(tabs);
     return () => ro.disconnect();
   }, []);
 
@@ -967,54 +975,24 @@ export function Sidebar({
               </div>
             </div>
             <div className="sb-view-end">
-              <div className="sb-toolbar">
-                <button
-                  type="button"
-                  className="sb-icon-button sb-view-button"
-                  aria-label={t("sidebar.sidebar.organizeChats")}
-                  aria-haspopup="menu"
-                  data-tip={t("sidebar.sidebar.organizeChats")}
-                  data-tip-style="cc"
-                  onClick={(e) =>
-                    toggleRowMenu({
-                      anchor: e.currentTarget,
-                      label: t("sidebar.sidebar.organizeChats"),
-                      items: sidebarViewMenu(store, expandAll, merged.on ? !!arrangement.view.byComputer : undefined),
-                    })
-                  }
-                >
-                  <SideIcon name="filter" size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="sb-icon-button"
-                  disabled={!listGroups.length}
-                  aria-label={
-                    allCollapsed ? t("sidebar.sidebar.expandAllGroups") : t("sidebar.sidebar.collapseAllGroups")
-                  }
-                  data-tip={allCollapsed ? t("sidebar.sidebar.expandAll") : t("sidebar.sidebar.collapseAll")}
-                  data-tip-style="cc"
-                  onClick={() => {
-                    if (laterView) {
-                      // «Per dopo» folds and opens its own groups only: the folders and the groups of
-                      // the grouping kept under it stay as the person left them.
-                      const others = arrangement.collapsedGroups.filter((id) => !laterView.groups.some((g) => g.id === id));
-                      store.setCollapsedGroups(allCollapsed ? others : [...others, ...laterView.groups.map((g) => g.id)]);
-                      return;
-                    }
-                    store.collapseGroups(
-                      allCollapsed ? [] : projects.map((p) => p.cwd),
-                      allCollapsed
-                        ? []
-                        : listGroups.filter((g) => !g.cwd).map((g) => g.id),
-                    );
-                  }}
-                >
-                  <SideIcon
-                    name={allCollapsed ? "expandAll" : "collapseAll"}
-                    size={18}
-                  />
-                </button>
+              <button
+                type="button"
+                className="sb-icon-button sb-view-button"
+                aria-label={t("sidebar.sidebar.organizeChats")}
+                aria-haspopup="menu"
+                data-tip={t("sidebar.sidebar.organizeChats")}
+                data-tip-style="cc"
+                onClick={(e) =>
+                  toggleRowMenu({
+                    anchor: e.currentTarget,
+                    label: t("sidebar.sidebar.organizeChats"),
+                    items: sidebarViewMenu(store, expandAll, merged.on ? !!arrangement.view.byComputer : undefined),
+                  })
+                }
+              >
+                <SideIcon name="filter" size={18} />
+              </button>
+              {stop === "projects" && (
                 <button
                   type="button"
                   className="sb-icon-button"
@@ -1027,7 +1005,7 @@ export function Sidebar({
                 >
                   <SideIcon name="plus" size={18} />
                 </button>
-              </div>
+              )}
               <button
                 type="button"
                 className="sb-icon-button"
@@ -1093,6 +1071,7 @@ export function Sidebar({
                 />
               ) : count.saved === 0 ? (
                 <p className="sb-later-empty">
+                  <EmptyGlyph kind="later" size={42} />
                   <span>{t("sidebar.sidebar.nothingForLater")}</span>
                   <small>{t("sidebar.sidebar.fromAChatsMenu")}</small>
                 </p>
@@ -1144,12 +1123,22 @@ export function Sidebar({
               />
             )}
           </div>
-          {!laterView && !listGroups.length && !pinned.length && !(merged.on && !merged.byComputer && merged.groups.length) && (
-            <p className="sb-empty">
-              {arrangement.view.filter !== "all"
-                ? emptyFilteredLabel()
-                : t("sidebar.sidebar.yourConversationsWillAppearHere")}
-            </p>
+          {!laterView && !groups.length && !pinned.length && !(merged.on && !merged.byComputer && merged.groups.length) && (
+            arrangement.view.filter !== "all" ? (
+              <p className="sb-empty">{emptyFilteredLabel()}</p>
+            ) : arrangement.view.groupBy === "project" ? (
+              <div className="sb-empty-state">
+                <EmptyGlyph kind="projects" size={42} />
+                <span>{t("sidebar.sidebar.noProjectsYet")}</span>
+                <small>{t("sidebar.sidebar.chooseAFolderToStart")}</small>
+              </div>
+            ) : (
+              <div className="sb-empty-state">
+                <EmptyGlyph kind="activity" size={42} />
+                <span>{t("sidebar.sidebar.noChatsYet")}</span>
+                <small>{t("sidebar.sidebar.yourConversationsWillAppearHere")}</small>
+              </div>
+            )
           )}
           {/* The paired Computers, after this machine's list (the one window only). */}
           {!laterView && <MergedComputers merged={merged} actions={mergedDo} />}

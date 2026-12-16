@@ -153,6 +153,9 @@ impl Sidebar {
         inside(node("sb-new-images", Role::Button, cadrega_i18n::t("shell.menu.images")).selected(self.imagine).on_press(says(Event::Imagine)));
         super::later::switch_nodes(ax, x.local, f.conversations, f.now);
 
+        if super::later::by_project(&x.local.view) && crate::core::window().is_none() {
+            inside(node("sb-add-project", Role::Button, cadrega_i18n::t("shell.sidebar.addProject")).on_press(says(Event::AddProject)));
+        }
         let seen = |at: Option<f64>| crate::seen::last_seen(at, f.now);
         let when = |at: f64| crate::seen::last_when(at, f.now);
         for (part, list) in lists {

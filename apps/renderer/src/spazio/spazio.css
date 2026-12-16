@@ -153,9 +153,10 @@
 .spz-row:focus-visible .spz-row-more,
 .spz-row-more.is-open { opacity: 1; }
 
-.spz-empty { display: grid; justify-items: center; gap: 4px; padding: 80px 0; text-align: center; }
-.spz-empty-title { color: var(--text); font-weight: 500; }
-.spz-empty-text { max-width: 340px; color: var(--muted); font-size: 14px; line-height: 20px; }
+.spz-empty { display: grid; justify-items: center; gap: 7px; padding: 80px 0; text-align: center; }
+.spz-empty .empty-glyph { margin-bottom: 4px; }
+.spz-empty-title { font-weight: 500; }
+.spz-empty-text { max-width: 340px; font-size: 14px; line-height: 20px; }
 
 /* ── Griglia: Claude's artifact gallery, in the new tab's cards ───────── */
 .spz-cards {

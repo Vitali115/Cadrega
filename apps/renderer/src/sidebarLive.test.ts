@@ -39,6 +39,10 @@ const PAGES = {
   date: "view=date",
   later: "view=later",
   "later-empty": "view=later&later=0",
+  "project-empty": "view=project&empty=1",
+  "remote-empty": "view=project&empty=1&remote=Mac mini",
+  "activity-empty": "view=status&empty=1",
+  "activity-filtered": "view=status&empty=1&filter=attention",
   "project-later": "view=project&later=1",
   "status-later": "view=status&later=1",
   line: "view=status&core=line",
@@ -93,8 +97,9 @@ async function open(view: keyof typeof PAGES, width = 382) {
     if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400));
     return r.result.value as T;
   };
+  const readySelector = PAGES[view].includes("empty=1") ? ".sb-empty-state, .sb-empty" : ".sb-chat";
   for (let i = 0; i < 200; i++) {
-    const ready = await js<boolean>(`!!(window.sidebarPage && document.querySelector(".sb-chat"))`).catch(() => false);
+    const ready = await js<boolean>(`!!(window.sidebarPage && document.querySelector("${readySelector}"))`).catch(() => false);
     if (ready) break;
     await new Promise((r) => setTimeout(r, 25));
   }
@@ -105,6 +110,40 @@ async function open(view: keyof typeof PAGES, width = 382) {
   return { page, js, showAll, wait: (ms: number) => new Promise((r) => setTimeout(r, ms)) };
 }
 const live = describe.skipIf(!headless.binary);
+
+live("empty sidebar views", () => {
+  it.each([
+    ["project-empty", "Nessun progetto", "Le cartelle che aggiungi da + compariranno qui.", 1],
+    ["remote-empty", "Nessun progetto", "Le cartelle che aggiungi da + compariranno qui.", 0],
+    ["activity-empty", "Ancora nessuna chat", "Qui compariranno le tue conversazioni.", 0],
+  ] as const)("keeps actions in the header in %s", async (view, title, detail, projects) => {
+    const { page, js } = await open(view, 210);
+    try {
+      expect(await js(`(() => {
+        const box = document.querySelector(".sb-empty-state");
+        const glyph = box.querySelector(".empty-glyph").getBoundingClientRect();
+        const title = box.querySelector("span"), detail = box.querySelector("small");
+        const plus = document.querySelector('.sb-view-end [data-icon="plus"]')?.closest("button");
+        plus?.click();
+        return [title.textContent, detail.textContent, glyph.width, !!box.querySelector("button"),
+          glyph.bottom < title.getBoundingClientRect().top, title.getBoundingClientRect().bottom < detail.getBoundingClientRect().top,
+          sidebarPage.addProjects, sidebarPage.newChats];
+      })()`)).toEqual([title, detail, 42, false, true, true, projects, 0]);
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
+
+  it("only explains the filter when it leaves out all chats", async () => {
+    const { page, js } = await open("activity-filtered");
+    try {
+      expect(await js(`document.querySelector(".sb-empty").textContent`)).toBe("Nessuna chat corrisponde al filtro.");
+      expect(await js(`document.querySelector(".sb-empty-state, .sb-later-empty")`)).toBeNull();
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
+});
 
 live("Activity in a live page", () => {
   it("shows a group's count only while it is closed, amber for Richiede input", async () => {
@@ -682,24 +721,38 @@ live("«Per dopo»: the switch, the third view, the bookmark, the menus", () => 
     }
   }, 60_000);
 
-  it("fits from 240 to 460: three buttons on one line, whole, the search beside them", async () => {
-    for (const width of [240, 320, 460]) {
-      const { page, js } = await open("later", width);
-      try {
-        const m = await js<{ tops: number[]; cut: boolean; gap: number; inside: boolean }>(`(() => {
-          const sw = document.querySelector(".sb-view-switch"), buttons = [...sw.querySelectorAll("button")].map((b) => b.getBoundingClientRect());
-          const search = document.querySelector('.sb-view-end [aria-label="Search"]').getBoundingClientRect(), side = document.querySelector("#sidebar").getBoundingClientRect();
-          return { tops: buttons.map((r) => Math.round(r.top)), cut: [...sw.querySelectorAll("button")].some((b) => b.scrollWidth > b.clientWidth + 0.5), gap: search.left - buttons[2].right, inside: buttons.every((r) => r.left >= side.left && r.right <= side.right) };
-        })()`);
-        expect(new Set(m.tops).size, `${width}`).toBe(1);
-        expect(m.cut, `${width}`).toBe(false);
-        expect(m.gap, `${width}`).toBeGreaterThan(0);
-        expect(m.inside, `${width}`).toBe(true);
-      } finally {
-        await page.close();
-      }
+  it.each(["project-later", "status-later", "later"] as const)("keeps the tabs and tools separate from 210 to 460 px in %s", async (name) => {
+    const { page, js } = await open(name);
+    try {
+      const results = await js<Record<string, string>>(`(async () => {
+        const header = document.querySelector(".sb-view-header");
+        const tabs = [...header.querySelectorAll(".sb-view-switch button")];
+        const tools = [...header.querySelectorAll(".sb-view-end button")];
+        const fits = {};
+        for (let width = 210; width <= 460; width++) {
+          document.documentElement.style.setProperty("--sidebar-width", width + "px");
+          await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+          const visible = tools.filter(b => b.offsetWidth);
+          const controls = tabs.concat(visible);
+          const rects = controls.map(b => b.getBoundingClientRect());
+          const bounds = header.getBoundingClientRect();
+          if (tabs.length !== 3 || new Set(rects.slice(0, 3).map(r => r.top)).size !== 1 ||
+              controls.some((b, i) => b.scrollWidth > b.clientWidth || rects[i].left < bounds.left ||
+                rects[i].right > bounds.right || (i > 0 && rects[i].left <= rects[i - 1].right))) {
+            throw new Error(JSON.stringify({ width, fit: header.dataset.fit, rects }));
+          }
+          fits[header.dataset.fit] = visible.map(b => b.querySelector("svg").dataset.icon).join(",");
+        }
+        return fits;
+      })()`);
+      const essential = name === "project-later" ? "plus,search" : "search";
+      expect(results.full).toBe("filter," + essential);
+      expect(results.compact).toBe("filter," + essential);
+      expect(results.tight ?? results.narrow ?? results.minimum).toBe(essential);
+    } finally {
+      await page.close();
     }
-  }, 120_000);
+  }, 60_000);
 
   it("a horizontal swipe consumes vertical drift, a vertical scroll keeps its axis", async () => {
     const { page, js, wait } = await open("project");
@@ -800,7 +853,12 @@ live("«Per dopo»: the switch, the third view, the bookmark, the menus", () => 
   it("with nothing saved it says so in one quiet line, and how, smaller", async () => {
     const { page, js } = await open("later-empty");
     try {
-      expect(await js(`(() => { const p = document.querySelector(".sb-projects .sb-later-empty"); return [p.children[0].textContent, p.children[1].textContent, parseFloat(getComputedStyle(p.children[0]).fontSize) > parseFloat(getComputedStyle(p.children[1]).fontSize)]; })()`)).toEqual(["Niente per dopo", "Dal menu ⋯ di una chat", true]);
+      expect(await js(`(() => {
+        const p = document.querySelector(".sb-projects .sb-later-empty");
+        const title = p.querySelector("span"), detail = p.querySelector("small");
+        return [title.textContent, detail.textContent, parseFloat(getComputedStyle(title).fontSize) > parseFloat(getComputedStyle(detail).fontSize),
+          p.querySelector(".empty-glyph").getBoundingClientRect().width, !!p.querySelector("button")];
+      })()`)).toEqual(["Niente per dopo", "Dal menu ⋯ di una chat", true, 42, false]);
       expect(await js<number>(`document.querySelectorAll(".sb-empty").length`)).toBe(0);
     } finally {
       await page.close();
@@ -998,7 +1056,7 @@ live("«Per dopo»: the switch, the third view, the bookmark, the menus", () => 
     ] as const) {
       const { page, js } = await open(name);
       try {
-        expect(await js<string[]>(`[...document.querySelectorAll(".sb-projects .sb-later-empty > *, .sb-projects > .sb-empty")].map((e) => e.textContent)`), name).toEqual(words);
+        expect(await js<string[]>(`[...document.querySelectorAll(".sb-projects .sb-later-empty > :is(span, small), .sb-projects > .sb-empty")].map((e) => e.textContent)`), name).toEqual(words);
         expect(await js<number>(`document.querySelectorAll(".sb-empty, .sb-later-empty").length`), name).toBe(1);
       } finally {
         await page.close();
@@ -1060,18 +1118,18 @@ live("«Per dopo»: the switch, the third view, the bookmark, the menus", () => 
     }
   }, 60_000);
 
-  it("«Comprimi tutti» and «Espandi tutti» in «Per dopo» fold and open its groups only: the folders and the groups under it stay", async () => {
+  it("folds a single Later group without changing the grouping underneath", async () => {
     const { page, js, wait } = await open("later-over-projects");
     try {
-      const state = `JSON.stringify([sidebarPage.arrangement().collapsed, sidebarPage.arrangement().collapsedGroups.slice().sort()])`;
-      const all = `document.querySelector('.sb-view-end [aria-label="Collapse all groups"], .sb-view-end [aria-label="Expand all groups"]').click()`;
-      expect(await js(state)).toBe(JSON.stringify([[], ["status:inactive"]]));
-      await js(all);
+      expect(await js(`[...document.querySelectorAll(".sb-view-end svg")].map(e => e.dataset.icon)`)).toEqual(["filter", "search"]);
+      const state = `[sidebarPage.arrangement().collapsed, sidebarPage.arrangement().collapsedGroups.slice().sort()]`;
+      const toggle = `document.querySelector('[data-group="later:due"] .sb-act-head').click()`;
+      await js(toggle);
       await wait(150);
-      expect(await js(state)).toBe(JSON.stringify([[], ["later:coming", "later:due", "later:saved", "status:inactive"]]));
-      await js(all);
+      expect(await js(state)).toEqual([[], ["later:due", "status:inactive"]]);
+      await js(toggle);
       await wait(150);
-      expect(await js(state)).toBe(JSON.stringify([[], ["status:inactive"]]));
+      expect(await js(state)).toEqual([[], ["status:inactive"]]);
     } finally {
       await page.close();
     }

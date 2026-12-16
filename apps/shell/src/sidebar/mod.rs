@@ -210,6 +210,7 @@ pub struct Sidebar {
     /// What the lists were last drawn showing: coming to Activity or «Per dopo» from another
     /// view, its rows did not move (flip.rs forgets where they were).
     flip_view: Option<later::Shown>,
+    invite_fade: bots::InviteFade,
     /// What the pointer is on, as the rows' hovers said it last (`Ink::pointer`).
     pub(crate) pointer: Option<String>,
     /// "Show more" presses, by group, and the grouping and filter they were made in: in
@@ -451,6 +452,7 @@ impl Sidebar {
             released: Vec::new(),
             held_epoch: Instant::now(),
             flip_view: None,
+            invite_fade: Default::default(),
             pointer: None,
             pages: HashMap::new(),
             paged: None,
@@ -678,6 +680,7 @@ impl Sidebar {
             self.pointer = under;
             window.request_animation_frame();
         }
+        let invite_hover = pointer_on(&self.placed, "bots-first", window.mouse_position()).unwrap_or(false);
         self.placed.borrow_mut().clear();
         self.chats_rev.set(scene.model.map_or((0, 0), Model::chats_rev));
         let empty = SidebarState::default();
@@ -746,6 +749,7 @@ impl Sidebar {
         ink.measure = Some(end::Measure { system: window.text_system().clone(), font: theme.font });
         ink.list_w = rect.w - 2. * m::SIDE;
         ink.now = scene.now;
+        ink.invite_opacity = self.invite_fade.opacity(invite_hover, window);
         flip::begin();
         flip::released(std::mem::take(&mut self.released));
         if later::by_project(&state.view) {
@@ -879,11 +883,20 @@ impl Sidebar {
             .child(div().relative().child(placed(&self.placed, "sb-rows")).child(lists))
             .when(drawn.facts.empty, |d| {
                 let filtered = state.view.filter != SidebarFilter::All || computer_filter != crate::computers_view::Filter::All;
-                let text = if filtered { cadrega_i18n::t("shell.sidebar.noChatsMatchThisFilter") } else { cadrega_i18n::t("shell.sidebar.yourConversationsWillAppearHere") };
                 // «Per dopo» with nothing saved says so, and how to save, filter or no filter.
-                if state.view.later && later::says_empty(drawn.facts.later.saved) { d.child(ink.edge(later::empty(&ink))) } else { d.child(div().p(px(7.)).text_color(ink.t.side.section).child(text)) }
-            })
-;
+                if state.view.later && later::says_empty(drawn.facts.later.saved) {
+                    return d.child(ink.edge(later::empty(&ink)));
+                }
+                if filtered || state.view.later {
+                    return d.child(div().p(px(7.)).text_color(ink.t.side.section).child(cadrega_i18n::t("shell.sidebar.noChatsMatchThisFilter")));
+                }
+                let (glyph, title, detail) = if later::by_project(&state.view) {
+                    ("inline/projects-empty", cadrega_i18n::t("shell.sidebar.noProjectsYet"), cadrega_i18n::t("shell.sidebar.chooseAFolderToStart"))
+                } else {
+                    ("inline/activity-empty", cadrega_i18n::t("shell.sidebar.noChatsYet"), cadrega_i18n::t("shell.sidebar.yourConversationsWillAppearHere"))
+                };
+                d.child(ink.edge(sidebar_empty_view(&ink, glyph, title, detail)))
+            });
         // A docked group fills what is left: the list's parts take it.
         // Handle the gesture on the child, before GPUI's scroll listener on its parent.
         // The entire horizontal gesture (including drift at the ends) belongs to the switch.
@@ -1136,20 +1149,22 @@ impl Sidebar {
         let count = facts.later;
         // The pill slides with the lists; it is not there for the menu's other views.
         let slide = self.slide.as_ref().map(|s| (s.from, s.progress(Instant::now())));
-        // The buttons are as wide as their words (15 px, as the section's label sets them) and
-        // 5 px each side; with the style's `titles` two words 8 apart, 3 px each side, no pill
-        // (styles/shapes.css).
         let titles = t.views == crate::kit::style::Views::Titles;
-        let (pad, gap) = if titles { (3., 8.) } else { (5., 2.) };
-        let words = kind(15., 20., 400., crate::kit::fonts::Tracking::Normal);
-        let projects = text_width(window, cadrega_i18n::t("shell.sidebar.projects"), words, t.font) + 2. * pad;
-        let activity = text_width(window, cadrega_i18n::t("shell.sidebar.activity"), words, t.font) + 2. * pad;
-        // «Later» by default (word alone, no count); falls back to the compact bookmark + count
-        // only when the sidebar is too narrow for the three words beside the search button.
-        let later_word = text_width(window, later::label(), words, t.font) + 2. * pad;
-        let full_row = 2. + projects + activity + later_word + m::later::DOT_GAP + m::later::DOT + 2. * gap + 4. + 32. + 8.;
-        let compact = later::switch_compact(ink.list_w, full_row);
-        let saved = later::switch_width(count, compact, words, window, t.font) + 2. * pad;
+        let offered = later::offered();
+        let add = later::by_project(&state.view);
+        let style = |size| kind(size, 20., 400., crate::kit::fonts::Tracking::Normal);
+        let visible_count = |tight| if tight { cadrega_sidebar::LaterCount { saved: 0, ..count } } else { count };
+        let row = later::fit_header(ink.list_w, titles, add, offered, |size, compact, tight| {
+            let words = style(size);
+            [
+                text_width(window, cadrega_i18n::t("shell.sidebar.projects"), words, t.font),
+                text_width(window, cadrega_i18n::t("shell.sidebar.activity"), words, t.font),
+                later::switch_width(visible_count(tight), compact, words, window, t.font),
+            ]
+        });
+        let [projects, activity, saved] = row.tabs;
+        let gap = row.gap;
+        let words = style(row.font);
         let place = |s: later::Shown| match (s.later, s.group_by) {
             (true, _) => Some((projects + activity + 2. * gap, saved)),
             (false, SidebarGroupBy::Project) => Some((0., projects)),
@@ -1165,10 +1180,6 @@ impl Sidebar {
             (_, to) => to,
         };
         let (off, off_hover, off_ground) = if titles { (t.side.section, t.side.muted, None) } else { (t.side.muted, t.side.fg, Some(t.side.hover)) };
-        // Every group folded or opened: this Mac's in its arrangement, a paired Computer's folders
-        // in this window's presentation.
-        let collapsed = facts.collapsed;
-        let (fold, folds_there) = facts.fold.clone();
         let menu_open = self.menu.is_open("sb-view-menu");
         let (pill_ground, field) = (t.pill.clone(), t.switch.clone());
         let corners = t.corners;
@@ -1189,19 +1200,19 @@ impl Sidebar {
             SidebarStop::Activity => "sb-activity",
             SidebarStop::Later => later::SWITCH,
         };
-        let switch = later::stops(later::offered()).into_iter().fold(switch, |d, stop| {
+        let switch = later::stops(offered).into_iter().zip(row.tabs).fold(switch, |d, (stop, width)| {
             let id = key(stop);
             let on = at == Some(stop);
             let content = match stop {
                 SidebarStop::Projects => cadrega_i18n::t("shell.sidebar.projects").into_any_element(),
                 SidebarStop::Activity => cadrega_i18n::t("shell.sidebar.activity").into_any_element(),
-                SidebarStop::Later => later::switch_content(count, compact, words, ink).into_any_element(),
+                SidebarStop::Later => later::switch_content(visible_count(row.tight), row.compact, words, ink).into_any_element(),
             };
             let button = div()
                 .id(id)
                 .relative()
-                .px(px(pad))
-                .py(px(3.))
+                .flex_none().w(px(width)).h(px(26.))
+                .flex().items_center().justify_center().whitespace_nowrap().overflow_hidden()
                 .typeset(words, t.font)
                 .rounded(px(6.))
                 .text_color(if on { t.side.label } else { off })
@@ -1221,72 +1232,36 @@ impl Sidebar {
         if let Some(at) = later::dot_wake(&self.later_armed, count.next, ink.now, Instant::now()) {
             crate::refresh::ambient_in(window, cx, later::DOT_WAKE, at, |_: &mut Shell, cx| cx.notify());
         }
-        let tool = |id: &'static str, glyph: &'static str| crate::kit::elements::IconButton::new(id, glyph, crate::kit::elements::ButtonKind::Sidebar, t).size(32.).height(30.).glyph(18.);
-        div()
-            .relative()
-            .group("sb-view-header")
-            .flex()
-            .items_center()
-            .gap(px(4.))
-            .child(div().flex_1().min_w_0().h(px(m::SECTION)).pl(px(2.)).flex().items_center().child(switch))
-            .child(
-                div()
-                    .relative()
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .child(
-                        div()
-                            .absolute()
-                            .right_full()
-                            .mr(px(2.))
-                            .top_0()
-                            .bottom_0()
-                            .flex()
-                            .items_center()
-                            .gap(px(2.))
-                            .when(!menu_open, |d| d.invisible().group_hover("sb-view-header", |s| s.visible()))
-                            .child(tipped(
-                                div()
-                                    .id("tip-view-menu")
-                                    .relative()
-                                    .child(tool("sb-view-menu", "sidebar/filter").open(menu_open).on_click(cx.listener(|shell: &mut Shell, _: &ClickEvent, window, cx| shell.open_view_menu(window, cx))))
-                                    .child(placed(&self.placed, "sb-view-menu")),
-                                "sb-view-menu",
-                                Tip::new(cadrega_i18n::t("shell.sidebar.organizeChats")).board(),
-                                &self.placed,
-                                cx,
-                            ))
-                            .child(tipped(
-                                div()
-                                    .id("tip-fold-all")
-                                    .relative()
-                                    .when(!facts.groups, |d| d.opacity(0.45))
-                                    .child(tool("sb-fold-all", if collapsed { "sidebar/expandAll" } else { "sidebar/collapseAll" }).on_click(cx.listener(move |shell: &mut Shell, _: &ClickEvent, _, cx| {
-                                        shell.sidebar_event(Event::Arrange(fold.clone()), cx);
-                                        shell.sidebar_event(Event::Present(folds_there.clone()), cx);
-                                    }))),
-                                "sb-fold-all",
-                                Tip::new(if collapsed { cadrega_i18n::t("shell.sidebar.expandAll") } else { cadrega_i18n::t("shell.sidebar.collapseAll") }).board(),
-                                &self.placed,
-                                cx,
-                            ))
-                            .child(tipped(
-                                div().id("tip-add-project").relative().child(tool("sb-add-project", "sidebar/plus").on_click(event(cx, Event::AddProject))),
-                                "sb-add-project",
-                                Tip::new(cadrega_i18n::t("shell.sidebar.addProject")).board(),
-                                &self.placed,
-                                cx,
-                            )),
-                    )
-                    .child(tipped(
-                        div().id("tip-search").relative().child(tool("sb-search", "sidebar/search").on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "search" }))))),
-                        "sb-search",
-                        Tip::new(cadrega_i18n::t("shell.sidebar.search")).keys("⌘K").board(),
-                        &self.placed,
-                        cx,
-                    )),
-            )
+        let tool = |id: &'static str, glyph: &'static str| {
+            crate::kit::elements::IconButton::new(id, glyph, crate::kit::elements::ButtonKind::Sidebar, t)
+                .size(row.tool).height(30.).glyph(18.)
+        };
+        let tools = div().flex_none().flex().items_center().gap(px(later::TOOL_GAP))
+            .when(row.filter, |d| d.child(tipped(
+                div().id("tip-view-menu").relative()
+                    .child(tool("sb-view-menu", "sidebar/filter").open(menu_open).on_click(cx.listener(|shell: &mut Shell, _: &ClickEvent, window, cx| shell.open_view_menu(window, cx))))
+                    .child(placed(&self.placed, "sb-view-menu")),
+                "sb-view-menu", Tip::new(cadrega_i18n::t("shell.sidebar.organizeChats")).board(), &self.placed, cx,
+            )))
+            .when(add, |d| {
+                let plus = tool("sb-add-project", "sidebar/plus");
+                let local = crate::core::window().is_none();
+                let plus = if local { plus.on_click(event(cx, Event::AddProject)) } else { plus };
+                d.child(tipped(
+                    div().id("tip-add-project").relative().when(!local, |d| d.opacity(0.45))
+                        .child(plus).child(placed(&self.placed, "sb-add-project")),
+                    "sb-add-project", Tip::new(cadrega_i18n::t("shell.sidebar.addProject")).board(), &self.placed, cx,
+                ))
+            })
+            .child(tipped(
+                div().id("tip-search").relative()
+                    .child(tool("sb-search", "sidebar/search").on_click(event(cx, Event::Overlay(serde_json::json!({ "kind": "search" })))))
+                    .child(placed(&self.placed, "sb-search")),
+                "sb-search", Tip::new(cadrega_i18n::t("shell.sidebar.search")).keys("⌘K").board(), &self.placed, cx,
+            ));
+        div().flex().items_center().gap(px(later::ROW_GAP)).pl(px(later::INSET)).h(px(m::SECTION))
+            .child(div().flex_1().min_w_0().flex().items_center().child(switch))
+            .child(tools)
     }
 
     /// The lists of this frame, drawn: the one list (its Pinned apart, above the view's header),
@@ -1332,16 +1307,13 @@ impl Sidebar {
         // CADREGA_SIDEBAR_ALL=1 draws every row, for the check that nothing looks different.
         let long = count > LONG && crate::switches::sidebar_all().is_none();
         let view = scrolled.and_then(|since| self.edges.list.get().filter(|_| long).map(|b| View { top: f32::from(b.origin.y), bottom: f32::from(b.origin.y + b.size.height), scrolled: since }));
-        let groups: Vec<&merged::Group> = lists.iter().flat_map(|(_, l)| l.groups.iter()).collect();
-        let collapsed = merged::all_collapsed(&groups, sources, state);
-        let fold = merged::fold_all(&groups, sources, !collapsed);
         let folders = lists.iter().flat_map(|(_, l)| l.folders(sources)).collect();
         if let Some(scene) = accessible {
             self.accessible(scene, &x, &lists, f, show_all);
         }
         // «Per dopo» is empty with nothing saved, whatever Pinned holds.
-        let empty = !by_computer && groups.is_empty() && (later_view || lists.iter().all(|(_, l)| l.pinned.is_empty()));
-        let facts = Facts { empty, later: memo.later_count(here.0, here.1, state, f.now, rev), groups: !groups.is_empty(), collapsed, fold };
+        let empty = !by_computer && lists.iter().all(|(_, l)| l.groups.is_empty() && (later_view || l.pinned.is_empty()));
+        let facts = Facts { empty, later: memo.later_count(here.0, here.1, state, f.now, rev) };
         drop(memo);
         if !by_computer {
             let list = &lists[0].1;
@@ -1533,6 +1505,7 @@ pub(crate) struct Ink {
     pub measure: Option<end::Measure>,
     /// The list's own width: a solo row's and a fork's; the original's card is wider.
     pub list_w: f32,
+    invite_opacity: f32,
     /// The sidebar's clock as this frame reads it (ms since the epoch): Activity's phrases.
     pub now: f64,
 }
@@ -1541,7 +1514,7 @@ impl Ink {
     pub fn new(theme: &Theme, marks: Marks) -> Self {
         let card = theme.sidebar_card.fill.solid();
         let selected = theme.selected_row.fill.solid();
-        Self { t: theme.clone(), k: marks, card, hovered: over(card, theme.side.hover), selected: over(card, selected), edges: None, menu: None, pointer: None, measure: None, list_w: 0., now: 0. }
+        Self { t: theme.clone(), k: marks, card, hovered: over(card, theme.side.hover), selected: over(card, selected), edges: None, menu: None, pointer: None, measure: None, list_w: 0., invite_opacity: 0.46, now: 0. }
     }
 
     /// A row of the list, fading at the list's edges over glass.
@@ -1647,12 +1620,6 @@ struct Facts {
     empty: bool,
     /// «Per dopo»'s saved chats, the reminders come and the next to come: the switch's button.
     later: cadrega_sidebar::LaterCount,
-    /// Some group is listed (the fold-all button has something to fold).
-    groups: bool,
-    /// Every group is folded.
-    collapsed: bool,
-    /// What the fold-all button asks: this Mac's arrangement, this window's presentation.
-    fold: (SidebarOp, crate::computers_view::Present),
 }
 
 /// The rows of a list's Pinned.
@@ -1695,6 +1662,16 @@ pub(crate) fn event(cx: &mut Context<Shell>, event: Event) -> impl Fn(&ClickEven
             ClickEvent::Keyboard(_) => shell.sidebar_event(event.clone(), cx),
         }
     })
+}
+
+fn sidebar_empty_view(ink: &Ink, glyph: &str, title: &'static str, detail: &'static str) -> gpui::Div {
+    let t = &ink.t;
+    div()
+        .w_full().flex().flex_col().items_center().justify_center().text_center()
+        .px(px(16.)).pt(px(28.)).pb(px(18.)).gap(px(7.))
+        .child(div().mb(px(4.)).child(icon(glyph).size(px(42.)).color(t.side.fg.opacity(0.32))))
+        .child(div().typeset(Type::ROW, t.font).text_color(t.side.fg.opacity(0.48)).child(title))
+        .child(div().w_full().max_w(px(220.)).typeset(Type::META, t.font).text_color(t.side.fg.opacity(0.34)).child(detail))
 }
 
 /// The 18 px column a row leads with: a folder's icon, a row's state.

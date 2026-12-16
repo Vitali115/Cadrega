@@ -166,7 +166,7 @@ const savedInActivity: Later[] = [
 const VIEWS = ["project", "status", "date", "provider", "none"] as const;
 const view = VIEWS.find((v) => v === ask.view) ?? (ask.view === "later" ? "status" : "project");
 const saving = ask.later === "1" || (ask.view === "later" && ask.later !== "0");
-let conversations = view === "project" ? bench : activity;
+let conversations = ask.empty === "1" ? [] : view === "project" ? bench : activity;
 const state = sidebarStateSchema.parse({
   // `under=<grouping>`: the grouping kept under «Per dopo» (Activity by default).
   view: { groupBy: VIEWS.find((v) => v === ask.under) ?? view, ...(ask.view === "later" ? { later: true } : {}), ...(ask.filter ? { filter: ask.filter } : {}) },
@@ -240,7 +240,7 @@ function Page() {
           onBotSettings={() => {}}
           creatingBot={false}
           onToggle={() => {}}
-          onAddProject={() => {}}
+          onAddProject={() => void page.addProjects++}
           onSettings={() => {}}
           onSearch={() => {}}
         />
@@ -260,6 +260,7 @@ const page = {
   reads: [] as { id: string; unread?: true; through?: number }[],
   /** How many times the sidebar asked for a new chat (Archivia on the chat in front does). */
   newChats: 0,
+  addProjects: 0,
   /** The chats archived in the sidebar's arrangement, as the page applied its ops. */
   archived: () => sidebarStore(client).state.get().archived,
   /** Every op the sidebar sent with `sidebar.apply`. */

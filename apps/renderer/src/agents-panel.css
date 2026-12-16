@@ -99,6 +99,24 @@
   line-height: 19px;
   color: var(--sa-muted);
 }
+.sa-view > .sa-empty-list {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 16px;
+  text-align: center;
+}
+.sa-empty-list strong {
+  margin-top: 4px;
+  color: var(--sa-ink);
+  font: 500 16px/22px var(--font);
+}
+.sa-empty-list span {
+  max-width: 300px;
+}
 /* A row read, not opened: a process of a chat of another Computer (AgentsView.tsx `PROCESS_ELSEWHERE`). */
 .sa-row.is-still {
   cursor: default;

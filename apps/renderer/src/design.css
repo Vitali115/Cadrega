@@ -99,6 +99,28 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.empty-glyph {
+  display: block;
+  flex: none;
+  color: var(--text);
+  opacity: 0.32;
+}
+
+/* Keep the text independent of the icon's opacity and of any error action. */
+:is(.gl-empty, .media-empty, .sa-empty-list, .tool-empty-state) > strong,
+.spz-empty-title, .rv-empty-title, .files-empty-title {
+  color: var(--text);
+  opacity: 0.48;
+  text-wrap: balance;
+}
+:is(.gl-empty, .media-empty, .sa-empty-list, .tool-empty-state) > span,
+.spz-empty-text, .rv-empty-detail, .files-empty-text {
+  color: var(--text);
+  opacity: 0.34;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 input:focus-visible,textarea:focus-visible {
   outline: none;
 }

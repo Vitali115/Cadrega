@@ -164,21 +164,9 @@ pub(crate) fn second(group: &str, item: ListItem, project: &str, x: &Ctx) -> Opt
     })
 }
 
-/// The third view with nothing saved: one quiet line on the titles' column and, smaller, how to
-/// save (sidebar.css `.sb-later-empty`: from the titles' column to the row's margin, `EMPTY_TOP`
-/// under the header, 15/21 then 13/19 in the section's ink).
+/// Nothing saved yet. The menu hint is the only next step.
 pub(crate) fn empty(ink: &Ink) -> gpui::Div {
-    use crate::kit::text::{Type, Typeset};
-    let t = &ink.t;
-    div()
-        .flex()
-        .flex_col()
-        .pt(px(lm::EMPTY_TOP))
-        .pl(px(super::style::metrics::TITLE_X))
-        .pr(px(super::style::metrics::deck::MARGIN))
-        .text_color(t.side.section)
-        .child(div().typeset(Type::SECTION, t.font).child(empty_label()))
-        .child(div().typeset(Type::META, t.font).child(empty_how_label()))
+    super::sidebar_empty_view(ink, "inline/later-empty", empty_label(), empty_how_label())
 }
 
 /// What the third view says when it lists nothing (D6, docs/sidebar.md «Per dopo»): with nothing
@@ -198,9 +186,58 @@ pub(crate) const SWITCH: &str = "sb-later";
 /// The switch's third button's default word (matching «Projects» and «Activity»).
 pub(crate) fn label() -> &'static str { cadrega_i18n::t("shell.sidebar.later") }
 
-/// Whether the third button drops «Later» for the compact bookmark + count: when the three
-/// words, the due dot's room, the search button, and breathing air do not fit in `available`.
-pub(crate) fn switch_compact(available: f32, needed: f32) -> bool {
+/// Widths in the header's flex row, inside the sidebar margins. The pill and the
+/// actual buttons use the same measured widths, including on the way between views.
+pub(super) struct Header {
+    pub tabs: [f32; 3],
+    pub gap: f32,
+    pub tool: f32,
+    pub filter: bool,
+    pub compact: bool,
+    pub tight: bool,
+    pub font: f32,
+}
+
+pub(super) const TOOL_GAP: f32 = 2.;
+pub(super) const ROW_GAP: f32 = 4.;
+pub(super) const INSET: f32 = 2.;
+
+/// Prefer the whole word, then a bookmark with the count. Drop the filter before
+/// tightening the tabs. At minimum width keep the reminder dot and the spoken count.
+pub(super) fn fit_header(
+    available: f32, titles: bool, projects: bool, offered: bool,
+    mut measure: impl FnMut(f32, bool, bool) -> [f32; 3],
+) -> Header {
+    let n = if offered { 3. } else { 2. };
+    let actions = if projects { 2. } else { 1. };
+    for (compact, filter, tool, font) in [
+        (false, true, 32., 15.), (true, true, 32., 15.),
+        (true, false, 26., 15.), (true, false, 24., 13.), (true, false, 24., 12.),
+    ] {
+        let tight = font < 15.;
+        let (pad, gap) = if tight { (2., 2.) } else if titles { (3., 8.) } else { (5., 2.) };
+        let buttons = actions + if filter { 1. } else { 0. };
+        let room = available - INSET - ROW_GAP - buttons * tool - (buttons - 1.) * TOOL_GAP - (n - 1.) * gap;
+        let mut tabs = measure(font, compact, tight).map(|w| w.ceil() + pad * 2.);
+        if !offered {
+            tabs[2] = 0.;
+        }
+        let needed = tabs.iter().sum::<f32>();
+        if switch_compact(room, needed) {
+            if font > 12. {
+                continue;
+            }
+            // Even a custom face wider than the bundled fonts stays in the tabs' share.
+            let scale = ((room - tabs[2]) / (tabs[0] + tabs[1])).clamp(0., 1.);
+            tabs[0] *= scale;
+            tabs[1] *= scale;
+        }
+        return Header { tabs, gap, tool, filter, compact, tight, font };
+    }
+    unreachable!()
+}
+
+fn switch_compact(available: f32, needed: f32) -> bool {
     needed > available
 }
 
@@ -846,10 +883,31 @@ mod tests {
         assert_eq!(switch_parts(count(0, 0), true), [(SwitchPart::Bookmark, 0.)]);
         assert_eq!(switch_parts(count(8, 0), true), [(SwitchPart::Bookmark, 0.), (SwitchPart::Number(8), em::GAP_IN)]);
         assert_eq!(switch_parts(count(8, 2), true), [(SwitchPart::Bookmark, 0.), (SwitchPart::Number(8), em::GAP_IN), (SwitchPart::Dot, lm::DOT_GAP)]);
-        // Compact fallback triggers only when the full row does not fit in the header width.
-        assert!(!switch_compact(300., 232.));
-        assert!(!switch_compact(240., 232.));
-        assert!(switch_compact(220., 232.));
+    }
+
+    #[test]
+    fn header_fits_tabs_and_tools_at_every_sidebar_width() {
+        for titles in [true, false] {
+            for projects in [true, false] {
+                for offered in [true, false] {
+                    for count in [0., 12., 44., 100.] {
+                        for width in 210..=460 {
+                            let available = width as f32 - 2. * super::super::style::metrics::SIDE;
+                            let h = fit_header(available, titles, projects, offered, |font, compact, tight| {
+                                let last = if !compact { 70. } else if tight { 17. } else { 17. + count };
+                                [61. * font / 15., 55. * font / 15., last]
+                            });
+                            let right = INSET + h.tabs.iter().sum::<f32>() + h.gap * if offered { 2. } else { 1. };
+                            let tools = 1 + usize::from(projects) + usize::from(h.filter);
+                            let left = available - h.tool * tools as f32 - TOOL_GAP * (tools - 1) as f32;
+                            assert!(left >= right + ROW_GAP - 0.01, "collision at {width}");
+                            if width == 460 { assert!(h.filter && !h.compact); }
+                            if width == 210 && projects && offered { assert!(!h.filter && h.compact); }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]

@@ -354,21 +354,18 @@
   text-align: center;
 }
 .rv-empty-icon {
-  width: 28px;
-  height: 28px;
-  margin-bottom: 8px;
-  color: #a9a9a9;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 4px;
 }
 .rv-empty-title {
   margin: 0;
-  color: #fafbfa;
   font-size: 17.5px;
   line-height: 24px;
 }
 .rv-empty-detail {
   max-width: 420px;
   margin: 0;
-  color: #a9a9a9;
   overflow-wrap: anywhere;
 }
 .rv-retry {

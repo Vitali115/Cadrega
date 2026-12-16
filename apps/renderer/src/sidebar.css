@@ -1299,31 +1299,44 @@ body.glass-sidebar .sb-deck-edge.e3 {
   display: flex;
   align-items: center;
   gap: 4px;
-  container-type: inline-size;
 }
 .sb-view-header .sb-section-label {
   flex: 1;
   padding: 0 0 0 2px;
+  overflow: hidden;
 }
-/* A narrow sidebar: the hover's tools fit beside the titles. */
-@container (max-width: 270px) {
-  .sb-view-header .sb-icon-button {
-    width: 26px;
-  }
-}
-/* The search stays at the row's end; the hover's tools come out to its left, over free space. */
+/* Only the switch's pill is positioned. All visible buttons reserve their own room. */
 .sb-view-end {
-  position: relative;
   flex: none;
   display: flex;
   align-items: center;
-}
-.sb-view-header .sb-toolbar {
-  right: 100%;
   gap: 2px;
-  margin-right: 2px;
+}
+.sb-view-header:is([data-fit="narrow"], [data-fit="tight"], [data-fit="minimum"]) .sb-view-button {
+  display: none;
+}
+.sb-view-header[data-fit="narrow"] .sb-icon-button {
+  width: 26px;
+}
+.sb-view-header:is([data-fit="tight"], [data-fit="minimum"]) .sb-icon-button {
+  width: 24px;
+}
+.sb-view-header:is([data-fit="tight"], [data-fit="minimum"]) .sb-view-switch {
+  gap: 2px;
+  font-size: 13px;
+}
+.sb-view-header[data-fit="minimum"] .sb-view-switch {
+  font-size: 12px;
+}
+.sb-view-header:is([data-fit="tight"], [data-fit="minimum"]) .sb-view-switch button {
+  padding-inline: 2px;
+}
+.sb-view-header:is([data-fit="tight"], [data-fit="minimum"]) .sb-view-later-n {
+  display: none;
 }
 .sb-view-switch {
+  flex: none;
+  white-space: nowrap;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -1355,6 +1368,7 @@ body.glass-sidebar .sb-deck-edge.e3 {
 }
 .sb-view-switch button {
   position: relative;
+  min-height: 26px;
   padding: 3px 5px;
   border: 0;
   border-radius: 6px;
@@ -1389,13 +1403,11 @@ body.glass-sidebar .sb-deck-edge.e3 {
   align-items: center;
   gap: var(--sb-fr-gap-in);
 }
-@container (max-width: 236px) {
-  .sb-view-later-label {
-    display: none;
-  }
-  .sb-view-later-compact {
-    display: inline-flex;
-  }
+.sb-view-header[data-fit]:not([data-fit="full"]) .sb-view-later-label {
+  display: none;
+}
+.sb-view-header[data-fit]:not([data-fit="full"]) .sb-view-later-compact {
+  display: inline-flex;
 }
 .sb-view-later .sb-icon {
   display: block;
@@ -1408,13 +1420,6 @@ body.glass-sidebar .sb-deck-edge.e3 {
   margin-left: calc(var(--sb-later-dot-gap) - var(--sb-fr-gap-in));
   border-radius: 50%;
   background: var(--sb-amber);
-}
-.sb-view-header .sb-toolbar:has(.is-open) {
-  opacity: 1;
-  pointer-events: auto;
-}
-.sb-view-header .sb-view-button {
-  opacity: 1;
 }
 .sb-group-toggle {
   justify-content: flex-start;
@@ -1686,19 +1691,33 @@ body.synara-light .sb-run.sb-still.tone-red i {
   padding: 7px;
   color: var(--sb-section);
 }
-/* «Per dopo» with nothing saved: one quiet line on the titles' column, and how to save, smaller. */
+.sb-empty-state,
 .sb-later-empty {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   margin: 0;
-  padding: 8px var(--sb-fr-margin) 0 calc(var(--sb-pad) + var(--sb-lead) + 3px + 8px);
-  color: var(--sb-section);
-  font-size: 15px;
-  line-height: 21px;
+  padding: 28px 16px 18px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--sb-fg);
+  font-size: 16px;
+  line-height: 22px;
 }
-.sb-later-empty small {
+:is(.sb-empty-state, .sb-later-empty) .empty-glyph {
+  margin-bottom: 4px;
+  color: var(--sb-fg);
+}
+:is(.sb-empty-state, .sb-later-empty) > span {
+  opacity: 0.48;
+}
+:is(.sb-empty-state, .sb-later-empty) small {
+  max-width: 220px;
   font-size: 13px;
   line-height: 19px;
+  opacity: 0.34;
 }
 
 /* Release notice above Settings, only when a new release is available. */

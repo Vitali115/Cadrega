@@ -1,3 +1,4 @@
+import { EmptyGlyph } from "../EmptyState";
 import { useEffect, useMemo, useState } from "react";
 import type { Client } from "@cadrega/client";
 import type { Conversation, QueuedMessage, SpazioPageSummary } from "@cadrega/contracts";
@@ -237,6 +238,7 @@ function PagesHome({
         </header>
         {!list.length ? (
           <div className="spz-empty">
+            <EmptyGlyph kind="pages" size={46} />
             <div className="spz-empty-title">{query ? t("spazio.empty.searchTitle") : empty.title}</div>
             {!query && <div className="spz-empty-text">{empty.text}</div>}
           </div>

@@ -129,8 +129,6 @@ pub mod metrics {
         pub const H: f32 = 12.;
         pub const DOT: f32 = 5.;
         pub const DOT_GAP: f32 = 3.;
-        /// The empty view's line from the header above it (`.sb-later-empty`'s top padding).
-        pub const EMPTY_TOP: f32 = 8.;
     }
 }
 

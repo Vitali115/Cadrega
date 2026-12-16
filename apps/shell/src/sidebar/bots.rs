@@ -436,6 +436,41 @@ pub(crate) fn invites(plus: &Plus, chats: &[Conversation], entries: &[ComputerEn
     !matches!(plus, Plus::There(..)) && listed(Some((chats, &[])), entries).is_empty()
 }
 
+/// The invitation brightens while its row is hovered, reversing from its current opacity.
+#[derive(Default)]
+pub(super) struct InviteFade {
+    over: bool,
+    start: Option<(std::time::Instant, f32)>,
+}
+
+impl InviteFade {
+    pub(super) fn opacity(&mut self, over: bool, window: &mut gpui::Window) -> f32 {
+        let now = std::time::Instant::now();
+        let target = if self.over { 0.82 } else { 0.46 };
+        let mut opacity = target;
+        if let Some((at, from)) = self.start {
+            let progress = now.duration_since(at).as_secs_f32() / 0.15;
+            if progress < 1. {
+                opacity = from + (target - from) * crate::motion::smooth(progress);
+            } else {
+                self.start = None;
+            }
+        }
+        if over != self.over {
+            self.over = over;
+            if crate::motion::reduced() {
+                self.start = None;
+                return if over { 0.82 } else { 0.46 };
+            }
+            self.start = Some((now, opacity));
+        }
+        if self.start.is_some() {
+            window.request_animation_frame();
+        }
+        opacity
+    }
+}
+
 /// The section: "Bot" with its tools, the tiles, the rows; or the invitation to make one when
 /// there is no Bot at all (not in a paired Computer's part of «Per computer»).
 pub(crate) fn section(bots: &Section, look: Look, model: Option<&Model>, ink: &Ink, placed_at: &Placed, cx: &mut Context<Shell>) -> gpui::AnyElement {
@@ -474,7 +509,7 @@ pub(crate) fn section(bots: &Section, look: Look, model: Option<&Model>, ink: &I
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_color(t.side.idle)
+                .text_color(t.side.fg.opacity(ink.invite_opacity))
                 .child(crate::kit::icon("inline/bot-empty").size(px(m::BOT_FACE)));
             let label = div()
                 .flex_1()

@@ -152,8 +152,6 @@ pub struct ComputersView {
 pub enum Present {
     /// A paired Computer's project folder folded or opened.
     Folder { pin: Pin, cwd: String, collapsed: bool },
-    /// Every paired Computer's folder folded (these) or opened (none).
-    Folders { collapsed: Vec<(Pin, String)> },
     /// A group of the «Per computer» view folded or opened.
     Fold { computer: Computer, folded: bool },
     Saved(Pin, bool),
@@ -212,15 +210,6 @@ impl ComputersView {
                 }
                 if folders.is_empty() {
                     self.collapsed.remove(pin);
-                }
-            }
-            Present::Folders { collapsed } => {
-                self.collapsed.clear();
-                for (pin, cwd) in collapsed {
-                    let folders = self.collapsed.entry(pin.clone()).or_default();
-                    if !folders.contains(cwd) {
-                        folders.push(cwd.clone());
-                    }
                 }
             }
             Present::Fold { computer, folded } => {

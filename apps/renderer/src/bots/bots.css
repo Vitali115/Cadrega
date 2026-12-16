@@ -179,9 +179,15 @@
 .bot-create-empty-icon {
   width: 36px;
   height: 36px;
-  align-items: center;
-  justify-content: center;
-  color: var(--sb-fg-idle);
+  color: var(--sb-fg);
+  opacity: 0.46;
+  transition: opacity 150ms ease;
+}
+.bot-create-empty:is(:hover, :focus-visible):enabled .bot-create-empty-icon {
+  opacity: 0.82;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-create-empty-icon { transition: none; }
 }
 .bot-optional,
 .bot-hint {

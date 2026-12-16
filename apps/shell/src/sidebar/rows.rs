@@ -668,7 +668,7 @@ fn row_menu_button(id: &str, menu: RowMenu, ink: &Ink, placed_at: &Placed, cx: &
     let open = ink.menu.as_deref() == Some(key.as_str());
     let (anchor, row) = (key.clone(), format!("chat:{id}"));
     tipped(
-        div().id("row-more").relative().child(placed(placed_at, &key)).child(IconButton::new("more", "inline/cc/dots", ButtonKind::Sidebar, t).open(open).glyph(17.).on_click(cx.listener(move |shell: &mut Shell, _: &ClickEvent, window, cx| {
+        div().id(element_id("row-more", id)).relative().child(placed(placed_at, &key)).child(IconButton::new("more", "inline/cc/dots", ButtonKind::Sidebar, t).open(open).glyph(17.).on_click(cx.listener(move |shell: &mut Shell, _: &ClickEvent, window, cx| {
             cx.stop_propagation();
             shell.open_row_menu(&anchor, &row, &menu, window, cx);
         }))),
@@ -908,7 +908,7 @@ pub fn group(group: &merged::Group, shape: merged::Shape, x: &Ctx, menu: Option<
             .child(folder_label(group.label.clone()))
             .when_some(relation, |d, (source, label)| {
                 let key=format!("related:{id}"); let anchor=key.clone();
-                d.child(div().id("related").relative().min_w_0().truncate().typeset(Type::META,t.font).text_color(t.side.muted).cursor_pointer().child(label)
+                d.child(div().id(element_id("related", &header_key)).relative().min_w_0().truncate().typeset(Type::META,t.font).text_color(t.side.muted).cursor_pointer().child(label)
                     .child(placed(placed_at,&key)).on_click(cx.listener(move |shell:&mut Shell,_:&ClickEvent,window,cx| {
                         cx.stop_propagation(); shell.project_counterparts(&anchor,&source,window,cx);
                     })))
@@ -959,7 +959,7 @@ pub fn group(group: &merged::Group, shape: merged::Shape, x: &Ctx, menu: Option<
             .when(!open, |d| d.invisible().group_hover("sb-group", |s| s.visible()))
             .when_some(remote.clone(), |d, (_, pin)| {
                 let (key, fold, new_chat) = (menu_key.clone(), toggle_remote.clone(), offers.new_chat.clone());
-                d.child(tipped(div().id("more").relative().child(placed(placed_at, &menu_key)).child(IconButton::new("more", "inline/cc/dots", ButtonKind::Sidebar, t).open(open).glyph(17.).on_click(
+                d.child(tipped(div().id(element_id("more", &header_key)).relative().child(placed(placed_at, &menu_key)).child(IconButton::new("more", "inline/cc/dots", ButtonKind::Sidebar, t).open(open).glyph(17.).on_click(
                     cx.listener(move |shell: &mut Shell, _: &ClickEvent, window, cx| {
                         cx.stop_propagation();
                         shell.open_remote_project_menu(&key, &pin, new_chat.clone(), fold.clone(), expanded, window, cx);
@@ -968,7 +968,7 @@ pub fn group(group: &merged::Group, shape: merged::Shape, x: &Ctx, menu: Option<
             })
             .when_some(offers.local.clone(), |d, cwd| {
                 let key = menu_key.clone();
-                d.child(tipped(div().id("more").relative().child(placed(placed_at, &menu_key)).child(IconButton::new("more", "inline/cc/dots", ButtonKind::Sidebar, t).open(open).glyph(17.).on_click(
+                d.child(tipped(div().id(element_id("more", &header_key)).relative().child(placed(placed_at, &menu_key)).child(IconButton::new("more", "inline/cc/dots", ButtonKind::Sidebar, t).open(open).glyph(17.).on_click(
                     cx.listener(move |shell: &mut Shell, _: &ClickEvent, window, cx| {
                         cx.stop_propagation();
                         shell.open_project_menu(&key, &cwd, window, cx);
@@ -1092,7 +1092,9 @@ pub fn group(group: &merged::Group, shape: merged::Shape, x: &Ctx, menu: Option<
     let body = (expanded || fold.moving).then(|| {
         let (page_id, less_id) = (id.clone(), id.clone());
         let more_button = |name: &'static str, wide: bool| {
-            div().id(name).h(px(m::ROW)).flex().items_center().px(px(8.)).rounded(px(8.)).text_color(k.more).hover(|s| s.text_color(fg)).when(wide, |d| d.flex_1().pl(px(37.)))
+            div().id(element_id(name, &header_key))
+                .debug_selector(|| format!("{name}:{header_key}"))
+                .h(px(m::ROW)).flex().items_center().px(px(8.)).rounded(px(8.)).text_color(k.more).hover(|s| s.text_color(fg)).when(wide, |d| d.flex_1().pl(px(37.)))
         };
         div()
             .pt(px(1.))
@@ -1350,6 +1352,54 @@ mod sight_tests {
         let mut v = json!({ "id": id, "title": id, "cwd": "/p/a", "provider": "codex", "state": "idle", "updatedAt": t });
         v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn second_project_pages_independently_of_the_first() {
+        let mut app = gpui::TestAppContext::single();
+        app.update(crate::app::init_test);
+        let chats: Vec<_> = (1..=2).flat_map(|project| (1..=6).map(move |n| {
+            let id = format!("p{project}-{n}");
+            json!({ "id": id, "title": id, "cwd": format!("/p{project}"), "provider": "codex",
+                "state": "completed", "updatedAt": 1000 - 10 * project - n, "outcome": 1, "seen": 1 })
+        })).collect();
+        let fixture = json!({
+            "bootstrap": { "conversations": chats, "approvals": [], "providers": [], "defaultCwd": "/p1" },
+            "sidebar": { "view": { "groupBy": "project", "byComputer": false }, "width": 400 }
+        });
+        let (shell, cx) = app.add_window_view(|_, cx| {
+            let mut shell = Shell::new(crate::helper::Helper::none().0, cx);
+            shell.load_fixture(serde_json::from_value(fixture).unwrap());
+            shell
+        });
+        cx.simulate_resize(gpui::size(px(1300.), px(1100.)));
+        cx.run_until_parked();
+        let check = |cx: &mut gpui::VisualTestContext, expanded: bool| {
+            cx.update(|_, app| {
+                let sidebar = &shell.read(app).sidebar;
+                assert_eq!(sidebar.pages.get("/p1"), None);
+                assert_eq!(sidebar.pages.get("/p2").copied().unwrap_or_default(), usize::from(expanded));
+                let rows = sidebar.placed.borrow();
+                assert!(rows.contains_key("chat:p1-5") && rows.contains_key("chat:p2-5"));
+                assert!(!rows.contains_key("chat:p1-6"));
+                assert_eq!(rows.contains_key("chat:p2-6"), expanded);
+            });
+        };
+        check(cx, false);
+        assert!(cx.debug_bounds("show-less:group:/p2").is_none());
+        let first = cx.debug_bounds("show-more:group:/p1").unwrap();
+        let second = cx.debug_bounds("show-more:group:/p2").unwrap();
+        assert!(first.bottom() < second.top());
+        cx.simulate_mouse_move(second.center(), None, Default::default());
+        cx.simulate_click(second.center(), Default::default());
+        cx.run_until_parked();
+        check(cx, true);
+        assert!(cx.debug_bounds("show-less:group:/p1").is_none());
+        let less = cx.debug_bounds("show-less:group:/p2").unwrap();
+        cx.simulate_mouse_move(less.center(), None, Default::default());
+        cx.simulate_click(less.center(), Default::default());
+        cx.run_until_parked();
+        check(cx, false);
     }
 
     #[test]

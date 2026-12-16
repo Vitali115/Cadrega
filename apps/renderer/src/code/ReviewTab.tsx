@@ -13,6 +13,7 @@
  * list would not stay smooth with, it shows one file at a time under Codex's
  * banner, chosen from the tree or with ‹ ›.
  */
+import { EmptyGlyph } from "../EmptyState";
 import {
   useContext,
   memo,
@@ -477,7 +478,7 @@ export default ReviewTab;
 function ReviewEmpty({ title, detail, children }: { title: string; detail: string; children?: ReactNode }) {
   return (
     <div className="rv-empty">
-      <Icon name="cxReview" className="rv-empty-icon" />
+      <EmptyGlyph kind="review" size={46} className="rv-empty-icon" />
       <p className="rv-empty-title">{title}</p>
       <p className="rv-empty-detail">{detail}</p>
       {children}

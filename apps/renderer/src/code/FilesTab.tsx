@@ -8,6 +8,7 @@
  * itself; this component only shows it. The tab's `file` field says which
  * document; workspaceStore.openFile / pinTab change it.
  */
+import { EmptyGlyph } from "../EmptyState";
 import {
   useCallback,
   useEffect,
@@ -480,7 +481,7 @@ function EmptyState() {
   const t = useT();
   return (
     <div className="files-empty">
-      <Icon name="cxFiles" className="files-empty-icon" />
+      <EmptyGlyph kind="files" size={46} className="files-empty-icon" />
       <div className="files-empty-title">{t("code.files.emptyTitle")}</div>
       <div className="files-empty-text">{t("code.files.emptyText")}</div>
     </div>

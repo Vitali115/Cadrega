@@ -552,11 +552,6 @@ pub fn shape<'a>(group: &Group<'a>, sources: &[Source], local: &SidebarState, fr
     }
 }
 
-/// Whether every group is closed: the header's button opens them all.
-pub fn all_collapsed(groups: &[&Group], sources: &[Source], local: &SidebarState) -> bool {
-    !groups.is_empty() && groups.iter().all(|g| !shape(g, sources, local, None, 0, false, false).expanded)
-}
-
 /// What a row lets the person do; rows.rs draws exactly this.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RowOffers {
@@ -634,26 +629,6 @@ pub fn group_offers(group: &Group, sources: &[Source], expanded: bool) -> GroupO
             drag: None,
         },
     }
-}
-
-/// Every group folded (`fold`) or opened, as the header's button does: this Mac's arrangement for
-/// its folders and the view's groups, this window's presentation for the paired Computers' folders.
-pub fn fold_all(groups: &[&Group], sources: &[Source], fold: bool) -> (SidebarOp, Present) {
-    let here = |g: &&&Group| g.on.is_none_or(|on| sources[on].computer.is_here());
-    let op = if fold {
-        let folders = groups.iter().filter(here).filter_map(|g| g.cwd.clone()).collect();
-        let mut others: Vec<String> = Vec::new();
-        for g in groups.iter().filter(|g| g.cwd.is_none()) {
-            if !others.contains(&g.id) {
-                others.push(g.id.clone());
-            }
-        }
-        SidebarOp::SetCollapsed { collapsed: Some(folders), collapsed_groups: Some(others) }
-    } else {
-        SidebarOp::SetCollapsed { collapsed: Some(vec![]), collapsed_groups: Some(vec![]) }
-    };
-    let there = if fold { groups.iter().filter_map(|g| Some((sources[g.on?].pin()?.clone(), g.cwd.clone()?))).collect() } else { Vec::new() };
-    (op, Present::Folders { collapsed: there })
 }
 
 /// The chats a swipe walks in `list` (docs/shell.md, «The moveset's order»): the rule of

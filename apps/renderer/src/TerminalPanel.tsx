@@ -1,3 +1,4 @@
+import { EmptyGlyph } from "./EmptyState";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { Client } from "@cadrega/client";
 import type { EnvironmentResource, TerminalOutput } from "@cadrega/contracts";
@@ -456,8 +457,10 @@ export default function TerminalPanel({
           />
         </>
       ) : (
-        <div className="tool-view-empty">
-          {t("workspace.terminal.empty")}
+        <div className="tool-view-empty tool-empty-state">
+          <EmptyGlyph kind="terminal" size={44} />
+          <strong>{t("workspace.terminal.none")}</strong>
+          <span>{t("workspace.terminal.empty")}</span>
         </div>
       )}
     </section>
