@@ -63,6 +63,7 @@ runtime dependencies.
 | @xterm/xterm | 6.0.0 | MIT |
 | emojibase-data | 17.0.0 | MIT |
 | esbuild | 0.25.12 | MIT |
+| mdast-util-from-markdown | 2.0.3 | MIT |
 | node-pty | 1.1.0 | MIT |
 | onnxruntime-node | 1.31.1 | MIT |
 | parse5 | 8.0.1 | MIT |

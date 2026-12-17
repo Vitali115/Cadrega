@@ -1,55 +1,117 @@
-// Second reading of codex/gemini-account, head cf6959a8: Settings › Providers on a Mac where
-// Gemini's runtime is not installed (or nobody ever signed in). The setup card is the only place
-// that installs the runtime (AntigravitySetup.tsx: `antigravity.install`), and it is shown only
-// while no Gemini entry is listed (ProviderSettings.tsx: `!antigravityListed`). Since a3da57c5 the
-// first account is always in the catalog's accounts and in accounts.list, so its entry is always
-// listed and the setup card never shows: nothing left installs the runtime.
-import {beforeEach,expect,it,vi} from 'vitest';
-const h=vi.hoisted(()=>({slots:[] as any[],at:0,appearance:null as any,model:null as any}));
-vi.mock("./controls", async (original) => ({
-  ...await original<typeof import("./controls")>(),
-  useSettingsNav: () => ({ activeTab: "", setSubView: vi.fn() }),
-}));
-vi.mock('react',async()=>({...await vi.importActual<any>('react'),useEffect:()=>{},useMemo:(fn:any)=>fn(),useState:(init:any)=>{const i=h.at++;if(!h.slots[i])h.slots[i]={value:typeof init==='function'?init():init};return[h.slots[i].value,(v:any)=>{h.slots[i].value=typeof v==='function'?v(h.slots[i].value):v;}];},useRef:(v:any)=>({current:v})}));
-vi.mock('../ui',()=>({Icon:()=>null,useCell:(c:any)=>c.get()}));
-vi.mock('../models',()=>({modelStore:()=>h.model}));
-vi.mock('../appearance',()=>({appearanceStore:()=>h.appearance}));
-vi.mock('../ModelPicker',()=>({ProviderMark:()=>null}));
-vi.mock('../CxMenu',()=>({CxMenu:()=>null}));
-vi.mock('../AgentAvatar',()=>({AgentAvatar:()=>null}));
-vi.mock('../AntigravitySetup',()=>({AntigravitySetup:function AntigravitySetup(){return null;}}));
-import {Cell} from '../../../../packages/client/src/index';
-import {appearanceSchema} from '../../../../packages/contracts/src/index';
-import {ProviderSettings} from '../ProviderSettings';
+// Second reading of codex/gemini-account, head cf6959a8: Settings › Provider e modelli on a Mac
+// where Gemini's runtime is not installed (or nobody ever signed in). Something on the page must
+// install the runtime and sign the first account in. That was the setup card (AntigravitySetup),
+// which the page no longer draws: it is now Gemini's row of the group «Altri provider»
+// (ProviderRows.tsx `ProviderSetupRow`), offered while no Gemini account is a card of the list
+// (ProviderSettings.tsx `providerRows`), and pressed it runs the one engine (`ProviderSetupStore`).
+// The real page over real stores, as providerSettings.compact.test.ts draws it.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import { Client } from "@cadrega/client";
+import type { ModelCatalog, ProviderAccount, ProviderVersions } from "@cadrega/contracts";
+import { model, version, versions } from "../test/onboardingFixtures";
 
-function all(n:any):any[]{if(!n||typeof n!=='object')return[];if(Array.isArray(n))return n.flatMap(all);return[n,...all(n.props?.children),...all(n.props?.actions),...all(n.props?.state),...all(n.props?.say)];}
-beforeEach(()=>{h.slots=[];h.at=0;vi.stubGlobal('window',{cadregaDesktop:{openClaudeLogin:vi.fn(async()=>{}),openCodexLogin:vi.fn(async()=>{}),openAntigravityLogin:vi.fn(async()=>{})}});});
-function page(first:any,catalogAccounts:any[],errors:any){
- const codex={id:'codex:default',name:'Codex',provider:'codex',managed:false,enabled:true,state:'connected'};
- const client:any={usage:new Cell({accounts:[]}),accountNeeds:new Cell({}),request:async(r:any)=>r.method==='accounts.list'?[codex,first]:{}};
- h.model={catalog:new Cell({models:[],errors,accounts:[codex,...catalogAccounts]}),load:vi.fn(async()=>{})};
- h.appearance={state:new Cell(appearanceSchema.parse({font:'system',theme:'light',providers:{order:['codex:default','antigravity:default'],colors:{},hidden:[],subagentTint:true}})),update(change:any){this.state.set({...this.state.get(),...change});}};
- h.at=0;ProviderSettings({client});
- const slot=h.slots.findIndex(s=>s.value===null);
- h.slots[slot].value=[codex,first];
- h.at=0;return all(ProviderSettings({client}));
-}
-const setup=(tree:any[])=>tree.some(n=>n.type?.name==='AntigravitySetup');
-
-it('still offers the setup card when Gemini’s runtime is not installed',()=>{
- // What the core sends without a runtime: the catalog's error for the provider, the first account
- // listed as signed out by the catalog and as unavailable by accounts.list.
- const first={id:'antigravity:default',name:'Gemini',provider:'antigravity',managed:true,enabled:true};
- const tree=page({...first,state:'unavailable'},[{...first,state:'signedOut'}],{antigravity:'Error: Install the Antigravity ACP runtime in Settings → Providers → Antigravity.'});
- expect(setup(tree)).toBe(true);
+vi.hoisted(() => {
+  const media = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  (globalThis as any).matchMedia = media;
+  (globalThis as any).window = { matchMedia: media, addEventListener() {}, removeEventListener() {} };
+  (globalThis as any).localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  (globalThis as any).sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  (globalThis as any).location = { search: "", hash: "" };
 });
-it('CONFIRMED: with the first account removed and none left, the setup card is back',()=>{
- const codex={id:'codex:default',name:'Codex',provider:'codex',managed:false,enabled:true,state:'connected'};
- const client:any={usage:new Cell({accounts:[]}),accountNeeds:new Cell({}),request:async(r:any)=>r.method==='accounts.list'?[codex]:{}};
- h.model={catalog:new Cell({models:[],errors:{},accounts:[codex]}),load:vi.fn(async()=>{})};
- h.appearance={state:new Cell(appearanceSchema.parse({font:'system',theme:'light',providers:{order:['codex:default'],colors:{},hidden:[],subagentTint:true}})),update(change:any){this.state.set({...this.state.get(),...change});}};
- h.at=0;ProviderSettings({client});
- const slot=h.slots.findIndex(s=>s.value===null);
- h.slots[slot].value=[codex];
- h.at=0;expect(setup(all(ProviderSettings({client})))).toBe(true);
+vi.mock("@numeric-text/react", () => ({ default: () => null }));
+
+const { ProviderSettings, providerRows } = await import("../ProviderSettings");
+const { providerSetup } = await import("./cliParts");
+const { providerEntries } = await import("../providers");
+const { modelStore } = await import("../models");
+const { providerUpdates } = await import("../notch/updates");
+const { SettingsNavContext } = await import("./controls");
+
+const PREFS = { order: ["codex:default", "antigravity:default"], colors: {}, hidden: [], subagentTint: true };
+const codex = { id: "codex:default", name: "Codex", provider: "codex", managed: false, enabled: true, state: "connected" } as ProviderAccount;
+const first = { id: "antigravity:default", name: "Gemini", provider: "antigravity", managed: true, enabled: true } as ProviderAccount;
+const GOOGLE = "11111111-2222-4333-8444-555555555555";
+
+/** A core that answers as the real one does, and remembers what it was asked. */
+function core(answers: Record<string, (command: any) => unknown> = {}) {
+  const calls: any[] = [];
+  const client = new Client({
+    request: async (command: any) => {
+      calls.push(command);
+      if (answers[command.method]) return answers[command.method]!(command);
+      if (command.method === "accounts.list") return [codex];
+      if (command.method === "models.list") return { models: [], errors: {} };
+      return null;
+    },
+    subscribe: () => () => {},
+  } as never);
+  return { client, calls };
+}
+/** The page with what the core sends: the account list, the catalog's accounts, Gemini's runtime. */
+function page(listed: ProviderAccount[], catalogAccounts: ProviderAccount[], errors: Record<string, string>, known: ProviderVersions) {
+  const { client } = core();
+  const catalog = { models: [model("codex", "GPT-6")], errors, accounts: catalogAccounts } as ModelCatalog;
+  modelStore(client).catalog.set(catalog);
+  modelStore(client).readState.set("read");
+  providerSetup(client).accounts.set(listed);
+  providerUpdates(client).versions.set(known);
+  const nav = { section: "providers", sectionLabel: "Provider e modelli", tabs: [], activeTab: "account", setActiveTab() {}, subView: null, setSubView() {}, navigate() {}, openWalletScreen() {}, closeSettings() {}, scroller: () => null, claimTabs: () => () => {} };
+  const html = renderToStaticMarkup(createElement(SettingsNavContext.Provider, { value: nav as never }, createElement(ProviderSettings, { client })));
+  return { html, ...providerRows(providerEntries(catalog, PREFS)) };
+}
+const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+/** Gemini's row of the group «Altri provider»: what replaced the setup card. */
+const offer = (html: string) => (html.includes("data-pvx-unconfigured") ? html.slice(html.indexOf("data-pvx-unconfigured"), html.indexOf("</section>", html.indexOf("data-pvx-unconfigured"))) : "").match(/<div class="pvx-prow" data-cli-row="antigravity"[\s\S]*?(?=<div class="pvx-prow" data-cli-row=|$)/)?.[0] ?? "";
+const NO_RUNTIME = versions([version("antigravity", "Antigravity", { canInstall: true })]);
+const RUNTIME = versions([version("antigravity", "Antigravity", { installed: "1.5.32", binaryPath: "/x/agy" })]);
+
+it("still offers to install Gemini’s runtime when it is not installed, and one press installs it and signs in", async () => {
+  // What the core sends without a runtime: the catalog's error for the provider, the first account
+  // listed as signed out by the catalog and as unavailable by accounts.list.
+  const { html, unconfigured } = page([codex, { ...first, state: "unavailable" }], [codex, { ...first, state: "signedOut" }], { antigravity: "Error: Install the Antigravity ACP runtime in Settings → Providers → Antigravity." }, NO_RUNTIME);
+  // The first sign-in that is not there is no row of the list: Gemini is offered under «Altri provider».
+  expect(unconfigured).toContain("antigravity");
+  expect(html).not.toContain('data-account="antigravity:default"');
+  expect(text(offer(html))).toContain("Gemini CLI da installare Installa");
+  expect(offer(html)).toMatch(/aria-label="Installa · Gemini" data-cli-act="install"><span>Installa</);
+
+  // What that press does (ProviderSetupRow: `setup.install(provider)`, which signs in after for the
+  // providers Cadrega signs in itself, as `setup.install(provider, provider, true)` does): the runtime
+  // installed through the core, then Gemini's first sign-in begun, kept on `antigravity:default`.
+  const state = versions([version("antigravity", "Antigravity", { canInstall: true })]);
+  const { client, calls } = core({
+    "provider.cli.update": () => {
+      Object.assign(state.versions[0]!, { installed: "1.5.32", binaryPath: "/x/agy" });
+      return state;
+    },
+    "antigravity.login": () => ({ id: GOOGLE, status: "pending", authUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=1", requiresCode: true }),
+  });
+  providerUpdates(client).versions.set(state);
+  const setup = providerSetup(client);
+  await setup.install("antigravity", "antigravity", true);
+  expect(calls.filter((c) => ["provider.cli.update", "antigravity.login", "accounts.add", "accounts.login"].includes(c.method))).toEqual([
+    { method: "provider.cli.update", provider: "antigravity", action: "install" },
+    { method: "antigravity.login" },
+  ]);
+  expect(setup.state.get().logins.get("antigravity:default")).toMatchObject({ provider: "antigravity", googleId: GOOGLE, status: "pending", requiresCode: true });
+  expect(setup.state.get().doing.antigravity).toBeUndefined();
+  expect(setup.state.get().errors.antigravity).toBeUndefined();
+});
+
+it("CONFIRMED: with the first account removed and none left, Gemini is offered again, and its sign-in is the first account's", async () => {
+  const { html, unconfigured, listed } = page([codex], [codex], {}, RUNTIME);
+  expect(listed.map((e) => e.id)).toEqual(["codex:default"]);
+  expect(unconfigured).toContain("antigravity");
+  expect(text(offer(html))).toContain("Gemini CLI installata Accedi");
+  expect(offer(html)).toMatch(/aria-label="Accedi · Gemini" data-cli-act="signin"><span>Accedi</);
+  // The press (ProviderSetupRow: `setup.signIn(provider)`) is Gemini's own first sign-in, which brings
+  // `antigravity:default` back: no other account is made for it.
+  const { client, calls } = core({ "antigravity.login": () => ({ id: GOOGLE, status: "pending", authUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=2" }) });
+  const setup = providerSetup(client);
+  await setup.signIn("antigravity");
+  expect(calls.filter((c) => c.method === "antigravity.login")).toEqual([{ method: "antigravity.login" }]);
+  expect(calls.some((c) => c.method === "accounts.add" || c.method === "accounts.login")).toBe(false);
+  expect([...setup.state.get().logins.keys()]).toEqual(["antigravity:default"]);
 });

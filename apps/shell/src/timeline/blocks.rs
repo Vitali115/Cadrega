@@ -17,7 +17,7 @@
 //! 22 px under its last block; its blocks are 19 px apart (`--cadrega-timeline-row-gap`); the
 //! actions 16 px under the answer; the live row 19 px under the work.
 use super::feed::Feed;
-use super::layout::{BlockBox, BoxLook, Deco, Laid, Rect, Role, TextBox, label, markdown_at};
+use super::layout::{BlockBox, BoxLook, CODE_HEADER, Deco, Laid, Rect, Role, TextBox, answer_at, label};
 use super::markdown::{Block, Doc, parse};
 use super::shaper::{Glyphs, GpuiShaper};
 use super::style::Look;
@@ -83,6 +83,8 @@ pub enum Action {
     /// Copy an answer whole (its items' full text, fetched when cut).
     CopyAnswer(Vec<String>),
     CopyMessage(String),
+    /// One block's unwrapped source. Keep a reference, never a copy in every hit and AX node.
+    CopyCode { block: String, index: usize },
     /// «Biforca da qui» from a person's message (its record).
     Fork(String),
     /// An attached chat: it comes in front.
@@ -365,7 +367,11 @@ fn chunk_docs(src: &str, open_fence: bool, streaming: bool) -> Vec<Doc> {
         .iter()
         .enumerate()
         .map(|(i, b)| match &b.open_fence {
-            Some(code) if i == last && open_fence => Doc { blocks: vec![Block::Code { lang: None, text: code.clone() }] },
+            Some(code) if i == last && open_fence => {
+                let info = b.text.lines().next().unwrap_or_default().trim_start_matches(['`', '~']);
+                let lang = info.split_whitespace().next().map(str::to_string);
+                Doc { blocks: vec![Block::Code { lang, text: code.clone() }] }
+            }
             _ => parse(&b.text),
         })
         .collect()
@@ -669,8 +675,12 @@ pub fn signature_until(feed: &Feed, spec: &Spec, now: f64, copies: Copies) -> (u
             });
             (0u8, i.map_or(0, |i| i.seq), i.map_or(0, |i| i.text.len()), receipt, copies.shows(item)).hash(&mut h);
         }
-        Kind::Prose { hash, open_fence, streaming, last, chunk, .. } => {
+        Kind::Prose { item, hash, open_fence, streaming, last, chunk, .. } => {
             (streaming, open_fence, hash, last, *chunk == 0).hash(&mut h);
+            // The core can bind the answer's pictures after completing its text.
+            if !streaming && let Some(row) = feed.item(item).filter(|i| i.media.is_some()) {
+                row.seq.hash(&mut h);
+            }
         }
         Kind::Log { row, piece } => {
             until = log_signature(feed, row, spec.row, piece.as_ref(), now, copies, &mut h);
@@ -844,21 +854,37 @@ pub fn lay_out(shaper: &mut GpuiShaper, look: &Look, log: &mut LogCx, feed: &Fee
             Drawn { laid: std::sync::Arc::new(Laid { width: row_width, height: h + 22., ..Default::default() }), edit: Some(Rect { x: 0., y: 0., w: row_width, h }), ..Default::default() }
         }
         Kind::User { item } => lay_user(shaper, look, log, feed, item, row_width, window_h, now),
-        Kind::Prose { src, open_fence, streaming, parsed, chunk, last, .. } => {
-            let docs = match parsed {
+        Kind::Prose { item, src, open_fence, streaming, parsed, chunk, last, .. } => {
+            let mut docs = match parsed {
                 Some(blocks) => vec![Doc { blocks: blocks.to_vec() }],
                 None => chunk_docs(src, *open_fence, *streaming),
+            };
+            let mut attachments = if !streaming && log.settings.serves.media()
+                && let Some(media) = feed.item(item).and_then(|i| i.media.as_deref())
+            {
+                super::reply_images::bind(&mut docs, media, log.pictures, &log.data.extra.failed_pictures, *last)
+            } else {
+                Vec::new()
             };
             // A list's items' margins escape `> :first-child` and `> :last-child`; a grid item
             // keeps them (the work log's `markdown_at`): the answer's first piece above its
             // text, its last one below.
-            let (laid, escape) = if src.is_empty() { (Laid { width: row_width - 2. * INSET, ..Default::default() }, (0., 0.)) } else { markdown_at(shaper, look, &docs, row_width - 2. * INSET, 18., 30., look.text) };
+            let (laid, escape) = if docs.iter().all(|d| d.blocks.is_empty()) { (Laid { width: row_width - 2. * INSET, ..Default::default() }, (0., 0.)) } else { answer_at(shaper, look, &docs, row_width - 2. * INSET) };
             let margins = laid.margins;
             let mut laid = laid;
             let (above, below) = (if *chunk == 0 { escape.0 } else { 0. }, if *last { escape.1 } else { 0. });
             shift(&mut laid, INSET, above);
             laid.height += above + below;
-            Drawn { margins, laid: std::sync::Arc::new(laid), ..Default::default() }
+            let mut relay_at = None;
+            let icons = code_buttons(shaper, look, &mut laid, &spec.key, *streaming && *open_fence, |key| {
+                let Some(&until) = log.copied.get(key).filter(|&&u| u > now + 0.5) else { return false };
+                relay_at = Some(relay_at.map_or(until, |first: f64| first.min(until)));
+                true
+            });
+            for (picture, b) in attachments.iter_mut().zip(laid.boxes.iter().filter(|b| b.role == "md.picture")) {
+                picture.rect = b.rect;
+            }
+            Drawn { margins, icons, relay_at, attachments, laid: std::sync::Arc::new(laid), ..Default::default() }
         }
         Kind::Log { row, piece } => lay_log(shaper, log, feed, &spec.key, row, spec.row, piece.as_ref(), row_width, now),
         Kind::Visual { item } => {
@@ -870,6 +896,25 @@ pub fn lay_out(shaper: &mut GpuiShaper, look: &Look, log: &mut LogCx, feed: &Fee
         Kind::Stand { estimate } => Drawn { laid: std::sync::Arc::new(Laid { width: row_width, height: *estimate, ..Default::default() }), placeholder: Some(Rect { x: INSET, y: 0., w: row_width - 2. * INSET, h: *estimate }), ..Default::default() },
         Kind::End => Drawn::default(),
     };
+    if matches!(spec.kind, Kind::Prose { .. }) && !log.settings.serves.reading() {
+        for text in drawn.laid.texts.iter().filter(|t| !t.para.links.is_empty()) {
+            for line in &text.para.lines {
+                for frag in &line.frags {
+                    let item = &text.para.items[frag.item];
+                    if let Some(name) = item.link_icon {
+                        let before = item.leading(frag.range.start);
+                        let after = item.trailing(frag.range.end);
+                        if before + after == 0. { continue; }
+                        let x = text.x + line.x + frag.x + if after > 0. { frag.width + 1. } else { -before };
+                        let source = name == super::citations::ICON;
+                        let size = if source { 13. } else if after > 0. { 18. } else { 17. };
+                        let y = text.y + line.top + line.baseline - if source { 13. } else { 15. };
+                        drawn.icons.push(Icon { name, rect: Rect { x, y, w: size, h: size }, color: look.quote, hover: false, button: None });
+                    }
+                }
+            }
+        }
+    }
     drawn.signature = signature;
     drawn.laid_at = now;
     drawn
@@ -906,6 +951,48 @@ fn lay_log(shaper: &mut GpuiShaper, log: &mut LogCx, feed: &Feed, key: &str, row
     // What only moves as it is painted: drawn again at its beat, the row not laid out again.
     let paint_beat = out.paint_beat.filter(|_| log.settings.activity_at.is_none());
     Drawn { laid, animating: out.animating, endless, relay_at, paint_beat, born, clocks: std::mem::take(&mut out.clocks), out: Some(std::sync::Arc::new(out)), ..Default::default() }
+}
+
+/// A fence owns the newline just before its closing delimiter. Everything else, including
+/// indentation, tabs, trailing spaces and deliberate blank lines, belongs to the person.
+pub fn code_text<G>(laid: &Laid<G>, index: usize) -> Option<&str> {
+    let text = &laid.texts.get(index).filter(|t| t.tag == "pre")?.para.text;
+    let body = text.strip_suffix('\n').unwrap_or(text);
+    (!body.is_empty()).then_some(body)
+}
+
+pub fn code_key(block: &str, index: usize) -> String {
+    format!("{block}/code#{index}")
+}
+
+/// One action per code box, including those inside lists and quotes. The left label is
+/// part of the layout, so the button can appear as soon as the fence closes without a jump.
+fn code_buttons<S: super::text::Shaper>(shaper: &mut S, look: &Look, laid: &mut Laid<S::Glyphs>, block: &str, open: bool, mut copied: impl FnMut(&str) -> bool) -> Vec<Icon> {
+    let mut icons = Vec::new();
+    if open { return icons; }
+    for b in &laid.boxes {
+        if b.role != "md.code-block" || b.rect.w < ACTION + 8. { continue; }
+        let Some(index) = b.text.filter(|&t| code_text(laid, t).is_some()) else { continue };
+        let done = copied(&code_key(block, index));
+        let color = if done { look.ink } else { look.muted };
+        let (right, mid) = (b.rect.x + b.rect.w - 8., b.rect.y + CODE_HEADER / 2.);
+        let para = label(shaper, look, if done { cadrega_i18n::t("shell.timeline.copied") } else { cadrega_i18n::t("shell.menu.copy") }, 13., 18., 500, color, false);
+        let caption = para.max_width + 5.;
+        let w = if b.rect.w >= caption + ACTION + 16. {
+            laid.texts.push(TextBox {
+                x: right - 8. - para.max_width, y: mid - para.height / 2., width: para.max_width, para,
+                role: Role::Marker, tag: "code-copy", path: String::new(), clip: None,
+            });
+            ACTION + caption
+        } else {
+            ACTION
+        };
+        let hit = Rect { x: right - w, y: mid - ACTION / 2., w, h: ACTION };
+        let rect = centred(Rect { w: ACTION, ..hit }, 15.);
+        let action = Action::CopyCode { block: block.to_string(), index };
+        icons.push(Icon { name: if done { "check" } else { "copy" }, color, rect, hover: false, button: Some((hit, action)) });
+    }
+    icons
 }
 
 fn shift(laid: &mut Laid<Glyphs>, dx: f32, dy: f32) {
@@ -950,6 +1037,9 @@ fn push_label(laid: &mut Laid<Glyphs>, para: super::text::Paragraph<Glyphs>, x: 
 pub struct Attachment {
     pub id: String,
     pub rect: Rect,
+    /// The alternative text and surrounding link of an answer's embedded image.
+    pub alt: String,
+    pub href: Option<String>,
     /// A picture (`.attachment-preview`), else a file's card (`.attachment-file`).
     pub picture: bool,
     /// The card's text boxes: its name and its kind and size.
@@ -1011,7 +1101,7 @@ fn lay_tile(shaper: &mut GpuiShaper, look: &Look, log: &LogCx, drawn: &mut Drawn
             b.rect.w = b.rect.w.min(tw);
         }
     }
-    Attachment { id: format!("artifact:{}", r.key()), rect, picture: false, texts, icon: Some(icon), artifact: Some(Tile { reference: r.clone(), deck, paths, sketch }) }
+    Attachment { id: format!("artifact:{}", r.key()), rect, picture: false, texts, icon: Some(icon), alt: String::new(), href: None, artifact: Some(Tile { reference: r.clone(), deck, paths, sketch }) }
 }
 
 /// What opens a person's message's line: an attached chat, or an artifact (Artefatti v3).
@@ -1099,7 +1189,7 @@ fn lay_user(shaper: &mut GpuiShaper, look: &Look, log: &mut LogCx, feed: &Feed, 
                     continue;
                 }
                 let fid = f.get("id").and_then(|v| v.as_str()).unwrap_or_default().to_string();
-                let mut a = Attachment { id: fid, rect, picture, texts: Vec::new(), icon: None, artifact: None };
+                let mut a = Attachment { id: fid, rect, picture, texts: Vec::new(), icon: None, alt: String::new(), href: None, artifact: None };
                 if !picture {
                     // `.attachment-file`: its icon 24 px, its name 13 px and its kind and size
                     // 11 px on 20 px lines, 12 px in and 10 px from its icon.
@@ -1268,6 +1358,56 @@ pub fn rolling(item: &cadrega_core_client::Item) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::kit::{Mode, style::StyleDoc};
+    use crate::timeline::{access, layout::copy_text, text::tests::Fixed};
+
+    #[test]
+    fn reply_code_copies_only_its_source_and_header_is_never_selected() {
+        let look = Look::new(Mode::Dark, StyleDoc::flat(), None);
+        let src = "Prima.\n\n```rust file.rs\n  fn main() {\n\tprintln!(\"ciao, città!\");  \n}\n\n```\n\n> ~~~text\n> Testo con **asterischi**\n> ~~~\n\nFine.";
+        let (mut laid, _) = answer_at(&mut Fixed, &look, &[parse(src)], 230.);
+        let buttons = code_buttons(&mut Fixed, &look, &mut laid, "prose:1:0", false, |key| key == "prose:1:0/code#1");
+        assert_eq!(buttons.len(), 2);
+        assert_eq!((buttons[0].name, buttons[1].name), ("check", "copy"));
+        let mut copied = Vec::new();
+        for icon in &buttons {
+            let Some((hit, Action::CopyCode { block, index })) = &icon.button else { panic!("no copy control") };
+            assert_eq!(block, "prose:1:0");
+            assert!(hit.y + hit.h <= laid.texts[*index].y && hit.x + hit.w <= laid.width);
+            assert!(laid.texts[*index].para.max_width <= laid.texts[*index].width + 0.1);
+            copied.push(code_text(&laid, *index).unwrap());
+        }
+        assert_eq!(copied, ["  fn main() {\n\tprintln!(\"ciao, città!\");  \n}\n", "Testo con **asterischi**"]);
+        assert_eq!(laid.texts.iter().filter(|t| t.role == Role::Marker).map(|t| t.para.text.as_str()).collect::<Vec<_>>(), ["rust", cadrega_i18n::t("shell.timeline.plainText"), cadrega_i18n::t("shell.timeline.copied"), cadrega_i18n::t("shell.menu.copy")]);
+        let all = copy_text(&laid.texts, (0, 0), (laid.texts.len(), 0));
+        assert_eq!(all, format!("Prima.\n\n{}\n{}\nFine.", copied[0], copied[1]));
+        let mut ax = Vec::new();
+        for node in &access::prose_nodes("prose:1:0", &laid, &buttons) {
+            node.walk(&mut |n, _| if let Some(access::Press::Button(action)) = &n.press {
+                assert_eq!(n.label, cadrega_i18n::t("shell.timeline.copyBlock"));
+                ax.push((n.frame, action.clone()));
+            });
+        }
+        assert_eq!(ax, buttons.iter().filter_map(|b| b.button.clone()).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn reply_code_waits_for_the_fence_and_works_in_a_narrow_chat() {
+        let look = Look::new(Mode::Light, StyleDoc::flat(), None);
+        let mut heights = Vec::new();
+        for (src, open) in [("~~~html\n<p>ok</p>", true), ("~~~html\n<p>ok</p>\n~~~", false)] {
+            let (mut laid, _) = answer_at(&mut Fixed, &look, &chunk_docs(src, open, true), 260.);
+            heights.push(laid.height);
+            assert_eq!(laid.texts[1].para.text, "html");
+            assert_eq!(code_buttons(&mut Fixed, &look, &mut laid, "prose:1:0", open, |_| false).len(), usize::from(!open));
+        }
+        assert_eq!(heights[0], heights[1]);
+        let (mut laid, _) = answer_at(&mut Fixed, &look, &[parse("~~~\nabc\n~~~\n\n~~~\n~~~")], 70.);
+        let icons = code_buttons(&mut Fixed, &look, &mut laid, "prose:1:0", false, |_| false);
+        assert_eq!(icons.len(), 1);
+        assert_eq!(icons[0].button.as_ref().unwrap().0.w, ACTION);
+        assert!(laid.texts.iter().all(|t| t.role != Role::Marker));
+    }
 
     /// A chat of `runs` turns as `Feed::frame` leaves it: each a person's message, a band of
     /// messages between chats and the run's work (an entry, a tail), with their records, their

@@ -169,6 +169,8 @@ pub struct FooterSnapshot {
     pub running: bool,
     pub in_chat_questions: bool,
     pub approvals: Vec<Approval>,
+    /// Keep a partially written answer while a permission temporarily replaces its card.
+    pub deferred_id: Option<String>,
     pub rows: Vec<QueuedMessage>,
     pub context: Option<ContextUsage>,
     pub resume_turn: Option<String>,
@@ -800,7 +802,7 @@ impl ComposerStore {
             } if generation == s.generation && s.footer_seq.is_none_or(|n| sequence > n) => {
                 s.footer_seq = Some(sequence);
                 // An approval the core took away needs no progress any more.
-                s.approval_progress.retain(|id, _| snapshot.approvals.iter().any(|a| &a.id == id));
+                s.approval_progress.retain(|id, _| snapshot.deferred_id.as_ref() == Some(id) || snapshot.approvals.iter().any(|a| &a.id == id));
                 if s.pick.is_none() {
                     if let Some(selection) = &snapshot.selection {
                         s.draft.selection = Some(selection.clone())
@@ -858,13 +860,17 @@ impl ComposerStore {
                 // finds it under way and sends nothing (PermissionCard.tsx `locked`).
                 if !s.approval_locked(&a.id)
                     && a.conversation_id == chat
-                    && s.footer
-                        .approvals
-                        .iter()
-                        .any(|v| v.id == a.id && v.run_id == a.run_id)
+                    && let Some(card) = s.footer.approvals.iter().find(|v| v.id == a.id && v.run_id == a.run_id)
                 {
                     s.approval_progress.insert(a.id.clone(), ApprovalProgress::Resolving);
-                    actions.push(rpc("approval.resolve", json!(a)))
+                    if card.deferred_count > 0 {
+                        let answer = if a.skipped.contains(&a.id) { Value::Null } else { json!(a.answers.get(&a.id)) };
+                        actions.push(rpc("question.reply", json!({
+                            "conversationId": chat, "runId": a.run_id, "id": a.id, "answer": answer
+                        })));
+                    } else {
+                        actions.push(rpc("approval.resolve", json!(a)));
+                    }
                 }
             }
             ComposerIntent::Permission(mode) => {
@@ -998,7 +1004,7 @@ impl ComposerStore {
                     s.notice = Some(cadrega_i18n::t("shell.composer.sendPendingCheckTheDraft").into())
                 } else if !target.paired()
                     && matches!(target.place, ComposerPlace::Launcher(_))
-                    && s.catalog.as_ref().is_some_and(|c| c.models.is_empty())
+                    && s.catalog.as_ref().is_some_and(|c| !super::labels::has_real_models(c))
                 {
                     s.notice = Some(
                         cadrega_i18n::t("shell.composer.noCLIProviderConfiguredOpen")
@@ -1337,7 +1343,7 @@ impl ComposerStore {
                     ) if v["stop"] == "gone" => s.notice = Some(cadrega_i18n::t("shell.composer.theTurnChanged").into()),
                     (
                         Effect::Rpc {
-                            method: "approval.resolve",
+                            method: "approval.resolve" | "question.reply",
                             params,
                         },
                         result,
@@ -1347,7 +1353,7 @@ impl ComposerStore {
                                 Ok(_) => ApprovalProgress::Resolved,
                                 Err(e) => ApprovalProgress::Failed(e),
                             };
-                            if s.footer.approvals.iter().any(|a| a.id == id) {
+                            if s.footer.deferred_id.as_deref() == Some(id) || s.footer.approvals.iter().any(|a| a.id == id) {
                                 s.approval_progress.insert(id.to_owned(), progress);
                             }
                         }

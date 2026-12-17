@@ -91,7 +91,9 @@ it("isolates pre-dirty files, keeps HEAD/index, survives provider commit and res
 it("parses rename, Unicode, tabs/newlines, deletion and binary without losing unknown counts", async () => {
   const { cwd } = await repo();
   const before = await snapshot(await environment(cwd), true);
-  await rename(join(cwd, "file.txt"), join(cwd, "rinominato\nè\t.txt"));
+  // Windows NTFS forbids ASCII control characters (\n, \t) in filenames; exercise Unicode + space there.
+  const renamed = process.platform === "win32" ? "rinominato è.txt" : "rinominato\nè\t.txt";
+  await rename(join(cwd, "file.txt"), join(cwd, renamed));
   await writeFile(join(cwd, "binary.bin"), Buffer.from([0, 1, 2, 3]));
   const after = await snapshot(await environment(cwd), true),
     files = await diffFiles(cwd, before.tree, after.tree);
@@ -103,7 +105,7 @@ it("parses rename, Unicode, tabs/newlines, deletion and binary without losing un
     deletions: null,
   });
   expect(files).toContainEqual({
-    path: "rinominato\nè\t.txt",
+    path: renamed,
     previousPath: "file.txt",
     kind: "rename",
     binary: false,
@@ -191,7 +193,7 @@ it("recovers an already restored worktree after a lost ready acknowledgement wit
   );
 });
 
-it("recognizes executable mode changes without invented added or removed lines", async () => {
+it.skipIf(process.platform === "win32")("recognizes executable mode changes without invented added or removed lines", async () => {
   const { cwd } = await repo();
   const before = await snapshot(await environment(cwd), true);
   await chmod(join(cwd, "file.txt"), 0o755);

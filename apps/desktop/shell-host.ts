@@ -229,6 +229,11 @@ const FOCUSED_COMPOSER = `(() => {
  * second helper, apps/shell/src/helper.rs `CADREGA_SECOND_HELPER`), as main.ts `desktop.inWindow` says it.
  */
 const inWindowHelper = () => !!remoteComputer() && process.env.CADREGA_SECOND_HELPER === "1";
+// Same clock as surface_watch.rs tab_time, identifiers of local UI tabs only.
+function tabTime(id: string, stage: string) {
+  if (process.env.CADREGA_SHELL_DEBUG && /^tab:[a-f0-9-]{36}#\d+$/.test(id))
+    console.error(`Shell: ${id} ${stage} at ${Date.now()}`);
+}
 const isComposer = (surface: Surface) => new URLSearchParams(surface.query ?? "").get("surface") === "composer" || !!surface.context?.composer;
 
 /**
@@ -825,7 +830,10 @@ export class ShellHost implements AppHost {
     });
     ipcMain.on("shell.home", (event, isHome: unknown) => {
       const surface = this.pageOf(event.sender);
-      if (surface && event.senderFrame === event.sender.mainFrame) surface.home = isHome === true;
+      if (surface && event.senderFrame === event.sender.mainFrame) {
+        surface.home = isHome === true;
+        if (surface.home) tabTime(surface.id, "home mounted");
+      }
     });
     this.assistive();
     if (inWindowHelper())
@@ -1732,7 +1740,10 @@ export class ShellHost implements AppHost {
           const said = await within(this.confirmFront(surface), FRONT_WITHIN_MS);
           if (process.env.CADREGA_CHECK_TYPED === "1") console.error(`Shell: check: ${surface.id} front ${String(was)} → ${String(next)} ${said?.value ? "confirmed" : said ? "not confirmed" : "unanswered"}`);
         }
-        // The shell waits for its word that it drew after this, as after a size.
+        // A tab can receive several contexts before its document is up. Starting
+        // a two-frame probe now serializes the final probe behind a stale load.
+        // readLayers probes the latest epoch as soon as the tab is ready.
+        if (surface.kind === "page" && surface.id.startsWith("tab:") && !surface.ready) return;
         return this.probe(surface);
       }
     }
@@ -1928,6 +1939,8 @@ export class ShellHost implements AppHost {
     const query = params.toString();
     const measureInput = isShielded() && process.env.CADREGA_CHECK_P3_MEASURE === "1" && params.get("surface") === "composer"
       ? composerInputReporter(m.id) : undefined;
+    const kind = params.get("surface");
+    if (kind === "tab") tabTime(m.id, "creating window");
     const window = createWindow({
       show: false,
       frame: false,
@@ -2012,8 +2025,15 @@ export class ShellHost implements AppHost {
       surface.painted = true;
       window.showInactive();
       this.poll();
+      // The window can already have its CAContext. Do not lose up to one full
+      // 100 ms poll interval on every tab. The normal poll covers a late context.
+      if (kind === "tab") this.readLayers(surface);
     };
-    const kind = params.get("surface");
+    if (kind === "tab" && process.env.CADREGA_SHELL_DEBUG) {
+      tabTime(m.id, "window created");
+      contents.once("dom-ready", () => tabTime(m.id, "dom-ready"));
+      window.once("ready-to-show", () => tabTime(m.id, "ready-to-show"));
+    }
     if (kind === "bot" || (kind === "tab" && ["bot", "bot-chat"].includes(params.get("tab") ?? ""))
         || (kind === "chat" && !/^new(:|$)/.test(params.get("conversation") ?? ""))) {
       surface.waitingForContent = true;
@@ -2631,9 +2651,32 @@ export class ShellHost implements AppHost {
    * surface's window is read while any is open. Its first frame of content after
    * its first layers is when the shell can show it (`surface.ready`).
    */
+  private readLayers(surface: Surface) {
+    if (!this.remote || this.surfaces.get(surface.id) !== surface) return;
+    if (surface.window.isDestroyed() || !surface.window.isVisible()) return;
+    const contextId = this.remote.contextId(surface.handle);
+    if (contextId && contextId !== surface.said) {
+      surface.said = contextId;
+      this.say({ type: "surface.layers", id: surface.id, contextId });
+    }
+    if (surface.said && surface.painted && !surface.waitingForContent && !surface.ready) {
+      surface.ready = true;
+      this.say({ type: "surface.ready", id: surface.id });
+      if (isShielded()) console.error(`helper shield pid ${process.pid}: surface ${surface.id} ready, renderer ${surface.contents.id}, context ${contextId}`);
+      this.probe(surface);
+      // For a check that stalls one page's renderer (scripts/shell/superfici-check.mjs).
+      if (process.env.CADREGA_SHELL_CHECK === "1") {
+        console.error(`Shell: check: ${surface.id} renderer ${surface.contents.getOSProcessId()}`);
+        // How long the page took to be shown again, from its opening or its waking (scripts/shell/vita-superfici.mjs).
+        if (surface.since && isShielded()) console.error(`Shell: check: ${surface.id} ready ${Math.round(performance.now() - surface.since.at)} ms after it ${surface.since.how}`);
+        surface.since = undefined;
+      }
+    }
+    if (surface.ready) this.accessible(surface);
+  }
+
   private poll() {
     if (this.polling || !this.remote) return;
-    const remote = this.remote;
     this.polling = setInterval(() => {
       if (!this.surfaces.size) {
         clearInterval(this.polling);
@@ -2641,26 +2684,7 @@ export class ShellHost implements AppHost {
         return;
       }
       for (const surface of this.surfaces.values()) {
-        if (surface.window.isDestroyed() || !surface.window.isVisible()) continue;
-        const contextId = remote.contextId(surface.handle);
-        if (contextId && contextId !== surface.said) {
-          surface.said = contextId;
-          this.say({ type: "surface.layers", id: surface.id, contextId });
-        }
-        if (surface.said && surface.painted && !surface.waitingForContent && !surface.ready) {
-          surface.ready = true;
-          this.say({ type: "surface.ready", id: surface.id });
-          if (isShielded()) console.error(`helper shield pid ${process.pid}: surface ${surface.id} ready, renderer ${surface.contents.id}, context ${contextId}`);
-          this.probe(surface);
-          // For a check that stalls one page's renderer (scripts/shell/superfici-check.mjs).
-          if (process.env.CADREGA_SHELL_CHECK === "1") {
-            console.error(`Shell: check: ${surface.id} renderer ${surface.contents.getOSProcessId()}`);
-            // How long the page took to be shown again, from its opening or its waking (scripts/shell/vita-superfici.mjs).
-            if (surface.since && isShielded()) console.error(`Shell: check: ${surface.id} ready ${Math.round(performance.now() - surface.since.at)} ms after it ${surface.since.how}`);
-            surface.since = undefined;
-          }
-        }
-        if (surface.ready) this.accessible(surface);
+        this.readLayers(surface);
       }
     }, 100);
   }

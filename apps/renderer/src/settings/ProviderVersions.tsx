@@ -1,70 +1,77 @@
 import type { Client } from "@cadrega/client";
-import type { ProviderVersion } from "@cadrega/contracts";
-import { useEffect, useSyncExternalStore } from "react";
-import { formatDate, t as translate, useT } from "../i18n";
+import { useEffect } from "react";
+import { formatDate, tPlural, useT } from "../i18n";
 import { providerUpdates } from "../notch/updates";
-import { Button, Group, Row, Status } from "./controls";
+import { Icon, useCell } from "../ui";
+import { cliUsable, useProviderSetup } from "./cliParts";
+import { ProviderVersionRow } from "./ProviderRows";
 
-function how(v: ProviderVersion, t: typeof translate) {
-  if (v.via === "cadrega") return t("settings.providers.versions.viaCadrega");
-  if (v.via === "self") return t("settings.providers.versions.viaSelf", { name: v.label });
-  return t("settings.providers.versions.viaNone");
-}
-
-/** The same live versions as the island. The core throttles checks on open and on demand. */
+/**
+ * Settings › Provider e modelli › Versioni: the same live versions as the island, in two cards,
+ * «CLI installate» and «Non installate», one line per command (ProviderRows.tsx
+ * `ProviderVersionRow`): update or install in one press (`provider.cli.update`), and behind «›»
+ * where the command runs from, the copies found on this computer (`provider.cli.binary.set`) and
+ * the command for the Terminal. What a press does is said on its own row, phase by phase, and a
+ * refusal stays there with «Riprova»: the page never waits for a row. The core throttles its checks;
+ * «Cerca aggiornamenti», in the tabs' bar (ProviderSettings.tsx), asks now. «Aggiorna tutte»
+ * updates every command that can be, one after the other.
+ */
 export function ProviderVersions({ client }: { client: Client }) {
   const t = useT();
   const store = providerUpdates(client);
-  const versions = useSyncExternalStore(store.versions.subscribe, store.versions.get, store.versions.get);
-  useEffect(() => store.check(), [store]);
-  const shown = versions?.versions.filter((v) => v.installed) ?? [];
+  const versions = useCell(store.versions);
+  const { setup, doing } = useProviderSetup(client);
+  useEffect(() => {
+    void store.check();
+  }, [store]);
+
+  const all = versions?.versions ?? [];
+  const installed = all.filter(cliUsable),
+    missing = all.filter((v) => !cliUsable(v));
+  const pending = installed.filter((v) => v.newer).length;
+  /** What «Aggiorna tutte» can do itself: the rest say how they are updated on their own rows. */
+  const updatable = installed.filter((v) => v.newer && v.canUpdate && !v.updating && !doing[v.provider]);
   const checked = versions?.checkedAt ? formatDate(versions.checkedAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : null;
+  const checking = !!versions?.checking;
+
   return (
-    <div data-setting="provider-versions">
-      <Group
-        title={t("settings.providers.versions.title")}
-        description={checked ? t("settings.providers.versions.checkedAt", { date: checked }) : t("settings.providers.versions.description")}
-        actions={
-          <Button variant="ghost" icon="stRefresh" disabled={versions?.checking} onClick={() => store.check()}>
-            {versions?.checking ? t("settings.providers.versions.checking") : t("settings.providers.versions.check")}
-          </Button>
-        }
-      >
-        {!shown.length && (
-          <Row
-            title={
-              versions?.checking
-                ? t("settings.providers.versions.checkingNow")
-                : !versions
-                  ? t("settings.providers.versions.unavailable")
-                  : t("settings.providers.versions.none")
-            }
-          />
+    <div className="pvx-versions" data-setting="provider-versions">
+      <div className="pvx-title">
+        <h2>{t("settings.providers.versions.installedTitle")}</h2>
+        {pending > 1 && updatable.length > 0 ? (
+          <button type="button" className="pvx-act" disabled={checking} data-cli-act="update-all" onClick={() => void setup.updateAll(updatable.map((v) => v.provider))}>
+            <Icon name="download" />
+            <span>{t("settings.providers.versions.updateAll", { count: updatable.length })}</span>
+          </button>
+        ) : (
+          <span className="pvx-hint" data-cli-pending={pending}>
+            {checking ? t("settings.providers.versions.checkingNow") : !versions ? "" : pending ? tPlural("settings.providers.versions.updates", pending) : t("settings.providers.versions.allCurrentShort")}
+          </span>
         )}
-        {shown.map((v) => (
-          <Row
-            key={v.provider}
-            title={v.label}
-            description={
-              v.newer
-                ? t("settings.providers.versions.newer", { installed: v.installed ?? "", latest: v.latest ?? "", how: how(v, t) })
-                : v.error
-                  ? t("settings.providers.versions.failed", { installed: v.installed ?? "", error: v.error })
-                  : v.installed ?? ""
-            }
-            control={
-              v.newer ? (
-                <Status tone="pending">{t("settings.providers.versions.updateAvailable")}</Status>
-              ) : v.latest ? (
-                <Status tone="on">{t("settings.providers.versions.upToDate")}</Status>
-              ) : (
-                <Status tone="off">{t("settings.providers.versions.notChecked")}</Status>
-              )
-            }
-          />
-        ))}
-      </Group>
-      <p className="st-foot">{t("settings.providers.versions.foot")}</p>
+      </div>
+      <div className="st-card pvx-surface" data-cli-list="installed">
+        {installed.length ? (
+          installed.map((v) => <ProviderVersionRow key={v.provider} client={client} v={v} checking={checking} />)
+        ) : (
+          <p className="pvx-none">{checking ? t("settings.providers.versions.checkingNow") : !versions ? t("settings.providers.versions.unavailable") : t("settings.providers.versions.none")}</p>
+        )}
+      </div>
+      {missing.length > 0 && (
+        <>
+          <div className="pvx-title">
+            <h2>{t("settings.providers.versions.missingTitle")}</h2>
+          </div>
+          <div className="st-card pvx-surface" data-cli-list="missing">
+            {missing.map((v) => (
+              <ProviderVersionRow key={v.provider} client={client} v={v} checking={checking} />
+            ))}
+          </div>
+        </>
+      )}
+      <p className="pvx-note">
+        {checked && !checking ? `${t("settings.providers.versions.checkedAt", { date: checked })} ` : ""}
+        {t("settings.providers.versions.note")}
+      </p>
     </div>
   );
 }

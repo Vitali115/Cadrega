@@ -131,7 +131,7 @@ pub(crate) mod fixture {
     /// A text box of one line, 24 high, `y` down its block.
     fn text_box(text: &str, y: f32) -> TextBox<Glyphs> {
         let line = Line { range: 0..text.len(), top: 0., height: 24., baseline: 18., x: 0., width: 300., frags: Vec::new() };
-        let para = Paragraph { text: text.to_owned(), styles: Vec::new(), items: Vec::new(), lines: vec![line], height: 24., max_width: 300., links: Vec::new(), base: None };
+        let para = Paragraph { text: text.to_owned(), styles: Vec::new(), items: Vec::new(), lines: vec![line], height: 24., max_width: 300., links: Vec::new(), reply_links: Vec::new(), base: None };
         TextBox { x: 0., y, width: 300., para, role: Role::Paragraph, tag: "p", path: String::new(), clip: None }
     }
 

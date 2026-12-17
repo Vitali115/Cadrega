@@ -5,6 +5,7 @@ import { connectDir, identityDir } from "../../connect/src/app-files";
 import { assertPrivate } from "../../connect/src/identity";
 import { findTrusted } from "../../connect/src/trust";
 import { mobilePinSchema, type MobileCommand } from "../../contracts/src/mobile";
+import type { ProviderVersions } from "@cadrega/contracts";
 import type { RequestActor } from "./folder-rule";
 
 /** No default actor. Adding an RPC requires an explicit decision here. */
@@ -86,6 +87,11 @@ export const NOT_YET_FROM_AFAR: ReadonlySet<string> = new Set([
   "project.id",
   "projects.candidates",
   "github.status",
+  "antigravity.completeLogin",
+  "provider.cli.update",
+  "provider.cli.binary.set",
+  "onboarding.status",
+  "onboarding.complete",
   "app.update.status",
   "app.update.dismiss",
   "app.update.download",
@@ -113,6 +119,15 @@ export const NOT_YET_FROM_AFAR: ReadonlySet<string> = new Set([
   "artifacts.pin",
   "artifacts.thumb",
 ]);
+
+/** Keep the original wire-4 read and push, without this machine's private paths or actions. */
+export function remoteVersions(state: ProviderVersions): ProviderVersions {
+  return {
+    ...state,
+    versions: state.versions.map(({ provider, label, installed, latest, newer, via, error }) =>
+      ({ provider, label, installed, latest, newer, via, ...(error ? { error } : {}) })),
+  };
+}
 
 const REFUSED = "Da un altro Mac questo non si può ancora chiedere.";
 

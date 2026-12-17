@@ -703,18 +703,20 @@ const installing = new Map<string, Promise<AntigravityInstallation>>();
 export function installAntigravity(
   root: string,
   signal?: AbortSignal,
+  onInstalling?: () => void,
 ): Promise<AntigravityInstallation> {
   if (signal?.aborted) return Promise.reject(signal.reason);
   const key = directory(root);
   const current = installing.get(key);
   if (current) return current;
-  const work = install(root, signal).finally(() => installing.delete(key));
+  const work = install(root, signal, onInstalling).finally(() => installing.delete(key));
   installing.set(key, work);
   return work;
 }
 async function install(
   root: string,
   requestedSignal?: AbortSignal,
+  onInstalling?: () => void,
 ): Promise<AntigravityInstallation> {
   const signal = AbortSignal.any([
     requestedSignal ?? new AbortController().signal,
@@ -724,6 +726,7 @@ async function install(
   const home = directory(root, latest.target);
   try {
     const selected = await managed(root, latest.release);
+    onInstalling?.();
     const temporary = await mkdtemp(join(home, ".activate-"));
     try {
       await json(join(temporary, "active.json"), { release: latest.release });
@@ -741,6 +744,7 @@ async function install(
   try {
     const archive = join(temporary, "download");
     await download(latest.url, archive, latest.sha512, signal);
+    onInstalling?.();
     const staged = join(temporary, "runtime");
     await mkdir(staged, { mode: 0o700 });
     const executable = await extract(archive, staged, latest, signal);
@@ -764,6 +768,7 @@ async function install(
       await managed(root, latest.release);
     }
     const selected = await managed(root, latest.release);
+    onInstalling?.();
     await json(join(temporary, "active.json"), { release: latest.release });
     signal.throwIfAborted();
     await rename(join(temporary, "active.json"), join(home, "active.json"));

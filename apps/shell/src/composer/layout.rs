@@ -95,6 +95,8 @@ pub struct LayoutConstraints {
     pub tray: Option<TraySpec>,
     /// The account's colour for the model's mark (Settings › Provider), if it has one.
     pub account_preset: Option<String>,
+    pub cli_dot: bool,
+    pub local_launcher: bool,
     /// Each approval card's height, in the snapshot's order (cards.rs: a questionnaire or a
     /// permission, as tall as what it shows); 119 for one not measured.
     pub approval_heights: Vec<f32>,
@@ -192,6 +194,8 @@ impl Default for LayoutConstraints {
             queue_folded: false,
             tray: None,
             account_preset: None,
+            cli_dot: false,
+            local_launcher: false,
             approval_heights: Vec::new(),
             float_gap: 0.,
             artifact_tiles: false,
@@ -390,6 +394,7 @@ pub struct ComposerLayout {
     pub radius: f32,
     /// The card draws its own surface (not in the floating chat's card).
     pub surface: bool,
+    pub invitation: Option<Invitation>,
     pub tray: Option<(Rect, Vec<(TrayItem, Rect)>)>,
     pub bands: Vec<(Band, Rect)>,
     pub strip: Option<Rect>,
@@ -502,7 +507,7 @@ enum ModelSeat {
     AfterExpanded { stash_after: bool },
 }
 
-fn model_width(parts: &ModelParts, fit: ModelFit, fast: bool, seat: ModelSeat, t: &Type, m: &TextMetrics) -> f32 {
+fn model_width(parts: &ModelParts, fit: ModelFit, fast: bool, dot: bool, seat: ModelSeat, t: &Type, m: &TextMetrics) -> f32 {
     if fit == ModelFit::Icon {
         return match seat {
             ModelSeat::Own => CONTROL,
@@ -528,7 +533,8 @@ fn model_width(parts: &ModelParts, fit: ModelFit, fast: bool, seat: ModelSeat, t
         ModelSeat::AfterExpanded { .. } => (10., 9.),
     };
     let bolt = if fast { t.model_gap + BOLT } else { 0. };
-    left + MARK + t.model_gap + label + bolt + t.model_gap + CHEVRON + right
+    let hint = if dot { t.model_gap + 6. } else { 0. };
+    left + MARK + t.model_gap + label + hint + bolt + t.model_gap + CHEVRON + right
 }
 
 fn permission_width(label: &str, labelled: bool, compact: bool, joined: bool, m: &TextMetrics) -> f32 {
@@ -790,7 +796,12 @@ fn facts(s: &ComposerSnapshot, c: &LayoutConstraints) -> Facts {
     let paired = c.placement == Placement::Paired;
     let selection = s.selection();
     let model = selection.as_ref().and_then(|sel| labels::model_for(s.catalog.as_ref(), sel));
-    let parts = selection.as_ref().map(|sel| labels::model_label_parts(sel, model, c.gone)).unwrap_or_default();
+    let no_real_providers = s.catalog.as_ref().is_some_and(|cat| !labels::has_real_models(cat));
+    let parts = if no_real_providers && model.is_none() {
+        ModelParts { name: cadrega_i18n::t("shell.composer.zeroConnect").into(), effort: String::new(), account: None }
+    } else {
+        selection.as_ref().map(|sel| labels::model_label_parts(sel, model, c.gone)).unwrap_or_default()
+    };
     let has_model = c.bot.is_none() && selection.is_some();
     let provider = selection.as_ref().map(|s| s.provider);
     let permissioned = c.bot.is_none() && s.editing.is_none() && provider.is_some_and(|p| labels::permissioned(p, s.catalog.as_ref()));
@@ -902,7 +913,7 @@ fn line_at(f: &Facts, c: &LayoutConstraints, t: &Type, step: FitStep, model_w: O
         widths.push((Control::Ring, RING_COMPACT, t.gap));
     }
     if f.has_model {
-        let w = model_w.unwrap_or_else(|| model_width(&f.parts, step.fit, f.fast, seat, t, m));
+        let w = model_w.unwrap_or_else(|| model_width(&f.parts, step.fit, f.fast, c.cli_dot, seat, t, m));
         // The ring's margin leaves 4 px before the pill, whatever the gap.
         let before = if f.ringed { RING_TO_PILL } else { t.gap };
         widths.push((Control::Model, w, before));
@@ -955,7 +966,7 @@ fn row_at(f: &Facts, c: &LayoutConstraints, t: &Type, step: FitStep, model_w: Op
     }
     if f.has_model {
         let seat = if joined && segments > 0 { ModelSeat::AfterExpanded { stash_after: f.stash_in_row } } else { ModelSeat::Own };
-        let w = model_w.unwrap_or_else(|| model_width(&f.parts, step.fit, f.fast, seat, t, m));
+        let w = model_w.unwrap_or_else(|| model_width(&f.parts, step.fit, f.fast, c.cli_dot, seat, t, m));
         let before = if joined && segments > 0 {
             0.
         } else if f.ringed {
@@ -1004,9 +1015,50 @@ fn choose(f: &Facts, labelled: bool, mut room: impl FnMut(FitStep) -> f32, reser
     fit::choose_step(&steps, &mut room, reserve)
 }
 
+/// Positions within the scrollable invitation. Keep the editor and its tray
+/// below it even when a short window or a tall draft leaves very little room.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Invitation {
+    pub height: f32,
+    pub content_height: f32,
+    pub illustration: Rect,
+    pub title: Rect,
+    pub subtitle: Rect,
+    pub connect: Rect,
+}
+
+impl Invitation {
+    fn new(width: f32, metrics: &TextMetrics) -> Self {
+        let room = (width - 24.).max(1.);
+        let centered = |y, w, h| Rect { x: (width - w) / 2., y, w, h };
+        let w = room.min(300.);
+        let illustration = centered(0., w, w * 164. / 300.);
+        let title_lines = super::cards::wrap_lines(cadrega_i18n::t("shell.composer.zeroTitle"), room, TextSpec::new(22., 400.), metrics);
+        // Keep the text and the footer on whole points even when the image scales.
+        let title = centered(illustration.h.ceil() + 14., room, title_lines as f32 * 28.);
+        let subtitle = centered(title.y + title.h + 10., room.min(390.), 2. * 21.);
+        let label = metrics.width(cadrega_i18n::t("shell.composer.zeroConnect"), TextSpec::new(14., 500.)).ceil();
+        let connect = centered(subtitle.y + subtitle.h + 20., (label + 2. * 18. + 10. + 16.).min(room), 36.);
+        let content_height = connect.y + connect.h + 44.;
+        Self { height: content_height, content_height, illustration, title, subtitle, connect }
+    }
+}
+
 /// Lays the footer out. Deterministic: the same snapshot, constraints and widths give the same
 /// layout; the step depends only on the width and the other controls, never on the step shown.
 pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &TextMetrics) -> ComposerLayout {
+    let invitation = (c.local_launcher && !matches!(c.placement, Placement::Floating | Placement::Paired)
+        && snapshot.catalog.as_ref().is_some_and(|catalog| !labels::has_real_models(catalog)))
+        .then(|| Invitation::new(c.width, metrics));
+    let mut layout = measure_footer(snapshot, c, metrics, invitation);
+    if layout.height > c.column_height && let Some(mut invitation) = layout.invitation.take() {
+        invitation.height = (invitation.height - (layout.height - c.column_height)).max(0.);
+        return measure_footer(snapshot, c, metrics, Some(invitation));
+    }
+    layout
+}
+
+fn measure_footer(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &TextMetrics, invitation: Option<Invitation>) -> ComposerLayout {
     let f = facts(snapshot, c);
     let floating = c.placement == Placement::Floating;
     let border = if floating { 0. } else { BORDER };
@@ -1052,11 +1104,7 @@ pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &Tex
     let mode = if grow { FrameMode::Expanded } else { FrameMode::Compact };
 
     // ── The bands above, top down.
-    let mut y = match c.placement {
-        Placement::Floating => 0.,
-        _ if !c.started => 0.,
-        _ => 8.,
-    };
+    let mut y = invitation.as_ref().map_or(if floating || !c.started { 0. } else { 8. }, |v| v.height);
     let mut bands = Vec::new();
     // A Bot at work, then the chats that ask the person something, one line each.
     if c.above.working {
@@ -1302,6 +1350,7 @@ pub fn measure(snapshot: &ComposerSnapshot, c: &LayoutConstraints, metrics: &Tex
         card,
         radius,
         surface: !floating,
+        invitation,
         tray,
         bands,
         strip,

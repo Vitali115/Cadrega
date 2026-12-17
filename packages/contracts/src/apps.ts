@@ -160,7 +160,7 @@ export const CERTIFIED_APPS: readonly CertifiedApp[] = [
     description: "The agent keeps the steps of its work, which you follow in the Activity panel.",
     off: "agents",
     surfaces: { activity: { title: "Piano", refreshSeconds: 300 } },
-    agent: { mcp: "cadrega_turn", tools: ["update_plan", "set_goals"] },
+    agent: { mcp: "cadrega_turn", tools: ["update_plan", "set_goals", "ask_async"] },
     needs: {},
     // All providers are offered `set_goals`; `update_plan` is offered to `TURN_PROVIDERS` while others show their own plan.
     providers: all,

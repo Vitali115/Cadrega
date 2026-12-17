@@ -26,7 +26,7 @@ import { allowsMethod, coreRoute } from "../../shared/src/core-routes";
 import type { RequestActor } from "./folder-rule";
 import type { EnvironmentSnapshot, MobileNotice, Push } from "@cadrega/contracts";
 import { mobileRpcAllowed, pushReaches, requestActor } from "./request-actor";
-import { mobileBotVoiceAllowed } from "./remote-commands";
+import { mobileBotVoiceAllowed, remoteVersions } from "./remote-commands";
 import { MobilePushService, type MobileNoticeTarget, type MobilePushHostBridge } from "./mobile-push";
 import { MobilePushSettingsStore } from "./mobile-push-settings";
 import { sidebarDocument, workspaceDocument } from "./shared-documents";
@@ -45,7 +45,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { lstat, mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { resolve, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { homedir, hostname } from "node:os";
+import { homedir, hostname, userInfo } from "node:os";
 import { defaultBotsRoot } from "./bot-workspace";
 import { defaultChatsRoot, projectsPlace } from "./chat-workspace";
 import { readConnectSettings, thisMacName, type ConnectSettings } from "../../connect/src/app-files";
@@ -118,6 +118,10 @@ import { opencode } from "../../providers/src/opencode";
 import { AntigravityService } from "./antigravity";
 import { AntigravityAccounts } from "../../providers/src/antigravity-accounts";
 import { AppUpdateService } from "./app-update";
+import { OnboardingService } from "./onboarding";
+import { ProviderBinaries } from "./provider-binaries";
+import { bindProviderBinaries } from "../../providers/src/provider-binary";
+import { setClaudeSdkInstallDir } from "../../providers/src/claude-sdk";
 import { ProviderVersionService } from "./provider-versions";
 import { followAccounts } from "./accounts-changed";
 import { demo, demoUsage } from "../../providers/src/demo";
@@ -325,6 +329,13 @@ const terminals = shielded ? undefined : await TerminalService.create(dataDir);
 if (terminals) keepFromEnding(() => terminals.ownProcesses());
 const defaultCwd = process.env.CADREGA_WORKSPACE ?? process.cwd();
 // Native credentials and sessions never live in a project or Cadrega's journal.
+setClaudeSdkInstallDir(join(dataDir, "runtime", "claude-sdk"));
+const demoMode = process.env.CADREGA_DEMO === "1";
+// Collaudo already supplies a private HOME. A development demo may still have the real one.
+const isolatedHome = demoMode ? (homedir() === userInfo().homedir ? join(dataDir, "home") : homedir()) : undefined;
+const providerBinaries = new ProviderBinaries(dataDir);
+await providerBinaries.load();
+bindProviderBinaries(provider => providerBinaries.get(provider));
 const homesOfProviders = providerHomes(dataDir);
 const codexAccountsRoot = homesOfProviders.codex;
 const accounts = new CodexAccounts(codexAccountsRoot);
@@ -346,7 +357,7 @@ if (wallet) {
     }),
   };
 }
-const antigravityRoot = homesOfProviders.antigravity;
+const antigravityRoot = demoMode ? join(dataDir, "antigravity") : homesOfProviders.antigravity;
 const antigravityService = new AntigravityService({
   cwd: defaultCwd,
   root: antigravityRoot,
@@ -362,15 +373,32 @@ const antigravityAccounts = new AntigravityAccounts({
 await antigravityAccounts.init();
 const catalog = new Catalog(defaultCwd, process.env.CADREGA_DEMO === "1", accounts, claudeAccounts, antigravityService.env, antigravityAccounts);
 // Whether the providers' commands have newer versions (docs/notch.md): read from disk, the
-// channels asked once a day and when Settings › Providers opens; never in a demo or a test core.
-const versionsOffline = process.env.CADREGA_DEMO === "1" || process.env.CADREGA_PROVIDER_VERSIONS === "0";
+// channels asked once a day and when Settings › Providers opens, including Collaudo.
+const versionsOffline = shielded || process.env.CADREGA_PROVIDER_VERSIONS === "0";
 const providerVersions = new ProviderVersionService({
   dataDir,
   offline: versionsOffline,
-  antigravityVersion: async () => (await antigravityService.status()).version,
+  readOnly: shielded,
+  isolatedHome,
+  binaries: providerBinaries,
+  antigravityStatus: () => antigravityService.status(),
+  // Reuse the engine's active-session and concurrent sign-in guards.
+  installAntigravity: async (onInstalling): Promise<unknown> => {
+    antigravityService.onInstalling = onInstalling;
+    try {
+      return await engine.request({ method: "antigravity.install" });
+    } finally {
+      antigravityService.onInstalling = undefined;
+    }
+  },
+  onInstalledChanged: async () => {
+    catalog.invalidate();
+    await catalog.list(true).catch(() => {});
+    accountsChanged();
+  },
 });
 providerVersions.start();
-const appUpdate = new AppUpdateService({ dataDir, offline: versionsOffline || shielded, runningAppImage: !!process.env.APPIMAGE });
+const appUpdate = new AppUpdateService({ dataDir, offline: versionsOffline || demoMode, runningAppImage: !!process.env.APPIMAGE });
 appUpdate.start();
 // An account changed, in any of its services: the catalog made anew, then every window told
 // (the engine's, once made): `followAccounts`, the one hook for all of them.
@@ -620,6 +648,7 @@ const engine = new Engine(
     // Orchestra loads accounts during init, independently of the model catalog.
     ...(shielded ? { githubStatus: async () => "unknown" as const } : { accounts, claudeAccounts, antigravity: antigravityService, antigravityAccounts }),
     providerVersions,
+    onboarding: new OnboardingService(dataDir),
     appUpdate,
     usage,
     // A chat's title, written beside it (docs/sidebar.md, «Il titolo»); none in the shielded core.
@@ -890,9 +919,12 @@ function sendPush(client: LiveClient, actor: RequestActor, push: Push, target?: 
   // on a cache hit, and never reuse a local archive diagnosis for a remote page.
   let common: LiveMessage | undefined;
   const resets: Partial<Record<RequestActor, LiveMessage>> = {};
+  let remoteVersionMessage: LiveMessage | undefined;
   const deliver = (client: LiveClient, actor: RequestActor) => {
     if (push.type === "mobile.notice" ? actor !== "remote" || target !== client : !pushReaches(actor, push)) return;
-    const message = push.type === "reset" && push.error
+    const message = push.type === "provider.versions" && actor === "remote"
+      ? (remoteVersionMessage ??= { text: JSON.stringify({ type: push.type, versions: remoteVersions(push.versions) }) })
+      : push.type === "reset" && push.error
       ? (resets[actor] ??= { text: JSON.stringify({ type: "reset", error: archiveMessage(actor, push.error) }) })
       : (common ??= { text: JSON.stringify(push) });
     client.send(message.text, message);

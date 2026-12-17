@@ -33,36 +33,27 @@ async function fixture(behavior = "complete") {
     const fs = require('node:fs');
     const path = require('node:path');
     const readline = require('node:readline');
-    const reply = (id, result) => process.stdout.write(JSON.stringify({jsonrpc:'2.0', id, result})+'\\n');
-    readline.createInterface({input:process.stdin}).on('line',line=>{
-      const m=JSON.parse(line);
-      if(m.method==='initialize') reply(m.id,{protocolVersion:2,authMethods:[{id:'oauth-personal'}]});
-      if(m.method==='authenticate') {
-        const behavior=process.env.FIXTURE_BEHAVIOR;
-        const url=behavior==='invalid'?'https://evil.invalid/login':${JSON.stringify(authUrl)};
-        fs.writeFileSync(process.env.CADREGA_ANTIGRAVITY_AUTH_URL_FILE,url);
-        if(behavior==='error') process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,error:{code:-32603,message:'SUBSCRIPTION_REQUIRED private-token-should-not-escape https://accounts.google.com/secret'}})+'\\n');
-        else if(behavior==='complete') setTimeout(()=>{
-          fs.writeFileSync(path.join(process.env.GEMINI_HOME,'antigravity-acp/antigravity-oauth-token'),'{}');
-          reply(m.id,{});
-        },300);
-        else if(behavior==='retired') setTimeout(()=>{
-          // Signed in, but only where the retired runtime kept it: Cadrega would never read it.
-          fs.writeFileSync(path.join(process.env.GEMINI_HOME,'antigravity-acp/acp_token.json'),'{}');
-          reply(m.id,{});
-        },50);
-      }
-      if(m.method==='session/new') {
-        const id='125f3282-9a81-42bd-b99f-1af214f884be';
-        const conversations=path.join(process.env.GEMINI_HOME,'antigravity-acp/conversations');
-        fs.mkdirSync(conversations,{recursive:true});
-        fs.writeFileSync(path.join(conversations,id+'.meta'),JSON.stringify({cwd:m.params.cwd}));
-        fs.writeFileSync(path.join(conversations,id+'.db'),'owned empty probe');
-        fs.writeFileSync(path.join(conversations,'unrelated.db'),'untouched');
-        fs.writeFileSync(path.join(process.env.GEMINI_HOME,'probe-cwd.txt'),m.params.cwd);
-        reply(m.id,{sessionId:id,configOptions:[{id:'model',type:'select',category:'model',options:[{value:'fixture-model'}]}]});
-      }
-    });
+    const behavior=process.env.FIXTURE_BEHAVIOR;
+    const url=behavior==='invalid'?'https://evil.invalid/login':${JSON.stringify(authUrl)};
+    const save = () => fs.writeFileSync(path.join(process.env.GEMINI_HOME,'antigravity-acp/',
+      behavior==='retired'?'acp_token.json':'antigravity-oauth-token'),'{}');
+    if (behavior==='code') {
+      const page = new URL(url);
+      page.searchParams.set('redirect_uri','https://antigravity.google/oauth-callback');
+      process.stderr.write(page.href.slice(0,20));
+      setTimeout(()=>process.stderr.write(page.href.slice(20)),20);
+      readline.createInterface({input:process.stdin}).on('line',line=>{
+        if(line!=='correct') process.exit(1);
+        save();
+      });
+    } else {
+      fs.writeFileSync(process.env.CADREGA_ANTIGRAVITY_AUTH_URL_FILE,url);
+      if(behavior==='error') {
+        console.error('SUBSCRIPTION_REQUIRED private-token-should-not-escape https://accounts.google.com/secret');
+        process.exitCode=1;
+      } else if(behavior==='complete'||behavior==='retired') setTimeout(save,300);
+      else process.stdin.resume();
+    }
   `,
   );
   let launches = 0,
@@ -141,13 +132,6 @@ it("admits concurrent sign-in clicks once, verifies native model access, and res
       ),
     ),
   ).toEqual({});
-  const { readdir } = await import("node:fs/promises");
-  expect(await readFile(join(root, "profile/probe-cwd.txt"), "utf8")).toMatch(
-    new RegExp(`^${root}/logins/attempt-`),
-  );
-  expect(
-    await readdir(join(root, "profile/antigravity-acp/conversations")),
-  ).toEqual(["unrelated.db"]);
 });
 
 it("publishes only a validated URL, cancels only the matching owned process, and rejects an old login id", async () => {
@@ -208,4 +192,25 @@ it("fails a sign-in whose token is not where Cadrega reads it, instead of report
   await service.close();
   const { readdir } = await import("node:fs/promises");
   expect(await readdir(join(root, "logins"))).toEqual([]);
+});
+
+
+it("shares the code prompt and expiry across account and legacy calls, and rejects stale submissions", async () => {
+  const { AntigravityAccounts, DEFAULT_ANTIGRAVITY_ACCOUNT: id } = await import("../../providers/src/antigravity-accounts");
+  const { service, root } = await fixture("code");
+  const accounts = new AntigravityAccounts({ root, first: service, service: () => service });
+  const first = await accounts.loginAttempt(id);
+  const wait = async () => {
+    for (let n = 0; n < 200 && !accounts.loginStatus(id)?.authUrl; n++) await delay(10);
+    expect(accounts.loginStatus(id)?.requiresCode).toBe(true);
+  };
+  await wait();
+  expect(accounts.loginStatus(id)?.expiresAt).toBeGreaterThan(Date.now());
+  expect(await service.completeLogin(first.id, "wrong")).toMatchObject({ status: "failed", error: expect.stringContaining("code") });
+  const next = await accounts.login(id);
+  await wait();
+  expect(accounts.loginStatus(id)?.expiresAt).toBe(next.expiresAt);
+  await expect(service.completeLogin(first.id, "old")).rejects.toThrow();
+  expect(await accounts.completeLogin(id, " correct ")).toMatchObject({ status: "completed" });
+  expect((await service.status()).state).toBe("connected");
 });

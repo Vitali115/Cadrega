@@ -634,6 +634,22 @@ impl Shell {
                 }
                 cx.notify();
             }
+            Event::OpenLink { source, destination } => {
+                use crate::timeline::links::Destination;
+                let Some(owner) = owner else { return };
+                match destination {
+                    Destination::Web(url) => self.summary_open_address(&owner, url.clone(), cx),
+                    Destination::Page(page) => {
+                        self.apply(vec![serde_json::json!({ "type":"spazio.show", "owner":owner, "pageId":page, "title":"Pagina", "id":crate::header::new_id() })], cx);
+                    }
+                    Destination::Relative(relative) => {
+                        let Some(chat) = self.model.as_ref().and_then(|m| m.state.conversation(source)) else { return };
+                        if let Some((cwd, path)) = native::file_inside(&chat.cwd, relative) {
+                            self.native_event(&Event::OpenFile { cwd, path }, window, cx);
+                        }
+                    }
+                }
+            }
             Event::OpenFile { cwd, path } => {
                 let Some(owner) = owner else { return };
                 let op = serde_json::json!({ "type": "file.open", "owner": owner, "path": path, "cwd": cwd, "preview": true, "id": crate::header::new_id() });
@@ -799,11 +815,11 @@ impl Shell {
     }
 
     /// A sent card's tip (what its chat is doing) over its head, as a control's tip shows.
-    pub(crate) fn card_tip(&mut self, item: &str, text: &str, anchor: (f32, f32, f32, f32), hovered: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn card_tip(&mut self, item: &str, text: &crate::tips::Tip, anchor: (f32, f32, f32, f32), hovered: bool, window: &mut Window, cx: &mut Context<Self>) {
         let key = format!("card:{item}");
         let (x, y, w, h) = anchor;
         self.tips.anchor(&key, (x, y), (w, h));
-        self.tip_hover(&key, &crate::tips::Tip::new(text.to_string()).side(crate::tips::Side::Above), hovered, window, cx);
+        self.tip_hover(&key, &text.clone().side(crate::tips::Side::Above), hovered, window, cx);
     }
 
     /// The plan docked in a chat's Riepilogo (`Appearance.planPlacement` "panel"), its Riepilogo

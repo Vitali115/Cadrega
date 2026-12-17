@@ -959,6 +959,7 @@ export class Database {
               questionnaire: i.questionnaire,
               failure: i.failure,
               responsePhase: i.responsePhase,
+              asyncQuestions: i.asyncQuestions,
               botMessage: i.botMessage, routine: i.routine,
               voice: i.voice,
               voiceCallId: i.voiceCallId,

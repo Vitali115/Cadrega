@@ -17,6 +17,7 @@ export const CODEX_ICONS: Record<string, { viewBox: string; body: string }> = {
   codexWidget: glyph(line('<rect x="3.5" y="4.5" width="17" height="15" rx="2.15"/><rect x="6.2" y="11.174999999999999" width="3.1" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/><rect x="10.85" y="11.174999999999999" width="6.95" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/><rect x="6.2" y="14.924999999999999" width="6.95" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/><rect x="14.7" y="14.924999999999999" width="3.1" height="1.85" rx="0.40700000000000003" fill="currentColor" stroke="none" opacity="1"/>', 1.9)),
   codexDevice: glyph(line('<rect x="6.55" y="2.55" width="10.9" height="18.9" rx="1.7"/><path d="M10.3 18.25H13.7"/>')),
   codexPage: SPAZIO_ICONS.page,
+  citationQuote: { viewBox: "0 0 20 20", body: '<path d="M2 5.7Q2 4.5 3.2 4.5H7q1.2 0 1.2 1.2v4.1c0 3.2-1.6 5-4.8 6l-.8-1.9c2.2-.8 3-1.6 3.1-3.1H3.2Q2 10.8 2 9.6Zm9.3 0q0-1.2 1.2-1.2h3.8q1.2 0 1.2 1.2v4.1c0 3.2-1.6 5-4.8 6l-.8-1.9c2.2-.8 3-1.6 3.1-3.1h-2.5q-1.2 0-1.2-1.2Z"/>' },
   codexCanvas: lineIcon("palette"),
   codexWriting: lineIcon("edit"),
   codexPlusLg: lineIcon("plus"),

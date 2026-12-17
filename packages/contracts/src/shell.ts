@@ -1269,6 +1269,11 @@ export const surfaceOverlaySchema = z.discriminatedUnion("kind", [
     kind: z.literal("browser"),
     args: z.object({ panel: z.enum(["downloads", "history", "clear"]), owner: z.string(), row: z.tuple([z.number(), z.number(), z.number()]) }),
   }),
+  /** First-run welcome and provider/CLI setup sheet, or reopened on demand from Settings. */
+  z.object({
+    kind: z.literal("onboarding"),
+    args: z.object({ provider: z.string().max(40).optional(), manual: z.boolean().optional() }).optional(),
+  }),
 ]);
 export type SurfaceOverlay = z.infer<typeof surfaceOverlaySchema>;
 

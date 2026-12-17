@@ -212,6 +212,8 @@ pub struct Shell {
     pub(crate) pip: crate::pip::Pip,
     /// Settings, open over the window, at a section ("" for where it opens).
     pub settings: Option<String>,
+    onboarding_checked: bool,
+    pub(crate) cli_versions: std::rc::Rc<Vec<crate::composer::picker::model::CliVersionHint>>,
     /// Recomputed only by the front timeline actually drawn in this frame.
     diff_in_use: bool,
     /// A window-wide layer of the overlay surface: `{kind, args}` as surfaceOverlaySchema.
@@ -739,6 +741,8 @@ impl Shell {
             deck: Default::default(),
             pip: Default::default(),
             settings: None,
+            onboarding_checked: false,
+            cli_versions: Default::default(),
             diff_in_use: false,
             overlay: None,
             keyboard: Default::default(),
@@ -1335,6 +1339,10 @@ impl Shell {
             // Who has the keyboard follows in the frame (settle_keyboard): the layer while it shows.
             Request::OverlayOpen { kind, args } => {
                 if matches!(kind.as_str(), "confirm" | "error") { return; }
+                if kind == "onboarding" {
+                    if !Self::local_window() { return; }
+                    self.dismiss_settings(cx);
+                }
                 self.show_overlay(serde_json::json!({ "kind": kind, "args": args }));
                 cx.notify();
             }
@@ -1369,7 +1377,11 @@ impl Shell {
             request @ (Request::Obstacles { .. } | Request::Composer { .. } | Request::BotPanel { .. } | Request::PageShow { .. } | Request::FileOpen { .. } | Request::WindowShow) => {
                 self.windows_request(from, request, window, cx)
             }
-            Request::EmptyClick => self.empty_click(cx),
+            Request::EmptyClick => {
+                if !self.is_canvas_surface(from) {
+                    self.empty_click(cx);
+                }
+            }
             Request::ArtifactPreview { active } => {
                 if self.surfaces.say(from, |said| said.artifact_preview = active.then(Instant::now)) {
                     cx.notify();
@@ -1397,6 +1409,13 @@ impl Shell {
         }
     }
 
+    /// Whether `id` is a Canvas tab surface (where clicks and ⌘+scroll belong to the canvas,
+    /// not to opening the Panoramica).
+    pub(crate) fn is_canvas_surface(&self, id: &str) -> bool {
+        let Some(tab_id) = id.strip_prefix("tab:") else { return false };
+        self.panel_of(&self.current).tabs.iter().any(|t| t.id == tab_id && t.kind == cadrega_core_client::TabKind::Canvas)
+    }
+
     /// A click on nothing (the native timeline's `EmptyClick`, a page's `empty.click`): the
     /// Panoramica opens, as a click on the desktop shows what is under the windows. Not when the
     /// press was closing something (a menu, a popover, a card), nor in a window that press
@@ -1415,6 +1434,30 @@ impl Shell {
         self.surfaces.close_unused(&self.helper, SETTINGS, false, now, crate::surface_policy::policy().settings_away, None);
         cx.notify();
         true
+    }
+
+    fn local_window() -> bool {
+        crate::core::window().is_none() && crate::core::computer_name().is_none()
+    }
+
+    pub fn open_onboarding(&mut self, provider: Option<String>, manual: bool, cx: &mut Context<Self>) {
+        if !Self::local_window() { return; }
+        self.cancel_field();
+        self.dismiss_settings(cx);
+        let mut args = json!({ "manual": manual });
+        if let Some(provider) = provider {
+            args["provider"] = provider.into();
+        }
+        self.show_overlay(json!({ "kind": "onboarding", "args": args }));
+        cx.notify();
+    }
+
+    fn receive_onboarding(&mut self, status: &serde_json::Value, cx: &mut Context<Self>) {
+        if status["shouldShow"] == true && !self.modal() && !self.pano_showing()
+            && self.bench.is_none() && !crate::collaudo::background()
+        {
+            self.open_onboarding(None, false, cx);
+        }
     }
 
     pub fn open_settings(&mut self, section: Option<String>, cx: &mut Context<Self>) {
@@ -1483,6 +1526,7 @@ impl Shell {
             let mut snapshot = None;
             let mut styling = None;
             let mut update_read = None;
+            let mut versions_read = None;
             while let Some(event) = events.next().await {
                 let reread = this
                     .update_in(cx, |this, window, cx| {
@@ -1530,6 +1574,10 @@ impl Shell {
                                     model.appearance = Some(appearance.clone());
                                 }
                                 Push::PullRequests(changed) => model.pull_requests_changed(changed),
+                                Push::Other { kind, value } if kind == "provider.versions" && Self::local_window() => {
+                                    versions_read.take();
+                                    this.receive_cli_versions(value, None, cx);
+                                }
                                 Push::Other { kind, value } if kind == "app.update" && crate::core::computer_name().is_none() => {
                                     // A push supersedes the cached status requested at connection.
                                     update_read.take();
@@ -1569,10 +1617,12 @@ impl Shell {
                     snapshot.take();
                     styling.take();
                     update_read.take();
+                    versions_read.take();
                     continue;
                 }
                 if bootstrap {
                     update_read = this.update(cx, |shell, cx| shell.read_app_update(cx)).ok().flatten();
+                    versions_read = this.update(cx, |shell, cx| shell.bootstrap_providers(cx)).ok().flatten();
                     snapshot = this.update(cx, |shell, cx| {
                         // The core's stream (re)opened: the tiles that had no answer ask again.
                         crate::artifact_thumbs::reconnected(cx);
@@ -1584,6 +1634,29 @@ impl Shell {
                 }
             }
         }).detach();
+    }
+
+    /// Only the first local bootstrap may open Welcome. On reconnect, catch up with
+    /// CLI changes made while the stream was away without forcing another check.
+    fn bootstrap_providers(&mut self, cx: &mut Context<Self>) -> Option<gpui::Task<()>> {
+        if !Self::local_window() { return None; }
+        let client = &self.model.as_ref()?.client;
+        let first = !self.onboarding_checked;
+        if first {
+            self.onboarding_checked = true;
+            let status = client.call("onboarding.status", json!({}));
+            cx.spawn(async move |this, cx| {
+                if let Ok(status) = status.await {
+                    let _ = this.update(cx, |shell, cx| shell.receive_onboarding(&status, cx));
+                }
+            }).detach();
+        }
+        let versions = client.call("provider.versions", json!({ "check": first }));
+        Some(cx.spawn(async move |this, cx| {
+            if let Ok(value) = versions.await {
+                let _ = this.update(cx, |shell, cx| shell.receive_cli_versions(&value, None, cx));
+            }
+        }))
     }
 
     fn read_app_update(&self, cx: &mut Context<Self>) -> Option<gpui::Task<()>> {
@@ -3143,8 +3216,8 @@ impl Shell {
         // their new places from where they were (pano.rs `Closing`, `Glide`).
         let now = Instant::now();
         let front_chat = *conversation == self.current;
-        // A tab opened from the bar, from the frame its window first shows in (the core's push
-        // brings it): the others start gliding to make room in that same frame.
+        // A local tab is in the projection on the first frame after the click.
+        // The others start gliding to make room in that same frame.
         let mut fresh = false;
         let arriving = self.pano.as_mut().filter(|_| front_chat).and_then(|pano| {
             let (id, asked, at) = pano.arriving.as_mut()?;
@@ -3898,8 +3971,9 @@ impl Shell {
         }
         // Once sideways, keep the release too (even a zero delta with ⌘).
         let sideways = !self.pano_is_open() && self.gesture.as_ref().is_some_and(|g| matches!(g.owner, Owner::Moveset));
+        let canvas_zoom = !self.pano_is_open() && command && self.surface_at(x, y).as_deref().is_some_and(|id| self.is_canvas_surface(id));
         cx.stop_propagation();
-        if !sideways && self.pano_wheel(event.touch_phase, scroll.dx, scroll.dy, command, cx) {
+        if !sideways && !canvas_zoom && self.pano_wheel(event.touch_phase, scroll.dx, scroll.dy, command, cx) {
             return;
         }
         if started { return }
@@ -5347,6 +5421,17 @@ impl Shell {
         for chat in self.rested.iter().filter_map(ChatKey::here_id) {
             wanted.extend(panel(doc, chat).tabs.iter().take(8).map(|tab| tab.id.clone()));
         }
+        if let Some(next) = &self.panel.prepared { wanted.push(next.id.clone()); }
+        // On the very first spring frame an opening edge can still be zero
+        // wide. The claimed page has not been placed or added to tabs_seen yet.
+        if self.panel.moving_for(&self.current, &self.current).is_some()
+            && let Some(owner) = self.current.local()
+            && let Some(layout) = doc.layouts.as_ref().and_then(|l| l.get(owner)).filter(|l| l.open)
+            && let Some(id) = layout.active.as_ref()
+            && doc.tabs.iter().any(|t| t.id == *id && crate::workspace::is_virgin(t))
+        {
+            wanted.push(id.clone());
+        }
         // A paired Computer's chat has no tabs here: nothing of it rests among them.
         if let (true, Some(owner)) = (ready, self.current.local().map(str::to_string)) {
             if let Some(key) = self.current.chat().cloned().filter(|k| self.rested.first() != Some(k)) {
@@ -5357,11 +5442,13 @@ impl Shell {
             let Some(doc) = self.model.as_ref().and_then(|m| m.workspace.as_ref()) else { return ahead };
             let panel = panel(doc, &owner);
             // During chrome flight, open tabs at the widest endpoint width so no intermediate size is sent.
-            let size = self.frame_for(&self.current.clone()).0.page_frame().regions().body.map(|b| (b.w, b.h));
+            let body = self.frame_for(&self.current.clone()).0.page_frame().regions().body;
             for tab in panel.tabs.iter().take(8) {
                 wanted.push(tab.id.clone());
-                if let Some(size) = size {
-                    self.ensure_tab(&tab.clone(), &owner, size);
+                if let Some(body) = body {
+                    // Browser chrome belongs to GPUI. Give Chromium its final size on the first frame.
+                    let h = if tab.kind == cadrega_core_client::TabKind::Browser { body.h - NAV } else { body.h };
+                    self.ensure_tab(&tab.clone(), &owner, (body.w, h));
                 }
             }
         }
@@ -5459,6 +5546,7 @@ impl Shell {
             crate::switches::rest_ms().and_then(|v| v.parse::<u64>().ok())
                 .map_or(crate::surface_policy::policy().rest_after, |ms| if ms == 0 { Duration::MAX } else { Duration::from_millis(ms) })
         } else { crate::surface_policy::policy().rest_after };
+        let prepared_due = self.expire_new_tab(now);
         let unused_due = self.close_unused_pages(now);
         let ahead = self.last_tabs_ahead.take();
         let tab_due = self.retire_tab_pages(ahead.as_deref(), now, closable_tabs);
@@ -5468,7 +5556,7 @@ impl Shell {
         for (id, generation) in std::mem::take(&mut self.surfaces.expired_closes) {
             self.tab_close_answer(&id, generation, false, cx);
         }
-        self.arm_surface_timer([due, pin_due, unused_due, tab_due].into_iter().flatten().min(), closable_tabs, cx);
+        self.arm_surface_timer([due, pin_due, unused_due, tab_due, prepared_due].into_iter().flatten().min(), closable_tabs, cx);
         #[cfg(feature = "frame-probe")]
         crate::sidebar::timing::surfaces::upkeep(clock);
     }
@@ -6626,6 +6714,54 @@ mod settings_sheet_tests {
     //! the app under it. The Wallet («connect», Settings.tsx) is a view inside the sheet, never a
     //! page over the whole window. The sheet takes the input.
     use super::*;
+
+    #[test]
+    fn onboarding_status_respects_the_core_and_modal_layers() {
+        let mut app = gpui::TestAppContext::single();
+        let shell = app.new(|cx| Shell::new(Helper::none().0, cx));
+        shell.update(&mut app, |shell, cx| {
+            shell.receive_onboarding(&json!({"shouldShow":false}), cx);
+            shell.receive_onboarding(&json!({}), cx);
+            assert!(shell.overlay.is_none());
+            let first = json!({"shouldShow":true});
+            shell.open_settings(Some("providers".into()), cx);
+            shell.receive_onboarding(&first, cx);
+            assert!(shell.overlay.is_none());
+            shell.dismiss_settings(cx);
+            shell.show_overlay(json!({"kind":"usage"}));
+            shell.receive_onboarding(&first, cx);
+            assert_eq!(shell.overlay.take().unwrap()["kind"], "usage");
+            shell.receive_onboarding(&first, cx);
+            let welcome = shell.overlay.take().unwrap();
+            assert_eq!(welcome["kind"], "onboarding");
+            assert_eq!(welcome["args"], json!({"manual":false}));
+        });
+        app.quit();
+    }
+
+    #[test]
+    fn manual_onboarding_dismisses_settings_and_preserves_provider_and_layer_identity() {
+        let mut app = gpui::TestAppContext::single();
+        app.update(crate::app::init_test);
+        let handle = app.add_window(|_, cx| Shell::new(Helper::none().0, cx));
+        handle.update(&mut app, |shell, window, cx| {
+            shell.open_settings(None, cx);
+            shell.open_onboarding(Some("codex".into()), true, cx);
+            assert!(shell.settings.is_none());
+            let welcome = shell.overlay.take().unwrap();
+            assert_eq!(welcome["args"], json!({"manual":true,"provider":"codex"}));
+            shell.open_settings(None, cx);
+            shell.request(SETTINGS, Request::OverlayOpen {
+                kind: "onboarding".into(), args: Some(json!({"manual":true})),
+            }, window, cx);
+            assert!(shell.settings.is_none());
+            let again = shell.overlay.as_ref().unwrap();
+            assert_eq!(again["kind"], "onboarding");
+            assert_eq!(again["args"], json!({"manual":true}));
+            assert_ne!(again["layer"], welcome["layer"]);
+        }).unwrap();
+        app.quit();
+    }
 
     #[test]
     fn the_sheet_leaves_the_window_drawn_on_every_address_the_wallet_too() {

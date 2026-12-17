@@ -1,0 +1,23 @@
+.reply-image-open,
+.reply-image {
+  display: block;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.reply-image {
+  height: auto;
+  width: auto;
+  max-height: min(45vh, 320px);
+  object-fit: contain;
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+.reply-image-open {
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+  margin-block: 8px;
+}
+.reply-image-open:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

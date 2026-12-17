@@ -25,6 +25,7 @@ pub mod blocks;
 pub mod budget;
 pub mod chapters;
 pub mod check;
+mod citations;
 pub mod corpus;
 // The diff card's preview and a message's editor, drawn natively (no web island).
 pub mod diffview;
@@ -42,6 +43,7 @@ pub mod markdown;
 pub mod native;
 pub mod pictures;
 pub mod reader;
+mod reply_images;
 pub mod select;
 pub mod shaper;
 pub mod streaming;

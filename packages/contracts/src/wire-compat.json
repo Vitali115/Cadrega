@@ -409,6 +409,22 @@
     {
       "fingerprint": "513b85f332d35a0d4e830f50c2f56082",
       "reason": "Update downloads, cancellation, forced checks and progress are local only. Paired Computers receive the same wire 4 payloads."
+    },
+    {
+      "fingerprint": "239b96172af5d0b5c73d1cda666fa892",
+      "reason": "CLI selection, installation and onboarding commands are local only. Version details and force are optional and older wire-4 readers still receive the original fields."
+    },
+    {
+      "fingerprint": "9b18b77bab87500f7f1a59a7730fa80d",
+      "reason": "antigravity.completeLogin is local only (refused from afar and by the helper table), AntigravityLogin.requiresCode and ProviderVersion runtimeAvailable/loginCommand/updateDetail/updatePhase values are optional and stripped by remoteVersions for remote wire-4 peers, and antigravityLoginUrl only widens local sign-in URL validation to Google's official oauth-callback."
+    },
+    {
+      "fingerprint": "6268821ef2cc9212c9ef9312ab6bab9e",
+      "reason": "Older windows ignore optional deferredQuestions, asyncQuestions and media.src and still show the transcript. A new window only issues question.reply with an id supplied by a supporting core. ask_async is local to the provider session."
+    },
+    {
+      "fingerprint": "a0356322b69788e2e28f0a48457916f3",
+      "reason": "Union of the two already wire-4-compatible additive changes above (9b18b77b local CLI/onboarding/antigravity.completeLogin fields and 6268821e optional deferredQuestions/asyncQuestions/media.src and question.reply)."
     }
   ]
 }

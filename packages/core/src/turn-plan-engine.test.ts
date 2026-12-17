@@ -92,6 +92,109 @@ const lastPlan = (events: SavedEvent[]) => {
 };
 const rawCalls = (events: SavedEvent[]) => events.filter((e) => (e.type === "item.start" && isTurnPlanTool(e.item.activity, "claude")) || JSON.stringify(e).includes("mcp__cadrega_turn__update_plan"));
 
+it("keeps deferred MCP questions in order across runs and delivers a late answer only once", async () => {
+  const received: string[] = [];
+  const { chat, run, finish, engine, journal, db } = await core({
+    claude: async (ctx) => {
+      if (ctx.text !== "work") { received.push(ctx.text); return; }
+      const p = await planner(ctx);
+      const ask = (title: string, id: string, options?: string[]) => p.client.callTool({
+        name: "ask_async", arguments: { title, options }, _meta: { "claudecode/toolUseId": id },
+      });
+      p.emit.start("raw", "tool", "mcp__cadrega_turn__ask_async", "", { itemId: "first" }, {
+        activity: { kind: "mcp", server: "cadrega_turn", tool: "mcp__cadrega_turn__ask_async" },
+      });
+      await ask("Breve o estesa?", "first", ["Breve", "Estesa"]);
+      p.emit.complete("raw");
+      await ask("Breve o estesa?", "first", ["Breve", "Estesa"]);
+      await ask("Come si chiama?", "second");
+      p.work("ls");
+    },
+  });
+  const c = await chat("claude");
+  await run(c);
+  await finish(c);
+  const pending = db.conversation(c.id)!.deferredQuestions!;
+  expect(JSON.stringify(journal(c))).not.toContain("mcp__cadrega_turn__ask_async");
+  expect(pending).toMatchObject([{ title: "Breve o estesa?", options: ["Breve", "Estesa"] }, { title: "Come si chiama?" }]);
+  expect(journal(c).some((e) => e.type === "item.start" && e.item.activity?.kind === "command")).toBe(true);
+  const reply = (q: typeof pending[number], answer: string | null) => ({
+    method: "question.reply" as const, conversationId: c.id, id: q.id, runId: q.runId, answer,
+  });
+  const late = reply(pending[1]!, "Ada");
+  await expect(engine.request({ ...late, runId: "another" })).rejects.toThrow();
+  await expect(engine.request({ ...late, conversationId: (await chat("claude")).id })).rejects.toThrow();
+  await engine.request(reply(pending[0]!, null));
+  expect(db.conversation(c.id)!.deferredQuestions).toEqual([pending[1]]);
+  await engine.request(late);
+  await finish(c);
+  await expect(engine.request(late)).rejects.toThrow();
+  expect(received).toEqual(["«Come si chiama?»\nAda"]);
+  expect(db.conversation(c.id)!.deferredQuestions).toBeUndefined();
+});
+
+it("keeps a reply in the regular outbox when a working provider cannot take it", async () => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const { chat, run, finish, engine, db } = await core({
+    grok: async (ctx) => {
+      const { client } = await planner(ctx);
+      await client.callTool({ name: "ask_async", arguments: { title: "Quale formato?" } });
+      await held;
+    },
+  });
+  const c = await chat("grok");
+  try {
+    const active = await run(c);
+    await vi.waitFor(() => expect(shown(engine, c.id).deferredQuestions).toHaveLength(1));
+    const { id, runId } = shown(engine, c.id).deferredQuestions![0]!;
+    await engine.request({ method: "question.reply", conversationId: c.id, id, runId, answer: "PDF" });
+    expect(db.outbox(id)).toMatchObject([{ id, text: "«Quale formato?»\nPDF", state: "queued" }]);
+    expect(engine.runs.get(c.id)).toBe(active);
+    expect(shown(engine, c.id).deferredQuestions).toBeUndefined();
+  } finally {
+    release();
+    await finish(c);
+  }
+});
+
+it("steers a native async question once, ignoring child messages, repeated snapshots and prose", async () => {
+  const sent: string[] = [];
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const { chat, run, finish, engine } = await core({
+    codex: async (ctx) => {
+      ctx.registerSteer!(async ({ text }) => { sent.push(text); return { delivery: "provider" }; });
+      const emit = new TurnEmitter(ctx);
+      const asyncQuestions = [{ title: "Breve o estesa?", options: ["Breve", "Estesa"] }];
+      emit.start("child", "assistant", "Agent", "", {}, { asyncQuestions, agent: { id: "child", name: "Worker" } } as never);
+      emit.start("nested", "assistant", "Agent", "", {}, { parentItemId: "child" });
+      emit.update("nested", { asyncQuestions });
+      emit.start("read", "tool", "Read", "", {});
+      emit.update("read", { asyncQuestions });
+      emit.start("normal", "assistant", "Assistant", "Hai finito?\n- Sì\n- No", {});
+      emit.start("ask", "assistant", "Assistant", "Breve o estesa?", {}, { asyncQuestions });
+      emit.update("ask", { asyncQuestions });
+      emit.complete("ask");
+      await held;
+    },
+  });
+  const c = await chat("codex");
+  try {
+    await run(c);
+    await vi.waitFor(() => expect(shown(engine, c.id).deferredQuestions).toHaveLength(1));
+    const { id, runId } = shown(engine, c.id).deferredQuestions![0]!;
+    const reply = { method: "question.reply" as const, conversationId: c.id, id, runId, answer: "Estesa" };
+    const requests = await Promise.allSettled([engine.request(reply), engine.request(reply)]);
+    expect(requests.map((r) => r.status)).toEqual(["fulfilled", "rejected"]);
+    await vi.waitFor(() => expect(sent).toEqual(["«Breve o estesa?»\nEstesa"]));
+    expect(shown(engine, c.id).deferredQuestions).toBeUndefined();
+  } finally {
+    release();
+    await finish(c);
+  }
+});
+
 it("Claude's turn: the transcript's three calls, a retry that advances once, no raw call in the journal, one plan item, the record ended as the run", async () => {
   const said: string[] = [];
   let context!: ProviderContext;
@@ -256,6 +359,7 @@ it("offers goals across providers and update_plan only to Claude, preserving nat
     const c = await chat(provider);
     await run(c);
     await finish(c);
+    expect(seen[provider]!.instruction).toContain('"Source: Article title"');
     if (provider === "codex") {
       // The record closes the step in progress at the regular end; Codex's own item stays as Codex wrote it.
       expect(shown(engine, c.id).plan).toMatchObject({ source: "provider", ended: "completed", steps: [{ content: "Inspect", status: "completed" }, { content: "Patch", status: "completed" }] });
@@ -266,14 +370,16 @@ it("offers goals across providers and update_plan only to Claude, preserving nat
   }
   expect(seen.claude!.turn).toBeTruthy();
   expect(seen.claude!.instruction).toContain("mcp__cadrega_turn__update_plan");
-  expect(offered.claude).toEqual(["set_goals", "update_plan"]);
+  expect(offered.claude).toEqual(["ask_async", "set_goals", "update_plan"]);
   expect(seen.claude!.instruction).toContain("mcp__cadrega_turn__set_goals");
   for (const provider of ["grok", "codex"]) {
-    expect(offered[provider]).toEqual(["set_goals"]);
+    expect(offered[provider]).toEqual(provider === "codex" ? ["set_goals"] : ["ask_async", "set_goals"]);
     expect(seen[provider]!.instruction).toContain("set_goals");
     expect(seen[provider]!.instruction).not.toContain("Turn plan:");
     expect(seen[provider]!.instruction).not.toContain("update_plan");
   }
+  expect(seen.grok!.instruction).toContain("ask_async");
+  expect(seen.codex!.instruction).not.toContain("ask_async");
 });
 
 it("the switch: off, no tool and no instruction; a session kept with live work keeps what it started with, the next one follows the switch", async () => {

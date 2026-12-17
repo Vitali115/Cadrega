@@ -135,6 +135,8 @@ export * from "./app-update";
 import { providerVersionCommands, type ProviderVersionsPush } from "./provider-versions";
 export * from "./antigravity";
 export * from "./provider-versions";
+import { onboardingCommands } from "./onboarding";
+export * from "./onboarding";
 export * from "./context";
 export * from "./questions";
 export * from "./permissions";
@@ -759,6 +761,8 @@ export interface Conversation {
    * delegation, and provider/account switches. Written by the core alone.
    */
   work?: ConversationWork;
+  /** Questions the agent can keep working without. Answered as ordinary messages. */
+  deferredQuestions?: { id: string; runId: string; title: string; options?: string[] }[];
   /** Set on a group chat between Bots, which runs no model of its own. */
   group?: BotGroup;
   /** On a Bot: the chats that wrote to it, the only ones it may answer. */
@@ -1300,6 +1304,7 @@ export const commandSchema = z.discriminatedUnion("method", [
   ...accountCommands,
   ...antigravityCommands,
   ...providerVersionCommands,
+  ...onboardingCommands,
   ...appUpdateCommands,
   ...terminalCommands,
   ...reviewCommands,
@@ -1917,6 +1922,14 @@ export const commandSchema = z.discriminatedUnion("method", [
   z.object({
     method: z.literal("context.refresh"),
     conversationId: z.string(),
+  }),
+  z.object({
+    method: z.literal("question.reply"),
+    conversationId: z.string().min(1),
+    runId: z.string().min(1),
+    id: z.string().uuid(),
+    /** Null dismisses just this question, without sending a message. */
+    answer: z.string().trim().min(1).max(24000).nullable(),
   }),
   z.object({
     method: z.literal("approval.resolve"),

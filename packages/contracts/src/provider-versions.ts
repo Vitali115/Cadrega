@@ -6,7 +6,10 @@ import { z } from "zod";
  * provider's public channel for the latest (a GET with nothing of the person's),
  * at most once a day and when Settings › Providers opens.
  */
-export type VersionedProvider = "codex" | "claude" | "grok" | "meta" | "antigravity" | "opencode";
+const versionedProvider = z.enum(["codex", "claude", "grok", "meta", "antigravity", "opencode"]);
+const binaryProvider = z.enum(["codex", "opencode", "grok", "meta"]);
+export type VersionedProvider = z.infer<typeof versionedProvider>;
+export type BinaryProvider = z.infer<typeof binaryProvider>;
 
 export interface ProviderVersion {
   provider: VersionedProvider;
@@ -25,6 +28,24 @@ export interface ProviderVersion {
   newer: boolean;
   /** Why the latest could not be read, in a few words. */
   error?: string;
+  /** A present executable may have no readable version. */
+  binaryPath?: string | null;
+  /** Whether this provider's runtime/SDK/binary is actually usable on this machine. */
+  runtimeAvailable?: boolean;
+  installMethod?: "brew" | "npm" | "pnpm" | "bun" | "standalone" | "app" | "cadrega" | "self" | "unknown" | null;
+  updateCommand?: string | null;
+  installCommand?: string | null;
+  /** Terminal command to sign in when the provider authenticates through its own CLI. */
+  loginCommand?: string | null;
+  canUpdate?: boolean;
+  canInstall?: boolean;
+  customBinaryPath?: string | null;
+  alternateBinaries?: Array<{ path: string; version: string | null; source: string; newer?: boolean }>;
+  updating?: boolean;
+  updatePhase?: "idle" | "checking" | "downloading" | "installing" | "verifying" | "refreshing" | "updating" | "done" | "error";
+  /** Short human-readable progress detail for the current update/install phase. */
+  updateDetail?: string;
+  updateError?: string;
 }
 
 export interface ProviderVersions {
@@ -41,7 +62,9 @@ export interface ProviderVersionsPush {
 
 export const providerVersionCommands = [
   /** The versions as last read; `check` asks the channels again unless it was done a moment ago. */
-  z.object({ method: z.literal("provider.versions"), check: z.boolean().optional() }),
+  z.object({ method: z.literal("provider.versions"), check: z.boolean().optional(), force: z.boolean().optional() }),
+  z.object({ method: z.literal("provider.cli.update"), provider: versionedProvider, action: z.enum(["update", "install"]).optional() }),
+  z.object({ method: z.literal("provider.cli.binary.set"), provider: binaryProvider, path: z.string().max(1024).nullable() }),
 ] as const;
 
 /** 0.169.1 < 0.170.0; 1.4.23-R8977.1 compares on its numbers; a suffix ranks below the plain release. */

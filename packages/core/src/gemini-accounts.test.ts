@@ -4,14 +4,14 @@
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { Database } from "../../persistence/src/database";
 import { AntigravityAccounts, DEFAULT_ANTIGRAVITY_ACCOUNT } from "../../providers/src/antigravity-accounts";
 import { Engine } from "./engine";
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
-const service = () => ({ busy: false, status: async () => ({ installed: true, state: "connected" as const }), refresh: async () => ({ installed: true, state: "connected" as const }), login: async () => ({ id: "x", status: "pending" as const }), loginStatus: (id: string) => ({ id, status: "pending" as const }), cancelLogin: async (id: string) => ({ id, status: "cancelled" as const }), close: async () => {} });
+const service = () => ({ busy: false, status: async () => ({ installed: true, state: "connected" as const }), refresh: async () => ({ installed: true, state: "connected" as const }), login: async () => ({ id: "x", status: "pending" as const }), loginStatus: (id: string) => ({ id, status: "pending" as const }), completeLogin: async (id: string) => ({ id, status: "completed" as const }), cancelLogin: async (id: string) => ({ id, status: "cancelled" as const }), close: async () => {} });
 
 async function engine() {
   const root = mkdtempSync(join(tmpdir(), "gemini-engine-"));
@@ -55,14 +55,38 @@ it("gives each chat's process its own account's profile, the first under the id 
   } finally { await close(); }
 });
 
-it("refuses removal while a turn of that account runs, and removal for other providers", async () => {
+it("refuses removal while a turn of that account runs, and removal without the provider registry", async () => {
   const { value, internals, close } = await engine();
   try {
     const work = await value.request({ method: "accounts.add", provider: "antigravity", name: "Lavoro" }) as { id: string };
     internals.runs.set("run", { providerInstanceId: work.id } as never);
     await expect(value.request({ method: "accounts.remove", accountId: work.id })).rejects.toThrow("Account Gemini in uso");
     internals.runs.delete("run");
-    await expect(value.request({ method: "accounts.remove", accountId: "codex:default" })).rejects.toThrow("account Gemini");
+    await expect(value.request({ method: "accounts.remove", accountId: "codex:default" })).rejects.toThrow("Gestione account non disponibile");
     await expect(value.request({ method: "accounts.add", provider: "antigravity", name: "X", storage: "file" })).rejects.toThrow("solo nome");
+  } finally { await close(); }
+});
+
+it("both command families reach the same default Gemini attempt in either direction", async () => {
+  const { value, registry, close } = await engine();
+  try {
+    const accountId = DEFAULT_ANTIGRAVITY_ACCOUNT;
+    const service = registry.service(accountId);
+    const id = "fbcc737c-56fe-41b8-8d0b-fdf0429c62a2";
+    const view = { id, status: "pending" as const, requiresCode: true };
+    vi.spyOn(service, "login").mockResolvedValue(view);
+    vi.spyOn(service, "loginStatus").mockReturnValue(view);
+    const complete = vi.spyOn(service, "completeLogin");
+    const cancel = vi.spyOn(service, "cancelLogin");
+    expect(await value.request({ method: "antigravity.login" })).toEqual(view);
+    expect(await value.request({ method: "accounts.loginStatus", accountId })).toMatchObject({ accountId, requiresCode: true });
+    await value.request({ method: "accounts.completeLogin", accountId, code: "first" });
+    expect(complete).toHaveBeenCalledWith(id, "first");
+    await value.request({ method: "accounts.login", accountId });
+    expect(await value.request({ method: "antigravity.loginStatus", id })).toEqual(view);
+    await value.request({ method: "antigravity.completeLogin", id, code: "second" });
+    expect(complete).toHaveBeenCalledWith(id, "second");
+    await value.request({ method: "antigravity.cancelLogin", id });
+    expect(cancel).toHaveBeenCalledWith(id);
   } finally { await close(); }
 });

@@ -18,6 +18,7 @@ import type { Provider } from "./index";
 export const TURN_SERVER = "cadrega_turn";
 export const TURN_PLAN_TOOL = "update_plan";
 export const TURN_GOALS_TOOL = "set_goals";
+export const TURN_QUESTION_TOOL = "ask_async";
 /** Cadrega's own list keeps at most this many steps; a longer list sent to the tool is cut. */
 export const TURN_PLAN_MAX_STEPS = 12;
 /** A step's words in Cadrega's own list, at most (code points): a step is a short phrase. */
@@ -67,21 +68,29 @@ export function isTurnPlanTool(activity: Pick<Activity, "tool" | "server"> | und
  * The raw call of Cadrega's durable goals tool (`set_goals`), offered to all providers on `cadrega_turn`.
  */
 export function isTurnGoalsTool(activity: Pick<Activity, "tool" | "server"> | undefined, provider: Provider) {
+  return matchesTurnTool(activity, provider, TURN_GOALS_TOOL);
+}
+
+export function isTurnQuestionTool(activity: Pick<Activity, "tool" | "server"> | undefined, provider: Provider) {
+  return matchesTurnTool(activity, provider, TURN_QUESTION_TOOL);
+}
+
+function matchesTurnTool(activity: Pick<Activity, "tool" | "server"> | undefined, provider: Provider, name: string) {
   if (!activity) return false;
   // Antigravity and OpenCode name an MCP tool `<server>_<tool>`.
   if (
     (provider === "antigravity" || provider === "opencode") &&
     (!activity.server || activity.server === TURN_SERVER) &&
-    activity.tool === `${TURN_SERVER}_${TURN_GOALS_TOOL}`
+    activity.tool === `${TURN_SERVER}_${name}`
   ) {
     return true;
   }
   if (activity.server !== TURN_SERVER) return false;
-  if (provider === "claude") return activity.tool === `mcp__${TURN_SERVER}__${TURN_GOALS_TOOL}`;
+  if (provider === "claude") return activity.tool === `mcp__${TURN_SERVER}__${name}`;
   return (
-    activity.tool === TURN_GOALS_TOOL ||
-    activity.tool === `${TURN_SERVER}__${TURN_GOALS_TOOL}` ||
-    activity.tool === `mcp__${TURN_SERVER}__${TURN_GOALS_TOOL}`
+    activity.tool === name ||
+    activity.tool === `${TURN_SERVER}__${name}` ||
+    activity.tool === `mcp__${TURN_SERVER}__${name}`
   );
 }
 

@@ -37,7 +37,7 @@
 pub mod ax;
 pub mod check;
 
-use super::blocks::{Action, Kind as BlockKind};
+use super::blocks::{Action, Icon, Kind as BlockKind};
 use super::feed::Feed;
 use super::layout::{Deco, Laid, Rect, TextBox};
 use super::native::ChatView;
@@ -381,6 +381,9 @@ fn text_node<G>(id: &str, t: &TextBox<G>, index: usize, kind: Kind) -> Option<No
             Some(l) => {
                 let mut n = leaf(format!("{id}/link#{k}"), range, Kind::Link);
                 n.href = t.para.links.get(l as usize).cloned();
+                if let Some(tip) = t.para.reply_links.get(l as usize).and_then(|l| l.source.as_deref()) {
+                    n.help = Some(cadrega_i18n::tf("shell.timeline.source", &[("title", tip)]));
+                }
                 n.press = n.href.clone().map(Press::Link);
                 children.push(n);
             }
@@ -408,6 +411,9 @@ struct Walker<'a, G> {
     kids: Vec<Vec<usize>>,
     texts: &'a [TextBox<G>],
     checks: &'a [(Rect, bool)],
+    /// The chat's copy controls by the code's text box. Other Markdown has none.
+    code: HashMap<usize, (Rect, Action)>,
+    pictures: HashMap<usize, Node>,
     counts: HashMap<&'static str, usize>,
     /// The text boxes read.
     claimed: Vec<bool>,
@@ -421,7 +427,7 @@ impl<'a, G> Walker<'a, G> {
                 kids[p].push(i);
             }
         }
-        Walker { prefix, boxes, kids, texts, checks, counts: HashMap::new(), claimed: vec![false; texts.len()] }
+        Walker { prefix, boxes, kids, texts, checks, code: HashMap::new(), pictures: HashMap::new(), counts: HashMap::new(), claimed: vec![false; texts.len()] }
     }
 
     fn id(&mut self, what: &'static str) -> String {
@@ -453,10 +459,18 @@ impl<'a, G> Walker<'a, G> {
         }
         match role {
             "md.paragraph" | "user-text" => self.text(text, Kind::Text, "text").into_iter().collect(),
+            "md.picture" => self.pictures.remove(&i).into_iter().collect(),
             "md.code-block" => {
                 let id = self.id("code");
+                let mut children = Vec::new();
+                if let Some((hit, action)) = text.and_then(|t| self.code.remove(&t)) {
+                    let mut button = Node::new(format!("{id}/copy"), Kind::Button, cadrega_i18n::t("shell.timeline.copyBlock"), hit);
+                    button.press = Some(Press::Button(action));
+                    children.push(button);
+                }
                 let code = self.text(text, Kind::Text, "text");
-                vec![Node::new(id, Kind::Code, "", rect).with_children(code.into_iter().collect())]
+                children.extend(code);
+                vec![Node::new(id, Kind::Code, "", rect).with_children(children)]
             }
             "md.quote" => {
                 let id = self.id("quote");
@@ -561,6 +575,10 @@ fn relabel(n: &mut Node, f: &mut impl FnMut(&mut Node)) {
 
 /// A node's text, its children's joined.
 pub fn plain(n: &Node) -> String {
+    // The control is discoverable in the tree. Reading the answer aloud skips its label.
+    if matches!(n.press, Some(Press::Button(Action::CopyCode { .. }))) {
+        return String::new();
+    }
     if n.children.is_empty() {
         return n.label.clone();
     }
@@ -574,9 +592,37 @@ fn checks(decos: impl Iterator<Item = Deco>) -> Vec<(Rect, bool)> {
 
 /// An answer's piece (or any Markdown the prototype laid out) as a reader reads it.
 pub fn laid_nodes<G>(prefix: &str, laid: &Laid<G>) -> Vec<Node> {
+    prose_nodes(prefix, laid, &[])
+}
+
+pub(super) fn prose_nodes<G>(prefix: &str, laid: &Laid<G>, icons: &[Icon]) -> Vec<Node> {
+    reply_nodes(prefix, laid, icons, "", &[])
+}
+
+pub(super) fn reply_nodes<G>(prefix: &str, laid: &Laid<G>, icons: &[Icon], record: &str, pictures: &[super::blocks::Attachment]) -> Vec<Node> {
     let boxes: Vec<Boxed> = laid.boxes.iter().map(|b| Boxed { role: b.role, rect: b.rect, parent: b.parent, text: b.text }).collect();
     let checks = checks(laid.decos.iter().cloned());
     let mut w = Walker::new(prefix, &boxes, &laid.texts, &checks);
+    for ((i, b), a) in boxes.iter().enumerate().filter(|(_, b)| b.role == "md.picture").zip(pictures) {
+        let id = format!("{prefix}/picture#{i}");
+        let mut node = if let Some(href) = &a.href {
+            let mut link = Node::new(&id, Kind::Link, &a.alt, b.rect);
+            link.href = Some(href.clone());
+            link.press = Some(Press::Link(href.clone()));
+            link
+        } else {
+            let mut button = Node::new(&id, Kind::Button, cadrega_i18n::tf("shell.timeline.enlarge", &[("image", &a.alt)]), b.rect);
+            button.press = Some(Press::Picture(record.into(), a.id.clone()));
+            button
+        };
+        node.children.push(Node::new(format!("{id}/image"), Kind::Image, &a.alt, b.rect));
+        w.pictures.insert(i, node);
+    }
+    for icon in icons {
+        if let Some((hit, action @ Action::CopyCode { index, .. })) = &icon.button {
+            w.code.insert(*index, (*hit, action.clone()));
+        }
+    }
     let roots: Vec<usize> = (0..boxes.len()).filter(|i| boxes[*i].parent.is_none_or(|p| p >= boxes.len())).collect();
     roots.into_iter().flat_map(|r| w.read(r)).collect()
 }
@@ -1062,7 +1108,7 @@ fn block_nodes_served(block: &super::native::Block, key: &str, cx: &Cx, serves: 
             vec![Node::new(format!("{key}/editor"), Kind::Island(super::islands::edit_surface(item)), "", drawn.edit.unwrap_or_default())]
         }
         BlockKind::User { item } => user_nodes(key, item, drawn, cx.feed, serves.edit()),
-        BlockKind::Prose { .. } => laid_nodes(key, &drawn.laid),
+        BlockKind::Prose { item, .. } => reply_nodes(key, &drawn.laid, &drawn.icons, item, &drawn.attachments),
         BlockKind::Log { row, piece } => match &drawn.out {
             Some(out) => out_nodes(key, out, piece.as_ref(), row, cx),
             None => Vec::new(),
@@ -1480,7 +1526,7 @@ pub static NO_CLIPBOARD: std::sync::atomic::AtomicBool = std::sync::atomic::Atom
 /// Whether a press copies something (an answer, a message, a plan).
 fn copies(t: &super::native::NativeTimeline, front: &str, block: &str, press: &Press) -> bool {
     match press {
-        Press::Button(Action::CopyAnswer(_) | Action::CopyMessage(_)) => true,
+        Press::Button(Action::CopyAnswer(_) | Action::CopyMessage(_) | Action::CopyCode { .. }) => true,
         Press::Hit(h) => t.chats.get(front).and_then(|v| v.list.get(block)).and_then(|b| b.data.drawn.as_ref()?.out.as_ref()?.hits.get(*h).map(|hit| matches!(hit.kind, HitKind::CopyAnswer(_) | HitKind::CopyPlan(_) | HitKind::CardAction { go: None, .. }))).unwrap_or(true),
         _ => false,
     }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Provider } from "@cadrega/contracts";
 
-export const PROVIDER_NAMES: Record<Provider, string> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta Code", antigravity: "Antigravity", opencode: "OpenCode", demo: "Demo" };
+export const PROVIDER_NAMES: Record<Provider, string> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Muse Code", antigravity: "Antigravity", opencode: "OpenCode", demo: "Demo" };
 
 /** A square with what it stands for: neutral, or in a service's colour. */
 export function Tile({ size = 44, color, children }: { size?: number; color?: string; children: ReactNode }) {

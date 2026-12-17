@@ -6,7 +6,55 @@ use super::super::models::ModelSelection;
 use cadrega_core_client::{ModelCatalog, ModelDescriptor, Provider};
 use serde_json::Value;
 use std::cmp::Reverse;
+use std::rc::Rc;
 use unicode_segmentation::UnicodeSegmentation;
+
+/// Only installed CLIs belong in the picker. The core decides which operations
+/// are safe for this installation, including which alternate binary is newer.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CliVersionHint {
+    pub provider: String,
+    pub label: String,
+    pub installed: String,
+    pub latest: String,
+    pub newer: bool,
+    pub can_update: bool,
+    pub alt_newer_path: Option<String>,
+    pub updating: bool,
+    pub updated: bool,
+}
+
+impl CliVersionHint {
+    pub fn parse(value: &Value, completed: Option<&str>) -> Option<Vec<Self>> {
+        // RPCs return ProviderVersions directly, SSE wraps it in another "versions".
+        let versions = &value["versions"];
+        let rows = versions.as_array().or_else(|| versions["versions"].as_array())?;
+        Some(rows.iter().filter_map(|row| {
+            let text = |key: &str| row[key].as_str().filter(|s| !s.trim().is_empty());
+            let provider = text("provider")?;
+            let newer = row["newer"] == true;
+            let updating = row["updating"] == true;
+            let alt_newer_path = row["alternateBinaries"].as_array().and_then(|bins| bins.iter()
+                .filter(|bin| bin["newer"] == true)
+                .find_map(|bin| bin["path"].as_str().filter(|p| !p.is_empty()).map(str::to_owned)));
+            Some(Self {
+                provider: provider.into(),
+                label: text("label")?.into(),
+                installed: text("installed")?.into(),
+                latest: text("latest").unwrap_or_default().into(),
+                newer,
+                can_update: row["canUpdate"] == true,
+                alt_newer_path,
+                updating,
+                updated: completed == Some(provider) && !newer && !updating && text("updateError").is_none(),
+            })
+        }).collect())
+    }
+
+    pub fn dot(&self, selected: Provider) -> bool {
+        self.provider == provider_id(selected) && self.newer && !self.updating
+    }
+}
 
 /// An account as Settings › Provider lists it: its colour, its name, whether it shows.
 #[derive(Clone, Debug, PartialEq)]
@@ -64,13 +112,18 @@ pub enum ModelRow {
     Unavailable { account: usize },
     MoreModels,
     BackToModels,
+    CliUpdate {
+        provider: String, label: String, installed: String, latest: String,
+        can_update: bool, alt_newer_path: Option<String>, updating: bool, updated: bool,
+    },
     ManageProviders,
     DefaultModel,
 }
 
 impl ModelRow {
     pub fn focusable(&self) -> bool {
-        !matches!(self, Self::SignIn { disabled: true, .. } | Self::Unavailable { .. })
+        !matches!(self, Self::SignIn { disabled: true, .. } | Self::Unavailable { .. }
+            | Self::CliUpdate { updating: true, .. } | Self::CliUpdate { updated: true, .. })
     }
 }
 
@@ -129,6 +182,7 @@ impl Candidate {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CatalogPage {
     Providers,
+    ProviderVersions,
     Models,
 }
 
@@ -136,12 +190,16 @@ pub enum CatalogPage {
 pub enum ModelCommit {
     /// A new selection: the draft (and the chat's configuration) follows; the picker stays open.
     Select(ModelSelection),
+    CliUpdate { provider: String },
+    CliUseBinary { provider: String, path: String },
     /// Settings, in place of the picker.
     Settings(CatalogPage),
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModelPickerState {
+    pub cli_hints: Rc<Vec<CliVersionHint>>,
+    pub local: bool,
     pub models: Vec<ModelDescriptor>,
     pub selection: ModelSelection,
     pub accounts: Vec<Account>,
@@ -420,6 +478,8 @@ pub fn provider_entries(catalog: &ModelCatalog, prefs: &cadrega_core_client::Pro
 impl ModelPickerState {
     pub fn new(catalog: Option<&ModelCatalog>, usage: Option<&cadrega_core_client::composer::UsageSnapshot>, selection: &ModelSelection, cx: &PickerContext) -> Self {
         let mut s = ModelPickerState {
+            cli_hints: Rc::default(),
+            local: cx.other_computer.is_none(),
             models: Vec::new(),
             selection: selection.clone(),
             accounts: Vec::new(),
@@ -537,8 +597,12 @@ impl ModelPickerState {
         };
         entries.into_iter().filter(|e| !e.hidden && !e.disabled && (
             c.models.iter().any(|m| instance_id(m.provider, m.provider_instance_id.as_deref()) == e.id)
-            || c.accounts.iter().any(|a| a.id == e.id && a.enabled != Some(false))
-            || c.errors.contains_key(provider_id(e.provider)) && e.id == format!("{}:default", provider_id(e.provider))
+            || c.accounts.iter().any(|a| {
+                a.id == e.id
+                    && a.enabled != Some(false)
+                    && a.managed != Some(false)
+                    && a.state.as_deref() != Some("unavailable")
+            })
         )).collect()
     }
 
@@ -659,22 +723,41 @@ impl ModelPickerState {
         }
         hits.sort_by_key(|hit| (Reverse(hit.rank), if scope.is_some() { hit.account_order } else { hit.model_order }));
         let mut rows: Vec<_> = hits.into_iter().map(|hit| hit.row).collect();
-        if scope.is_none() && self.query.is_empty() {
+        if scope.is_none() && self.query.trim().is_empty() {
             if self.others {
                 rows.insert(0, ModelRow::BackToModels);
-            } else {
-                if more { rows.push(ModelRow::MoreModels); }
-                if self.other_computer.is_none() {
-                    if active.is_some() && current.is_some() { rows.push(ModelRow::DefaultModel); }
-                    rows.push(ModelRow::ManageProviders);
-                }
+            } else if more {
+                rows.push(ModelRow::MoreModels);
+            }
+            if self.local && self.other_computer.is_none() {
+                rows.extend(self.cli_hints.iter()
+                    .filter(|v| !v.installed.is_empty() && (v.newer || v.updating || v.updated))
+                    .map(|v| ModelRow::CliUpdate {
+                        provider: v.provider.clone(), label: v.label.clone(),
+                        installed: v.installed.clone(), latest: v.latest.clone(),
+                        can_update: v.can_update, alt_newer_path: v.alt_newer_path.clone(),
+                        updating: v.updating, updated: v.updated && !v.newer,
+                    }));
+            }
+            if !self.others && self.other_computer.is_none() {
+                if active.is_some() && current.is_some() { rows.push(ModelRow::DefaultModel); }
+                rows.push(ModelRow::ManageProviders);
             }
         }
         rows
     }
 
     pub fn rebuild(&mut self) {
-        self.rows = if self.step == ModelStep::Catalog { self.results() } else { Vec::new() };
+        let rows = if self.step == ModelStep::Catalog { self.results() } else { Vec::new() };
+        // Keep the initiating row in sight as it turns into a status and as newly
+        // available models move it down. Repeated Enter on that status does nothing.
+        if let Some(ModelRow::CliUpdate { provider, .. }) = self.focused_row().and_then(|i| self.rows.get(i)) {
+            self.focus = rows.iter().position(|row| matches!(row, ModelRow::CliUpdate { provider: p, .. } if p == provider))
+                .map(ModelFocus::Row).unwrap_or(ModelFocus::Heading);
+            self.rows = rows;
+            return;
+        }
+        self.rows = rows;
         if let ModelFocus::Row(i) = self.focus
             && !self.rows.get(i).is_some_and(ModelRow::focusable) {
             self.focus = self.entry_focus();
@@ -747,7 +830,7 @@ impl ModelPickerState {
         let effort = effort_text(self.levels.get(self.effort).unwrap_or(&self.selection.effort));
         let name = if self.loading {
             cadrega_i18n::t("shell.composer.loadingCatalog").into()
-        } else if self.models.is_empty() {
+        } else if !self.models.iter().any(|m| m.provider != Provider::Demo) {
             cadrega_i18n::t("shell.composer.noProvidersReady").into()
         } else {
             self.current().map_or_else(
@@ -841,6 +924,17 @@ impl ModelPickerState {
                 self.others = !self.others;
                 self.reset_rows();
                 KeyOutcome::Handled
+            }
+            Some(ModelRow::CliUpdate { provider, can_update, alt_newer_path, updating: false, updated: false, .. })
+                if self.local && self.other_computer.is_none() => {
+                let provider = provider.clone();
+                KeyOutcome::Commit(if *can_update {
+                    ModelCommit::CliUpdate { provider }
+                } else if let Some(path) = alt_newer_path {
+                    ModelCommit::CliUseBinary { provider, path: path.clone() }
+                } else {
+                    ModelCommit::Settings(CatalogPage::ProviderVersions)
+                })
             }
             Some(ModelRow::ManageProviders) => KeyOutcome::Commit(ModelCommit::Settings(CatalogPage::Providers)),
             Some(ModelRow::DefaultModel) => KeyOutcome::Commit(ModelCommit::Settings(CatalogPage::Models)),

@@ -1,3 +1,4 @@
+import { binaryOverride } from "../../../providers/src/provider-binary";
 import { person } from "../../../shared/src/processes";
 import { access, constants, stat } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
@@ -205,7 +206,7 @@ export class DictationService {
    */
   private renewGrok() {
     return new Promise<void>((resolve) => {
-      const binary = this.deps.env.CADREGA_GROK_BINARY ?? join(grokHome(this.deps.env), "bin", "grok");
+      const binary = binaryOverride("grok", this.deps.env) ?? join(grokHome(this.deps.env), "bin", "grok");
       const child = person.spawn(binary, ["models"], { env: this.deps.env, cwd: grokHome(this.deps.env), stdio: "ignore" });
       // Past 20 s it is ended as every CLI is: SIGTERM, then SIGKILL.
       const timer = setTimeout(() => terminate(child), 20_000);

@@ -42,11 +42,17 @@ pub struct Tip {
     pub gap: f32,
     /// The sidebar board's variant (`data-tip-style="cc"`).
     pub board: bool,
+    /// Reply metadata is local. A site never supplies a favicon or preview.
+    reply: Option<(&'static str, SharedString)>,
 }
 
 impl Tip {
     pub fn new(text: impl Into<SharedString>) -> Self {
-        Self { text: text.into(), keys: None, side: Side::Below, gap: 5., board: false }
+        Self { text: text.into(), keys: None, side: Side::Below, gap: 5., board: false, reply: None }
+    }
+    pub fn reply(mut self, icon: &'static str, heading: String) -> Self {
+        self.reply = Some((icon, heading.into()));
+        self
     }
     pub fn keys(mut self, keys: &'static str) -> Self {
         self.keys = Some(keys.into());
@@ -374,6 +380,18 @@ impl Shell {
 /// The tip's box: its text and its shortcut's chip, its padding and border (cx.css `.tip`,
 /// chrome.css `.tip.cc-tip`), long texts wrapped at 400 (the board's 300); whether it is one line.
 fn size(tip: &Tip, window: &Window, theme: &Theme) -> (f32, f32, bool) {
+    if let Some((icon, heading)) = &tip.reply {
+        let inset = 2. * theme.tip.inset();
+        let limit = (f32::from(window.viewport_size().width) - 24.).clamp(100., 310.);
+        let icons = if *icon == "globe" { 52. } else { 20. };
+        let head = text_width(window, heading, Type::META, theme.font) + icons;
+        let body = text_width(window, &tip.text, REPLY_TITLE, theme.font);
+        let width = (head.max(body) + 26. + inset + SLACK).ceil().min(limit);
+        let room = width - 26. - inset;
+        let lines = crate::composer::picker::shaped_lines(&tip.text, 14., room - SLACK, theme.font, window);
+        let height = (45. + inset + 20. * lines as f32).min(f32::from(window.viewport_size().height) - 24.);
+        return (width, height, lines == 1);
+    }
     let text = text_width(window, &tip.text, Type::MENU, theme.font);
     let keys = tip.keys.as_ref().map(|k| text_width(window, k, Type::MENU, theme.font));
     fit(text, keys, tip.boarded(), theme.tip.inset())
@@ -404,6 +422,8 @@ fn fit(text: f32, keys: Option<f32>, boarded: bool, border: f32) -> (f32, f32, b
     (width, height, one_line)
 }
 
+const REPLY_TITLE: Type = Type { size: 14., ..Type::CARD_TITLE };
+
 struct TipView {
     tip: Tip,
     theme: Theme,
@@ -416,6 +436,19 @@ impl Render for TipView {
         let (t, tip) = (&self.theme, &self.tip);
         let border = t.tip.inset();
         let board = tip.boarded();
+        if let Some((name, heading)) = &tip.reply {
+            let glyph = |name| crate::kit::assets::icon(name).size(px(15.)).color(t.muted);
+            return surface(&t.tip, t.corners)
+                .size_full().overflow_hidden().rounded(px(12.))
+                .px(px(13. + border)).pt(px(11. + border))
+                .text_color(t.menu.text)
+                .child(div().flex().items_center().gap(px(5.)).mb(px(4.))
+                    .typeset(Type::META.line(18.), t.font).text_color(t.muted)
+                    .child(glyph(*name))
+                    .child(div().flex_1().min_w_0().truncate().child(heading.clone()))
+                    .when(*name == "globe", |d| d.child(glyph("cxArrowUpRight"))))
+                .child(div().typeset(REPLY_TITLE, t.font).child(tip.text.clone()));
+        }
         surface(&t.tip, t.corners)
             .size_full()
             .flex()

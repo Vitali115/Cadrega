@@ -1245,7 +1245,7 @@ impl Shell {
     /// `viewPullRequest`, ServersSection.tsx `openServerHere`): the tab's first page, opened
     /// under the tab's own id as the browser's row opens one (panel/browser.rs `open_at`). In a
     /// window on another Computer the browser is that Computer's: the system's opens it.
-    fn summary_open_address(&mut self, chat: &str, url: String, cx: &mut Context<Self>) {
+    pub(crate) fn summary_open_address(&mut self, chat: &str, url: String, cx: &mut Context<Self>) {
         if crate::core::window().is_some() {
             open_outside(&url, cx);
             return;

@@ -265,6 +265,9 @@ pub struct Conversation {
     /// Durable multi-turn objectives (`set_goals` on `cadrega_turn`), leniently deserialized.
     #[serde(default, deserialize_with = "lenient")]
     pub work: Option<ConversationWork>,
+    /// Non-blocking, still answerable after the turn that asked.
+    #[serde(default, deserialize_with = "lenient_each")]
+    pub deferred_questions: Vec<DeferredQuestion>,
     /// Immutable on a job chat. Older cores and malformed marks leave the chat readable.
     #[serde(skip)]
     pub job_origin: Option<crate::JobOrigin>,
@@ -278,6 +281,16 @@ pub struct Conversation {
     /// Whether a started chat below this one supplies motion to its Orchestra mark.
     #[serde(skip)]
     pub chats_animating: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeferredQuestion {
+    pub id: String,
+    pub run_id: String,
+    pub title: String,
+    #[serde(default)]
+    pub options: Vec<String>,
 }
 
 impl<'de> Deserialize<'de> for Conversation {
@@ -901,6 +914,10 @@ pub struct ForkBase {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Approval {
+    /// Local presentation only. The footer projects the first deferred question into
+    /// a question card. No approval sent by a provider can set this flag.
+    #[serde(skip)]
+    pub deferred_count: usize,
     pub id: String,
     pub conversation_id: String,
     pub run_id: String,

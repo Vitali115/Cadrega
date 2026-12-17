@@ -515,6 +515,49 @@ fn footer_with(s: &mut ComposerStore, t: &ComposerTarget, approvals: Value, sequ
 }
 
 #[test]
+fn deferred_questions_survive_their_run_and_leave_the_draft_and_permissions_alone() {
+    use cadrega_core_client::{Bootstrap, Push};
+    let mut feed = footer::FooterFeed::new("chat".into());
+    let b: Bootstrap = serde_json::from_value(json!({
+        "conversations": [{"id":"chat", "title":"t", "cwd":"/w", "provider":"codex",
+            "model":"m", "state":"running", "runId":"later", "updatedAt":1,
+            "deferredQuestions":[
+                {"id":"q1", "runId":"past", "title":"Quale?", "options":["A","B"]},
+                {"id":"q2", "runId":"past", "title":"Come?"}
+            ]}],
+        "approvals":[], "providers":[], "outbox":[], "defaultCwd":"/"
+    })).unwrap();
+    feed.bootstrap(feed.ticket(), &b);
+    let (sequence, snapshot) = feed.snapshot();
+    assert_eq!(snapshot.approvals.len(), 1);
+    let first = &snapshot.approvals[0];
+    assert_eq!(first.deferred_count, 2);
+    let mut card = cards::QuestionCard::new(first).unwrap();
+    assert!(card.collapsed);
+    card.choose(1);
+    let cards::Advance::Finish(resolution) = card.advance(false) else { panic!() };
+    let mut s = ComposerStore::default();
+    let t = target(ComposerComputer::Local);
+    loaded(&mut s, &t);
+    s.dispatch(t.clone(), ComposerIntent::Text("bozza".into()));
+    s.dispatch(t.clone(), ComposerIntent::Footer { generation: 1, sequence, snapshot });
+    let effects = s.dispatch(t.clone(), ComposerIntent::Resolve(resolution.clone()));
+    let Effect::Rpc { method: "question.reply", params } = &effects[0].action else { panic!() };
+    assert_eq!(params, &json!({"id":"q1", "conversationId":"chat", "runId":"past", "answer":"B"}));
+    assert_eq!(s.snapshot(&t).draft.text, "bozza");
+    assert!(s.dispatch(t, ComposerIntent::Resolve(resolution)).is_empty());
+
+    feed.push(&Push::Approvals(serde_json::from_value(json!([{
+        "id":"p", "conversationId":"chat", "runId":"later", "title":"Permesso?", "detail":""
+    }])).unwrap()));
+    let approvals = feed.snapshot().1.approvals;
+    assert_eq!(approvals.len(), 1);
+    assert_eq!(approvals[0].id, "p");
+    feed.push(&Push::Approvals(vec![]));
+    assert_eq!(feed.snapshot().1.approvals[0].id, "q1");
+}
+
+#[test]
 fn a_questionnaire_resolves_once_with_its_answers_skips_and_ids() {
     let mut s = ComposerStore::default();
     let t = target(ComposerComputer::Local);

@@ -29,7 +29,6 @@
 use super::menu::{Anchor, Menu, Row};
 use super::strip_layout::{ADD_AFTER, BUTTON, FADE, GAP, ICON_MIN, Laid, Place, SCROLL_END, TITLE_MIN, into_sight, lay_out};
 use super::{tab_icon, tab_icon_size, tab_title};
-use crate::header::new_id;
 use crate::popover::{self, Place as PopoverPlace};
 use crate::sidebar::menu::{Entry, Item, Side};
 use crate::sidebar::placed;
@@ -1233,6 +1232,9 @@ impl Shell {
             let button = strip_button(ax.clone().map_or_else(|| SharedString::from(name), SharedString::from), "plus", 13., false, &theme)
                 .when(target.is_some(), |d| d.child(placed(&self.sidebar.placed, name)))
                 .when_some(ax, |d, ax| d.child(self.accessibility.bounds(ax)))
+                .when(visible && front_strip && target.is_none(), |d| d.on_hover(cx.listener(|this, over: &bool, _, cx| {
+                    if *over { this.prepare_new_tab(cx); }
+                })))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(cx.listener(move |this, _, window, cx| {
                     if visible {
@@ -1986,8 +1988,11 @@ impl Shell {
     /// A new tab of the chat in front; its id.
     pub(crate) fn new_tab(&mut self, cx: &mut Context<Self>) -> String {
         let Some(owner) = self.current.local().map(str::to_string) else { return String::new() };
-        let id = new_id();
+        let id = self.next_tab_id(&owner);
         self.apply(vec![serde_json::json!({ "type": "tab.new", "owner": owner, "id": id })], cx);
+        // Panoramica and a full strip keep + under the pointer. Replace a
+        // claimed reservation, never start a second window ahead of a cold click.
+        if self.surfaces.has(&tab_surface(&id)) { self.prepare_new_tab(cx); }
         id
     }
 

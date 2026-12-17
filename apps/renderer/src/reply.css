@@ -1,0 +1,252 @@
+@import "./reply-image.css";
+
+/* Assistant replies only. Tool output and File previews keep their own controls. */
+.work-prose .reply-block {
+  min-width: 0;
+  max-width: 100%;
+  margin: 12px 0 20px;
+  background: var(--s-code-bg, var(--s-field-bg, color-mix(in srgb, currentColor 4%, transparent)));
+  border: var(--s-code-border, var(--s-field-border, 1px solid var(--border)));
+  border-radius: var(--s-code-radius, var(--s-field-radius, 10px));
+  overflow: hidden;
+}
+.work-prose .reply-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  margin: 0 16px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  font: 500 13px/18px var(--font, system-ui);
+  color: var(--muted);
+  user-select: none;
+}
+.work-prose .reply-block-head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-prose .reply-block-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 8px;
+  margin-right: -8px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.work-prose .reply-block-head button:is(:hover, :focus-visible) {
+  color: var(--text);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.work-prose .reply-block-head button[data-copied] {
+  color: var(--text);
+}
+.work-prose .reply-block-head .icon {
+  width: 15px;
+  height: 15px;
+}
+.markdown.work-prose .reply-block pre {
+  padding: 9px 16px 14px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  max-height: min(60vh, 480px);
+  overflow: auto;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.markdown.work-prose .reply-block pre code {
+  display: block;
+  background: transparent;
+  white-space: inherit;
+}
+/* Match the native chat. The three roles survive a change of theme or accent. */
+.work-prose .reply-link {
+  color: inherit;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.work-prose .reply-link:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+.work-prose .reply-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.work-prose .reply-link .reply-navigation-tail > .icon,
+.work-prose .reply-link > .icon {
+  display: inline-block;
+  vertical-align: -.1em;
+  width: 18px;
+  height: 18px;
+  color: var(--reply-secondary);
+}
+.work-prose .reply-link .reply-navigation-tail {
+  white-space: nowrap;
+}
+.work-prose .reply-link .reply-navigation-tail > .icon,
+.work-prose .reply-link:not(.reply-citation)[data-destination="web"] > .icon {
+  margin-left: 1px;
+}
+.work-prose .reply-link:has(.reply-image) > .icon {
+  display: none;
+}
+.work-prose .reply-link:not([data-destination="web"]) {
+  display: inline-block;
+  max-width: 100%;
+  font: 500 17px/24px var(--font, system-ui);
+  text-decoration: none;
+}
+.work-prose .reply-link:not([data-destination="web"]) > .icon {
+  vertical-align: -.16em;
+  margin-right: 3px;
+  width: 17px;
+  height: 17px;
+}
+.work-prose .reply-link:not([data-destination="web"]) > span:not(.reply-image) {
+  border-bottom: 1px dotted color-mix(in srgb, currentColor 55%, transparent);
+}
+.work-prose .reply-link[data-destination="file"] > span {
+  font: 16px/22px Menlo, Monaco, Consolas, monospace;
+  letter-spacing: normal;
+}
+.work-prose .reply-link .reply-line {
+  color: var(--muted);
+}
+.work-prose .reply-link:not([data-destination="web"]):is(:hover, :focus-visible) > span:not(.reply-image) {
+  border-bottom: 1px solid currentColor;
+}
+.work-prose .reply-link:is(:hover, :focus-visible) .icon {
+  color: inherit;
+}
+.work-prose {
+  --reply-secondary: color-mix(in srgb, var(--text) 28%, var(--muted));
+}
+.work-prose .reply-with-source {
+  display: inline-block;
+  max-width: 100%;
+}
+.work-prose .reply-citation,
+.work-prose .reply-sources {
+  display: inline-block;
+  vertical-align: 2px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  font: 500 13px/24px var(--font, system-ui);
+  letter-spacing: -.08px;
+  color: var(--reply-secondary);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  text-decoration: none;
+}
+.work-prose .reply-sources {
+  word-spacing: -.27em;
+}
+.work-prose .reply-citation {
+  position: relative;
+  padding: 0 9px;
+  word-spacing: normal;
+  white-space: nowrap;
+  height: 24px;
+}
+.work-prose .reply-citation > .icon {
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  opacity: .84;
+}
+.work-prose .reply-source-label {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 9.75em;
+}
+.markdown.work-prose .reply-link:is(.reply-citation, [data-destination="file"]) code {
+  font: inherit;
+  padding: 0;
+  background: none;
+}
+.work-prose .reply-sources > .reply-citation {
+  color: inherit;
+  background: none;
+  vertical-align: top;
+  border-radius: 0;
+}
+.work-prose .reply-sources > .reply-citation:first-child {
+  border-radius: 14px 0 0 14px;
+}
+.work-prose .reply-sources > .reply-citation:last-child {
+  border-radius: 0 14px 14px 0;
+}
+.work-prose .reply-sources > .reply-citation + .reply-citation > .icon {
+  display: none;
+}
+.work-prose .reply-sources > .reply-citation + .reply-citation::before {
+  content: "";
+  position: absolute;
+  inset: 6px auto auto 0;
+  height: 12px;
+  width: 1px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+.work-prose .reply-citation:is(:hover, :focus-visible) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.work-prose .reply-citation:active {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.tip.reply-tip {
+  display: block;
+  width: max-content;
+  max-width: min(310px, 100vw - 24px);
+  border-radius: 12px;
+  padding: 11px 13px 12px;
+  color: var(--text);
+  text-align: start;
+  font: 500 14px/20px var(--font, system-ui);
+  letter-spacing: -.12px;
+}
+.tip.reply-tip > span {
+  overflow-wrap: anywhere;
+}
+.reply-tip-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font: 400 13px/18px var(--font, system-ui);
+  margin-bottom: 4px;
+}
+.reply-tip-meta span {
+  flex: auto;
+  min-width: 0;
+  margin-right: 12px;
+}
+.reply-tip-meta .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.work-prose .table-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.work-prose .table-wrap table {
+  width: max-content;
+  min-width: 100%;
+}
+.work-prose .table-wrap :is(td, th) {
+  max-width: min(65vw, 36ch);
+  width: auto;
+}

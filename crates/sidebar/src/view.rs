@@ -45,7 +45,7 @@ pub const PROVIDER_LABELS: [(Provider, &str); 7] = [
     (Provider::Codex, "Codex"),
     (Provider::Claude, "Claude"),
     (Provider::Grok, "Grok"),
-    (Provider::Meta, "Meta Code"),
+    (Provider::Meta, "Muse Code"),
     (Provider::Antigravity, "Antigravity"),
     (Provider::Opencode, "OpenCode"),
     (Provider::Demo, "Diagnostic stream"),

@@ -54,9 +54,20 @@ function textAt(x: number, y: number, doc: Document): boolean {
   return Array.from(around.getClientRects()).some((r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2);
 }
 
+/** Whether `el` (or any ancestor across shadow DOM boundaries) matches `OWN`. */
+function insideOwn(el: Element | null): boolean {
+  let cur: Element | null = el;
+  while (cur) {
+    if (typeof cur.closest === "function" && cur.closest(OWN)) return true;
+    const root = typeof cur.getRootNode === "function" ? cur.getRootNode() : null;
+    cur = root && "host" in root ? ((root as ShadowRoot).host as Element | null) : null;
+  }
+  return false;
+}
+
 /** Whether a press at a point of `target` falls on nothing. */
 export function blank(target: Element | null, x: number, y: number, doc: Document = document): boolean {
-  if (!target || target.closest(OWN)) return false;
+  if (!target || insideOwn(target)) return false;
   // On a scrollbar: past the box's content, inside its border.
   if (target instanceof HTMLElement) {
     const r = target.getBoundingClientRect();
@@ -75,7 +86,10 @@ export function watchEmptyClicks(click: () => void, doc: Document = document, is
     if (doc.querySelector(LAYERS)) return;
     const selection = doc.getSelection();
     if (selection && !selection.isCollapsed) return;
-    if (!isBlank(e.target as Element | null, e.clientX, e.clientY, doc)) return;
+    const rawTarget = e.target as Element | null;
+    const deepTarget = (typeof e.composedPath === "function" ? e.composedPath()[0] : rawTarget) as Element | null;
+    if (deepTarget && deepTarget !== rawTarget && !isBlank(deepTarget, e.clientX, e.clientY, doc)) return;
+    if (!isBlank(rawTarget, e.clientX, e.clientY, doc)) return;
     press = { x: e.clientX, y: e.clientY, at: e.timeStamp };
   };
   const move = (e: PointerEvent) => {

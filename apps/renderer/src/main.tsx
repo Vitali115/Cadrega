@@ -9,6 +9,7 @@ import { IS_PIP } from "./pip/bridge";
 import { SURFACE, shell } from "./surfaces/bridge";
 import { loadSettings } from "./settings/loadSettings";
 import { setSettingsOpener } from "./settings/settingsOpener";
+import { setOnboardingOpener } from "./onboarding/onboardingOpener";
 import { followWindowMedia } from "./surfaces/media";
 import { clearClasses, surfaceBroke } from "./surfaces/guard";
 import { loadKeptDrafts } from "./surfaces/memory";
@@ -60,6 +61,15 @@ applyWindowChrome(document.documentElement, window.cadregaDesktop);
 if (SURFACE) followWindowMedia();
 // Settings is a surface of its own in the native shell: a control far from it asks the shell (CatalogSurface.tsx).
 if (SURFACE) setSettingsOpener((section) => void shell.request({ action: "settings.open", section }).catch(() => {}));
+// The welcome is a layer over the whole window there (OverlaySurface.tsx, kind «onboarding»):
+// Settings makes way first, as in the app's own window.
+if (SURFACE)
+  setOnboardingOpener((options) => {
+    void shell.request({ action: "settings.close" }).catch(() => {});
+    void shell
+      .request({ action: "overlay.open", kind: "onboarding", args: { manual: options?.manual ?? true, ...(options?.provider ? { provider: options.provider } : {}) } })
+      .catch(() => {});
+  });
 // A piece the shell draws under is clear from its first frame, and stays clear whatever
 // happens to its tree (surfaces/guard.tsx).
 const clear = clearClasses(SURFACE);

@@ -86,7 +86,7 @@ it("probes each enabled Gemini account with its own profile and tags the others'
   const { AntigravityAccounts } = await import("./antigravity-accounts");
   const root = mkdtempSync(join(tmpdir(), "gemini-catalog-"));
   try {
-    const service = () => ({ busy: false, status: async () => ({ installed: true, state: "connected" as const }), refresh: async () => ({ installed: true, state: "connected" as const }), login: async () => ({ id: "x", status: "pending" as const }), loginStatus: (id: string) => ({ id, status: "pending" as const }), cancelLogin: async (id: string) => ({ id, status: "cancelled" as const }), close: async () => {} });
+    const service = () => ({ busy: false, status: async () => ({ installed: true, state: "connected" as const }), refresh: async () => ({ installed: true, state: "connected" as const }), login: async () => ({ id: "x", status: "pending" as const }), loginStatus: (id: string) => ({ id, status: "pending" as const }), completeLogin: async (id: string) => ({ id, status: "completed" as const }), cancelLogin: async (id: string) => ({ id, status: "cancelled" as const }), close: async () => {} });
     const registry = new AntigravityAccounts({ root, service });
     const work = await registry.add("Lavoro");
     // Signed in, both: an account never signed in is not probed at all.
@@ -145,7 +145,7 @@ it("answers with the other providers' models without waiting for Gemini, then ta
       status: async () => ({ installed: true, state: "connected" as const }),
       async refresh() { launches++; await checking; this.lastProbe = { at: Date.now(), result: answer }; return { installed: true, state: "connected" as const }; },
       observe(result: { models: unknown[] }) { this.lastProbe = { at: Date.now(), result }; },
-      login: async () => ({ id: "x", status: "pending" as const }), loginStatus: (id: string) => ({ id, status: "pending" as const }), cancelLogin: async (id: string) => ({ id, status: "cancelled" as const }), close: async () => {},
+      login: async () => ({ id: "x", status: "pending" as const }), loginStatus: (id: string) => ({ id, status: "pending" as const }), completeLogin: async (id: string) => ({ id, status: "completed" as const }), cancelLogin: async (id: string) => ({ id, status: "cancelled" as const }), close: async () => {},
     };
     const registry = new AntigravityAccounts({ root, first, service: () => first });
     mk(join(registry.profile("antigravity:default"), "antigravity-acp"), { recursive: true });

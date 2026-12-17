@@ -985,6 +985,144 @@ body.resizing #sidebar {
   color: #8a8a8a;
 }
 
+/* A provider's mark in relief (ProviderRelief.tsx): the satin badge of the welcome, the empty new
+   chat and Settings › Provider e modelli. The picture is drawn for a dark ground; on a light one it
+   keeps its volume by a soft shadow of its own. */
+.provider-relief {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.33));
+}
+.provider-relief.is-flat {
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted);
+  filter: none;
+}
+.provider-relief.is-flat .provider-mark {
+  display: inline-flex;
+  width: 62%;
+  height: 62%;
+}
+.provider-relief.is-flat svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+body.synara-light .provider-relief:not(.is-flat) {
+  filter: brightness(0.9) contrast(1.08) drop-shadow(0 1px 1px rgba(20, 22, 26, 0.34)) drop-shadow(0 3px 5px rgba(20, 22, 26, 0.16));
+}
+
+/* No provider yet (NewChatBody.tsx): the drawing, two lines and one action over the composer, in
+   the page's own inks (the drawing's greys are mixed from them where it is drawn), so it reads the
+   same in the light theme with nothing mirrored. The pearl is the style's main action. */
+.nc-zero {
+  display: grid;
+  justify-items: center;
+  padding: 0 12px 44px;
+  text-align: center;
+}
+.nc-zero-art {
+  display: block;
+  width: 249px;
+  max-width: 86%;
+  height: auto;
+  margin: 0 auto 15px;
+  overflow: visible;
+}
+.nc-zero-art :is(.nc-zero-crab, .nc-zero-cloud, .nc-zero-arch, .nc-zero-plug, .nc-zero-sparks) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.38s cubic-bezier(0.16, 0.88, 0.36, 1.3),
+    opacity 0.24s;
+}
+.nc-zero-emblems {
+  filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.44));
+}
+body.synara-light .nc-zero-emblems {
+  filter: brightness(0.9) contrast(1.08) drop-shadow(0 1px 1px rgb(20 22 26 / 0.34)) drop-shadow(0 4px 6px rgb(20 22 26 / 0.16));
+}
+/* The marks lift as the action is about to be pressed. */
+.nc-zero:has(.nc-zero-button:is(:hover, :focus-visible)) .nc-zero-crab {
+  transform: translate(-1px, -4px) rotate(-7deg);
+}
+.nc-zero:has(.nc-zero-button:is(:hover, :focus-visible)) .nc-zero-cloud {
+  transform: translate(1px, -7px) rotate(8deg);
+}
+.nc-zero:has(.nc-zero-button:is(:hover, :focus-visible)) .nc-zero-arch {
+  transform: translate(2px, -4px) rotate(6deg);
+}
+.nc-zero:has(.nc-zero-button:is(:hover, :focus-visible)) .nc-zero-plug {
+  transform: rotate(8deg) translate(2px, -2px);
+}
+.nc-zero:has(.nc-zero-button:is(:hover, :focus-visible)) .nc-zero-sparks {
+  transform: scale(1.04);
+  opacity: 0.68;
+}
+.nc-zero strong {
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.28;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+.nc-zero p {
+  max-width: 352px;
+  margin: 11px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.48;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.nc-zero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  height: 36px;
+  padding: 0 15px 0 17px;
+  border-radius: 11px;
+  background: var(--s-primary-bg, var(--text));
+  box-shadow: var(--s-primary-shadow, none);
+  color: var(--s-primary-ink, var(--bg));
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 560;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+  transition:
+    filter 0.14s,
+    transform 0.15s;
+}
+.nc-zero-button .icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+  transition: transform 0.19s ease-out;
+}
+.nc-zero-button:hover {
+  filter: brightness(1.08);
+}
+.nc-zero-button:is(:hover, :focus-visible) .icon {
+  transform: translateX(2px);
+}
+.nc-zero-button:active {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-zero-art *,
+  .nc-zero-button,
+  .nc-zero-button .icon {
+    transition: none;
+  }
+}
+
 .submit-button {
   margin-left: auto;
   border-radius: 50%;

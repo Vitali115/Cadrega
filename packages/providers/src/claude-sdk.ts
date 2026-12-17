@@ -12,6 +12,10 @@
  * code that cannot wait (ClaudeSession's constructor) once something awaited it. Tests that
  * `vi.mock("@anthropic-ai/claude-agent-sdk")` reach this import as before.
  */
+import { createRequire } from "node:module";
+import { readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve, isAbsolute } from "node:path";
+import { pathToFileURL } from "node:url";
 import type * as ClaudeAgentSdkModule from "@anthropic-ai/claude-agent-sdk";
 
 export type ClaudeAgentSdk = typeof ClaudeAgentSdkModule;
@@ -71,9 +75,78 @@ export async function importClaudeSdk(
 let loading: Promise<ClaudeSdkState> | undefined;
 let loaded: ClaudeSdkState | undefined;
 
-/** Loads the SDK the first time it is called (once per process) and never rejects. */
+let installDir: string | null = null;
+let generation = 0;
+
+export function resetClaudeSdkLoader() {
+  generation++;
+  loading = undefined;
+  loaded = undefined;
+}
+
+export function setClaudeSdkInstallDir(dir: string | null) {
+  installDir = dir === null ? null : resolve(dir);
+  resetClaudeSdkLoader();
+}
+
+export function getClaudeSdkInstallDir() {
+  return installDir;
+}
+
+function sdkAt(dir: string) {
+  try {
+    const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+    if (pkg.name !== CLAUDE_SDK_PACKAGE || typeof pkg.version !== "string") return null;
+    const root = pkg.exports?.["."] ?? pkg.exports;
+    const target = typeof root === "string" ? root : root?.import ?? root?.default ?? pkg.main;
+    const entry = resolve(dir, target);
+    const path = relative(dir, entry);
+    if (!path || path.startsWith("..") || isAbsolute(path) || !statSync(entry).isFile()) return null;
+    return { dir, entry, version: pkg.version as string };
+  } catch {
+    return null;
+  }
+}
+
+export function detectBundledClaudeSdk() {
+  try {
+    const entry = createRequire(import.meta.url).resolve(CLAUDE_SDK_PACKAGE);
+    return sdkAt(dirname(entry));
+  } catch {
+    return null;
+  }
+}
+
+export function detectUserClaudeSdk() {
+  return installDir ? sdkAt(join(installDir, "node_modules", CLAUDE_SDK_PACKAGE)) : null;
+}
+
+export function isClaudeSdkAvailable() {
+  return !!(detectBundledClaudeSdk() ?? detectUserClaudeSdk());
+}
+
+async function resolveSdk(): Promise<ClaudeSdkState> {
+  const bundled = await importClaudeSdk();
+  if (bundled.available) return bundled;
+  const local = detectUserClaudeSdk();
+  if (!local) return bundled;
+  const url = pathToFileURL(local.entry);
+  // Node also caches ESM by URL. An in-place npm upgrade needs a fresh entry.
+  url.searchParams.set("cadrega", String(generation));
+  return importClaudeSdk(() => import(/* @vite-ignore */ url.href));
+}
+
+/** Share concurrent loads. Keep failures for synchronous diagnostics only and retry on next use. */
 export function loadClaudeSdk(): Promise<ClaudeSdkState> {
-  return (loading ??= importClaudeSdk().then((state) => (loaded = state)));
+  if (loading) return loading;
+  const pending = resolveSdk().then(state => {
+    if (pending === loading) {
+      loaded = state;
+      if (!state.available) loading = undefined;
+    }
+    return state;
+  });
+  return loading = pending;
 }
 
 /** Whether Claude's SDK loads in this process (loading it, the first time). */

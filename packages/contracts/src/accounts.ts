@@ -101,7 +101,7 @@ export const accountCommands = [
     method: z.literal("accounts.logout"),
     accountId: providerInstanceSchema,
   }),
-  /** Removes an account and its own sign-in folder (Gemini accounts only). */
+  /** Removes a managed account and its own sign-in folder (Codex, Claude, Gemini). */
   z.object({
     method: z.literal("accounts.remove"),
     accountId: providerInstanceSchema,

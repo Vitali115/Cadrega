@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   TURN_GOALS_TOOL,
+  TURN_QUESTION_TOOL,
   TURN_PLAN_MAX_STEPS,
   TURN_PLAN_STEP_CHARS,
   TURN_PLAN_TOOL,
@@ -23,10 +24,8 @@ import { createHash } from "node:crypto";
 import { serveMcpAuthority, toolDefinitions, type McpCall, type McpTool } from "./mcp-authority";
 
 /**
- * The turn plan and durable goals agent side (docs/piano-di-turno.md): the cadrega_turn MCP server
- * with `update_plan` (per-turn checklist, offered to `TURN_PROVIDERS`) and `set_goals` (durable
- * multi-turn objectives, offered to all providers on root/director chats). Pure reducers here; the
- * engine owns state and publishes updates.
+ * The cadrega_turn MCP server provides turn plans, durable goals and deferred questions.
+ * The engine controls the tools offered to each provider and publishes their effects.
  */
 
 const status = z.enum(["pending", "in_progress", "completed"]);
@@ -100,6 +99,12 @@ const SET_GOALS_INPUT = z
   .loose();
 export type SetGoalsInput = z.output<typeof SET_GOALS_INPUT>;
 
+const ASK_ASYNC = z.object({
+  title: z.string().trim().min(1).max(600).describe("One self-contained question in the person's language"),
+  options: z.array(z.string().trim().min(1).max(120)).min(2).max(6).optional().describe("Optional suggestions. Free text is always available."),
+});
+export type AskAsyncInput = z.output<typeof ASK_ASYNC>;
+
 const TOOLS = {
   [TURN_PLAN_TOOL]: {
     description: [
@@ -143,6 +148,12 @@ const TOOLS = {
       idempotentHint: false,
       openWorldHint: false,
     },
+  },
+  [TURN_QUESTION_TOOL]: {
+    description: "Ask a non-blocking question in this chat. The person can reply later in a message. Continue independent work. Never use this for permission, a required decision or a status update.",
+    input: ASK_ASYNC,
+    meta: { "anthropic/alwaysLoad": true },
+    annotations: { title: "Ask while working", readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
 } as const satisfies Record<string, McpTool>;
 export const TURN_TOOL_DEFINITIONS = toolDefinitions(TOOLS);

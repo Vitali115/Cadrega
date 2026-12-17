@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOLD_MS, watchEmptyClicks } from "./emptyClick";
+import { blank, HOLD_MS, watchEmptyClicks } from "./emptyClick";
 
 /** A document with only what the watcher touches: listeners, a layer or not, a selection. */
 function page(options: { layer?: boolean; selected?: boolean } = {}) {
@@ -66,5 +66,45 @@ describe("a click on nothing", () => {
     p.press(10, 10, 300);
     p.release(10, 10, 350);
     expect(p.clicks()).toBe(1);
+  });
+
+  it("ignores clicks inside shadow DOM or under a [data-not-empty] host such as the Canvas", () => {
+    const host = {
+      closest: (sel: string) => (sel.includes("[data-not-empty]") ? {} : null),
+      getRootNode: () => ({}),
+    } as unknown as Element;
+    const innerCanvasDiv = {
+      closest: () => null,
+      getRootNode: () => ({ host }),
+    } as unknown as Element;
+    const innerButton = {
+      closest: (sel: string) => (sel.includes("button") ? {} : null),
+      getRootNode: () => ({ host: { closest: () => null, getRootNode: () => ({}) } }),
+    } as unknown as Element;
+    const fakeDoc = { caretRangeFromPoint: () => null } as unknown as Document;
+
+    expect(blank(innerCanvasDiv, 100, 100, fakeDoc)).toBe(false);
+    expect(blank(innerButton, 100, 100, fakeDoc)).toBe(false);
+
+    // watchEmptyClicks inspects composedPath()[0] so shadow DOM controls never trigger empty.click.
+    const listeners = new Map<string, (e: unknown) => void>();
+    const doc = {
+      addEventListener: (type: string, fn: (e: unknown) => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+      querySelector: () => null,
+      getSelection: () => ({ isCollapsed: true }),
+      caretRangeFromPoint: () => null,
+    } as unknown as Document;
+    let clicks = 0;
+    const stop = watchEmptyClicks(() => clicks++, doc, blank);
+    const plainHost = { closest: () => null, getRootNode: () => doc };
+    listeners.get("pointerdown")?.({
+      button: 0, isPrimary: true, clientX: 50, clientY: 50, timeStamp: 0, detail: 1,
+      target: plainHost,
+      composedPath: () => [innerButton, plainHost, doc],
+    });
+    listeners.get("pointerup")?.({ button: 0, clientX: 50, clientY: 50, timeStamp: 60, detail: 1 });
+    expect(clicks).toBe(0);
+    stop();
   });
 });

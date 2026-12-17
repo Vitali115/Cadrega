@@ -1,427 +1,1307 @@
-/* The section's head: one flat card, no scene. In a 52 px row its name, how many accounts of how
-   many providers, the default model and «Aggiungi»; under a hairline the limits of every account,
-   which are the Usage panel's own (UsageMenu.tsx `LimitsCard`, usage.css `.uw-limits.is-plain`). */
-.st-mhero.pvx-limits {
-  display: block;
-  min-height: 0;
-  container: pvx-head / inline-size;
+/* Settings › Provider e modelli (ProviderSettings.tsx, settings/DefaultModels.tsx,
+   settings/ProviderVersions.tsx, settings/ProviderRows.tsx): the head that says what a new chat
+   starts with, the three tabs as one segmented pill, the accounts as cards with their limits in
+   ticks, an account's own view, the five shortcuts and the catalog, the commands' versions.
+   Everything is made of Settings' own inks and of the style's materials (settings.css: `--st-*`,
+   `--m-*`), so light and dark, Flat and Fumé need no rule of their own here but where a picture
+   is involved. The page is neutral throughout: no account's colour is laid behind a card or in its
+   ticks (the colour is chosen in the account's own view, and worn in the model picker). */
+.pvx-head,
+.pvx-linked,
+.pvx-others,
+.pvx-models,
+.pvx-versions,
+.pvx-detail,
+.pvx-vacant {
+  --pvx-ink: var(--st-text);
+  --pvx-soft: var(--st-soft);
+  --pvx-card: var(--s-card-bg, color-mix(in srgb, var(--st-text) 3%, transparent));
+  --pvx-card-lit: var(--s-card-bg, color-mix(in srgb, var(--st-text) 7%, transparent));
+  --pvx-ease: cubic-bezier(0.15, 0.83, 0.3, 1.3);
 }
-.pvx-lhead {
+
+/* ── The head ────────────────────────────────────────────────────────────── */
+.pvx-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  height: 52px;
-  padding: 0 12px 0 20px;
-  border-bottom: 1px solid var(--st-line);
+  min-height: 57px;
+  margin: 0 0 8px;
 }
-.pvx-ltitle {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+.pvx-head-copy {
   min-width: 0;
 }
-.st-mhero.pvx-limits h1 {
-  display: block;
-  flex: none;
-  font-size: 22px;
-  line-height: 26px;
-  white-space: nowrap;
-}
-.pvx-headline {
-  min-width: 0;
+.pvx-head h1,
+.pvx-detail-head h1 {
   margin: 0;
-  overflow: hidden;
+  color: var(--st-text);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.pvx-default-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 23px;
+  margin-top: 7px;
   color: var(--st-muted);
-  font-size: 12.5px;
-  line-height: 17px;
-  text-overflow: ellipsis;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.pvx-default-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  height: 23px;
+  border-radius: 7px;
+  color: var(--st-soft);
+  font-size: 13.5px;
+  font-weight: 480;
   white-space: nowrap;
 }
-.pvx-headline b {
+.pvx-default-pick > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pvx-default-pick .provider-relief {
+  filter: none;
+}
+.st .pvx-default-pick .icon {
+  width: 12px;
+  height: 12px;
+  margin-left: 1px;
+  color: var(--st-muted);
+}
+.pvx-default-pick:hover:not(:disabled),
+.pvx-default-pick[aria-expanded="true"] {
   color: var(--st-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pvx-default-off {
+  color: var(--st-soft);
+  font-size: 12px;
+}
+.pvx-add-error {
+  margin: 0 2px 6px;
+}
+/* The pearl: the page's one main action, the style's own (settings.css `--m-pearl`). */
+.st-button.pvx-pearl {
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 515;
+  letter-spacing: -0.014em;
+}
+.st .st-button.pvx-pearl .icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* The three tabs as one segmented pill in a well, the action of the tab in front at their right. */
+.pvx-head ~ .st-tabs {
+  min-height: 0;
+  padding-top: 12px;
+  padding-bottom: 20px;
+}
+.pvx-head ~ .st-tabs.is-stuck {
+  padding-bottom: 10px;
+}
+.pvx-head ~ .st-tabs .st-tabs-list {
+  gap: 2px;
+  padding: 3px;
+  border: var(--m-well-border);
+  border-radius: 999px;
+  background: var(--m-well);
+  box-shadow: var(--m-well-shadow);
+}
+.pvx-head ~ .st-tabs .st-tab {
+  height: 30px;
+  padding: 0 15px;
+  font-size: 14px;
+}
+.pvx-head ~ .st-tabs .st-tab small {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--st-fill-hover);
+  color: var(--st-soft);
+  font-size: 11px;
+  line-height: 1;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.pvx-ltools {
-  display: flex;
+/* A quiet action: an icon and a word, in the muted ink until it is under the pointer. */
+.pvx-plain {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  flex: none;
-  margin-left: auto;
-}
-.pvx-deflabel {
-  color: var(--st-faint);
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-/* The default model as wide as its name, not the 250 px of its own page. */
-.pvx-ltools > div {
-  display: flex;
-  min-width: 0;
-}
-.pvx-ltools .st-model-select {
-  min-width: 0;
-  max-width: 240px;
-}
-/* The gauges on the card's ground: Settings' hover and focus, the ticket's rim in the card's colour. */
-.st-mhero.pvx-limits .ul-tile {
-  transition: background-color 0.12s;
-}
-.st-mhero.pvx-limits .ul-tile:hover,
-.st-mhero.pvx-limits .ul-tile:focus-visible {
-  background: var(--st-hover);
-}
-.st-mhero.pvx-limits .ul-ticket {
-  box-shadow: 0 0 0 2px var(--m-page);
-}
-/* On the light page the rings of the accounts with nothing to show are a shade darker than in the
-   Usage panel, whose card is whiter than this one. */
-body.synara-light .st-mhero.pvx-limits .ul-ring .is-off {
-  stroke: #e0e0e0;
-}
-body.synara-light .st-mhero.pvx-limits .ul-ring .is-more {
-  stroke: #c4c4c4;
-}
-/* The card as it narrows: the label of the default model goes first, then the count. */
-@container pvx-head (max-width: 730px) {
-  .pvx-deflabel {
-    display: none;
-  }
-}
-@container pvx-head (max-width: 560px) {
-  .pvx-headline {
-    display: none;
-  }
-}
-/* The default model with its own label over it (DefaultModels.tsx `hero`). */
-.pvx-default {
-  display: grid;
-  min-width: 0;
-  width: min(230px, 100%);
   gap: 7px;
-}
-.pvx-default > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  flex: none;
+  min-height: 28px;
+  padding: 0 3px;
+  border-radius: 7px;
   color: var(--st-muted);
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 430;
+  white-space: nowrap;
+  transition: color 0.14s;
 }
-.pvx-default .st-model-select {
-  width: 100%;
-  min-width: 0;
+.st .pvx-plain .icon {
+  width: 15px;
+  height: 15px;
 }
-.pvx-default .st-keys kbd {
-  min-width: 18px;
-  height: 18px;
-  padding-inline: 4px;
-  font-size: 11px;
+.pvx-plain .cli-spin {
+  width: 13px;
+  height: 13px;
 }
-/* The account's own ink: its saved colour, on its view. */
-.pvx-detail {
-  --pvx-ink: var(--tint-mark, var(--st-muted));
+.pvx-plain:hover:not(:disabled) {
+  color: var(--st-text);
 }
-body.synara-light .pvx-detail {
-  --pvx-ink: var(--tint-mark-light, var(--st-muted));
+.pvx-plain:disabled {
+  opacity: 0.6;
 }
 
-/* Dragging a row and moving it with Option use the same measured slots. */
+/* ── Headings, surfaces, the small raised button ─────────────────────────── */
+.pvx-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  margin: 0 2px 11px;
+}
+.pvx-title.is-next,
+.pvx-surface + .pvx-title {
+  margin-top: 22px;
+}
+.pvx-title h2,
+.pvx-usage-title {
+  margin: 0;
+  color: var(--st-text);
+  font-size: 15.5px;
+  line-height: 1.32;
+  font-weight: 500;
+  letter-spacing: -0.011em;
+}
+.pvx-hint {
+  color: var(--st-faint);
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pvx-note {
+  margin: 12px 2px 0;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.pvx-none {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px 18px;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+.st-card.pvx-surface {
+  border-radius: 15px;
+  background: var(--pvx-card);
+}
+.pvx-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.pvx-copy b,
+.pvx-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-copy b {
+  color: var(--st-text);
+  font-weight: 500;
+}
+.pvx-copy small {
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.pvx-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--m-raised);
+  box-shadow: var(--m-raised-shadow);
+  color: var(--st-text);
+  font-size: 13px;
+  font-weight: 470;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s,
+    opacity 0.12s;
+}
+.pvx-act:hover:not(:disabled) {
+  background: var(--m-raised-hover);
+}
+.pvx-act:disabled {
+  opacity: 0.42;
+}
+.pvx-act.is-danger {
+  background: color-mix(in srgb, var(--st-danger) 12%, transparent);
+  color: var(--st-danger);
+}
+.st .pvx-act .icon {
+  width: 14px;
+  height: 14px;
+}
+.st .pvx-ok.icon {
+  width: 17px;
+  height: 17px;
+  margin: 0 10px;
+  color: var(--st-muted);
+}
+.pvx-tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--st-fill);
+  box-shadow: inset 0 0 0 1px var(--st-line);
+  color: var(--st-soft);
+  font-size: 11.5px;
+  line-height: 1.55;
+  font-weight: 450;
+  white-space: nowrap;
+}
+.pvx-tag.is-warn {
+  color: var(--st-warn);
+}
+.pvx-tag.is-large {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+.pvx-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--st-muted);
+}
+.pvx-icon:hover:not(:disabled) {
+  background: var(--st-hover);
+  color: var(--st-text);
+}
+.pvx-icon:disabled {
+  opacity: 0.36;
+}
+.st .pvx-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+/* What a card or a row unfolds under itself: a code to paste, a key, a refusal, a command. */
+.pvx-fold > div > * {
+  margin: 0 18px 13px;
+}
+.pvx-fold .cli-adv {
+  margin-top: 8px;
+}
+
+/* ── The accounts: a card each ───────────────────────────────────────────── */
+.pvx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.pvx-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
 .pvx-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 0.22s var(--st-ease-out);
+  min-width: 0;
+  border: var(--m-card-border);
+  border-radius: 15px;
+  background: var(--pvx-card);
+  box-shadow: var(--m-card-shadow);
+  overflow: hidden;
+  transition: border-color 0.16s;
 }
-.pvx-grid .pvx-card + .pvx-card {
-  border-top: 1px solid var(--st-line);
+.pvx-card:has(.pvx-card-hit:hover),
+.pvx-card:focus-within,
+.pvx-card.is-attention {
+  border-color: var(--st-line-strong);
+}
+.pvx-card.is-off .pvx-card-hit {
+  opacity: 0.6;
+}
+.pvx-grid.is-dragging .pvx-card:not(.is-dragging) {
+  transition: transform 0.2s var(--st-ease-out);
 }
 .pvx-card.is-dragging {
-  z-index: 2;
-  transition: none;
-  border-radius: 12px;
-  background: var(--m-sheet-solid);
-  box-shadow: 0 22px 40px -18px #000a;
-}
-.pvx-card.is-off:not(.is-plain) {
-  opacity: 0.72;
+  z-index: 3;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+  cursor: grabbing;
 }
 .pvx-card-hit {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 15px;
+  flex: 1;
   width: 100%;
-  padding: 11px 6px;
+  min-width: 0;
+  padding: 16px 51px 14px 18px;
   text-align: left;
+  cursor: pointer;
   touch-action: none;
 }
-.pvx-card-hit:hover {
-  background: var(--st-hover);
+.pvx-card-hit:focus-visible {
+  outline: none;
 }
-.pvx-card-hit > .icon {
-  color: var(--st-faint);
+.pvx-card:has(.pvx-card-hit:focus-visible) {
+  outline: 1.5px solid var(--st-soft);
+  outline-offset: 1px;
 }
-.pvx-card-hit > .icon:first-child {
-  cursor: grab;
+.pvx-card-hit .provider-relief,
+.pvx-detail-head > .provider-relief {
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.32));
+  transition: transform 0.28s var(--pvx-ease);
 }
-.pvx-grid.is-dragging .pvx-card-hit {
-  cursor: grabbing;
+body.synara-light .pvx-card-hit .provider-relief,
+body.synara-light .pvx-detail-head > .provider-relief {
+  filter: brightness(0.9) contrast(1.08) drop-shadow(0 2px 2px rgba(20, 22, 26, 0.3)) drop-shadow(0 5px 7px rgba(20, 22, 26, 0.16));
 }
-.pvx-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.pvx-card-hit:hover .provider-relief {
+  transform: translateY(-1px) rotate(4deg) scale(1.06);
 }
-.pvx-account-copy {
-  display: grid;
-  flex: 1;
-  gap: 2px;
-  min-width: 0;
+.pvx-card-hit .pvx-copy {
+  padding-top: 3px;
 }
-.pvx-account-copy > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* The name, and beside it what there is to say of the account now (at its limit until…). */
-.pvx-account-name {
+.pvx-name {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.pvx-account-copy b {
   min-width: 0;
-  overflow: hidden;
-  color: var(--st-text);
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 20px;
-  text-overflow: ellipsis;
 }
-.pvx-account-name .st-tag {
-  font-size: 12px;
-  line-height: 20px;
-  white-space: nowrap;
+.pvx-name b {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.019em;
 }
-.pvx-card .st-tag.is-warn {
-  background: color-mix(in srgb, var(--st-warn) 18%, transparent);
-  color: var(--st-warn);
-}
-.pvx-account-copy small {
+.st .pvx-name .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
   color: var(--st-muted);
-  font-size: 13px;
-  line-height: 18px;
 }
-.pvx-setup {
+.pvx-card-hit .pvx-copy small {
+  font-size: 13px;
+}
+.pvx-more {
+  position: absolute;
+  top: 15px;
+  right: 13px;
+  z-index: 2;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--st-muted);
+}
+.pvx-more:hover,
+.pvx-more[aria-expanded="true"] {
+  background: var(--st-hover);
+  color: var(--st-text);
+}
+.st .pvx-more .icon {
+  width: 17px;
+  height: 17px;
+}
+.pvx-gauges,
+.pvx-problem {
+  min-height: 75px;
+  margin: 0 19px;
+  padding: 13px 0 15px;
+  border-top: 1px solid var(--st-line);
+}
+.pvx-gauges {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.pvx-problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
-.pvx-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-block: 18px;
+.pvx-problem.is-plain {
+  cursor: pointer;
 }
-.st-dialog.pvx-choose {
-  width: min(600px, 100%);
+.pvx-problem .pvx-copy b {
+  font-size: 13.5px;
 }
-.pvx-choices button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--st-line-strong);
-  font-size: 13px;
-  text-align: left;
-  color: var(--st-muted);
-}
-.pvx-choices button:hover {
-  background: var(--st-hover);
-}
-.pvx-choices button[aria-pressed="true"] {
-  border-color: var(--st-accent);
-  background: var(--st-fill);
-}
-.pvx-choices .provider-mark {
-  width: 24px;
-  height: 24px;
-  margin-bottom: 10px;
-}
-.pvx-choices b {
-  color: var(--st-text);
-  font-weight: 500;
-  font-size: 14px;
-}
-.pvx-card-top {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 20px;
-}
-.pvx-card-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pvx-card .provider-mark {
-  display: inline-flex;
+.st .pvx-problem > .icon {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
+  color: var(--st-faint);
 }
-.pvx-card .provider-mark svg {
-  width: 100%;
-  height: 100%;
-}
-.pvx-choices .provider-mark svg {
-  width: 100%;
-  height: 100%;
-}
-.pvx-card-foot {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 12.5px;
-  line-height: 17px;
-}
-/* The plain cards: in the style's well, Settings' fill in Flat. */
-.pvx-card.is-plain {
-  border-radius: 16px;
-  gap: 6px;
-  padding: 14px;
-  border: var(--s-field-border, 1px solid var(--st-line));
-  background: var(--s-field-bg, var(--st-fill));
-  box-shadow: var(--s-field-shadow, none);
-  color: var(--st-text);
-}
-.pvx-card.is-plain .pvx-card-foot {
-  align-items: center;
-  margin-top: auto;
-  color: var(--st-muted);
-}
-.pvx-card-say {
-  color: var(--st-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.pvx-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.pvx-card .pvx-login {
-  padding: 6px 0 0;
-}
-.pvx-login {
+.pvx-problem-acts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 2px 20px 14px 190px;
+  justify-content: flex-end;
+  gap: 6px;
 }
-/* The account view keeps the same tint and shows every window. */
-.pvx-detail {
-  margin-top: 14px;
+/* A window as ticks: its name, its share, the figure. The ticks are the page's own ink. */
+.pvx-meter {
+  display: grid;
+  grid-template-columns: 82px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.pvx-meter-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-meter strong {
+  color: var(--st-soft);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}
+.pvx-track {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--st-text) 19%, transparent);
+  overflow: hidden;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px);
+}
+.pvx-track > span {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--st-text) 80%, transparent);
+}
+
+/* ── The providers nobody connected yet, and the commands' versions ──────── */
+.pvx-others {
+  margin-top: 24px;
+}
+.pvx-tint {
+  margin-top: 13px;
+}
+.pvx-prow,
+.pvx-vrow {
+  position: relative;
+  min-width: 0;
+}
+.pvx-prow + .pvx-prow::before,
+.pvx-vrow + .pvx-vrow::before,
+.pvx-setting + .pvx-setting::before,
+.pvx-detail-code + .pvx-setting::before,
+.pvx-model::before,
+.pvx-model-more::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: var(--st-line);
+  pointer-events: none;
+}
+.pvx-prow-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 9px 16px 9px 18px;
+}
+.pvx-prow-info {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.pvx-prow-info b {
+  /* A share of the page's own width (`pvx`, below), so every row's second column starts on one line. */
+  width: clamp(110px, 21cqw, 180px);
+  color: var(--st-text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-prow-info > span,
+.pvx-vrow-state {
+  color: var(--st-muted);
+  font-size: 13px;
+}
+.pvx-prow-tools,
+.pvx-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+  max-width: 62%;
+}
+.pvx-prow-tools {
+  flex-wrap: wrap;
+}
+.pvx-prow-tools .pvx-act {
+  min-width: 99px;
+}
+.pvx-byhand p {
+  margin: 0 0 9px;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pvx-vrow-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 11px 0 18px;
+  border-radius: 12px;
+}
+.pvx-vrow-main:has(.pvx-vrow-open:hover) {
+  background: color-mix(in srgb, var(--st-text) 2.5%, transparent);
+}
+.pvx-vrow-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  text-align: left;
+}
+.pvx-vrow-copy {
+  display: grid;
+  gap: 2px;
+  flex: none;
+  width: clamp(110px, 21cqw, 180px);
+  min-width: 0;
+}
+.pvx-vrow-copy b {
+  color: var(--st-text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-vrow-copy small {
+  color: var(--st-muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.pvx-vrow-state {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pvx-vrow-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.pvx-vrow-more {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--st-muted);
+}
+.pvx-vrow-more:hover {
+  background: var(--st-hover);
+  color: var(--st-text);
+}
+.st .pvx-vrow-more .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.18s var(--st-ease-out);
+}
+.pvx-vrow-more[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+.pvx-vmore {
+  display: grid;
+  gap: 8px;
+  padding-left: 45px;
+}
+
+/* ── An account's own view ───────────────────────────────────────────────── */
+.pvx-back {
+  margin: 0 0 20px -2px;
 }
 .pvx-detail-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 17px;
+  margin: 0 0 19px;
+}
+.pvx-detail-copy {
+  flex: 1;
+  min-width: 0;
+}
+.pvx-detail-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pvx-detail-head h1 > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pvx-detail-copy p {
+  margin: 5px 0 0;
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.st-input.pvx-name-input {
+  width: min(100%, 360px);
+  height: 36px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.pvx-usage-title {
+  margin: 0 2px 10px;
+}
+.st-card.pvx-detail-usage {
+  display: grid;
+  gap: 14px;
   margin-bottom: 18px;
-  padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--pvx-ink) 26%, var(--st-line));
-  border-radius: 18px;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--pvx-ink) 12%, transparent), transparent 55%), var(--m-page);
+  padding: 18px 20px;
 }
-.pvx-detail-head h2 {
-  margin: 0;
-  font-size: 19px;
+.pvx-detail-usage .pvx-meter {
+  grid-template-columns: 85px 1fr 48px minmax(190px, 32%);
+  font-size: 14px;
+}
+.pvx-detail-usage .pvx-meter small {
+  color: var(--st-muted);
+  font-size: 12.5px;
+  text-align: right;
+}
+.pvx-setting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 59px;
+  padding: 10px 16px 10px 18px;
+}
+.pvx-setting .pvx-copy b,
+.pvx-setting .pvx-copy small {
+  white-space: normal;
   overflow-wrap: anywhere;
-  font-weight: 500;
-  line-height: 24px;
 }
-.pvx-detail-head .provider-mark {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
+.pvx-tools {
+  color: var(--st-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.pvx-detail-head .provider-mark svg {
-  width: 100%;
-  height: 100%;
+.pvx-detail-code {
+  position: relative;
+  padding: 0 18px 12px;
 }
-.pvx-detail .st-advanced {
-  margin-top: 14px;
+/* The page's switches are in its one ink: lit, the knob is the ground's. */
+.pvx-setting .st-switch {
+  width: 34px;
+  height: 20px;
+}
+.pvx-setting .st-switch .st-switch-knob {
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  background: color-mix(in srgb, var(--st-text) 84%, var(--st-bg));
+  transform: translateX(3px);
+}
+.pvx-setting .st-switch[aria-checked="true"] {
+  background: color-mix(in srgb, var(--st-text) 90%, var(--st-bg)) !important;
+}
+.pvx-setting .st-switch[aria-checked="true"] .st-switch-knob {
+  background: var(--st-bg);
+  transform: translateX(17px);
+}
+.pvx-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-inline: 3px;
 }
 .pvx-swatch {
-  display: block;
-  width: 34px;
-  height: 22px;
-  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #111;
 }
-.pvx-detail .st-tiles.is-dot .st-tile {
-  border-radius: 10px;
+.st .pvx-swatch .icon {
+  width: 13px;
+  height: 13px;
+  opacity: 0;
 }
-.pvx-detail .st-tiles.is-dot .st-tile[aria-checked="true"] {
-  box-shadow: inset 0 0 0 2px var(--st-text);
+.pvx-swatch[aria-checked="true"] {
+  outline: 1px solid var(--st-soft);
+  outline-offset: 2px;
 }
-.pvx-agents {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.st .pvx-swatch[aria-checked="true"] .icon {
+  opacity: 1;
 }
-.pvx-name {
-  width: 260px;
-  height: 32px !important;
-}
-/* Every window of the account as a bar, under its name. */
-.pvx-bars {
-  width: 100%;
-  padding-top: 14px;
-  border-top: 1px solid var(--st-line);
+.pvx-detail-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 22px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
 }
-.pvx-limit {
+.pvx-detail-foot > .pvx-plain:first-child {
+  margin-right: auto;
+}
+.pvx-foot-say {
+  max-width: 420px;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: right;
+  text-wrap: pretty;
+}
+
+/* ── Nothing yet ─────────────────────────────────────────────────────────── */
+.pvx-vacant {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  min-width: 170px;
+  align-items: center;
+  padding: 40px 12px 28px;
+  text-align: center;
+}
+.st .pvx-vacant > .icon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  color: var(--st-faint);
+}
+.pvx-vacant h2 {
+  margin: 0;
+  color: var(--st-text);
+  font-size: 20px;
+  font-weight: 470;
+  letter-spacing: -0.02em;
+}
+.pvx-vacant p {
+  max-width: 350px;
+  margin: 9px 0 0;
   color: var(--st-muted);
+  font-size: 14px;
+  line-height: 1.48;
+  text-wrap: balance;
+}
+.pvx-vacant .pvx-pearl {
+  margin-top: 21px;
+}
+
+/* ── Modelli: the five shortcuts and the catalog ─────────────────────────── */
+.pvx-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.pvx-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 144px;
+  padding: 11px 12px 14px;
+  border: 1px dashed var(--st-line-strong);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--st-text) 1%, transparent);
+  color: var(--st-faint);
+  transition:
+    border-color 0.16s,
+    background-color 0.16s;
+}
+.pvx-slot:hover,
+.pvx-slot.is-open,
+.pvx-slot.is-over {
+  border-color: color-mix(in srgb, var(--st-text) 30%, transparent);
+}
+.pvx-slot.is-over {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--st-text) 8%, transparent);
+}
+.pvx-slot.is-dragging {
+  opacity: 0.5;
+}
+.pvx-slot.is-set {
+  border: var(--m-card-border);
+  background: var(--pvx-card);
+  box-shadow: var(--m-card-shadow);
+}
+.pvx-slot.is-default {
+  border-color: var(--st-line-strong);
+  background: var(--pvx-card-lit);
+}
+.pvx-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.pvx-slot kbd,
+.pvx-model kbd {
+  color: var(--st-faint);
+  font: 450 11.5px/1.3 var(--font);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.st .pvx-slot-head .icon {
+  width: 17px;
+  height: 17px;
+}
+.pvx-slot.is-default kbd,
+.pvx-slot.is-default .pvx-slot-head .icon {
+  color: var(--st-soft);
+}
+.pvx-slot .provider-relief {
+  margin-bottom: 4px;
+}
+.pvx-slot b,
+.pvx-slot small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvx-slot b {
+  color: var(--st-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pvx-slot small {
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.st .pvx-slot-plus.icon {
+  width: 17px;
+  height: 17px;
+  margin: 11px auto 8px;
+}
+.pvx-slot > span:last-child {
   font-size: 13px;
 }
-.pvx-limit i {
+.pvx-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(230px, 55%);
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border: var(--m-well-border);
+  border-radius: 999px;
+  background: var(--m-well);
+  box-shadow: var(--m-well-shadow);
+  color: var(--st-faint);
+  font-size: 13px;
+}
+.pvx-find:focus-within {
+  border-color: var(--st-line-strong);
+}
+.st .pvx-find .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.pvx-find input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--st-text);
+  outline: none;
+}
+.pvx-find input::placeholder {
+  color: var(--st-faint);
+}
+.pvx-find input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.pvx-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 13px;
+}
+.pvx-catalog:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pvx-catalog-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--st-text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.011em;
+}
+.pvx-model {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 41px;
+  padding: 0 8px 0 18px;
+  color: var(--st-soft);
+  font-size: 13.5px;
+}
+.pvx-model:hover {
+  background: color-mix(in srgb, var(--st-text) 2%, transparent);
+  color: var(--st-text);
+}
+.pvx-model-main {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  text-align: left;
+  cursor: grab;
+}
+.pvx-model-main > span {
   display: block;
-  height: 5px;
   overflow: hidden;
-  border-radius: 3px;
-  background: var(--st-off);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.pvx-limit b {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--pvx-ink);
+.pvx-model-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 8px;
+  color: var(--st-faint);
 }
-@container st-modal (max-width: 980px) {
-  .pvx-login {
-    padding-left: 20px;
+.pvx-model-key:hover {
+  background: var(--st-hover);
+  color: var(--st-text);
+}
+.st .pvx-model-key .icon {
+  width: 17px;
+  height: 17px;
+}
+.pvx-model-more {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 18px;
+  color: var(--st-muted);
+  font-size: 13px;
+  text-align: left;
+}
+.pvx-model-more:hover {
+  color: var(--st-text);
+}
+.st .pvx-model-more .icon {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.18s var(--st-ease-out);
+}
+.pvx-model-more[aria-expanded="true"] .icon {
+  transform: rotate(90deg);
+}
+.pvx-unavailable {
+  margin: 18px 0 0;
+}
+
+/* ── As the page narrows ─────────────────────────────────────────────────────
+   The page's parts measure themselves (the sheet's own width says little of the panel's: its
+   sidebar is 244 px, then 212, then a rail of 56). */
+.pvx-linked,
+.pvx-others,
+.pvx-models,
+.pvx-versions,
+.pvx-detail {
+  container: pvx / inline-size;
+}
+.pvx-head {
+  container: pvx-head / inline-size;
+}
+@container pvx-head (max-width: 604px) {
+  .pvx-head h1 {
+    font-size: 23px;
+  }
+  .pvx-add > span {
+    display: none;
+  }
+  .st-button.pvx-add {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .pvx-default-line {
+    font-size: 13px;
+  }
+}
+@container pvx (max-width: 720px) {
+  .pvx-card-hit {
+    gap: 10px;
+    padding-left: 12px;
+    padding-right: 40px;
+  }
+  .pvx-card-hit .provider-relief {
+    width: 42px;
+    height: 42px;
+  }
+  .pvx-more {
+    top: 12px;
+    right: 8px;
+  }
+  .pvx-grid,
+  .pvx-catalog {
+    gap: 10px;
+  }
+  .pvx-gauges,
+  .pvx-problem {
+    margin-inline: 13px;
+  }
+  .pvx-problem {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pvx-meter {
+    grid-template-columns: 69px 1fr 35px;
+    gap: 7px;
+  }
+  .pvx-name {
+    gap: 6px;
+  }
+  .pvx-name b {
+    font-size: 16px;
+  }
+  .pvx-tag {
+    padding: 1px 5px;
+    font-size: 10.5px;
+  }
+  .pvx-slots {
+    gap: 6px;
+  }
+  .pvx-slot {
+    padding-inline: 7px;
+  }
+  .pvx-slot b {
+    font-size: 13px;
+  }
+}
+@container pvx (max-width: 604px) {
+  .pvx-grid,
+  .pvx-catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pvx-card-hit {
+    padding: 10px 40px 10px 13px;
+  }
+  .pvx-gauges,
+  .pvx-problem {
+    min-height: 61px;
+    padding: 10px 0 11px;
+  }
+  .pvx-gauges {
+    gap: 6px;
+  }
+  /* The five shortcuts as five lines: the key, the badge, the name over what it is set to. */
+  .pvx-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pvx-slot {
+    position: relative;
+    display: grid;
+    grid-template-columns: 33px 33px minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    gap: 0 10px;
+    min-height: 57px;
+    padding: 7px 36px 7px 12px;
+    border-radius: 12px;
+  }
+  .pvx-slot:not(.is-set) {
+    min-height: 45px;
+  }
+  .pvx-slot-head {
+    grid-row: span 2;
+    margin: 0;
+  }
+  .st .pvx-slot-head .icon {
+    position: absolute;
+    top: calc(50% - 8px);
+    right: 13px;
+  }
+  .pvx-slot .provider-relief,
+  .st .pvx-slot-plus.icon {
+    grid-row: span 2;
+    align-self: center;
+    justify-self: center;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+  }
+  .st .pvx-slot-plus.icon {
+    width: 17px;
+    height: 17px;
+  }
+  .pvx-slot:not(.is-set) > span:last-child {
+    grid-row: span 2;
+    align-self: center;
+  }
+  .pvx-slot b {
+    font-size: 14px;
+  }
+  .pvx-prow-main {
+    gap: 11px;
+    padding: 9px 12px;
+  }
+  .pvx-vrow-main {
+    padding: 0 7px 0 12px;
+  }
+  .pvx-prow-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .pvx-prow-info b,
+  .pvx-vrow-copy {
+    width: auto;
+  }
+  .pvx-vrow-open {
+    flex-wrap: wrap;
+    gap: 2px 11px;
+  }
+  .pvx-vrow-state {
+    flex-basis: 100%;
+    padding-left: 42px;
+    font-size: 12px;
+  }
+  .pvx-prow-tools .pvx-act {
+    min-width: 0;
+  }
+  .pvx-detail-head {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .pvx-detail-head h1 {
+    font-size: 23px;
+  }
+  .pvx-detail-head > .provider-relief {
+    width: 47px;
+    height: 47px;
+  }
+  .st-card.pvx-detail-usage {
+    padding: 14px;
+  }
+  .pvx-detail-usage .pvx-meter {
+    grid-template-columns: 64px 1fr 39px;
+    gap: 5px 8px;
+    font-size: 13px;
+  }
+  .pvx-detail-usage .pvx-meter small {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .pvx-setting {
+    padding: 9px 12px;
+  }
+  .pvx-setting:has(.pvx-swatches) {
+    flex-wrap: wrap;
+  }
+  .pvx-tools {
+    max-width: 100%;
+  }
+  .pvx-vmore {
+    padding-left: 0;
+  }
+  .pvx-foot-say {
+    text-align: left;
+  }
+}
+/* The tabs' bar is the sheet's: its action keeps its icon alone once the sheet is narrow. */
+@container st-modal (max-width: 700px) {
+  .pvx-head ~ .st-tabs .pvx-plain > span:not(.cli-spin) {
+    display: none;
+  }
+  .pvx-head ~ .st-tabs .st-tab {
+    padding: 0 11px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .pvx-card,
-  .st-mhero.pvx-limits .ul-tile {
+  .pvx-card-hit .provider-relief,
+  .pvx-grid.is-dragging .pvx-card:not(.is-dragging),
+  .pvx-vrow-more .icon,
+  .pvx-model-more .icon {
     transition: none;
+  }
+  .pvx-card-hit:hover .provider-relief {
+    transform: none;
   }
 }

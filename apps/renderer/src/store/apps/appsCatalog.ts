@@ -80,7 +80,7 @@ export const SWITCHED_HERE: ReadonlySet<string> = new Set(["plan"]);
 /** The tab type an included app opens, when it has one of the panel's. */
 export const INCLUDED_TABS: Readonly<Record<string, "canvas" | "page" | "media" | "terminal" | "browser" | "widgets">> = { canvas: "canvas", pages: "page", media: "media", terminal: "terminal", browser: "browser", visual: "widgets" };
 
-const PROVIDER_LABELS: Readonly<Record<string, string>> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta Code", antigravity: "Antigravity", opencode: "OpenCode", demo: "Demo" };
+const PROVIDER_LABELS: Readonly<Record<string, string>> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Muse Code", antigravity: "Antigravity", opencode: "OpenCode", demo: "Demo" };
 export const providerLabel = (provider: string) => PROVIDER_LABELS[provider] ?? provider;
 
 export type StoreMedia = AppStoreMedia & { url: string; posterUrl?: string };

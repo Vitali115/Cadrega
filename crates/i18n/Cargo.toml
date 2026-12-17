@@ -1,6 +1,6 @@
 [package]
 name = "cadrega-i18n"
-version = "3.5.2"
+version = "3.5.3"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/Vitali115/Cadrega"

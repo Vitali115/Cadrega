@@ -1,7 +1,7 @@
 //! Where a link in the timeline goes, by MarkdownContent's rules: an absolute path (or a
 //! `file:` URL on this machine) opens the file (`localFileLink`,
 //! packages/client/src/local-file-link.ts), a `cadrega-evidence:` link opens the evidence
-//! in the browser, anything else is the page's own navigation, which the app routes.
+//! in the browser. The chat's panel owns web links, Spazio pages and relative files.
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LinkTarget {
@@ -52,14 +52,7 @@ pub fn local_file_link(href: &str) -> Option<(String, String)> {
         return None;
     }
     // Line references belong to the link, not to the filename.
-    let mut trimmed = path.as_str();
-    if let Some(at) = trimmed.rfind("#L") {
-        let tail = &trimmed[at + 2..];
-        let (line, column) = tail.split_once('C').unwrap_or((tail, "1"));
-        if !line.is_empty() && line.chars().all(|c| c.is_ascii_digit()) && !column.is_empty() && column.chars().all(|c| c.is_ascii_digit()) {
-            trimmed = &trimmed[..at];
-        }
-    }
+    let mut trimmed = path.split(['?', '#']).next()?;
     let numeric = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
     if let Some((head, last)) = trimmed.rsplit_once(':')
         && numeric(last)
@@ -70,12 +63,120 @@ pub fn local_file_link(href: &str) -> Option<(String, String)> {
         };
     }
     let path = decode(trimmed)?;
-    if path.chars().any(|c| (c as u32) < 0x20) || path.ends_with('/') {
+    if path.chars().any(char::is_control) || path.ends_with('/') || path.starts_with("//") {
         return None;
     }
     let slash = path.rfind('/')?;
     let cwd = if slash == 0 { "/".to_string() } else { path[..slash].to_string() };
     Some((cwd, path[slash + 1..].to_string()))
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Destination {
+    Web(String),
+    Page(String),
+    Relative(String),
+}
+
+/// Only explicit web addresses go to the browser. A relative path is decoded once
+/// and anchored at the source conversation, even in a side chat.
+pub fn destination(href: &str) -> Option<Destination> {
+    if href.is_empty() || href.len() > 8192 || href.contains(['\\', '\0']) || href.chars().any(char::is_control) {
+        return None;
+    }
+    if let Some(page) = href.strip_prefix("spazio:page/") {
+        let id = page.split('#').next()?;
+        return (!id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-')))
+            .then(|| Destination::Page(id.into()));
+    }
+    if href.get(..7).is_some_and(|s| s.eq_ignore_ascii_case("http://")) || href.get(..8).is_some_and(|s| s.eq_ignore_ascii_case("https://")) {
+        let url = url::Url::parse(href).ok()?;
+        return (url.has_host() && url.username().is_empty() && url.password().is_none()).then(|| Destination::Web(url.into()));
+    }
+    if href.starts_with(['/', '#', '?']) {
+        return None;
+    }
+    // Exclude schemes with a numeric payload before stripping line numbers.
+    if let Some((prefix, _)) = href.split_once(':')
+        && !matches!(prefix, "Makefile" | "Dockerfile")
+        && prefix.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)
+        && prefix.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-'))
+    {
+        return None;
+    }
+    let (parent, name) = local_file_link(&format!("/{href}"))?;
+    let path = if parent == "/" { name } else { format!("{}/{name}", &parent[1..]) };
+    if path.contains([':', '\\']) || path.split('/').any(|p| p == "..") || matches!(path.as_str(), "." | "") {
+        return None;
+    }
+    Some(Destination::Relative(path))
+}
+
+pub fn icon(href: &str) -> Option<&'static str> {
+    if href.starts_with('#') {
+        return None;
+    }
+    if local_file_link(href).is_some() || is_evidence(href) {
+        return Some("file");
+    }
+    match destination(href)? {
+        Destination::Web(_) => Some("cxArrowUpRight"),
+        Destination::Page(_) => Some("codexPage"),
+        Destination::Relative(_) => Some("file"),
+    }
+}
+
+/// Separate a line or column only in file labels, keeping the complete link
+/// and byte range available for selection, search and accessibility.
+fn location_start(label: &str) -> Option<usize> {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit());
+    if let Some((file, lines)) = label.rsplit_once("#L") {
+        let (first, last) = lines.split_once("-L").unwrap_or((lines, lines));
+        if digits(first) && digits(last) { return Some(file.len()); }
+    }
+    let (path, number) = label.rsplit_once(':')?;
+    if !digits(number) { return None; }
+    Some(path.rsplit_once(':').filter(|(_, line)| digits(line)).map_or(path.len(), |(file, _)| file.len()))
+}
+
+pub fn prepare_files(line: &mut super::markdown::Inline) {
+    use super::markdown::{Link, Run};
+    if !line.runs.iter().any(|r| r.mark.link.is_some() || r.mark.code.is_some()) { return; }
+    let mut at = 0;
+    let runs = std::mem::take(&mut line.runs);
+    line.runs.reserve(runs.len());
+    for mut run in runs {
+        let label = &line.text[at..at + run.len];
+        at += run.len;
+        if run.mark.code.is_some() && run.mark.link.is_none() && inline_path(label)
+            && let Ok(id) = u16::try_from(line.links.len())
+        {
+            line.links.push(Link { href: label.to_string(), title: None, note: None });
+            run.mark.link = Some(id);
+        }
+        if let Some(id) = run.mark.link
+            && let Some(n) = location_start(label)
+            && n > 0 && line.links.get(id as usize).and_then(|l| icon(&l.href)) == Some("file")
+        {
+            line.runs.push(Run { len: n, mark: run.mark });
+            run.len -= n;
+            run.mark.location = true;
+        }
+        line.runs.push(run);
+    }
+}
+
+/// A backticked path in prose, never a command, expression or code fence.
+pub fn inline_path(text: &str) -> bool {
+    if text.len() > 1024 || !text.chars().all(|c| c.is_alphanumeric() || "._/-@:#".contains(c)) {
+        return false;
+    }
+    let path = text.split(['#', ':']).next().unwrap_or_default();
+    let name = path.rsplit('/').next().unwrap_or_default();
+    let ext = name.rsplit_once('.').map(|(_, ext)| ext).unwrap_or_default();
+    (matches!(name, "README.md" | "Cargo.toml" | "package.json" | "Dockerfile" | "Makefile" | "tsconfig.json")
+        || (path.contains('/') && !ext.is_empty() && ext.len() <= 10 && ext.bytes().all(|b| b.is_ascii_alphanumeric())))
+        && (local_file_link(text).is_some() || matches!(destination(text), Some(Destination::Relative(_))))
 }
 
 /// MarkdownContent's evidence pattern: `cadrega-evidence:<64 hex>/<n>-<uuid>.png`.
@@ -96,15 +197,39 @@ pub fn route(href: &str) -> LinkTarget {
     if let Some((cwd, path)) = local_file_link(href) {
         return LinkTarget::LocalFile { cwd, path };
     }
-    if href.starts_with("cadrega-evidence:") {
+    if is_evidence(href) {
         return LinkTarget::Evidence(href.to_string());
     }
-    LinkTarget::Address(href.to_string())
+    if href.starts_with('#') || destination(href).is_some() {
+        LinkTarget::Address(href.to_string())
+    } else {
+        LinkTarget::None
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reply_targets_keep_files_in_their_chat_and_only_web_in_the_browser() {
+        assert_eq!(destination("./docs/a%20b.md#L7-L9"), Some(Destination::Relative("./docs/a b.md".into())));
+        assert_eq!(destination("README.md:4:7"), Some(Destination::Relative("README.md".into())));
+        assert_eq!(destination("spazio:page/a_b-12"), Some(Destination::Page("a_b-12".into())));
+        assert_eq!(destination("https://example.org/a?q=1#test"), Some(Destination::Web("https://example.org/a?q=1#test".into())));
+        assert_eq!(icon("file:///tmp/icon.png"), Some("file"));
+        assert_eq!(icon("https://example.org/a.png"), Some("cxArrowUpRight"));
+        assert_eq!(icon("spazio:page/a_b-12"), Some("codexPage"));
+        assert_eq!(icon("#user-content-fn-1"), None);
+        assert_eq!(route("javascript:1"), LinkTarget::None);
+        assert_eq!(destination("Makefile:1"), Some(Destination::Relative("Makefile".into())));
+        assert!(inline_path("apps/desktop/main.ts:7"));
+        assert!(!inline_path("cat apps/desktop/main.ts"));
+        assert!(!inline_path("node.env"));
+        for bad in ["%2e%2e/file", "//cdn.example.com", "file://evil/a", "javascript:alert(1)", "data:text/html,X", "spazio:page/../x", "https://user@evil.test/", "a%00.txt", "foo/%2e%2e/a", "mailto:a@b.c"] {
+            assert_eq!(route(bad), LinkTarget::None, "{bad}");
+        }
+    }
 
     #[test]
     fn local_files_as_the_web_reads_them() {

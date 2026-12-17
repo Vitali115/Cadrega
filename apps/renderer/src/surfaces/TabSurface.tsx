@@ -72,8 +72,24 @@ function TabSurfaceView({ tabId, conversationId }: { tabId: string; conversation
   useEffect(() => {
     void scopeWorkspace(client, conversationId).then(() => setLoaded(true));
   }, [client, conversationId]);
-  const tab = tabs.find((t) => t.id === tabId),
-    newTab = !!tab && isNewTab(tab),
+  // A page prepared under the pointer can finish workspace.get before the shell's
+  // tab.new arrives. Lay out the sheet, inert and without browser reads, until the
+  // real row arrives via the workspace subscription. Never put it in the store,
+  // report it as replaceable, or substitute it for a tab that was removed.
+  const row = tabs.find((t) => t.id === tabId);
+  const known = useRef(false);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (row) known.current = true;
+    if (row || !loaded || !visible || known.current) return;
+    const timer = setTimeout(() => setMissing(true), 1000);
+    return () => clearTimeout(timer);
+  }, [row, loaded, visible]);
+  const preparing = loaded && !row && !known.current && !missing;
+  const tab: WorkspaceTab | undefined = preparing
+    ? { id: tabId, owner: conversationId, type: "browser", title: "" }
+    : row;
+  const newTab = !!tab && isNewTab(tab),
     owner = tab?.owner && tab.owner !== NEW_CHAT ? tab.owner : undefined,
     // The chats this tab reads, each alone: another chat at work draws nothing here.
     chat = useConversation(client, owner),
@@ -103,7 +119,7 @@ function TabSurfaceView({ tabId, conversationId }: { tabId: string; conversation
     if (!visible) void flushFileSessions();
   }, [visible]);
   // A Browser or Launcher home, said to the helper: the shell may replace it by a site at once (tabHome.ts).
-  useHomeReport(isTabHome(tab));
+  useHomeReport(isTabHome(row));
   const shown = !!tab && (tab.type !== "browser" || newTab);
   return (
     <div id="shell" className="surface surface-tab">
@@ -120,11 +136,11 @@ function TabSurfaceView({ tabId, conversationId }: { tabId: string; conversation
                   // still name its original owner after a pinned tab follows another parent.
                   sideChat={sideChat}
                   cwd={cwd}
-                  front={visible}
+                  front={visible && !preparing}
                   focusInput={visible && !!context.focusComposer && context.focusComposer === tab.chat?.conversationId}
                   shown
                   own
-                  parked={!visible}
+                  parked={!visible || preparing}
                   ready={false}
                   windowed={false}
                   view={store.panel(tab.owner ?? NEW_CHAT).view}

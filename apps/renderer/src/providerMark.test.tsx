@@ -53,11 +53,13 @@ describe("ProviderMark", () => {
     expect(picker).toMatch(/<ProviderMark provider=\{adapterOf\(id\)\} tint=\{tint\} brand=\{!tint\}/);
     expect(picker).toContain("<AccountMark id={current} catalog={cat} />");
     expect(picker).toContain("<AccountMark id={id} catalog={cat} />");
-    // Settings › Provider: the list's cards, a provider that does not answer, the «Add account» dialog, the account's own
-    // sheet; Antigravity's card. (The gauges in its head are the Usage panel's, neutral as there: UsageMenu.tsx.)
-    const providerMarks = source("./ProviderSettings.tsx").match(/<ProviderMark[\s\S]*?\/>/g) ?? [];
-    expect(providerMarks).toHaveLength(4);
-    for (const m of providerMarks) expect(m).toMatch(/\bbrand\b/);
+    // Settings › Provider e modelli draws no flat mark any more: every account, provider and model there wears its
+    // badge in relief (ProviderRelief.tsx: the six satin PNGs), in the cards, the rows, the menus and the account's
+    // own view. Antigravity's card keeps its branded mark.
+    for (const file of ["./ProviderSettings.tsx", "./settings/DefaultModels.tsx", "./settings/ProviderRows.tsx"]) {
+      expect(source(file), file).not.toContain("<ProviderMark");
+      expect(source(file), file).toContain("<ProviderRelief");
+    }
     expect(source("./AntigravitySetup.tsx")).toContain('<ProviderMark provider="antigravity" brand />');
     // Neutral: the composer's closed button (ModelTrigger.tsx), the sidebar, the Orchestra rows.
     for (const file of ["./ModelTrigger.tsx", "./SidebarActivity.tsx", "./orchestraChats.tsx"]) {

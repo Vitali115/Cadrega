@@ -65,7 +65,7 @@ pub fn provider_label(provider: Provider) -> &'static str {
         Provider::Codex => "Codex",
         Provider::Claude => "Claude",
         Provider::Grok => "Grok",
-        Provider::Meta => "Meta Code",
+        Provider::Meta => "Muse Code",
         Provider::Antigravity => "Antigravity",
         Provider::Opencode => "OpenCode",
         Provider::Demo => "Diagnostic stream",

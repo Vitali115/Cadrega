@@ -45,11 +45,17 @@ it("a card says what its account needs, read from the `accounts` push the island
   modelStore(client).catalog.set(catalog);
   const draw = () => renderToStaticMarkup(createElement(ProviderSettings, { client, initialAccount: "claude:work" }));
   expect(draw()).not.toContain("Chiave non valida");
+  // No account has limits to show: no ticks are drawn for them.
+  expect(draw()).not.toContain("pvx-meter");
   push({ type: "accounts", needs: { "claude:work": "key", "claude:home": "billing" }, only: "needs" });
   expect(client.accountNeeds.get()).toEqual({ "claude:work": "key", "claude:home": "billing" });
   const html = draw();
   expect(html).toContain("Lavoro, Chiave non valida");
   expect(html).toContain("Casa, Pagamento rifiutato");
+  // The need is the card's one state word, and a key that is refused is entered again from its card.
+  expect(html).toMatch(/<article role="listitem" data-card="true" data-account="claude:work" data-state="todo"[\s\S]*?<div class="pvx-problem"><span class="pvx-copy"><b>Chiave non valida<\/b><\/span><button type="button" class="pvx-act" data-row-act="key">Inserisci chiave</);
+  expect(html).toMatch(/<article role="listitem" data-card="true" data-account="claude:home" data-state="todo"[\s\S]*?<b>Pagamento rifiutato<\/b>/);
+  expect(html.match(/data-row-act="key"/g)).toHaveLength(1);
   // The card the island's «Apri» named is the one open, with what Cadrega can do for it.
   expect(html.match(/Cambia chiave API/g)).toHaveLength(1);
   push({ type: "accounts", needs: {}, only: "needs" });
@@ -64,7 +70,7 @@ it("«Apri» on an account is one string the shell carries as the section", () =
   expect(settingsTarget("nowhere")).toEqual({});
 });
 
-it("keeps picker order, each account's limits and the saved default in the head on both tabs", () => {
+it("keeps picker order, each account's limits on its card and the saved default in the head on both tabs", () => {
   const client = new Client({ request: async () => null, subscribe: () => () => {} } as any);
   const store = modelStore(client);
   const look = appearanceStore(client).state;
@@ -72,7 +78,11 @@ it("keeps picker order, each account's limits and the saved default in the head 
   look.set({ ...look.get(), providers: { ...look.get().providers, order } });
   const slot = { provider: "claude", providerInstanceId: "claude:home", model: "opus", effort: "high", fast: false } as const;
   store.catalog.set({
-    models: [{ ...slot, label: "Opus", efforts: ["high"], description: "", isDefault: true }],
+    // Each account lists a model: both can run chats.
+    models: [
+      { ...slot, label: "Opus", efforts: ["high"], description: "", isDefault: true },
+      { ...slot, providerInstanceId: "claude:work", accountName: "Lavoro", model: "sonnet", label: "Sonnet", efforts: ["high"], description: "", isDefault: false },
+    ],
     errors: {},
     accounts: [
       { id: "claude:work", provider: "claude", kind: "apiKey", name: "Lavoro", managed: true, enabled: true, state: "connected" },
@@ -80,12 +90,14 @@ it("keeps picker order, each account's limits and the saved default in the head 
     ],
   });
   store.loadout.set({ defaultSlot: 1, slots: [null, slot, null, null, null] });
+  // The catalog is read: the head counts what it found.
+  store.readState.set("read");
   client.usage.set({
     scannedAt: null, scanning: false, timeZone: "Europe/Rome",
     accounts: [{
       instanceId: "claude:home", provider: "claude", tokens: null,
       limits: { source: "live", checkedAt: 1, windows: [
-        { id: "session", kind: "session", usedPercent: 44 },
+        { id: "session", kind: "session", windowMinutes: 300, usedPercent: 44 },
         { id: "week", kind: "weekly", usedPercent: 82 },
       ] },
     }],
@@ -97,37 +109,50 @@ it("keeps picker order, each account's limits and the saved default in the head 
   const account = renderToStaticMarkup(createElement(Panel, { activeTab: "account" }));
   const models = renderToStaticMarkup(createElement(Panel, { activeTab: "modelli" }));
   for (const html of [account, models]) {
-    // The head is one flat card that the tabs name once it is out of sight: the section's name and its count…
-    expect(html).toContain('<header class="st-mhero is-flat pvx-limits" data-st-title="">');
-    expect(html).toContain("<h1>Provider e modelli</h1>");
-    expect(html).toContain("<b>2</b> account · <b>1</b> provider");
-    // …the Usage panel's limits in Italian, a gauge per account that has some: Casa's, pressed to open it,
-    // with what runs out first as its figure (its week)…
-    expect(html).toContain('<section class="uw-limits is-plain" aria-label="Limiti per account">');
-    expect(html).toMatch(/<button type="button" class="ul-tile" data-account="claude:home" data-tip="Casa · 5 ore 56% rimasto · Settimana 18% rimasto · letto [^"]+"/);
-    expect(html).toContain('<span class="ul-fig is-low">18%</span>');
-    // …Lavoro, a key, among the others…
-    expect(html).not.toContain('data-account="claude:work"');
-    expect(html).toContain('data-tip="Lavoro: A consumo"');
-    expect(html).toContain(">+1<");
-    // …and the default model with «Aggiungi».
-    expect(html).toContain("Opus · Alto");
-    expect(html).toContain('aria-label="Aggiungi un account"');
-    // Nothing of the fan of cards is left.
-    expect(html).not.toMatch(/pvx-(deck|fan-card|spine|face)/);
+    // The head is the same on every tab, and the tabs name the section once it is out of sight: its name…
+    const head = html.slice(html.indexOf('<header class="pvx-head" data-st-title="">'), html.indexOf("</header>"));
+    expect(head).toContain("<h1>Provider e modelli</h1>");
+    // …what a new chat starts with (the saved default: the second shortcut, Casa's Opus), chosen from its menu…
+    expect(head).toMatch(/<span>Nuove chat con<\/span><button type="button" class="pvx-default-pick" data-default-model="1" aria-label="Modello predefinito" aria-haspopup="menu" aria-expanded="false" title="Modello predefinito · Casa · Alto">/);
+    expect(head).toMatch(/<img class="provider-relief" data-relief="claude" src="[^"]*claude\.png" width="18" height="18"[^>]*\/><span>Opus<\/span>/);
+    // …and the one «Aggiungi account», which opens its menu.
+    expect(html.match(/data-setting="add-account"/g)).toHaveLength(1);
+    expect(head).toMatch(/data-setting="add-account" aria-label="Aggiungi un account" aria-haspopup="menu" aria-expanded="false">[\s\S]*?<span>Aggiungi account<\/span><\/button>/);
+    // The gauges are no longer a strip in the head, and nothing of the fan of cards is left.
+    expect(html).not.toMatch(/uw-limits|ul-tile|pvx-limits|pvx-(deck|fan-card|spine|face)/);
   }
-  // The list under it keeps the picker's order.
-  expect(account).toMatch(/aria-label="Casa, Collegato\. [\s\S]*aria-label="Lavoro, Chiave salvata, API key\. /);
-  expect(account).toContain('data-setting="add-account"');
+  // The cards keep the picker's order, each said for who does not see it.
+  expect(account).toMatch(/aria-label="Casa, Pronto\. [\s\S]*aria-label="Lavoro, Pronto, API key\. /);
+  expect([...account.matchAll(/data-card="true" data-account="([a-z:]+)"/g)].map((m) => m[1])).toEqual(order);
+  // Casa's limits on its own card, as ticks; new chats start on it, said beside its name.
+  const casa = account.match(/<article role="listitem" data-card="true" data-account="claude:home"[\s\S]*?<\/article>/)![0];
+  expect(casa).toContain('<span class="pvx-name"><b>Casa</b><span class="pvx-tag">Predefinito</span></span>');
+  expect([...casa.matchAll(/<span class="pvx-meter-label">([^<]+)<\/span>[\s\S]*?<strong>(\d+)%<\/strong>/g)].map((m) => [m[1], m[2]])).toEqual([["5 ore", "44"], ["Settimana", "82"]]);
+  // Lavoro, a key, has none to read: said, not drawn.
+  const lavoro = account.match(/<article role="listitem" data-card="true" data-account="claude:work"[\s\S]*?<\/article>/)![0];
+  expect(lavoro).not.toContain("pvx-meter");
+  expect(lavoro).toContain("Consumi non disponibili");
+  expect(lavoro).not.toContain("Predefinito");
+  expect(account).toContain('<span class="pvx-hint" data-pvx-count="true">2 collegati</span>');
   expect(account).not.toContain('data-setting="loadout"');
-  expect(models).not.toContain('data-setting="add-account"');
+  // The tabs' bar has the tab's own action: the look at the computer on Account, the export on Modelli.
+  expect(account).toMatch(/<div class="st-tabs-actions"><button type="button" class="pvx-plain" data-action="recheck">[\s\S]*?Rileva di nuovo<\/span><\/button>/);
+  expect(models).not.toContain('data-action="recheck"');
+  expect(models).toMatch(/<div class="st-tabs-actions"><button type="button" class="pvx-plain" aria-label="Esporta modelli" data-action="export">[\s\S]*?Esporta<\/span><\/button>/);
+  expect(models).not.toContain('data-setting="providers"');
+  expect(models).not.toContain("data-card=");
   expect(models.match(/data-slot="/g)).toHaveLength(5);
+  // The saved default is the second shortcut, starred; the others wait for a model.
+  expect(models).toMatch(/class="pvx-slot is-set is-default"[^>]*data-slot="1"/);
+  expect(models.match(/class="pvx-slot"/g)).toHaveLength(4);
 });
 
 it("says in the list which account is at its limit, and until when", () => {
   const client = new Client({ request: async () => null, subscribe: () => () => {} } as any);
+  const fable = (id: string, name: string) => ({ provider: "claude", providerInstanceId: id, accountName: name, model: "fable", label: "Fable", efforts: [], effort: "", description: "", fast: false, isDefault: false });
   modelStore(client).catalog.set({
-    models: [],
+    // Each account lists a model: it can run chats, whatever its limits say.
+    models: [fable("claude:full", "Pieno"), fable("claude:free", "Libero"), fable("claude:model", "Modello")],
     errors: {},
     accounts: [
       { id: "claude:full", provider: "claude", kind: "account", name: "Pieno", managed: true, enabled: true, state: "connected" },
@@ -151,12 +176,25 @@ it("says in the list which account is at its limit, and until when", () => {
     ],
   });
   const html = renderToStaticMarkup(createElement(ProviderSettings, { client }));
-  // Beside its name, and in what the row says to someone who does not see it; the other account has no tag.
-  expect(html).toMatch(/<span class="pvx-account-name"><b>Pieno<\/b><span class="st-tag is-warn">Al limite fino a [a-z]{3},? \d\d:\d\d<\/span><\/span>/);
-  expect(html).toMatch(/aria-label="Pieno, Collegato, al limite fino a [a-z]{3},? \d\d:\d\d\. /);
-  expect(html).toContain('<span class="pvx-account-name"><b>Libero</b></span>');
-  // A model's week alone: the tag names the model, and no time when the core gave none.
-  expect(html).toContain('<span class="pvx-account-name"><b>Modello</b><span class="st-tag is-warn">Fable al limite</span></span>');
-  expect(html).toContain('aria-label="Modello, Collegato, Fable al limite. ');
-  expect(html.match(/st-tag is-warn/g)).toHaveLength(2);
+  const card = (id: string) => html.match(new RegExp(`<article role="listitem" data-card="true" data-account="${id}"[\\s\\S]*?</article>`))![0];
+  // Its own window with nothing left: said under the card, with when it refills and the way to its limits,
+  // and in what the card says to someone who does not see it.
+  const full = card("claude:full");
+  expect(full).toContain('data-state="limit"');
+  expect(full).toContain("pvx-card is-attention");
+  expect(full).toMatch(/<div class="pvx-problem"><span class="pvx-copy"><b>Limite raggiunto<\/b><small>Si azzera [a-zì]+ alle \d\d:\d\d<\/small><\/span><button type="button" class="pvx-act" data-row-act="limits">Vedi limiti</);
+  expect(full).toMatch(/aria-label="Pieno, Pronto, al limite fino a [a-z]{3},? \d\d:\d\d\. /);
+  expect(full).not.toContain("pvx-meter");
+  // Nearly there is not there: its ticks, and no word.
+  const free = card("claude:free");
+  expect(free).toContain('data-state="ready"');
+  expect(free).toContain('<span class="pvx-name"><b>Libero</b></span>');
+  expect(free).toMatch(/aria-valuenow="99"/);
+  // A model's week alone: the account still works, a tag names the model, and no time when the core gave none.
+  const model = card("claude:model");
+  expect(model).toContain('data-state="ready"');
+  expect(model).toContain('<span class="pvx-name"><b>Modello</b><span class="pvx-tag is-warn">Fable al limite</span></span>');
+  expect(model).toContain('aria-label="Modello, Pronto, Fable al limite. ');
+  expect(model).toMatch(/<span class="pvx-meter-label">Settimana<\/span>[\s\S]*?<strong>40%<\/strong>/);
+  expect(html.match(/pvx-tag is-warn/g)).toHaveLength(1);
 });

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="62" viewBox="0 0 72 62" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Finestra del terminale">
+  <g transform="rotate(10 42 27)"><rect x="21" y="9" width="42" height="33" rx="6.5" stroke="#7b7b7b" stroke-width="2.3" fill="#303030"/><path d="M56 16h-9" stroke="#aaa" stroke-width="2.5"/></g>
+  <g transform="rotate(-8 31 34)">
+    <rect x="7" y="15" width="48" height="38.5" rx="7.5" fill="#191919"/>
+    <path d="M8 26v-4q0-6 7-6h32q7 0 7 6v4Z" fill="#3e3e3e"/>
+    <path d="M7 25.5h47" stroke="#686868" stroke-width="1.5"/>
+    <rect x="7" y="15" width="48" height="38.5" rx="7.5" stroke="#929292" stroke-width="2.6" stroke-dasharray="17 5 11 5 13 4" stroke-linecap="butt"/>
+    <path d="M14 20.5h.2m4.5 0h.2m4.5 0h.2" stroke="#adadad" stroke-width="2.6"/>
+    <path d="m19 32 7 6.5-7 6.5" stroke="#d7d7d7" stroke-width="3.5"/><path d="M32 45h11" stroke="#a8a8a8" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -1,27 +1,28 @@
 import { useT } from "./i18n";
 import { localFileLink } from "../../../packages/client/src/local-file-link";
-import { memo } from "react";
-import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
+import { memo, type ReactNode } from "react";
+import Markdown, { defaultUrlTransform, type Components, type Options, type UrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { streamingBlocks } from "../../../packages/client/src/streaming-markdown";
 import { inOtherWindow, otherComputer } from "./inWindow";
-export default function MarkdownContent({
-  text,
-  components,
-}: {
+type MarkdownProps = {
   text: string;
-  /** Element overrides for one surface (the File tab's code blocks and links). */
+  /** Element overrides for one surface (File preview or an assistant reply). */
   components?: Components;
-}) {
+  rehypePlugins?: Options["rehypePlugins"];
+  urlTransform?: UrlTransform;
+};
+export default function MarkdownContent({ text, components, rehypePlugins, urlTransform }: MarkdownProps) {
   const t = useT();
   return (
     <Markdown
       remarkPlugins={[remarkGfm]}
-      urlTransform={(url) =>
+      rehypePlugins={rehypePlugins}
+      urlTransform={urlTransform ?? ((url) =>
         localFileLink(url) || /^cadrega-evidence:[a-f0-9]{64}\/[0-9]+-[a-f0-9-]{36}\.png$/.test(url)
           ? url
           : defaultUrlTransform(url)
-      }
+      )}
       components={{
         a: ({ href, children, node: _node, ...props }) =>
           // bot-remoto (REVISION 3): on a page of another Computer a path is that Computer's, and
@@ -78,18 +79,18 @@ const Block = memo(MarkdownContent);
  * Markdown while it is still being written. Settled blocks are parsed once;
  * only the block at the writing edge is parsed again as it grows.
  */
-export function StreamingMarkdown({ text }: { text: string }) {
+export function StreamingMarkdown({ text, openFence, ...props }: MarkdownProps & {
+  openFence?: (code: string, source: string, key: number) => ReactNode;
+}) {
   const blocks = streamingBlocks(text);
   return (
     <>
       {blocks.map((block, i) =>
         block.openFence !== undefined && i === blocks.length - 1 ? (
           // A fence still being written is its text so far, whatever its length.
-          <pre key={i}>
-            <code>{block.openFence}</code>
-          </pre>
+          openFence?.(block.openFence, block.text, i) ?? <pre key={i}><code>{block.openFence}</code></pre>
         ) : (
-          <Block key={i} text={block.text} />
+          <Block key={i} text={block.text} {...props} />
         ),
       )}
     </>

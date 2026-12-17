@@ -53,6 +53,8 @@ pub struct Extra {
     pub diffs: HashMap<String, Value>,
     /// Pictures a record returned (`item.media`), decoded, by attachment id.
     pub pictures: HashMap<String, std::sync::Arc<gpui::RenderImage>>,
+    /// Failed decodes or missing attachment files. Replies retain the alternative label.
+    pub failed_pictures: HashSet<String>,
     /// The same pictures as the lines' thumbnails, cut to their proportions and shrunk to
     /// `THUMB_H` at twice the pixels, by attachment id; and when each came (ms, the wall clock).
     pub thumbs: HashMap<String, (std::sync::Arc<gpui::RenderImage>, f64)>,

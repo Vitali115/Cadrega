@@ -271,6 +271,9 @@ impl Shell {
     fn bar_button(&self, id: &'static str, glyph: &'static str, tip: &'static str, click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static, cx: &mut Context<Self>) -> AnyElement {
         let button = div()
             .id(SharedString::from(format!("tip-{id}")))
+            .when(id == "pano-tab", |d| d.on_hover(cx.listener(|this, over: &bool, _, cx| {
+                if *over { this.prepare_new_tab(cx); }
+            })))
             .relative()
             .child(crate::sidebar::placed(&self.sidebar.placed, id))
             .child(IconButton::new(id, glyph, ButtonKind::Panel, &self.theme).size(BUTTON).glyph(18.).on_click(click));

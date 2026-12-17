@@ -41,9 +41,9 @@ window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason
 const catalog = { accounts: [], models: [], errors: {} };
 const usage = { accounts: [] };
 const prefs = { hidden: ["codex:4"], colors: { "codex:1": "aqua", "codex:2": "pink", "antigravity:1": "amber" }, order: [] };
-function add(provider, id, name, titles, efforts) {
+function add(provider, id, name, titles, efforts, more = {}) {
   const account = provider + ":" + id;
-  catalog.accounts.push({ provider, id: account, name, enabled: id !== 5 });
+  catalog.accounts.push({ provider, id: account, name, enabled: id !== 5, ...more });
   titles.forEach((label, index) => catalog.models.push({
     provider, providerInstanceId: account, label, model: label.toLowerCase().replaceAll(" ", "-"),
     efforts, effort: efforts[2] || efforts[0] || "", isDefault: index === 0, secondary: index > 2, fast: false,
@@ -66,11 +66,13 @@ for (let i=0; i<20; i++) {
     {kind:"weekly", usedPercent:9}, {kind:"session", usedPercent:i === 0 ? 100 : 17}
   ]}});
 }
-add("codex","offline","Disconnesso",[],[]);
+// An account of Cadrega's own whose session ended: the one kind with no models that still has a row («Ricollega»).
+add("codex","offline","Disconnesso",[],[],{ managed:true, state:"signedOut" });
 add("antigravity","default","Gemini",["Gemini 3.1 Pro","Gemini 3 Flash","Gemini 4 Neon"],scale.slice(0,3));
 add("antigravity",1,"Gemini Studio",["Gemini 3.1 Pro"],scale.slice(0,3));
 add("grok","default","Grok",["Grok 4.20"],[]);
-add("meta","default","Meta Code",["Muse Spark"],["medium"]);
+add("meta","default","Muse Code",["Muse Spark"],["medium"]);
+// A command that lists nothing and was never set up: no row at all.
 add("opencode","default","OpenCode",[],[]);
 add("opencode","work","Zen",["Claude Sonnet","Claude Sonnet"],scale.slice(0,2));
 Object.assign(catalog.models.at(-2), { model:"anthropic/claude-sonnet", aliases:["Burano"] });
@@ -362,7 +364,11 @@ describe.skipIf(!headless.binary)("Vetro · Lista in Chromium", () => {
     await click(".mp-heading");
     await click('[data-action="defaults"]');
     await click('[data-action="providers"]');
-    await click('[data-account="opencode:default"]');
+    // No «Accedi» for a provider that is not set up; «Ricollega» for the account whose session ended.
+    expect(await run('!!$(\'[data-account="opencode:default"]\')')).toBe(false);
+    expect(await run('all(".mp-hit").filter(e=>!e.dataset.model).map(e=>[e.dataset.account,e.querySelector(".mp-meta").textContent.trim()])')).toEqual([["codex:offline","Ricollega"]]);
+    expect(await run('document.querySelector(".model-picker").textContent.includes("Accedi")')).toBe(false);
+    await click('[data-account="codex:offline"]');
     expect(await run("changes.slice(1)")).toEqual(["models","providers","providers"]);
     await run("window.cadregaDesktop={inWindow:true,computer:'Studio'}");
     await key("Escape");

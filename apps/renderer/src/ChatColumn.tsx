@@ -13,7 +13,7 @@ import { ChatFooter } from "./ChatFooter";
 import { NewChatBody } from "./NewChatBody";
 
 export { ChatFooter } from "./ChatFooter";
-export { NewChatBody, chatProjects, noProvidersReady } from "./NewChatBody";
+export { NewChatBody, chatProjects, connectProvider, noProvidersReady } from "./NewChatBody";
 
 /**
  * The chat's column under its header: a failure, then the Immagini page, the chat (its

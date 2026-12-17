@@ -28,6 +28,8 @@ const ID = /^antigravity:(default|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4
 /** What a sign-in service does for one profile (core/src/antigravity.ts, `AntigravityService`). */
 export interface AntigravitySignIn {
   readonly busy: boolean;
+  readonly loginExpiresAt?: number;
+  completeLogin(id: string, code: string): Promise<AntigravityLogin>;
   onChange?: () => void;
   loginEnded?: (status: AntigravityLogin["status"]) => void;
   status(): Promise<AntigravityStatus>;
@@ -378,6 +380,9 @@ export class AntigravityAccounts {
     }
   }
   async login(id: string): Promise<ProviderLogin> {
+    return this.loginView(id, await this.loginAttempt(id));
+  }
+  async loginAttempt(id: string): Promise<AntigravityLogin> {
     const record = this.record(id);
     if (!record.enabled) throw new Error("Account Gemini disattivato. Riattivalo dalle impostazioni.");
     if (this.leases.get(id) || this.mutating.has(id))
@@ -395,9 +400,20 @@ export class AntigravityAccounts {
       if (this.leases.get(id) || this.mutating.has(id))
         throw new Error("Account Gemini in uso. Termina le chat che lo usano prima di accedere di nuovo.");
     }
-    await this.verifyHome(id);
-    const view = await this.service(id).login();
-    this.logins.set(id, view.id);
+    this.mutating.add(id);
+    try {
+      await this.verifyHome(id);
+      const view = await this.service(id).login();
+      this.logins.set(id, view.id);
+      return view;
+    } finally {
+      this.mutating.delete(id);
+    }
+  }
+  async completeLogin(id: string, code: string): Promise<ProviderLogin> {
+    const flow = this.logins.get(id);
+    if (!flow) throw new Error("Antigravity sign-in is no longer current");
+    const view = await this.service(id).completeLogin(flow, code);
     return this.loginView(id, view);
   }
   loginStatus(id: string): ProviderLogin | null {
@@ -414,7 +430,9 @@ export class AntigravityAccounts {
     throw new Error("Per un account Gemini usa «Rimuovi»: elimina il suo accesso da Cadrega.");
   }
   private loginView(accountId: string, view: AntigravityLogin): ProviderLogin {
-    return { accountId, status: view.status, ...(view.authUrl ? { authUrl: view.authUrl } : {}), ...(view.error ? { error: view.error } : {}), expiresAt: 0 };
+    if (this.logins.get(accountId) !== view.id) throw new Error("Antigravity sign-in is no longer current");
+    const { id, ...login } = view;
+    return { accountId, ...login, expiresAt: this.service(accountId).loginExpiresAt ?? Date.now() + 10 * 60_000 };
   }
   async close() {
     const others = [...this.services.entries()].filter(([, s]) => s !== this.options.first).map(([, s]) => s);

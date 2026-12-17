@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.3] - 2026-12-17
+
+New 4-step **Welcome 3.5** onboarding with interactive WebGL 2 planet, redesigned **Settings › Providers & Models**, cleaner zero-provider empty state across native macOS and React, rich assistant reply rendering, faster new tabs, freer floating chat placement, and provider auth/CLI reliability fixes.
+
+### Added
+
+- **Welcome 3.5 guided onboarding (`apps/renderer/src/onboarding/`)**: split 2-column setup modal with the trailer's WebGL 2 sunrise planet (clickable to replay, with static fallback), real auto-detection of installed CLIs, connected accounts, Voice, Audio Transcription, and default permissions, plus one-click CLI install/update, OAuth verification code entry, and Claude API key setup.
+- **Redesigned Settings › Providers & Models (`apps/renderer/src/ProviderSettings.tsx`, `DefaultModels.tsx`, `ProviderVersions.tsx`)**: unified header with inline default model switcher, satin 3D provider reliefs across **Account** (segmented tick-bar usage meters, account detail sub-view, and unconfigured provider rows), **Models** (`⌥ 1–⌥ 5` composer shortcuts + filterable catalog + JSON export), and **Versions** (1-click CLI install/update with live progress phases and multi-binary switching).
+- **Zero-provider empty state parity (React & native GPUI shell)**: clean centered orbital 3D illustration (adaptive Light/Dark `@2x` assets in GPUI) and single **Connect a provider →** CTA while keeping empty new chats clean once a provider is connected.
+- **Richer assistant reply rendering (`apps/shell`, `apps/renderer`, `packages/core`)**: distinguishes grouped source citations, navigation links, file references with line numbers, linked pages, and copyable HTML blocks natively in GPUI and React.
+- **Free floating chat positioning & faster new tabs**: floating chats can now be dragged freely anywhere in the workspace with gentle bottom re-docking within 36 pt (preserving the clean `Senza progetto` tray on unstarted chats and keeping the header always visible on started chats); opening `+` new tabs now responds immediately via optimistic opens, hover prewarm, and faster layer readiness.
+- **Muse Code rebrand & refreshed SVG mark**: updated the Muse vector silhouette and **Muse Code** labels consistently across native GPUI, React pickers, notch/island, sidebar, and core.
+
+### Fixed
+
+- **Provider authentication & CLI packaging (`packages/core`, `packages/providers`)**: fixed Gemini (`agy acp --login`) OAuth verification code completion (`accounts.completeLogin` / `antigravity.completeLogin`), moved optional Claude SDK runtime loading on-demand outside the `.app` bundle, hardened managed account removal, and reported live CLI update phases.
+- **Canvas accidental Panoramic View**: clicking inside Canvas Shadow DOM controls or using `⌘ + scroll` over a Canvas tab no longer triggers Panoramica accidentally.
+- **Windows Cross-platform CI (`packages/workspace`)**: guarded POSIX-only `0700` permission-bit, executable-mode, and `\n`/`\t` filename assertions so the Windows portable test suite passes cleanly.
+
 ## [3.5.2] - 2026-12-16
 
 Real one-click in-app auto-updater across macOS, Windows, and Linux, with cryptographic verification and clean restart.

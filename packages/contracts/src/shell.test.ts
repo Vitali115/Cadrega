@@ -11,6 +11,11 @@ describe("the shell's protocol", () => {
       expect(surfaceOverlaySchema.parse({ kind, args: { conversationId: "c1" } })).toEqual({ kind, args: { conversationId: "c1" } });
       expect(surfaceOverlaySchema.safeParse({ kind }).success, kind).toBe(false);
     }
+    expect(surfaceOverlaySchema.parse({ kind: "onboarding" })).toEqual({ kind: "onboarding" });
+    expect(surfaceOverlaySchema.parse({ kind: "onboarding", args: { provider: "codex", manual: true } })).toEqual({
+      kind: "onboarding",
+      args: { provider: "codex", manual: true },
+    });
   });
 
   it("reads every kind of island page and what they say", () => {

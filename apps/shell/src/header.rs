@@ -359,7 +359,11 @@ impl Actions {
             let face: AnyElement = if c.act == Act::Tabs && self.target.is_none() {
                 let new_chat = self.front.local().is_some_and(crate::model::is_draft);
                 let (hovers, counted) = (count.is_some() || new_chat, count.is_some());
-                div().id("tabs-box").relative().on_hover(cx.listener(move |shell: &mut Shell, hovered: &bool, window, cx| shell.tabs_box_hover(*hovered, hovers, counted, window, cx))).child(face).into_any_element()
+                let prepare = panel.tabs.is_empty();
+                div().id("tabs-box").relative().on_hover(cx.listener(move |shell: &mut Shell, hovered: &bool, window, cx| {
+                    if *hovered && prepare { shell.prepare_new_tab(cx); }
+                    shell.tabs_box_hover(*hovered, hovers, counted, window, cx)
+                })).child(face).into_any_element()
             } else {
                 face
             };
@@ -590,7 +594,7 @@ impl Shell {
     /// window; `new`, a new tab beside it.
     pub(crate) fn show_tabs(&mut self, how: Option<&str>, cx: &mut Context<Self>) {
         let Some(owner) = self.current.local().map(str::to_string) else { return };
-        let id = new_id();
+        let id = if how == Some("new") { self.next_tab_id(&owner) } else { new_id() };
         let op = match how {
             Some("full") => serde_json::json!({ "type": "view.set", "owner": owner, "view": "full", "id": id }),
             Some(_) => serde_json::json!({ "type": "tab.new", "owner": owner, "id": id, "view": "side" }),

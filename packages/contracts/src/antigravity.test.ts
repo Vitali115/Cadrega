@@ -29,6 +29,16 @@ it("accepts only native Google OAuth with one state and a loopback callback", ()
   ])
     expect(() => antigravityLoginUrl(invalid), invalid).toThrow();
 });
+it("accepts only the official Antigravity code callback", () => {
+  const page = new URL(cli);
+  const callback = "https://antigravity.google/oauth-callback";
+  page.searchParams.set("redirect_uri", callback);
+  expect(antigravityLoginUrl(page.href)).toBe(page.href);
+  for (const invalid of [callback + "?next=evil", callback + "/other", callback.replace("google", "google.invalid"), callback.replace("https", "http")]) {
+    page.searchParams.set("redirect_uri", invalid);
+    expect(() => antigravityLoginUrl(page.href)).toThrow();
+  }
+});
 it("enforces fixed choices without changing existing free-text questions", () => {
   const question = {
     id: "q",

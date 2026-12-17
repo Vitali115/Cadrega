@@ -1544,6 +1544,40 @@ fn catalog_shell(app: &mut gpui::TestAppContext) -> Entity<Shell> {
 }
 
 #[gpui::test]
+fn cli_push_and_completion_update_an_open_picker_and_force_a_model_refresh(app: &mut gpui::TestAppContext) {
+    use super::super::ui_tests::progressive_models;
+    use picker::model::ModelRow;
+    let shell = catalog_shell(app);
+    let (_, cx) = app.add_window_view(|_, _| Blank);
+    cx.update(|window, cx| shell.update(cx, |s, cx| {
+        let view = catalog_layout(s, window, cx);
+        reply_models(s, Ok(progressive_models(true)), cx);
+        view.update(cx, |v, cx| v.toggle(PopoverKind::Model, window, cx));
+        let panel = view.read(cx).picker_view().unwrap();
+        panel.update(cx, |v, _| {
+            let PickerState::Model(m) = &mut v.state else { panic!() };
+            m.toggle_models();
+        });
+        let mut versions = serde_json::json!({"versions":[{"provider":"antigravity","label":"Gemini",
+            "installed":"1.0", "latest":"2.0", "newer":true, "updating":true}]});
+        s.receive_cli_versions(&serde_json::json!({"type":"provider.versions","versions":versions}), None, cx);
+        let Some(PickerState::Model(m)) = view.read(cx).picker(cx) else { panic!() };
+        assert!(m.rows.iter().any(|r| matches!(r, ModelRow::CliUpdate { updating: true, .. })));
+        versions["versions"][0]["installed"] = "2.0".into();
+        versions["versions"][0]["newer"] = false.into();
+        versions["versions"][0]["updating"] = false.into();
+        s.receive_cli_versions(&versions, Some("antigravity"), cx);
+        s.receive_cli_versions(&versions, None, cx);
+        let read = s.composer.held_model_reads.as_mut().unwrap().pop().unwrap();
+        assert!(matches!(read.action, Effect::Rpc { method: "models.list", params } if params["refresh"] == true));
+        s.composer_dispatch(target(&s.current), ComposerIntent::Complete(read.operation, Ok(progressive_models(true))), cx);
+        let Some(PickerState::Model(m)) = view.read(cx).picker(cx) else { panic!() };
+        assert!(m.rows.iter().any(|r| matches!(r, ModelRow::CliUpdate { updated: true, updating: false, .. })));
+        assert_eq!(view.read(cx).picker_view().unwrap(), panel);
+    }));
+}
+
+#[gpui::test]
 fn accounts_revision_refreshes_visible_composer_without_switching_chat(app: &mut gpui::TestAppContext) {
     use super::super::ui_tests::progressive_models;
     let shell = catalog_shell(app);

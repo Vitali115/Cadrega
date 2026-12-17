@@ -1,3 +1,4 @@
+import { binaryOverride } from "./provider-binary";
 import { TURN_SERVER, type ModelDescriptor, type PermissionMode } from "@cadrega/contracts";
 import { JsonRpcProcess } from "./json-rpc";
 import { grokFailure, ProviderFailure, type Credential } from "./failure";
@@ -23,7 +24,7 @@ export function grokProcess(
   mode: PermissionMode = "ask",
 ) {
   return new JsonRpcProcess(
-    env.CADREGA_GROK_BINARY ?? "grok",
+    binaryOverride("grok", env) ?? "grok",
     [
       "--permission-mode",
       mode === "ask"

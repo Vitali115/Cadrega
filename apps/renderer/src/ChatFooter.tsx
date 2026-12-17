@@ -54,7 +54,7 @@ export function ChatFooter({
       {!conversation.bot && <OrchestraBanner client={client} conversation={conversation} />}
       {/* bot-remoto: a paired Computer's Bot chat whose timeline is its page's (never holding the keys): its question waits here, over the composer. */}
       {conversation.bot && conversation.bot.display !== "full" && inOtherWindow() && <BotPendingQuestion client={client} conversationId={conversation.id} />}
-      <Approvals client={client} conversationId={conversation.id} questions={!conversation.bot || conversation.bot.display === "full"} />
+      <Approvals client={client} conversationId={conversation.id} deferred={conversation.deferredQuestions} questions={!conversation.bot || conversation.bot.display === "full"} />
       {!conversation.bot && conversation.runId && <LiveDiffPill key={conversation.runId} client={client} conversationId={conversation.id} runId={conversation.runId} />}
       <Composer
         key={conversation.id}

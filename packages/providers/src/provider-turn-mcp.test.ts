@@ -67,7 +67,7 @@ it("Claude reaches cadrega_turn through the session bridge, without a prompt, an
   expect(config.type).toBe("http");
   // Never deferred behind tool search: its schema is in the first prompt.
   expect(config.alwaysLoad).toBe(true);
-  expect(native.claude.allowedTools).toEqual(["mcp__cadrega_turn__update_plan", "mcp__cadrega_turn__set_goals"]);
+  expect(native.claude.allowedTools).toEqual(["mcp__cadrega_turn__update_plan", "mcp__cadrega_turn__set_goals", "mcp__cadrega_turn__ask_async"]);
   expect(native.claude.disallowedTools).toEqual(["TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"]);
   expect(session.key.split("|")).toContain("turn");
   const response = await fetch(config.url, { method: "POST", headers: { Authorization: config.headers.Authorization, "Content-Type": "application/json" }, body: "{}" });
@@ -89,7 +89,9 @@ it("a sub-agent's call is denied before it runs, the main thread's allowed at on
     const session = await ClaudeSession.open({ cwd: "/tmp", env: {}, instruction: "", permissionMode, turn: { url: "http://127.0.0.1:1/turn", token: "t" } }, "hello");
     cleanup.unshift(() => session.close());
     const matchers = native.claude.hooks.PreToolUse;
-    expect(matchers).toHaveLength(2);
+    expect(matchers).toHaveLength(3);
+    expect(matchers[2].matcher).toBe("mcp__cadrega_turn__ask_async");
+    expect(matchers[2].hooks).toEqual([turnPlanHook]);
     expect(matchers[0].matcher).toBe("mcp__cadrega_turn__update_plan");
     expect(matchers[0].hooks).toEqual([turnPlanHook]);
     expect(matchers[1].matcher).toBe("mcp__cadrega_turn__set_goals");

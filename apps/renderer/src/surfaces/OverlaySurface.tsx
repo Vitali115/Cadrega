@@ -1,5 +1,5 @@
 import { useLocale, useT } from "../i18n";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toggleActivityPanel } from "../ActivityPanel";
 import type { Cell, Client } from "@cadrega/client";
 import type { BotCreateDraft, BotHomesContext, SurfaceOverlay } from "@cadrega/contracts";
@@ -36,9 +36,12 @@ import { viewerGrants } from "./viewerGrants";
 import { scopeWorkspace, selectChat, useObstacleReport, useScrollerReport, useShellShortcuts, useSurfaceClient, useSurfaceContext, useSurfaceLook } from "./hooks";
 import "./surfaces.css";
 
+/** The welcome, loaded with its first opening (onboarding/OnboardingSheet.tsx). */
+const OnboardingSheet = lazy(() => import("../onboarding/OnboardingSheet").then((m) => ({ default: m.OnboardingSheet })));
+
 /**
  * The window's layers, alone in a clear page over the whole window
- * (`/?surface=overlay`): the search palette, the dialogs, the image viewer. The shell
+ * (`/?surface=overlay`): the search palette, the dialogs, the image viewer, the welcome. The shell
  * says which by the context's `overlay`; when the layer here is done, the page asks it
  * to close and draws nothing until the next one.
  */
@@ -108,6 +111,17 @@ function OverlaySurfaceView() {
       {shown?.kind === "browser" && <BrowserLayer key={key} panel={shown.args.panel} owner={shown.args.owner} row={shown.args.row} onClose={close} />}
       {shown?.kind === "fork" && (
         <ForkLayer key={key} client={client} conversationId={shown.args.conversationId} turn={shown.args.turn as Turn | undefined} item={shown.args.item as Item | undefined} onClose={close} />
+      )}
+      {shown?.kind === "onboarding" && (
+        <Suspense fallback={null}>
+          <OnboardingSheet
+            key={key}
+            client={client}
+            initialProvider={shown.args?.provider}
+            manual={!!shown.args?.manual}
+            onClose={close}
+          />
+        </Suspense>
       )}
       <RingFilters />
       <TooltipLayer />

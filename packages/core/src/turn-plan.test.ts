@@ -188,7 +188,7 @@ describe("the words the agent reads", () => {
   });
 
   it("describes update_plan and set_goals with flat schemas, integers for the indexes and the four ways to call update_plan", () => {
-    expect(TURN_TOOL_DEFINITIONS.map((t) => t.name)).toEqual(["update_plan", "set_goals"]);
+    expect(TURN_TOOL_DEFINITIONS.map((t) => t.name)).toEqual(["update_plan", "set_goals", "ask_async"]);
     const [tool, goals] = TURN_TOOL_DEFINITIONS;
     expect(tool!.inputSchema).not.toHaveProperty("anyOf");
     expect(goals!.inputSchema).not.toHaveProperty("anyOf");
@@ -236,7 +236,7 @@ describe("the server", () => {
     });
     const a = mcp.issue({ conversationId: "chat-a" });
     const asA = await client(a.access, { "claudecode/toolUseId": "toolu_9" });
-    expect((await asA.list()).tools.map((t) => t.name)).toEqual(["update_plan", "set_goals"]);
+    expect((await asA.list()).tools.map((t) => t.name)).toEqual(["update_plan", "set_goals", "ask_async"]);
     const shown = await asA.call({ items: [{ content: "a", status: "in_progress" }] });
     expect(shown.isError).toBeFalsy();
     expect((shown.content as Array<{ text: string }>)[0]!.text).toBe("Plan shown (1 step).");

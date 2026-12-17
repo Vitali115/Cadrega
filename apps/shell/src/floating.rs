@@ -45,6 +45,10 @@ const BUBBLE: f32 = 42.;
 const RADIUS: f32 = 25.;
 /// The landing back on a place: CSS `ease`.
 const LANDING: Duration = Duration::from_millis(250);
+/// Distance from the bottom edge within which releasing a drag gently re-docks at the bottom.
+const BOTTOM_SNAP: f32 = 36.;
+/// Distance from the right/center horizontal anchors when docking at the bottom.
+const ANCHOR_SNAP: f32 = 36.;
 /// The composer's height before the page has said it.
 const FOOT: f32 = 90.;
 /// Immagini's door on the card: the floating composer's one line (`.chat-composer.is-compact`
@@ -149,22 +153,50 @@ pub fn anchored_bottom(room: Room) -> f32 {
 
 /// Where a released card lands: the nearer place, by its centre. There is none on the left:
 /// dropped there, the card goes to the middle.
+#[cfg(test)]
 pub fn nearest_anchor(center_x: f32, width: f32, room: Room) -> FloatingAnchor {
     let (middle, right) = (room.w / 2., room.w - MARGIN - width / 2.);
     if (center_x - right).abs() < (center_x - middle).abs() { FloatingAnchor::Right } else { FloatingAnchor::Center }
 }
 
-/// Dragged by the pointer, inside the room: how far the card's bottom-right corner is from its place.
+/// Dragged by the pointer, inside the room's margins: how far the card's bottom-right corner is from its place.
 pub fn drag_offset(start: (f32, f32), pointer: (f32, f32), anchor: FloatingAnchor, (width, height): (f32, f32), room: Room) -> (f32, f32) {
     let (right, bottom) = (anchored_right(anchor, width, room), anchored_bottom(room));
-    (clamp(start.0 + pointer.0, width - right, room.w - right), clamp(start.1 + pointer.1, height - bottom, room.h - bottom))
+    (
+        clamp(start.0 + pointer.0, MARGIN + width - right, room.w - MARGIN - right),
+        clamp(start.1 + pointer.1, MARGIN + height - bottom, anchored_bottom(room) - bottom),
+    )
 }
 
 /// Released: the place it lands on, and where it is now, measured from there.
+#[cfg(test)]
 pub fn release(offset: (f32, f32), anchor: FloatingAnchor, width: f32, room: Room) -> (FloatingAnchor, (f32, f32)) {
     let right = anchored_right(anchor, width, room) + offset.0;
     let landed = nearest_anchor(right - width / 2., width, room);
     (landed, (right - anchored_right(landed, width, room), offset.1))
+}
+
+/// Released after a drag: stays freely where dropped when lifted above the bottom dock zone;
+/// within `BOTTOM_SNAP` of the bottom edge, gently re-docks to the bottom (and snaps
+/// horizontally to `Right` or `Center` when within `ANCHOR_SNAP` of either).
+/// Returns `(next_anchor, current_offset_in_next_anchor, target_offset_in_next_anchor)`.
+pub fn settle_release(offset: (f32, f32), anchor: FloatingAnchor, (width, height): (f32, f32), room: Room) -> (FloatingAnchor, (f32, f32), (f32, f32)) {
+    let clamped = drag_offset(offset, (0., 0.), anchor, (width, height), room);
+    if (-clamped.1) > BOTTOM_SNAP {
+        return (anchor, clamped, clamped);
+    }
+    let right = anchored_right(anchor, width, room) + clamped.0;
+    let d_right = (right - anchored_right(FloatingAnchor::Right, width, room)).abs();
+    let d_center = (right - anchored_right(FloatingAnchor::Center, width, room)).abs();
+    if d_right <= ANCHOR_SNAP && d_right <= d_center {
+        let cur_dx = right - anchored_right(FloatingAnchor::Right, width, room);
+        (FloatingAnchor::Right, (cur_dx, clamped.1), (0., 0.))
+    } else if d_center <= ANCHOR_SNAP {
+        let cur_dx = right - anchored_right(FloatingAnchor::Center, width, room);
+        (FloatingAnchor::Center, (cur_dx, clamped.1), (0., 0.))
+    } else {
+        (anchor, clamped, (clamped.0, 0.))
+    }
 }
 
 /// Widened or narrowed from one side: the other side stays where it was until let go.
@@ -299,9 +331,9 @@ pub struct Floating {
     pub(crate) tray: HashMap<String, f32>,
     /// A resize's geometry, shown until it is let go.
     preview: Option<Geometry>,
-    /// The card away from its place: dragged, or landing back.
+    /// The card away from its place: freely positioned, dragged, or gently docking to a target.
     offset: (f32, f32),
-    landing: Option<(Instant, (f32, f32))>,
+    landing: Option<(Instant, (f32, f32), (f32, f32))>,
     gesture: Option<Gesture>,
     hover: bool,
     /// The chat shows above the composer.
@@ -474,10 +506,14 @@ impl Shell {
         let saved = self.floating.preview.unwrap_or_else(|| self.floating_saved());
         let g = fit(saved, room);
         let active = !conversation.is_draft();
-        let (head, body, mini, offset, fade) = if front { self.floating_step(conversation, g, active) } else { (0., 0., if g.minimized { 1. } else { 0. }, (0., 0.), 0.) };
         // Immagini in front with a tool in the full view: its page is no composer the card can
         // show (it drew an empty card); the card is Immagini's own door instead (`imagine_door`).
         let imagine = self.imagine_floats(conversation) && !g.minimized;
+        let (head, body, mini, offset, fade) = if front {
+            self.floating_step(conversation, g, active, imagine)
+        } else {
+            (if active && !g.minimized && !imagine { 1. } else { 0. }, 0., if g.minimized { 1. } else { 0. }, (0., 0.), 0.)
+        };
         let native = self.native_footer(conversation) && !g.minimized && !imagine;
         // Its title row opens under what floats above the card, the chat closed (`float_gap`).
         let gap = if native { head * HEAD * (1. - body) } else { 0. };
@@ -512,8 +548,9 @@ impl Shell {
         // Inside the room at its size now, wherever it was dragged: dragged up while it showed
         // its composer alone, it opened taller than the room left above it, its top past the
         // window's.
+        let top_lift = if mini == 0. { lift } else { 0. };
         let right = (room_rect.x + anchored_right(g.anchor, g.width, room) + offset.0).max(room_rect.x + MARGIN + w).min(room_rect.x + room.w - MARGIN);
-        let rest = (room_rect.y + anchored_bottom(room) + offset.1).max(room_rect.y + MARGIN + h).min(room_rect.y + anchored_bottom(room));
+        let rest = (room_rect.y + anchored_bottom(room) + offset.1).max(room_rect.y + MARGIN + h + top_lift).min(room_rect.y + anchored_bottom(room));
         let bottom = rest + (h + MARGIN + BELOW) * away;
         let rect = Rect { x: right - w, y: bottom - h, w, h };
         crate::motion::frame_log(|| format!("  floating {} at {:.1} {:.1} w {:.1} h {:.1} foot {foot:.1} page {page:.1} body {body:.3}", crate::shell::short(&conversation.text()), rect.x + dx, rect.y, rect.w, rect.h));
@@ -656,24 +693,24 @@ impl Shell {
 
     /// One frame of the card in front's motion: its title row, its chat, its reduction, where
     /// it is away from its place, and its chat's fade (out at once as it closes).
-    fn floating_step(&mut self, conversation: &crate::front::Front, g: Geometry, active: bool) -> (f32, f32, f32, (f32, f32), f32) {
+    fn floating_step(&mut self, conversation: &crate::front::Front, g: Geometry, active: bool, imagine: bool) -> (f32, f32, f32, (f32, f32), f32) {
         let now = Instant::now();
         let f = &mut self.floating;
-        // Another chat comes in front: it opens closed, as a new card.
+        let open_head = active && !g.minimized && !imagine;
+        // Another chat comes in front: it opens closed, keeping where the person placed the card.
         if f.of != *conversation {
             f.of = conversation.clone();
             f.expanded = false;
             f.body_open = false;
             f.closed_at = None;
-            f.head.jump(0.);
+            f.head.jump(if open_head { 1. } else { 0. });
             f.body.jump(0.);
             f.mini.jump(if g.minimized { 1. } else { 0. });
             f.late = false;
             f.arrive = None;
-            // What held the card before is not holding this one.
-            (f.gesture, f.preview, f.landing, f.offset) = (None, None, None, (0., 0.));
+            // What held the card before is not holding this one; keep its free position.
+            (f.gesture, f.preview, f.landing) = (None, None, None);
         }
-        let open_head = active && !g.minimized && (f.hover || f.expanded || f.gesture.is_some() || self.sidebar.menu.open_key().is_some_and(|k| k.starts_with("floating-")));
         let open_body = active && f.expanded && !g.minimized;
         // Reducing drops the title and the chat at once, as in Codex; the card shrinks.
         if g.minimized && f.mini.target == 0. {
@@ -696,57 +733,74 @@ impl Shell {
         for spring in [&mut f.head, &mut f.body, &mut f.mini] {
             spring.step(now);
         }
-        if let Some((at, from)) = f.landing {
+        if let Some((at, from, to)) = f.landing {
             let p = bezier(EASE, now.duration_since(at).as_secs_f32() / LANDING.as_secs_f32());
-            f.offset = (from.0 * (1. - p), from.1 * (1. - p));
+            f.offset = (from.0 + (to.0 - from.0) * p, from.1 + (to.1 - from.1) * p);
             if p >= 1. {
                 f.landing = None;
-                f.offset = (0., 0.);
+                f.offset = to;
             }
         }
         (f.head.value.max(0.), f.body.value.max(0.), f.mini.value.clamp(0., 1.), f.offset, fade)
     }
 
+    /// Begins dragging the floating card from its title row or (on a new chat) its tray ear.
+    pub(crate) fn floating_start_drag(&mut self, x: f32, y: f32, cx: &mut Context<Self>) {
+        let Some(card) = self.floating.card else { return };
+        self.floating.landing = None;
+        self.floating.gesture = Some(Gesture::Drag {
+            x0: x,
+            y0: y,
+            start: self.floating.offset,
+            height: card.rect.h + card.lift,
+        });
+        cx.notify();
+    }
+
     /// A held title row or edge let go, whatever said so (the release, or a move with the
-    /// button no longer down): the card lands on the nearer place, a new size is kept.
+    /// button no longer down): a drag stays freely where placed (re-docking smoothly only when
+    /// brought close to the bottom edge), and a resize keeps the card in place.
     fn floating_let_go(&mut self, cx: &mut Context<Self>) {
         let Some(gesture) = self.floating.gesture.take() else { return };
         let Some(card) = self.floating.card else { return };
         let room = Room { w: card.room.w, h: card.room.h };
         match gesture {
-            Gesture::Drag { .. } => {
-                let (anchor, offset) = release(self.floating.offset, card.g.anchor, card.g.width, room);
-                self.floating.offset = offset;
+            Gesture::Drag { height, .. } => {
+                let (anchor, from, to) = settle_release(self.floating.offset, card.g.anchor, (card.g.width, height), room);
+                self.floating.offset = from;
                 if anchor != card.g.anchor {
                     self.floating_commit(Geometry { anchor, ..card.g }, cx);
                 }
+                self.floating_land_to(to);
             }
             Gesture::Width { .. } | Gesture::Height { .. } => {
                 if let Some(next) = self.floating.preview.take() {
+                    self.floating.offset = drag_offset(self.floating.offset, (0., 0.), next.anchor, (next.width, card.rect.h + card.lift), room);
                     self.floating_commit(next, cx);
                 }
+                self.floating.landing = None;
             }
         }
-        self.floating_land();
         cx.notify();
     }
 
-    /// A hold on the card called off, the card where it rests as it was saved: under the
-    /// Panoramica or Settings its chrome is not drawn (windows.rs) and the release would never
-    /// be heard, the window drawing every frame for a hold long over.
+    /// A hold on the card called off: under the Panoramica or Settings its chrome is not drawn
+    /// (windows.rs) and the release would never be heard, the window drawing every frame for a
+    /// hold long over. Preserves the card's free position.
     pub(crate) fn floating_let_be(&mut self) {
         let f = &mut self.floating;
         if f.gesture.take().is_some() {
-            (f.preview, f.landing, f.offset) = (None, None, (0., 0.));
+            (f.preview, f.landing) = (None, None);
         }
     }
 
-    /// The card goes back to its place.
-    fn floating_land(&mut self) {
+    /// Smoothly glides the card to `target` offset when docking; stays put when already there.
+    fn floating_land_to(&mut self, target: (f32, f32)) {
         let f = &mut self.floating;
-        f.landing = (f.offset != (0., 0.)).then(|| (Instant::now(), f.offset));
+        let moved = (f.offset.0 - target.0).abs() > 0.5 || (f.offset.1 - target.1).abs() > 0.5;
+        f.landing = moved.then(|| (Instant::now(), f.offset, target));
         if f.landing.is_none() {
-            f.offset = (0., 0.);
+            f.offset = target;
         }
     }
 
@@ -890,12 +944,14 @@ impl Shell {
                 .flex()
                 .items_center()
                 .justify_center()
+                .cursor_pointer()
                 .text_color(ink)
                 .hover(move |d| d.bg(hover))
                 .child(icon(glyph).size(px(16.)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         };
         let placed_at = self.sidebar.placed.clone();
+        let dragging = matches!(self.floating.gesture, Some(Gesture::Drag { .. }));
         div()
             .id("fc-head")
             .occlude()
@@ -904,6 +960,7 @@ impl Shell {
             .top(px(r.y))
             .w(px(r.w))
             .h(px(HEAD * head))
+            .cursor(if dragging { CursorStyle::ClosedHand } else { CursorStyle::OpenHand })
             .overflow_hidden()
             .child(
                 div()
@@ -927,6 +984,7 @@ impl Shell {
                             .items_center()
                             .gap(px(8.6))
                             .rounded(px(10.))
+                            .cursor_pointer()
                             .text_color(ink)
                             .typeset(kind(15., 20., 400., Tracking::Body), theme.font)
                             .hover(move |d| d.bg(hover))
@@ -947,10 +1005,7 @@ impl Shell {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|shell, e: &MouseDownEvent, _, cx| {
-                    let Some(card) = shell.floating.card else { return };
-                    shell.floating.landing = None;
-                    shell.floating.gesture = Some(Gesture::Drag { x0: f32::from(e.position.x), y0: f32::from(e.position.y), start: shell.floating.offset, height: card.rect.h });
-                    cx.notify();
+                    shell.floating_start_drag(f32::from(e.position.x), f32::from(e.position.y), cx);
                 }),
             )
             .into_any_element()
@@ -1044,6 +1099,8 @@ impl Shell {
         let mut chats: Vec<(String, String)> = Vec::new();
         if let Some(c) = self.model.as_ref().and_then(|m| m.state.conversation(&current)) {
             chats.push((c.id.clone(), c.title.clone()));
+        } else if self.current.is_draft() {
+            chats.push((current.clone(), cadrega_i18n::t("shell.sidebar.newChat").to_string()));
         }
         if let Some(doc) = self.model.as_ref().and_then(|m| m.workspace.as_ref()) {
             for tab in crate::model::panel(doc, &current).tabs {
@@ -1334,7 +1391,68 @@ mod tests {
     fn a_drag_stays_in_the_room() {
         let (dx, dy) = drag_offset((0., 0.), (-5000., -5000.), FloatingAnchor::Right, (600., 120.), ROOM);
         let right = anchored_right(FloatingAnchor::Right, 600., ROOM);
-        assert_eq!((dx, dy), (600. - right, 120. - anchored_bottom(ROOM)));
+        assert_eq!((dx, dy), (MARGIN + 600. - right, MARGIN + 120. - anchored_bottom(ROOM)));
+    }
+
+    #[test]
+    fn drag_release_keeps_free_position_and_redocks_near_bottom() {
+        let width = 600.;
+        let height = 103.;
+        // Dragged freely up and left: stays right where placed (no snap-back to bottom).
+        let (anchor, from, to) = settle_release((-280., -240.), FloatingAnchor::Right, (width, height), ROOM);
+        assert_eq!(anchor, FloatingAnchor::Right);
+        assert_eq!(from, (-280., -240.));
+        assert_eq!(to, (-280., -240.));
+        // Brought back within BOTTOM_SNAP of the bottom edge near right: gently snaps back to Right bottom.
+        let (anchor, from, to) = settle_release((-18., -20.), FloatingAnchor::Right, (width, height), ROOM);
+        assert_eq!(anchor, FloatingAnchor::Right);
+        assert_eq!(from, (-18., -20.));
+        assert_eq!(to, (0., 0.));
+        // Brought back near bottom-center: gently snaps to Center bottom.
+        let dx_to_center = anchored_right(FloatingAnchor::Center, width, ROOM) - anchored_right(FloatingAnchor::Right, width, ROOM);
+        let (anchor, _, to) = settle_release((dx_to_center + 10., -15.), FloatingAnchor::Right, (width, height), ROOM);
+        assert_eq!(anchor, FloatingAnchor::Center);
+        assert_eq!(to, (0., 0.));
+        // Brought back near bottom-left (far from Right and Center): docks vertically at bottom, keeps x.
+        let (anchor, _, to) = settle_release((-440., -12.), FloatingAnchor::Right, (width, height), ROOM);
+        assert_eq!(anchor, FloatingAnchor::Right);
+        assert_eq!(to, (-440., 0.));
+    }
+
+    #[test]
+    fn floating_header_shows_only_on_started_chats_and_new_chat_drags_via_tray() {
+        let mut cx = gpui::TestAppContext::single();
+        cx.update(crate::app::init_test);
+        let handle = cx.add_window(|_, cx| Shell::new(crate::helper::Helper::none().0, cx));
+        handle.update(&mut cx, |shell, _, cx| {
+            let new_chat = crate::front::Front::new_chat();
+            let (head, body, mini, _, _) = shell.floating_step(&new_chat, Geometry::default(), false, false);
+            assert_eq!(head, 0., "Nuova chat keeps its clean tray ear with no overlapping header");
+            assert_eq!((body, mini), (0., 0.));
+            // Dragging the tray ear starts a drag gesture on Nuova chat.
+            shell.floating.card = Some(Card {
+                rect: Rect { x: 300., y: 720., w: 600., h: 90. },
+                room: Rect { x: 0., y: 0., w: 1100., h: 850. },
+                g: Geometry::default(),
+                head: 0.,
+                mini: 0.,
+                dx: 0.,
+                lift: 43.,
+                imagine: false,
+            });
+            shell.floating_start_drag(500., 700., cx);
+            assert!(matches!(shell.floating.gesture, Some(Gesture::Drag { .. })), "tray drag starts card drag");
+            shell.floating.card = None;
+            shell.floating.gesture = None;
+
+            let active = crate::front::Front::here("c1").unwrap();
+            let (head, body, mini, _, _) = shell.floating_step(&active, Geometry::default(), true, false);
+            assert_eq!(head, 1., "Started chat keeps its header visible without hover");
+            assert_eq!((body, mini), (0., 0.));
+            let (head_min, _, _, _, _) = shell.floating_step(&active, Geometry { minimized: true, ..Geometry::default() }, true, false);
+            assert_eq!(head_min, 0., "Minimized bubble hides the header");
+        }).unwrap();
+        cx.quit();
     }
 
     #[test]

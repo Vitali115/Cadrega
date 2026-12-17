@@ -313,3 +313,23 @@ body.synara-light .mp-hit[aria-current="true"] .mp-pointer { color:color-mix(in 
 @media (prefers-reduced-motion:reduce) {
   .model-picker-layer *,.model-picker-layer *::before,.model-picker-layer *::after { animation:none !important; transition:none !important }
 }
+
+/* The micro-row: a provider's command that is behind, said where the models are chosen
+   (ModelPicker.tsx `CliHintRows`). One line each, over «Gestisci provider…»; a press updates it
+   in place, and the row says so while the core works. */
+.mp-settings .mp-cli { position:relative; display:flex; align-items:center; justify-content:flex-start; gap:8px; width:calc(100% + 12px); height:auto; min-height:34px; margin:0 0 1px -12px; padding:0 9px; border-radius:8px; color:var(--mp-dim); font-size:13px; line-height:18px; text-align:left; white-space:normal }
+.mp-settings .mp-cli::before { content:""; position:absolute; left:5px; right:5px; top:-1px; height:1px; background:var(--mp-edge-line); opacity:.5 }
+.model-picker .mp-settings button.mp-cli:hover { color:var(--mp-ink); background:var(--mp-hover) }
+.mp-settings .mp-cli svg.icon { flex:none; width:14px; height:14px }
+.mp-cli-text { min-width:0; padding:7px 0; text-wrap:balance }
+.mp-cli-v { color:var(--mp-soft); font-variant-numeric:tabular-nums }
+.mp-cli-spin { flex:none; width:12px; height:12px; border:1.5px solid var(--mp-edge-line); border-top-color:var(--mp-ink); border-radius:50%; animation:mp-cli-spin .8s linear infinite }
+.mp-cli-bar { position:absolute; left:5px; right:5px; bottom:2px; height:2px; border-radius:2px; background:var(--mp-hover); overflow:hidden }
+.mp-cli-bar b { display:block; width:38%; height:100%; border-radius:2px; background:var(--mp-ink); opacity:.8; animation:mp-cli-bar 1.25s cubic-bezier(.4,0,.2,1) infinite }
+.mp-settings .mp-cli.is-done svg.icon { color:light-dark(#2c9a57,#3fb26b) }
+.mp-settings .mp-cli.is-failed { color:light-dark(#e02e2a,#ff6764) }
+/* The same thing on the closed button: a small amber dot after the model's name. */
+.mp-cli-dot { flex:none; width:6px; height:6px; border-radius:50%; background:#f0a23b }
+body.synara-light .mp-cli-dot { background:#c47a00 }
+@keyframes mp-cli-spin { to { transform:rotate(360deg) } }
+@keyframes mp-cli-bar { from { transform:translateX(-110%) } to { transform:translateX(280%) } }

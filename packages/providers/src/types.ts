@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { replyImages } from "./reply-images";
 import {
   MAX_ITEM_LENGTH,
   type Approval,
@@ -168,8 +169,8 @@ export interface ProviderContext {
   /** This Mac's iOS Simulators and USB iPhones (cadrega_devices): only while Dispositivo and its agent access are on. */
   devices?: { url: string; token: string };
   /**
-   * The turn plan's tool (cadrega_turn, docs/piano-di-turno.md): the list of steps the person follows
-   * in the Activity panel. Given to a chat's agent while the app «plan» is on; never to Codex.
+   * Session-scoped cadrega_turn access. The core offers a provider-specific subset of
+   * turn plans, durable goals and non-blocking questions while the plan app is on.
    */
   turn?: { url: string; token: string };
   /**
@@ -644,7 +645,55 @@ export class TurnEmitter {
     });
   }
   private pendingMedia = new Set<Promise<void>>();
-  async flushMedia() { await Promise.all([...this.pendingMedia]); }
+  private reply?: { key: string; text: string };
+  private generated?: Set<EmittedItem>;
+  // Keep at most one bounded answer past complete(), including a late corrected snapshot.
+  private rememberReply(key: string, item: EmittedItem) {
+    if (!this.context.media || this.context.job || item.kind !== "assistant" || item.detail.agent || item.detail.parentItemId) return;
+    this.reply = item.text.length <= 65_536 && item.text.includes("![") ? { key, text: item.text } : undefined;
+  }
+  async flushMedia() {
+    await Promise.all([...this.pendingMedia]);
+    const reply = this.reply;
+    this.reply = undefined;
+    if (!reply || this.sealed || this.context.signal.aborted) return;
+    const item = this.items.get(reply.key);
+    if (!item || item.detail.responsePhase === "commentary") return;
+    // Tools have drained: an exact path can reuse their saved picture, even outside the project.
+    const media = await replyImages(this.context, reply.text, this.items.values()).catch(() => []);
+    if (!media.length || this.context.signal.aborted) return;
+    this.addReplyMedia(reply.key, media);
+  }
+  private addReplyMedia(key: string, extra: MediaRef[]) {
+    const detail = this.items.get(key)!.detail;
+    const all = [...(detail.media ?? []), ...extra].slice(0, MAX_ITEM_MEDIA);
+    if (Buffer.byteLength(JSON.stringify({ ...detail, media: all })) <= 32_000) this.update(key, { media: all });
+  }
+  /** A generation is a result for the person, even when the provider sends no prose.
+   * Reuse the saved ids on the answer after it, leaving the model's words intact. */
+  private finishGenerated() {
+    if (!this.generated?.size || this.context.job || this.context.signal.aborted) return;
+    const images = new Map<string, MediaRef>();
+    let answer: string | undefined;
+    for (const [key, item] of this.items) {
+      if (item.detail.agent || item.detail.parentItemId || item.adopted || item.interrupted) continue;
+      if (item.kind === "assistant" && item.detail.responsePhase !== "commentary") answer = key;
+      if (!this.generated.has(item)) continue;
+      for (const file of item.detail.media ?? []) {
+        if (file.action !== "generated") continue;
+        images.set(file.id, file);
+        answer = undefined;
+      }
+    }
+    if (answer !== undefined) {
+      for (const shown of this.items.get(answer)!.detail.media ?? []) images.delete(shown.id);
+      if (images.size) this.addReplyMedia(answer, [...images.values()]);
+    } else if (images.size && this.reserved.size < 10_000) {
+      const key = randomUUID();
+      this.start(key, "assistant", "", "", {}, { responsePhase: "final", media: [...images.values()].slice(0, MAX_ITEM_MEDIA) });
+      this.complete(key);
+    }
+  }
   /** Deduplicates immediately; publishes only committed files, in source order. */
   media(key: string, images: { block: string; keep: (sink: MediaSink) => MediaResult }[], action: MediaRef["action"]) {
     const item = this.items.get(key), sink = this.context.media;
@@ -665,6 +714,7 @@ export class TurnEmitter {
       } catch (error) { this.mediaError(key, error); }
     }
     if (jobs.length) {
+      if (action === "generated" && item.kind === "tool") (this.generated ??= new Set()).add(item);
       const work = (async () => {
         for (const job of jobs) {
           try {
@@ -821,6 +871,7 @@ export class TurnEmitter {
       offset = end;
     } while (offset < text.length);
     if (hydrate) {
+      if (descriptor.id === "body") this.rememberReply(key, item);
       this.retained -= part.text.length;
       part.text = "";
       item.text = "";
@@ -852,6 +903,8 @@ export class TurnEmitter {
           .find(Boolean);
       if (visual) this.update(key, { visual });
     }
+    if (!failed) this.rememberReply(key, item);
+    else this.generated?.delete(item);
     item.done = true;
     item.interrupted = failed === "interrupted";
     if (
@@ -931,6 +984,7 @@ export class TurnEmitter {
                 : false,
         );
     }
+    if (status === "completed") this.finishGenerated();
     this.sealed = true;
   }
   session(nativeId: string, model?: string) {

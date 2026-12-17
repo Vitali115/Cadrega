@@ -1,3 +1,4 @@
+import { getClaudeSdkInstallDir } from "./claude-sdk";
 import { own } from "../../shared/src/processes";
 import type { CodexLaunch } from "./codex-instance";
 import type { ClaudeLaunch } from "./claude-instance";
@@ -12,7 +13,7 @@ export function forkNativeInWorker(
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     // The person's environment, for the provider's command line tool the worker starts.
-    const worker = own("worker thread").worker(workerPath, { workerData: { seed, cwd, launch, claudeLaunch, person: heldPersonEnvironment() } });
+    const worker = own("worker thread").worker(workerPath, { workerData: { seed, cwd, launch, claudeLaunch, claudeSdkDir: getClaudeSdkInstallDir(), person: heldPersonEnvironment() } });
     const timer = setTimeout(() => {
       void worker.terminate();
       reject(new Error("Native fork preparation timed out"));

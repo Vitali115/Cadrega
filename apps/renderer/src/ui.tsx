@@ -206,4 +206,4 @@ export function IconButton({
 export const basename = (path: string) =>
   path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 export const providerLabel = (p: Provider) =>
-  p === "demo" ? "Diagnostic stream" : p === "codex" ? "Codex" : p === "grok" ? "Grok" : p === "meta" ? "Meta Code" : p === "antigravity" ? "Antigravity" : p === "opencode" ? "OpenCode" : "Claude";
+  p === "demo" ? "Diagnostic stream" : p === "codex" ? "Codex" : p === "grok" ? "Grok" : p === "meta" ? "Muse Code" : p === "antigravity" ? "Antigravity" : p === "opencode" ? "OpenCode" : "Claude";

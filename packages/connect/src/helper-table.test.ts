@@ -143,6 +143,10 @@ describe("the helper's table", () => {
       expect(of({ method: "sidebar.apply", ops: [op] }).ok, op.type).toBe(false);
     for (const method of ["fork.create", "voice.start", "voice.connect", "terminal.open", "environment.stop", "git.checkout", "git.init", "stash.save", "orchestra.budget"]) expect(refused(method), method).toBe(true);
     // P1a's work: a reply in a chat that is there, and its permission level.
+    const reply = { method: "question.reply", conversationId: "c-1", runId: "origin", id: "feff7ef2-a234-428d-b7b9-7adf866bf025", answer: "Estesa" };
+    expect(of(reply)).toEqual({ ok: true, method: "question.reply" });
+    expect(of({ ...reply, conversationId: undefined }).ok).toBe(false);
+    expect(of({ ...reply, runId: undefined }).ok).toBe(false);
     for (const method of ["run.start", "queue.add", "queue.send", "queue.edit", "queue.remove", "run.cancel", "run.resume", "approval.resolve", "conversation.configure", "permissions.configure"]) expect(HELPER_METHODS[method], method).toEqual({ kind: "chat" });
     // What the core refuses from afar anyway is never admitted here either.
     for (const method of NOT_YET_FROM_AFAR) expect(HELPER_METHODS[method]?.kind ?? "refused", method).toBe("refused");

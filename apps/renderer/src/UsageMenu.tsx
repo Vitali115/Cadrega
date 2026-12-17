@@ -165,7 +165,7 @@ export const LIMIT_WORDS: LimitWords = {
               ? "API billing"
               : t("chat.shared.notReported")
             : "Not read",
-    tip: entry.provider === "meta" ? "Meta Code does not report its limits." : entry.provider === "opencode" ? "OpenCode does not report its providers' limits." : undefined,
+    tip: entry.provider === "meta" ? "Muse Code does not report its limits." : entry.provider === "opencode" ? "OpenCode does not report its providers' limits." : undefined,
   }),
   open: "Open its settings",
 };
@@ -399,6 +399,7 @@ export function LimitsCard({
   plain = false,
   title,
   words = LIMIT_WORDS,
+  collapseEmpty = false,
 }: {
   rows: ProviderEntry[];
   accounts: Map<string, UsageAccount>;
@@ -411,12 +412,15 @@ export function LimitsCard({
   title?: string;
   /** The words it is said in: English if not passed. */
   words?: LimitWords;
+  /** Nothing drawn at all while no account has limits to show (Settings › Provider): elsewhere the «+N Altri» tile stands for them. */
+  collapseEmpty?: boolean;
 }) {
   useLocale();
   const [open, setOpen] = useState(remembered);
   const gauges = rows.map((entry) => gaugeOf(entry, accounts.get(entry.id), now, words));
   const shown = gauges.filter((g) => !g.off),
     off = gauges.filter((g) => g.off);
+  if (collapseEmpty && shown.length === 0) return null;
   const toggle = () =>
     setOpen((was) => {
       try {

@@ -7,6 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   TURN_GOALS_TOOL,
+  TURN_QUESTION_TOOL,
   TURN_PLAN_TOOL,
   WORK_GOAL_CHARS,
   WORK_MAX_DECISIONS,
@@ -273,8 +274,8 @@ describe("Wave 4 engine integration", () => {
 
     expect(offered.codexDirector).toEqual([TURN_GOALS_TOOL]);
     expect(codexUpdatePlanRejected).toBe(true);
-    expect(offered.claudeDirector).toEqual([TURN_PLAN_TOOL, TURN_GOALS_TOOL]);
-    expect(offered.claudeLeaf).toEqual([TURN_PLAN_TOOL]);
+    expect(offered.claudeDirector).toEqual([TURN_PLAN_TOOL, TURN_GOALS_TOOL, TURN_QUESTION_TOOL]);
+    expect(offered.claudeLeaf).toEqual([TURN_PLAN_TOOL, TURN_QUESTION_TOOL]);
     expect(offered.codexLeaf).toBeNull();
   });
 

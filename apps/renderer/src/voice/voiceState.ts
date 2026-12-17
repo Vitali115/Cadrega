@@ -73,7 +73,7 @@ export function afterSendSay(afterSend: "review" | "send") {
     : "A changed text stays in the message with «Originale»: you read it, then send it. An unchanged, late or refused cleanup is sent at once.";
 }
 
-export const CLEANER_NAMES: Record<string, string> = { grok: "Grok", claude: "Claude Haiku", codex: "Codex", meta: "Meta (Muse Code)" };
+export const CLEANER_NAMES: Record<string, string> = { grok: "Grok", claude: "Claude Haiku", codex: "Codex", meta: "Muse Code" };
 
 /** Who cleans: the one chosen, or the fastest available, with its cost in one sentence. */
 export function cleanerState(provider: string | undefined, engines: DictationEngines | null): { say: string; warn: boolean } {

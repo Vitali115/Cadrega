@@ -11,6 +11,7 @@ import {
   type UsageSnapshot,
 } from "@cadrega/contracts";
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -21,8 +22,11 @@ import {
 import { createPortal } from "react-dom";
 import { inOtherWindow, otherComputer } from "./inWindow";
 import { useFrontOnly } from "./composerSession";
-import type { ModelDescriptor, ModelSelection } from "@cadrega/contracts";
-import { Icon, providerLabel } from "./ui";
+import type { Client } from "@cadrega/client";
+import type { ModelDescriptor, ModelSelection, ProviderVersion } from "@cadrega/contracts";
+import { Icon, useCell } from "./ui";
+import { providerUpdates } from "./notch/updates";
+import { cliPresent, deviceName, entryName, isBinaryProvider, isRealProvider, newerCopy, providerName } from "./settings/cliParts";
 import { catalogModelKey, catalogModelLabel, opencodeProvider, thinkingLabel } from "./models";
 import type { ModelParts } from "./modelFit";
 import "./usage.css";
@@ -38,8 +42,9 @@ import {
 } from "./providers";
 /** Provider marks, 24px boxes filled with the current colour (Antigravity's
  * too: its «A» alone, monochrome like the others, in the sidebar, the closed
- * composer button and wherever a mark reads neutral). Meta's gradients are
- * addressed by id, so every copy numbers its own. OpenCode's monolith is two
+ * composer button and wherever a mark reads neutral). Muse's is its handwritten
+ * «m» (Meta's Muse mark on the 24 grid), one path in the one colour like the
+ * rest: no gradients of its own any more. OpenCode's monolith is two
  * paths in the one colour: its frame, the window a hole, and the recessed block
  * in the window's lower half at .38, the opacity of its sub-agents' blocks. */
 const PROVIDER_PATHS: Record<string, string> = {
@@ -47,7 +52,7 @@ const PROVIDER_PATHS: Record<string, string> = {
     '<path fill="currentColor" d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z"/>',
   claude:
     '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/>',
-  meta: '<path d="M6.897 4h-.024l-.031 2.615h.022c1.715 0 3.046 1.357 5.94 6.246l.175.297.012.02 1.62-2.438-.012-.019a48.763 48.763 0 00-1.098-1.716 28.01 28.01 0 00-1.175-1.629C10.413 4.932 8.812 4 6.896 4z" fill="url(#lobe-icons-meta-0-__UID__)"/><path d="M6.873 4C4.95 4.01 3.247 5.258 2.02 7.17a4.352 4.352 0 00-.01.017l2.254 1.231.011-.017c.718-1.083 1.61-1.774 2.568-1.785h.021L6.896 4h-.023z" fill="url(#lobe-icons-meta-1-__UID__)"/><path d="M2.019 7.17l-.011.017C1.2 8.447.598 9.995.274 11.664l-.005.022 2.534.6.004-.022c.27-1.467.786-2.828 1.456-3.845l.011-.017L2.02 7.17z" fill="url(#lobe-icons-meta-2-__UID__)"/><path d="M2.807 12.264l-2.533-.6-.005.022c-.177.918-.267 1.851-.269 2.786v.023l2.598.233v-.023a12.591 12.591 0 01.21-2.44z" fill="url(#lobe-icons-meta-3-__UID__)"/><path d="M2.677 15.537a5.462 5.462 0 01-.079-.813v-.022L0 14.468v.024a8.89 8.89 0 00.146 1.652l2.535-.585a4.106 4.106 0 01-.004-.022z" fill="url(#lobe-icons-meta-4-__UID__)"/><path d="M3.27 16.89c-.284-.31-.484-.756-.589-1.328l-.004-.021-2.535.585.004.021c.192 1.01.568 1.85 1.106 2.487l.014.017 2.018-1.745a2.106 2.106 0 01-.015-.016z" fill="url(#lobe-icons-meta-5-__UID__)"/><path d="M10.78 9.654c-1.528 2.35-2.454 3.825-2.454 3.825-2.035 3.2-2.739 3.917-3.871 3.917a1.545 1.545 0 01-1.186-.508l-2.017 1.744.014.017C2.01 19.518 3.058 20 4.356 20c1.963 0 3.374-.928 5.884-5.33l1.766-3.13a41.283 41.283 0 00-1.227-1.886z" fill="#0082FB"/><path d="M13.502 5.946l-.016.016c-.4.43-.786.908-1.16 1.416.378.483.768 1.024 1.175 1.63.48-.743.928-1.345 1.367-1.807l.016-.016-1.382-1.24z" fill="url(#lobe-icons-meta-6-__UID__)"/><path d="M20.918 5.713C19.853 4.633 18.583 4 17.225 4c-1.432 0-2.637.787-3.723 1.944l-.016.016 1.382 1.24.016-.017c.715-.747 1.408-1.12 2.176-1.12.826 0 1.6.39 2.27 1.075l.015.016 1.589-1.425-.016-.016z" fill="#0082FB"/><path d="M23.998 14.125c-.06-3.467-1.27-6.566-3.064-8.396l-.016-.016-1.588 1.424.015.016c1.35 1.392 2.277 3.98 2.361 6.971v.023h2.292v-.022z" fill="url(#lobe-icons-meta-7-__UID__)"/><path d="M23.998 14.15v-.023h-2.292v.022c.004.14.006.282.006.424 0 .815-.121 1.474-.368 1.95l-.011.022 1.708 1.782.013-.02c.62-.96.946-2.293.946-3.91 0-.083 0-.165-.002-.247z" fill="url(#lobe-icons-meta-8-__UID__)"/><path d="M21.344 16.52l-.011.02c-.214.402-.519.67-.917.787l.778 2.462a3.493 3.493 0 00.438-.182 3.558 3.558 0 001.366-1.218l.044-.065.012-.02-1.71-1.784z" fill="url(#lobe-icons-meta-9-__UID__)"/><path d="M19.92 17.393c-.262 0-.492-.039-.718-.14l-.798 2.522c.449.153.927.222 1.46.222.492 0 .943-.073 1.352-.215l-.78-2.462c-.167.05-.341.075-.517.073z" fill="url(#lobe-icons-meta-10-__UID__)"/><path d="M18.323 16.534l-.014-.017-1.836 1.914.016.017c.637.682 1.246 1.105 1.937 1.337l.797-2.52c-.291-.125-.573-.353-.9-.731z" fill="url(#lobe-icons-meta-11-__UID__)"/><path d="M18.309 16.515c-.55-.642-1.232-1.712-2.303-3.44l-1.396-2.336-.011-.02-1.62 2.438.012.02.989 1.668c.959 1.61 1.74 2.774 2.493 3.585l.016.016 1.834-1.914a2.353 2.353 0 01-.014-.017z" fill="url(#lobe-icons-meta-12-__UID__)"/><defs><linearGradient id="lobe-icons-meta-0-__UID__" x1="75.897%" x2="26.312%" y1="89.199%" y2="12.194%"><stop offset=".06%" stop-color="#0867DF"/><stop offset="45.39%" stop-color="#0668E1"/><stop offset="85.91%" stop-color="#0064E0"/></linearGradient><linearGradient id="lobe-icons-meta-1-__UID__" x1="21.67%" x2="97.068%" y1="75.874%" y2="23.985%"><stop offset="13.23%" stop-color="#0064DF"/><stop offset="99.88%" stop-color="#0064E0"/></linearGradient><linearGradient id="lobe-icons-meta-2-__UID__" x1="38.263%" x2="60.895%" y1="89.127%" y2="16.131%"><stop offset="1.47%" stop-color="#0072EC"/><stop offset="68.81%" stop-color="#0064DF"/></linearGradient><linearGradient id="lobe-icons-meta-3-__UID__" x1="47.032%" x2="52.15%" y1="90.19%" y2="15.745%"><stop offset="7.31%" stop-color="#007CF6"/><stop offset="99.43%" stop-color="#0072EC"/></linearGradient><linearGradient id="lobe-icons-meta-4-__UID__" x1="52.155%" x2="47.591%" y1="58.301%" y2="37.004%"><stop offset="7.31%" stop-color="#007FF9"/><stop offset="100%" stop-color="#007CF6"/></linearGradient><linearGradient id="lobe-icons-meta-5-__UID__" x1="37.689%" x2="61.961%" y1="12.502%" y2="63.624%"><stop offset="7.31%" stop-color="#007FF9"/><stop offset="100%" stop-color="#0082FB"/></linearGradient><linearGradient id="lobe-icons-meta-6-__UID__" x1="34.808%" x2="62.313%" y1="68.859%" y2="23.174%"><stop offset="27.99%" stop-color="#007FF8"/><stop offset="91.41%" stop-color="#0082FB"/></linearGradient><linearGradient id="lobe-icons-meta-7-__UID__" x1="43.762%" x2="57.602%" y1="6.235%" y2="98.514%"><stop offset="0%" stop-color="#0082FB"/><stop offset="99.95%" stop-color="#0081FA"/></linearGradient><linearGradient id="lobe-icons-meta-8-__UID__" x1="60.055%" x2="39.88%" y1="4.661%" y2="69.077%"><stop offset="6.19%" stop-color="#0081FA"/><stop offset="100%" stop-color="#0080F9"/></linearGradient><linearGradient id="lobe-icons-meta-9-__UID__" x1="30.282%" x2="61.081%" y1="59.32%" y2="33.244%"><stop offset="0%" stop-color="#027AF3"/><stop offset="100%" stop-color="#0080F9"/></linearGradient><linearGradient id="lobe-icons-meta-10-__UID__" x1="20.433%" x2="82.112%" y1="50.001%" y2="50.001%"><stop offset="0%" stop-color="#0377EF"/><stop offset="99.94%" stop-color="#0279F1"/></linearGradient><linearGradient id="lobe-icons-meta-11-__UID__" x1="40.303%" x2="72.394%" y1="35.298%" y2="57.811%"><stop offset=".19%" stop-color="#0471E9"/><stop offset="100%" stop-color="#0377EF"/></linearGradient><linearGradient id="lobe-icons-meta-12-__UID__" x1="32.254%" x2="68.003%" y1="19.719%" y2="84.908%"><stop offset="27.65%" stop-color="#0867DF"/><stop offset="100%" stop-color="#0471E9"/></linearGradient></defs>',
+  meta: '<path fill="currentColor" d="M5.910168 3.869136C6.77676 3.869136 7.396488 4.545792 7.396488 5.607432C7.39644 6.668832 7.22532 7.62636 6.9414 9.659184C6.737832 11.083512 6.3888 13.258032 6.243168 14.162112C6.522768 13.62756 7.177776 12.378168 7.293936 12.143568C8.665944 9.37464 10.095768 6.901056 10.507824 6.246096C11.054256 5.37168 11.53488 5.021496 12.278328 5.021496C12.66444 5.02152 13.123824 5.216568 13.35156 5.47656C13.660272 5.82948 13.724616 6.398448 13.713864 7.01856C13.697712 7.969752 13.574376 9.486336 13.405272 11.176752C13.329984 11.929368 13.18476 13.465584 13.086912 14.496096C13.965192 12.924768 15.590616 10.034616 16.246104 9.025392C16.817448 8.145648 17.39184 7.579128 18.164064 7.579104C18.83028 7.579104 19.651416 8.049984 19.602528 9.301752C19.530576 11.149344 19.264152 15.173568 19.142568 16.979496C19.959888 15.789912 21.033048 14.029032 21.435552 13.367184C21.842496 12.69792 22.26 12.157008 22.893552 12.138672C23.543688 12.11988 23.97912 12.56184 23.999016 13.244136C24.01872 13.926648 23.61204 14.694144 23.072256 15.56544C22.486488 16.510968 21.830904 17.522952 21.033192 18.467784C20.235552 19.412544 19.502496 20.130768 18.383784 20.130864C17.381832 20.130864 16.676856 19.465032 16.62792 18.246096C16.602432 17.60736 16.723296 16.23372 16.814448 15.160152C16.92 13.917 17.04756 12.716664 17.13672 11.922864C16.256088 13.535496 14.402424 16.912224 13.568352 18.230472C12.752232 19.520136 12.354576 19.974456 11.493168 19.9746C10.631448 19.9746 10.253424 19.353984 10.241208 18.419928C10.227408 17.40684 10.988448 11.323704 11.246088 9.29688C10.828392 10.190784 9.80136 12.385344 9.157224 13.69044C8.534088 14.95332 7.48896 17.135472 6.730464 18.392568C6.184032 19.298256 5.570208 19.974552 4.660152 19.9746C3.750048 19.9746 3.236328 19.362816 3.236328 18.378912C3.236328 17.395056 3.521184 15.755808 3.82716 13.722648C3.980136 12.738744 4.154592 11.667192 4.35156 10.530264C4.495776 9.70752 4.746336 8.260056 4.900392 7.371096C4.20048 8.460936 2.940864 10.422672 2.557608 11.013672C2.1314712 11.670984 1.7489928 12.15024 1.1152344 12.150384C0.415896 12.150384 0.00012789624 11.604528 0 10.970712C0 10.336872 0.3223752 9.848256 0.8457024 8.988288C1.5177672 7.88316 2.725872 6.3768 3.387696 5.585928C4.167744 4.653888 4.947336 3.869256 5.910168 3.869136Z"/>',
   cursor: '<path d="m12 2 10 5v10l-10 5-10-5V7Z" fill="currentColor"/>',
   demo: '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4Zm4 5 3 2.5L8 15m5 0h3"/>',
   grok: '<path fill="currentColor" d="M9.26905 15.284L17.2479 9.36086C17.6391 9.07047 18.1981 9.18374 18.3845 9.63478C19.3655 12.0135 18.9272 14.8721 16.9755 16.8349C15.0238 18.7976 12.3082 19.228 9.8261 18.2477L7.1146 19.5102C11.0037 22.1834 15.7263 21.5223 18.6774 18.5525C21.0182 16.1985 21.7432 12.9897 21.0653 10.0961L21.0714 10.1023C20.0884 5.85143 21.3131 4.15233 23.8218 0.677913C23.8812 0.595532 23.9406 0.513151 24 0.428711L20.6987 3.74866V3.73836L9.267 15.2861"/><path fill="currentColor" d="M7.62249 16.7237C4.83113 14.0422 5.3124 9.89222 7.69417 7.49905C9.45541 5.72786 12.341 5.00497 14.86 6.06768L17.5653 4.81138C17.0779 4.45714 16.4533 4.07613 15.7365 3.80839C12.4966 2.46764 8.6178 3.13492 5.98413 5.78141C3.45081 8.32904 2.65415 12.2463 4.02219 15.5889C5.04412 18.0871 3.36889 19.8541 1.68137 21.6377C1.08337 22.2699 0.483318 22.9022 0 23.5716L7.62045 16.7257"/>',
@@ -150,9 +155,10 @@ export function modelLabelParts(
   noProviders = false,
 ): ModelParts {
   if (gone) return { name: selection.model, effort: t("composer.modelPicker.unavailable") };
-  if (noProviders) return { name: t("composer.modelPicker.setUpProvider"), effort: "" };
+  // Nothing to choose a model of: said as what there is to do, never as a provider that is not there.
+  if (noProviders) return { name: t("composer.modelPicker.connectProvider"), effort: "" };
   // The model's name as its row reads it: "GPT-6 Astra", "Opus 5.5".
-  const name = (model && closedLabel(model)) || providerLabel(selection.provider);
+  const name = (model && closedLabel(model)) || providerName(selection.provider);
   return { name, effort: thinkingLabel(selection.effort), account: model?.accountName || undefined };
 }
 export function compactLabel(
@@ -223,7 +229,7 @@ export function placeholder(models: Model[], s: ModelSelection, loaded = false):
     providerInstanceId: s.providerInstanceId,
     model: s.model,
     label: models.length
-      ? s.model || adapterLabel(s.provider)
+      ? s.model || providerName(s.provider)
       : loaded
         ? t("composer.modelPicker.noProviderReady")
         : t("composer.modelPicker.loadingCatalog"),
@@ -273,6 +279,14 @@ function storeSoon() {
   saveTimer = window.setTimeout(saveSession, 120);
 }
 
+/**
+ * An account the picker can send back to its sign-in: one of Cadrega's own (managed), turned on,
+ * whose session ended. Never the system's default of a command that is not installed or never
+ * signed in, and never a provider with no account at all: those are set up in Settings and in the
+ * welcome, and the picker lists nothing for them.
+ */
+export const needsReconnect = (entry: Pick<ProviderEntry, "account">) => !!entry.account?.managed && entry.account.enabled && entry.account.state === "signedOut";
+
 /** Settings' order, hidden and disabled flags apply to browsing and search alike. */
 function catalogOf(models: Model[], entries?: ProviderEntry[], colors?: ProviderPrefs["colors"]) {
   const byAccount = new Map<string, Model[]>();
@@ -281,10 +295,12 @@ function catalogOf(models: Model[], entries?: ProviderEntry[], colors?: Provider
     if (!byAccount.has(id)) byAccount.set(id, []);
     byAccount.get(id)!.push(model);
   }
+  // An account with no models is listed only when it is a real one of Cadrega's own whose sign-in
+  // ended (`needsReconnect`): a provider that is not installed or was never set up is no row here.
   const visible = entries
-    ? entries.filter((e) => !e.hidden && !e.disabled && (byAccount.has(e.id) || e.account))
+    ? entries.filter((e) => !e.hidden && !e.disabled && (byAccount.has(e.id) || needsReconnect(e))).map((e) => ({ id: e.id, name: entryName(e), preset: e.preset }))
     : [...byAccount.keys()].sort((a, b) => PROVIDERS.indexOf(adapterOf(a)) - PROVIDERS.indexOf(adapterOf(b)))
-        .map((id) => ({ id, name: byAccount.get(id)![0]!.accountName ?? adapterLabel(adapterOf(id)), preset: undefined }));
+        .map((id) => ({ id, name: byAccount.get(id)![0]!.accountName ?? providerName(adapterOf(id)), preset: undefined }));
   const labels = new Map<string, string>();
   const tints = new Map<string, ProviderPreset | undefined>();
   const rows = new Map<string, CatalogRow>();
@@ -296,7 +312,7 @@ function catalogOf(models: Model[], entries?: ProviderEntry[], colors?: Provider
     const implicitAmber = adapter === "antigravity" && preset?.id === ANTIGRAVITY_PRESET && colors?.[id] !== preset.id;
     tints.set(id, implicitAmber ? undefined : preset);
     const all = byAccount.get(id) ?? [];
-    // An account without a catalogue has its own sign-in row. Never invent
+    // An account whose sign-in ended has its own «Ricollega» row. Never invent
     // account/model pairs: two accounts can advertise different models.
     for (const model of all.length ? all : [undefined]) {
       const key = model ? rowKey(model) : "signin:" + id;
@@ -310,7 +326,7 @@ function catalogOf(models: Model[], entries?: ProviderEntry[], colors?: Provider
       }
       if (!model?.secondary) row.secondary = false;
       if (row.items.length && row.items[0].id !== id) row.multi = true;
-      const fields = [name, adapterLabel(adapter), adapter, title, model?.label, model?.model, ...(model?.aliases ?? [])];
+      const fields = [name, providerName(adapter), adapterLabel(adapter), adapter, title, model?.label, model?.model, ...(model?.aliases ?? [])];
       row.items.push({ id, model, fields: [...new Set(fields.filter((s): s is string => !!s).map(fold))] });
     }
   }
@@ -498,6 +514,110 @@ function AccountMark({ id, catalog }: { id: string; catalog: Catalog }) {
   return <ProviderMark provider={adapterOf(id)} tint={tint} brand={!tint} />;
 }
 
+/**
+ * A provider's command that is behind, said in one line where the models are chosen (the Fable 5.2
+ * design, «Primo avvio e CLI», view 3): what the picker can do about it at once (update it, switch
+ * to a newer copy found on this computer), else where it is done (Settings › Provider › Versioni).
+ */
+export type CliHintKind = "busy" | "update" | "copy" | "manual" | "done";
+export interface CliHint {
+  kind: CliHintKind;
+  version: ProviderVersion;
+  /** `copy`: the newer copy's path. */
+  path?: string;
+}
+/** The commands updated from a picker of this page: their rows say so until the page ends. */
+const refreshedHere = new Set<string>();
+/** The rows the picker shows, in the core's order: installed commands only, and never «demo». */
+export function cliHints(versions: readonly ProviderVersion[], refreshed: ReadonlySet<string> = refreshedHere): CliHint[] {
+  const hints: CliHint[] = [];
+  for (const version of versions) {
+    if (!cliPresent(version)) continue;
+    const copy = isBinaryProvider(version.provider) ? newerCopy(version) : undefined;
+    if (version.updating) hints.push({ kind: "busy", version });
+    else if (version.newer && version.canUpdate) hints.push({ kind: "update", version });
+    else if (version.newer && copy) hints.push({ kind: "copy", version, path: copy.path });
+    else if (version.newer) hints.push({ kind: "manual", version });
+    else if (refreshed.has(version.provider)) hints.push({ kind: "done", version });
+  }
+  return hints;
+}
+/** Whether the command behind a provider's models has a newer version: the amber dot on the model button. */
+export function cliBehind(versions: readonly ProviderVersion[] | undefined, provider: string) {
+  return !!versions?.some((v) => v.provider === provider && cliPresent(v) && v.newer && !v.updating);
+}
+/** «0.158.0» → «0.158»: a version as the row says it. */
+const shortVersion = (version: string | null | undefined) => (version ?? "").replace(/\.0$/, "");
+
+export function CliHintRows({ hints, error, onAct }: { hints: readonly CliHint[]; error?: string; onAct: (hint: CliHint) => void }) {
+  const t = useT();
+  return (
+    <>
+      {hints.map((hint) => {
+        const v = hint.version,
+          installed = shortVersion(v.installed);
+        if (hint.kind === "busy")
+          return (
+            <div key={v.provider} className="mp-cli is-busy" role="status" data-cli={v.provider} data-kind="busy">
+              <span className="mp-cli-spin" />
+              <span className="mp-cli-text">{t("composer.modelPicker.cli.updating", { name: v.label })}</span>
+              <span className="mp-cli-bar">
+                <b />
+              </span>
+            </div>
+          );
+        if (hint.kind === "done")
+          return (
+            <div key={v.provider} className="mp-cli is-done" role="status" data-cli={v.provider} data-kind="done">
+              <Icon name="checkCircle" />
+              <span className="mp-cli-text">
+                {v.label} <span className="mp-cli-v">{v.installed}</span> · {t("composer.modelPicker.cli.done")}
+              </span>
+            </div>
+          );
+        return (
+          <button key={v.provider} type="button" className="mp-cli" data-cli={v.provider} data-kind={hint.kind} onClick={() => onAct(hint)}>
+            <Icon name="download" />
+            <span className="mp-cli-text">
+              {v.label}{" "}
+              <span className="mp-cli-v">{hint.kind === "copy" || !v.latest ? installed : `${installed} → ${v.latest}`}</span> ·{" "}
+              {hint.kind === "update" ? t("composer.modelPicker.cli.update") : hint.kind === "copy" ? t("composer.modelPicker.cli.copy", { device: deviceName(t) }) : t("composer.modelPicker.cli.manual")}
+            </span>
+          </button>
+        );
+      })}
+      {error && (
+        <div className="mp-cli is-failed" role="alert">
+          <span className="mp-cli-text">{error}</span>
+        </div>
+      )}
+    </>
+  );
+}
+/** The rows over the core's own versions: an update or a switch is done from here, the catalog read again by the store. */
+export function CliHintsLive({ client, onVersions }: { client: Client; onVersions: () => void }) {
+  const store = providerUpdates(client);
+  const versions = useCell(store.versions);
+  useEffect(() => store.load(), [store]);
+  const [error, setError] = useState("");
+  const [, redraw] = useState(0);
+  const act = (hint: CliHint) => {
+    const provider = hint.version.provider;
+    if (hint.kind === "manual") return onVersions();
+    const work = hint.kind === "copy" && hint.path && isBinaryProvider(provider) ? store.setBinary(provider, hint.path) : store.updateCli(provider, "update");
+    setError("");
+    void work
+      .then((after) => {
+        const failed = after.versions.find((v) => v.provider === provider)?.updateError;
+        if (failed) return setError(failed);
+        refreshedHere.add(provider);
+        redraw((n) => n + 1);
+      })
+      .catch((failure) => setError(failure instanceof Error ? failure.message : String(failure)));
+  };
+  return <CliHintRows hints={cliHints(versions?.versions ?? [])} error={error} onAct={act} />;
+}
+
 function updateFades(list: HTMLElement) {
   list.classList.toggle("above", list.scrollTop > 2);
   list.classList.toggle("below", list.scrollTop + list.clientHeight < list.scrollHeight - 2);
@@ -517,6 +637,7 @@ export function ModelPicker({
   placement,
   usage,
   loaded = false,
+  client,
 }: {
   open: boolean;
   anchor: HTMLElement;
@@ -530,14 +651,16 @@ export function ModelPicker({
   onClose: () => void;
   /** The closing fade has ended: the picker can leave the page. */
   onExited: () => void;
-  /** Opens Settings: Default models, or Providers to sign an account in. */
-  onCatalog: (section?: "models" | "providers") => void;
+  /** Opens Settings: Default models, Providers to sign an account in, or the commands' versions. */
+  onCatalog: (section?: "models" | "providers" | "versions") => void;
   /** An anchor at the top of the pane opens it downwards. */
   placement?: "below";
   /** Limits per provider account (docs/usage.md): what is left shows on its row. */
   usage?: UsageSnapshot | null;
   /** Whether the initial catalog read has completed (distinguishes loading from 0 providers). */
   loaded?: boolean;
+  /** The core the picker asks of a command that is behind (its versions, its update); absent, no such row. */
+  client?: Client;
 }) {
   const t = useT();
   const cat = useMemo(() => catalogOf(models, entries, accountColors), [models, entries, accountColors]);
@@ -993,7 +1116,7 @@ export function ModelPicker({
                   const drill = !scope && row.multi;
                   const chosen = id === current && row === currentRow;
                   const limits = limitsOf.get(id);
-                  const detail = out ? remoteSignIn ?? t("composer.modelPicker.signIn") : usageTip(limits);
+                  const detail = out ? remoteSignIn ?? t("composer.modelPicker.reconnect") : usageTip(limits);
                   const description = [option && row.title, row.note, name, detail].filter(Boolean).join(" · ");
                   return (
                     <div key={resultKey(hit)} id={uid + "-hit-" + i} className="mp-hit" role="option"
@@ -1030,6 +1153,7 @@ export function ModelPicker({
               )}
               {!scope && !query.trim() && (
                 <div className="mp-settings">
+                  {client && !remoteSignIn && <CliHintsLive client={client} onVersions={() => onCatalog("versions")} />}
                   {!others && more && (
                     <button type="button" data-action="others" onClick={() => { setOthers(true); search(""); }}>
                       {t("composer.modelPicker.moreModelsPending")} <Icon name="right" />
@@ -1037,7 +1161,7 @@ export function ModelPicker({
                   )}
                   {!remoteSignIn && (
                     <>
-                      <button type="button" data-action="providers" onClick={() => onCatalog("providers")}>{t("composer.modelPicker.manageProviders")}</button>
+                      <button type="button" data-action="providers" onClick={() => onCatalog("providers")}>{loaded && !models.some((m) => isRealProvider(m.provider)) ? t("composer.modelPicker.setUpProviders") : t("composer.modelPicker.manageProviders")}</button>
                       <button type="button" data-action="defaults" onClick={() => onCatalog("models")}>{t("composer.modelPicker.defaultModel")}</button>
                     </>
                   )}

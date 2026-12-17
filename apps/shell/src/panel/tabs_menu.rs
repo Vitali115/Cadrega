@@ -154,8 +154,11 @@ impl Shell {
     }
 
     /// A choice of the menu: the tab in front in that view, or a new tab.
-    fn tabs_menu_chose(&mut self, op: serde_json::Value, cx: &mut Context<Self>) {
+    fn tabs_menu_chose(&mut self, mut op: serde_json::Value, cx: &mut Context<Self>) {
         self.close_tabs_menu(cx);
+        if op["type"] == "tab.new" && let Some(owner) = op["owner"].as_str() {
+            op["id"] = self.next_tab_id(owner).into();
+        }
         self.apply(vec![op], cx);
     }
 }

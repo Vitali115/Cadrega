@@ -159,10 +159,23 @@ pub struct Style {
     pub face: Option<Face>,
 }
 
+impl Style {
+    /// A citation may include several emphasis and code runs. Keep them inside
+    /// one box, distinct from an inline code span with the same numeric id.
+    fn box_key(&self) -> Option<(bool, Option<u16>)> {
+        self.boxed.map(|_| if self.mark.citation.is_some() { (true, self.mark.link) } else { (false, self.mark.code) })
+    }
+
+    fn pad(&self) -> f32 {
+        if self.mark.citation.is_some() { super::citations::PAD } else { CODE_PAD_X }
+    }
+}
+
 /// The native list's (marked): how far a style's text is raised above the line's baseline:
 /// `vertical-align: super` puts it a third of the parent's size and half a pixel up, as
 /// Chromium does (measured at 14 to 26 px; the parent is the `sup`'s, 1.2 times its size).
 pub fn rise(style: &Style) -> f32 {
+    if style.mark.citation.is_some() { return 1.5; }
     if style.mark.sup { ((style.size * 1.2 / 3. + 0.5) * 64.).round() / 64. } else { 0. }
 }
 
@@ -238,6 +251,8 @@ pub struct Item<G> {
     pub style: usize,
     pub font: FontSpec,
     pub shaped: Option<Shaped<G>>,
+    /// Reserved at the start of a reference or end of a navigation link.
+    pub link_icon: Option<&'static str>,
     /// The checkbox's width, margins included, for `ATOM`.
     pub atom: Option<f32>,
     /// How far an `ATOM`'s box reaches above the baseline: a checkbox's margin box, which sits
@@ -254,6 +269,19 @@ pub struct Item<G> {
 }
 
 impl<G> Item<G> {
+    pub fn leading(&self, from: usize) -> f32 {
+        if self.range.start != from { return 0.; }
+        match self.link_icon {
+            Some(super::citations::ICON) => 18.,
+            Some("cxArrowUpRight") | None => 0.,
+            Some(_) => 20.,
+        }
+    }
+
+    pub fn trailing(&self, to: usize) -> f32 {
+        if self.range.end == to && self.link_icon == Some("cxArrowUpRight") { 19. } else { 0. }
+    }
+
     /// x of a byte offset within the item, from the item's start.
     pub fn x(&self, at: usize) -> f32 {
         if let Some(width) = self.atom {
@@ -301,6 +329,30 @@ pub struct Line {
     pub frags: Vec<Frag>,
 }
 
+/// Decorations shared by every run of a link. The actual address stays in links.
+#[derive(Clone, Debug, Default)]
+pub struct ReplyLink {
+    pub icon: Option<&'static str>,
+    pub source: Option<String>,
+    pub label: Range<usize>,
+    pub title: Option<String>,
+}
+
+/// One hit region for all formatted runs of a link on this line. The first
+/// icon and final arrow belong to the same target as the words.
+pub fn link_bounds<G>(p: &Paragraph<G>, line: &Line, id: u16) -> Option<(f32, f32)> {
+    let (mut left, mut right) = (f32::INFINITY, f32::NEG_INFINITY);
+    for f in &line.frags {
+        let item = &p.items[f.item];
+        let mark = p.styles[item.style].mark;
+        if mark.link != Some(id) { continue; }
+        let pad = if mark.citation.is_some() { super::citations::PAD } else { 0. };
+        left = left.min(f.x - item.leading(f.range.start) - pad);
+        right = right.max(f.x + f.width + item.trailing(f.range.end) + pad);
+    }
+    (right > left).then_some((left, right))
+}
+
 /// A block's text, laid out.
 #[derive(Clone, Debug)]
 pub struct Paragraph<G> {
@@ -313,6 +365,7 @@ pub struct Paragraph<G> {
     pub max_width: f32,
     /// The addresses of the inline's links, by their marks' numbers.
     pub links: Vec<String>,
+    pub reply_links: Vec<ReplyLink>,
     /// The block's own style, what unmarked text has.
     pub base: Option<Style>,
 }
@@ -329,7 +382,7 @@ pub fn itemize<S: Shaper>(shaper: &mut S, inline: &Inline, styles: &[Style], run
     for ((range, mark), &style_ix) in inline.ranges().zip(run_style) {
         let style = &styles[style_ix];
         if mark.atom {
-            items.push(Item { range, style: style_ix, font: block.strut, shaped: None, atom: Some(BOX_MARGIN_LEFT + BOX_SIZE + BOX_MARGIN_RIGHT), atom_above: BOX_SIZE + 2. * BOX_MARGIN_Y, ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
+            items.push(Item { range, style: style_ix, font: block.strut, shaped: None, link_icon: None, atom: Some(BOX_MARGIN_LEFT + BOX_SIZE + BOX_MARGIN_RIGHT), atom_above: BOX_SIZE + 2. * BOX_MARGIN_Y, ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
             continue;
         }
         let text = &inline.text[range.clone()];
@@ -343,20 +396,20 @@ pub fn itemize<S: Shaper>(shaper: &mut S, inline: &Inline, styles: &[Style], run
             let level_change = at > start && level_at(at) != level_at(start);
             if alone || face != current || level_change {
                 if at > start {
-                    items.push(Item { range: start..at, style: style_ix, font: FontSpec { face: current.unwrap_or(Face::Inter), weight: style.weight, italic: style.italic }, shaped: None, atom: None, atom_above: 0., ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
+                    items.push(Item { range: start..at, style: style_ix, font: FontSpec { face: current.unwrap_or(Face::Inter), weight: style.weight, italic: style.italic }, shaped: None, link_icon: None, atom: None, atom_above: 0., ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
                 }
                 start = at;
                 current = face;
             }
             if alone {
                 let face = styled_face(if style.mono { Face::Menlo } else { Face::Inter }, style);
-                items.push(Item { range: at..at + 1, style: style_ix, font: FontSpec { face, weight: style.weight, italic: style.italic }, shaped: None, atom: None, atom_above: 0., ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
+                items.push(Item { range: at..at + 1, style: style_ix, font: FontSpec { face, weight: style.weight, italic: style.italic }, shaped: None, link_icon: None, atom: None, atom_above: 0., ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
                 start = at + 1;
                 current = None;
             }
         }
         if range.end > start {
-            items.push(Item { range: start..range.end, style: style_ix, font: FontSpec { face: current.unwrap_or(Face::Inter), weight: style.weight, italic: style.italic }, shaped: None, atom: None, atom_above: 0., ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
+            items.push(Item { range: start..range.end, style: style_ix, font: FontSpec { face: current.unwrap_or(Face::Inter), weight: style.weight, italic: style.italic }, shaped: None, link_icon: None, atom: None, atom_above: 0., ascent: 0., descent: 0., boxed: (0., 0.), level: 0 });
         }
     }
     for item in &mut items {
@@ -374,7 +427,10 @@ pub fn itemize<S: Shaper>(shaper: &mut S, inline: &Inline, styles: &[Style], run
             item.descent = a + d - item.ascent;
         }
         let text = &inline.text[item.range.clone()];
-        if text == "\t" {
+        if style.mark.citation.is_some() && style.mark.link.is_none() {
+            // The adjacent source cells supply their own spacing around the separator.
+            item.atom = Some(0.);
+        } else if text == "\t" {
             // A tab is shaped as a space of the block's own font: its stops are eight of them
             // (`tab-size: 8`, which Chromium measures in the paragraph's font, not the run's).
             item.shaped = Some(shaper.shape(" ", block.strut, block.size, block.tracking));
@@ -383,6 +439,35 @@ pub fn itemize<S: Shaper>(shaper: &mut S, inline: &Inline, styles: &[Style], run
         }
     }
     items
+}
+
+/// Clamp just the painted caption to 9.75em, like reply.css. Keep all original
+/// byte offsets so selection, search and the accessibility tree see the full title.
+pub fn shorten_source<S: Shaper>(shaper: &mut S, text: &str, items: &mut [Item<S::Glyphs>], styles: &[Style], tracking: f32) {
+    let mut room = 9.75 * 13.;
+    if items.iter().map(Item::width).sum::<f32>() <= room { return; }
+    let mut hidden = false;
+    for item in items {
+        if hidden {
+            item.shaped = None;
+            item.atom = Some(0.);
+            continue;
+        }
+        let Some(shape) = &item.shaped else { continue };
+        let size = styles[item.style].size;
+        let dots = shaper.shape("…", item.font, size, tracking);
+        if shape.width + dots.width <= room {
+            room -= shape.width;
+            continue;
+        }
+        let label = &text[item.range.clone()];
+        let at = shape.carets.iter().filter(|c| c.at < label.len() && c.x + dots.width <= room)
+            .map(|c| c.at).max().unwrap_or(0);
+        let mut short = shaper.shape(&format!("{}…", &label[..at]), item.font, size, tracking);
+        short.carets.retain(|c| c.at <= at);
+        item.shaped = Some(short);
+        hidden = true;
+    }
 }
 
 /// Chromium's line breaking table for pairs of printable ASCII characters
@@ -490,37 +575,38 @@ fn measure<G>(items: &[Item<G>], styles: &[Style], text: &str, from: usize, to: 
         }
     }
     let mut width = 0.;
-    let mut last_box: Option<Option<u16>> = None;
+    let mut last_box = None;
     for (ix, item) in items.iter().enumerate() {
         if item.range.end <= from || item.range.start >= end {
             continue;
         }
         let a = from.max(item.range.start);
         let b = end.min(item.range.end);
+        width += item.leading(a) + item.trailing(b);
         let style = &styles[item.style];
         if &text[a..b] == "\t" {
             // A tab goes to the next stop from where the line has got to (`from` is the line's
             // start), as the lines are built below: counted as the one space it is shaped as,
             // what holds a tab was measured narrower than it is drawn.
-            let x = width + if style.boxed.is_some() && last_box != Some(style.mark.code) { CODE_PAD_X } else { 0. };
+            let x = width + if style.boxed.is_some() && last_box != style.box_key() { style.pad() } else { 0. };
             let stop = 8. * item.width();
             width += if stop > 0. { ((x / stop).floor() + 1.) * stop - x } else { 0. };
         } else {
             width += item.x(b) - item.x(a);
         }
         if style.boxed.is_some() {
-            let code = style.mark.code;
-            if last_box != Some(code) {
-                width += CODE_PAD_X;
+            let key = style.box_key();
+            if last_box != key {
+                width += style.pad();
             }
             // Changed by the work log (marked): the end padding a box's piece is cloned with
             // counts only where the box ends on the line; a piece it goes on from fits
             // without it, as Chromium fits "packages/client/" in a 26 % cell.
-            let goes_on = item.range.end > end || items.get(ix + 1).is_some_and(|n| styles[n.style].boxed.is_some() && styles[n.style].mark.code == code);
-            if !goes_on {
-                width += CODE_PAD_X;
+            let goes_on = item.range.end > end || items.get(ix + 1).is_some_and(|n| styles[n.style].box_key() == key);
+            if !goes_on || (style.mark.citation.is_some() && b == end) {
+                width += style.pad();
             }
-            last_box = Some(code);
+            last_box = key;
         } else {
             last_box = None;
         }
@@ -533,7 +619,36 @@ pub fn lay_out<G: Clone>(text: &str, styles: Vec<Style>, items: Vec<Item<G>>, bl
     let strut: Strut = strut.into();
     let limit = width.unwrap_or(f32::INFINITY);
     let hang = block.wrap != Wrap::Pre;
-    let breaks = opportunities(text, block.wrap);
+    let mut breaks = opportunities(text, block.wrap);
+    // A compact group moves to the next line as a unit. A source wider than
+    // the column still has all its normal word and grapheme breaks.
+    if limit.is_finite() && styles.iter().any(|s| s.mark.citation.is_some()) {
+        let mut i = 0;
+        let mut keep = Vec::new();
+        while i < items.len() {
+            let Some(group) = styles[items[i].style].mark.citation else { i += 1; continue };
+            let first = i;
+            while i < items.len() && styles[items[i].style].mark.citation == Some(group) { i += 1; }
+            let mut span = items[first].range.start..items[i - 1].range.end;
+            if measure(&items[first..i], &styles, text, span.start, span.end, false) > limit { continue; }
+            if first > 0 && limit >= 320. {
+                let prev = &items[first - 1];
+                let word = text[prev.range.clone()].strip_suffix(' ').and_then(|s| s.split_whitespace().next_back());
+                if let Some(word) = word && word.ends_with(['.', '!', '?', '…']) && (2..=21).contains(&word.chars().count()) {
+                    let start = span.start - 1 - word.len();
+                    if measure(&items[first - 1..i], &styles, text, start, span.end, false) <= limit {
+                        span.start = start;
+                    }
+                }
+            }
+            keep.push(span);
+        }
+        let mut spans = keep.into_iter().peekable();
+        breaks.retain(|&(at, forced)| {
+            while spans.peek().is_some_and(|span| span.end <= at) { spans.next(); }
+            forced || spans.peek().is_none_or(|span| at <= span.start)
+        });
+    }
     let mut ranges: Vec<Range<usize>> = Vec::new();
     let mut start = 0;
     let mut good: Option<usize> = None;
@@ -619,7 +734,7 @@ pub fn lay_out<G: Clone>(text: &str, styles: Vec<Style>, items: Vec<Item<G>>, bl
         let (mut other_up, mut other_down) = (0f32, 0f32);
         let mut frags = Vec::new();
         let mut x = 0.;
-        let mut last_box: Option<Option<u16>> = None;
+        let mut last_box = None;
         for (ix, item) in items.iter().enumerate() {
             if item.range.end <= range.start || item.range.start >= range.end {
                 continue;
@@ -628,8 +743,9 @@ pub fn lay_out<G: Clone>(text: &str, styles: Vec<Style>, items: Vec<Item<G>>, bl
             let b = range.end.min(item.range.end);
             let style = &styles[item.style];
             let mut piece = item.x(b) - item.x(a);
-            if style.boxed.is_some() && last_box != Some(style.mark.code) {
-                x += CODE_PAD_X;
+            x += item.leading(a);
+            if style.boxed.is_some() && last_box != style.box_key() {
+                x += style.pad();
             }
             if style.boxed.is_none() {
                 last_box = None;
@@ -657,14 +773,14 @@ pub fn lay_out<G: Clone>(text: &str, styles: Vec<Style>, items: Vec<Item<G>>, bl
                 piece = if stop > 0. { ((x / stop).floor() + 1.) * stop - x } else { 0. };
             }
             frags.push(Frag { item: ix, range: a..b, x, width: piece });
-            x += piece;
+            x += piece + item.trailing(b);
             if style.boxed.is_some() {
                 // The closing padding when the box ends on this line or the next item is not it.
-                let next_same = items.get(ix + 1).is_some_and(|n| n.range.start < range.end && styles[n.style].mark.code == style.mark.code && styles[n.style].boxed.is_some());
+                let next_same = items.get(ix + 1).is_some_and(|n| n.range.start < range.end && styles[n.style].box_key() == style.box_key());
                 if !next_same {
-                    x += CODE_PAD_X;
+                    x += style.pad();
                 }
-                last_box = Some(style.mark.code);
+                last_box = style.box_key();
             }
         }
         // Right to left runs in visual order (UBA's L2), the line's end at the paragraph's level.
@@ -688,9 +804,15 @@ pub fn lay_out<G: Clone>(text: &str, styles: Vec<Style>, items: Vec<Item<G>>, bl
                 }
             }
             let mut x = 0.;
-            for &k in &order {
+            let key = |k: usize| styles[items[frags[k].item].style].box_key();
+            let padding: Vec<_> = order.iter().map(|&k| key(k)).collect();
+            for (pos, &k) in order.iter().enumerate() {
+                let style = &styles[items[frags[k].item].style];
+                x += items[frags[k].item].leading(frags[k].range.start);
+                if style.boxed.is_some() && (pos == 0 || padding[pos - 1] != padding[pos]) { x += style.pad(); }
                 frags[k].x = x;
-                x += frags[k].width;
+                x += frags[k].width + items[frags[k].item].trailing(frags[k].range.end);
+                if style.boxed.is_some() && padding.get(pos + 1) != Some(&padding[pos]) { x += style.pad(); }
             }
         }
         let strut_above = sa + half(block.line_height, sa, sd);
@@ -705,7 +827,7 @@ pub fn lay_out<G: Clone>(text: &str, styles: Vec<Style>, items: Vec<Item<G>>, bl
         lines.push(Line { range, top, height, baseline: above, x: offset, width: line_width, frags });
         top += height;
     }
-    Paragraph { text: text.to_string(), styles, items, lines, height: top, max_width, links: Vec::new(), base: None }
+    Paragraph { text: text.to_string(), styles, items, lines, height: top, max_width, links: Vec::new(), reply_links: Vec::new(), base: None }
 }
 
 #[cfg(test)]

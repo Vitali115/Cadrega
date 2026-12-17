@@ -153,3 +153,50 @@ it("review: an old menu edit cannot run in a different chat after a queue timeou
   await step(1800);
   expect(edits).not.toContain("B");
 });
+
+function openingTab(contextId = 987) {
+  const t = fixture(true);
+  t.host.surfaces.clear();
+  Object.assign(t.surface, {
+    id: "tab:home#3", context: {}, ready: false, painted: false, said: 0,
+    window: { isVisible: () => true, isDestroyed: () => false },
+  });
+  t.host.surfaces.set(t.surface.id, t.surface);
+  t.host.remote = { contextId: vi.fn(() => contextId), accessibilityToken: () => null };
+  return t;
+}
+
+it("a first tab paint publishes its layers immediately and probes only the final opening context", async () => {
+  const t = openingTab();
+  t.send("surface.context", { context: { visible: false } });
+  t.send("surface.context", { context: { visible: true } });
+  await step();
+  expect(t.surface.contents.executeJavaScriptInIsolatedWorld).not.toHaveBeenCalled();
+  t.surface.contents.executeJavaScriptInIsolatedWorld.mockResolvedValue({ w: 600, h: 300, html: "", body: "" });
+  t.surface.painted = true;
+  t.host.poll();
+  t.host.readLayers(t.surface);
+  expect(t.sent.map(x => x.type)).toEqual(["surface.layers", "surface.ready"]);
+  await step();
+  expect(t.sent[2]).toMatchObject({ type: "surface.drawn", epoch: 2, revision: 0, width: 600, height: 300 });
+  await step(300);
+  expect(t.sent).toHaveLength(3);
+  expect(t.surface.contents.executeJavaScriptInIsolatedWorld).toHaveBeenCalledTimes(1);
+});
+
+it("a late layer uses the regular poll and still respects content gates and the surface generation", async () => {
+  const t = openingTab(0);
+  t.surface.painted = true;
+  t.host.poll();
+  t.host.readLayers(t.surface);
+  expect(t.sent).toEqual([]);
+  t.host.remote.contextId.mockReturnValue(123);
+  t.surface.waitingForContent = true;
+  await step(100);
+  expect(t.sent.map(x => x.type)).toEqual(["surface.layers"]);
+  t.surface.waitingForContent = false;
+  t.host.readLayers({ ...t.surface });
+  expect(t.sent).toHaveLength(1);
+  await step(100);
+  expect(t.sent.map(x => x.type)).toEqual(["surface.layers", "surface.ready"]);
+});

@@ -1,7 +1,75 @@
 //! Actions from one mounted editor, bound to its destination through asynchronous work.
 use super::*;
+use picker::model::CliVersionHint;
+use std::rc::Rc;
 
 impl Shell {
+    fn sync_cli_versions(&mut self, cx: &mut Context<Self>) {
+        for (target, slot) in &mut self.composer.mounted {
+            if !target.paired() {
+                slot.picture.dirty |= slot.view.update(cx, |v, cx| v.set_cli_hints(&self.cli_versions, cx));
+            }
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn receive_cli_versions(&mut self, value: &Value, completed: Option<&str>, cx: &mut Context<Self>) {
+        let Some(mut hints) = CliVersionHint::parse(value, completed) else {
+            if let Some(provider) = completed { self.clear_cli_progress(provider, cx); }
+            return;
+        };
+        // A final push and the RPC reply can arrive in either order. Keep the
+        // confirmation through subsequent snapshots of the same installed version.
+        for hint in &mut hints {
+            if !hint.updating && !hint.newer && self.cli_versions.iter().any(|old|
+                old.updated && old.provider == hint.provider && old.installed == hint.installed)
+            {
+                hint.updated = true;
+            }
+        }
+        if *self.cli_versions != hints {
+            self.cli_versions = Rc::new(hints);
+            self.sync_cli_versions(cx);
+        }
+        if completed.is_some() {
+            let local: Vec<_> = self.composer.mounted.keys().filter(|t| !t.paired()).cloned().collect();
+            for target in local {
+                self.composer_dispatch(target, ComposerIntent::ReadModels { refresh: true }, cx);
+            }
+        }
+    }
+
+    fn clear_cli_progress(&mut self, provider: &str, cx: &mut Context<Self>) {
+        if let Some(row) = Rc::make_mut(&mut self.cli_versions).iter_mut().find(|h| h.provider == provider) {
+            row.updating = false;
+            self.sync_cli_versions(cx);
+        }
+    }
+
+    fn change_cli(&mut self, provider: &str, path: Option<&str>, cx: &mut Context<Self>) {
+        let Some(model) = &self.model else { return };
+        // Revalidate the action against the latest push, including the exact alternate path.
+        let Some(index) = self.cli_versions.iter().position(|h| h.provider == provider && h.newer && !h.updating
+            && match path {
+                Some(path) => !h.can_update && h.alt_newer_path.as_deref() == Some(path),
+                None => h.can_update,
+            }) else { return };
+        let provider = provider.to_owned();
+        let call = match path {
+            Some(path) => model.client.call("provider.cli.binary.set", serde_json::json!({ "provider": provider, "path": path })),
+            None => model.client.call("provider.cli.update", serde_json::json!({ "provider": provider, "action": "update" })),
+        };
+        Rc::make_mut(&mut self.cli_versions)[index].updating = true;
+        self.sync_cli_versions(cx);
+        cx.spawn(async move |this, cx| {
+            let result = call.await;
+            let _ = this.update(cx, |shell, cx| match result {
+                Ok(value) => shell.receive_cli_versions(&value, Some(&provider), cx),
+                Err(_) => shell.clear_cli_progress(&provider, cx),
+            });
+        }).detach();
+    }
+
     pub(crate) fn attach_native_paths(
         &mut self,
         dest: ComposerTarget,
@@ -352,6 +420,10 @@ impl Shell {
                 self.tray_choice(dest, choice, window, cx);
                 return;
             }
+            ComposerViewEvent::FloatingDrag { x, y } => {
+                self.floating_start_drag(*x, *y, cx);
+                return;
+            }
             ComposerViewEvent::ArchiveStash(id) => ComposerIntent::ArchiveStash {
                 id: id.clone(),
                 now: std::time::SystemTime::now()
@@ -369,11 +441,24 @@ impl Shell {
                     ComposerComputer::Paired(pin) => self.paired_entry(pin).map(|e| e.name.clone()).unwrap_or_default(),
                 },
             },
+            ComposerViewEvent::OpenOnboarding { provider } => {
+                if !dest.paired() { self.open_onboarding(provider.clone(), true, cx); }
+                return;
+            }
+            ComposerViewEvent::CliUpdate { provider } => {
+                if !dest.paired() { self.change_cli(provider, None, cx); }
+                return;
+            }
+            ComposerViewEvent::CliUseBinary { provider, path } => {
+                if !dest.paired() { self.change_cli(provider, Some(path), cx); }
+                return;
+            }
             ComposerViewEvent::OpenSettings(page) => {
                 self.open_settings(
                     Some(
                         match page {
                             picker::model::CatalogPage::Providers => "providers",
+                            picker::model::CatalogPage::ProviderVersions => "providers/versioni",
                             picker::model::CatalogPage::Models => "models",
                         }
                         .into(),

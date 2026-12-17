@@ -22,6 +22,8 @@ pub enum Block {
     Paragraph(Inline),
     /// Text with no element of its own: a tight list item's, or HTML written as a block.
     Plain(Inline),
+    /// Laid out in a reply only after the core bound a Markdown image to an attachment.
+    Picture { width: u32, height: u32 },
     /// `<h1>`…`<h6>`.
     Heading(u8, Inline),
     /// `<pre><code>`: the text as written, with its last newline.
@@ -83,6 +85,10 @@ pub struct Mark {
     pub strike: bool,
     pub code: Option<u16>,
     pub link: Option<u16>,
+    /// A supporting web source in a reply. Never changes the text or the destination.
+    pub citation: Option<u16>,
+    /// A line or column suffix in a file reference.
+    pub location: bool,
     /// A checkbox, as `ATOM` in the text.
     pub atom: bool,
     /// The native list's (marked): in a `<sup>` (a footnote's reference, a second way back's
@@ -121,6 +127,15 @@ pub struct Inline {
     pub text: String,
     pub runs: Vec<Run>,
     pub links: Vec<Link>,
+    pub images: Vec<Embed>,
+}
+
+/// The range in the text holds the alternative label, a usable link even without a preview.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Embed {
+    pub range: std::ops::Range<usize>,
+    pub src: String,
+    pub outer: Option<String>,
 }
 
 impl Inline {
@@ -131,7 +146,7 @@ impl Inline {
     }
 
     /// Appends text as it is (white space already settled).
-    fn push(&mut self, text: &str, mark: Mark) {
+    pub(super) fn push(&mut self, text: &str, mark: Mark) {
         if text.is_empty() {
             return;
         }
@@ -211,7 +226,8 @@ impl Collapsing {
 /// react-markdown's `defaultUrlTransform` (a protocol other than http(s), irc(s), mailto
 /// and xmpp is dropped).
 pub fn url_transform(url: &str) -> String {
-    if super::links::local_file_link(url).is_some() || super::links::is_evidence(url) {
+    if super::links::local_file_link(url).is_some() || super::links::is_evidence(url)
+        || (url.contains(':') && matches!(super::links::destination(url), Some(super::links::Destination::Page(_) | super::links::Destination::Relative(_)))) {
         return url.to_string();
     }
     let colon = url.find(':');
@@ -485,7 +501,8 @@ fn level(level: HeadingLevel) -> u8 {
 pub fn parse(text: &str) -> Doc {
     let mut b = Builder { stack: vec![Frame::Blocks(Vec::new())], leaf: None, marks: Vec::new(), code: None, task: None, next_code: 0, pending: None, notes: Vec::new(), note_order: Vec::new(), note_counts: Default::default() };
     let mut next_link: u16 = 0;
-    for event in Parser::new_ext(text, options()) {
+    let mut events = Parser::new_ext(text, options());
+    while let Some(event) = events.next() {
         if !matches!(event, Event::Text(_) | Event::SoftBreak) {
             b.flush_text();
         }
@@ -561,7 +578,37 @@ pub fn parse(text: &str) -> Doc {
                     next_link = next_link.max(id + 1);
                     b.marks.push(Mark { link: Some(id), ..b.mark() });
                 }
-                Tag::Image { .. } => b.marks.push(b.mark()),
+                Tag::Image { dest_url, .. } => {
+                    // The alt may itself contain formatting. Keep its words, never the nested
+                    // controls. A surrounding link is the image's only click target.
+                    let mut alt = String::new();
+                    let mut depth = 1;
+                    for part in events.by_ref() {
+                        match part {
+                            Event::Start(Tag::Image { .. }) => depth += 1,
+                            Event::End(TagEnd::Image) => {
+                                depth -= 1;
+                                if depth == 0 { break; }
+                            }
+                            Event::Text(s) | Event::Code(s) => alt.push_str(&s),
+                            Event::SoftBreak | Event::HardBreak => alt.push(' '),
+                            _ => {}
+                        }
+                    }
+                    b.ensure_leaf(Leaf::Plain);
+                    b.take_task();
+                    let mut mark = b.mark();
+                    let (_, leaf) = b.leaf.as_mut().unwrap();
+                    let outer = mark.link.and_then(|id| leaf.inline.links.get(id as usize)).map(|l| l.href.clone());
+                    let src = url_transform(&dest_url);
+                    if mark.link.is_none() && !src.is_empty() {
+                        mark.link = Some(leaf.inline.links.len() as u16);
+                        leaf.inline.links.push(Link { href: src.clone(), title: None, note: None });
+                    }
+                    let start = leaf.inline.text.len();
+                    leaf.text(if alt.trim().is_empty() { "Immagine" } else { alt.trim() }, mark);
+                    leaf.inline.images.push(Embed { range: start..leaf.inline.text.len(), src, outer });
+                }
                 Tag::FootnoteDefinition(label) => {
                     b.end_leaf();
                     b.stack.push(Frame::Note { label: note_id(&label), blocks: Vec::new() });
@@ -853,6 +900,7 @@ pub fn to_html(doc: &Doc) -> String {
                     out.push_str("</blockquote>");
                 }
                 Block::Rule => out.push_str("<hr/>"),
+                Block::Picture { .. } => unreachable!("a bound preview exists only during layout"),
                 Block::Footnotes(notes) => {
                     out.push_str("<section data-footnotes=\"true\" class=\"footnotes\"><h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2><ol>");
                     for note in notes {
@@ -1050,8 +1098,7 @@ mod tests {
         out.replace('\u{1}', "<br>")
     }
 
-    /// What the native parser cannot match: images and footnotes are not part of the
-    /// prototype (docs/shell.md, "The timeline: native text, feasibility").
+    /// External image URLs stay links here, unlike the web fixture's automatic preload.
     const SKIPPED: &[&str] = &["images"];
 
     #[test]

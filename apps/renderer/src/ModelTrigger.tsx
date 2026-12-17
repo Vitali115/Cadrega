@@ -2,7 +2,8 @@ import { useT } from "./i18n";
 import type { CSSProperties, MouseEvent, Ref } from "react";
 import { instanceId, type ModelDescriptor, type ModelSelection } from "@cadrega/contracts";
 import { ProviderMark, modelLabelParts } from "./ModelPicker";
-import { Icon, providerLabel } from "./ui";
+import { Icon } from "./ui";
+import { entryName, isRealProvider, providerName } from "./settings/cliParts";
 import { NATIVE_PRESETS, cardPreset, presetById, type ProviderEntry } from "./providers";
 import type { ModelFit, ModelParts } from "./modelFit";
 
@@ -20,11 +21,18 @@ export function triggerHue(selection: ModelSelection, entries?: readonly Provide
 
 /** The button's tooltip: everything a narrowed label leaves out, the account named last. */
 export function triggerTip(parts: ModelParts, selection: ModelSelection, entries?: readonly ProviderEntry[]) {
-  const account =
-    parts.account ??
-    entries?.find((e) => e.id === instanceId(selection))?.name ??
-    providerLabel(selection.provider);
+  const entry = entries?.find((e) => e.id === instanceId(selection));
+  const account = parts.account ?? (entry ? entryName(entry) : providerName(selection.provider));
   return [parts.name, parts.effort, selection.fast && "Speed", account].filter(Boolean).join(" · ");
+}
+
+/**
+ * Whether the button has nothing real to name: the catalog was read (it has entries) and lists no
+ * model of a real provider, and the selection is not a model it lists. The demo is Cadrega's own
+ * stand-in: it never makes a provider «ready», and a chat on its model still reads by that model.
+ */
+export function nothingReady(entries: readonly ProviderEntry[] | undefined, model: ModelDescriptor | undefined, gone: boolean) {
+  return !!entries?.length && !model && !gone && !entries.some((e) => e.ready && isRealProvider(e.provider));
 }
 
 /** The shortcut that opens the picker, in the tooltip's chip. */
@@ -41,6 +49,7 @@ export function ModelTrigger({
   model,
   gone = false,
   noProviders = false,
+  cliBehind = false,
   entries,
   open,
   fit,
@@ -52,6 +61,8 @@ export function ModelTrigger({
   model?: ModelDescriptor;
   gone?: boolean;
   noProviders?: boolean;
+  /** The provider's command has a newer version (ModelPicker.tsx `cliBehind`): a small amber dot, said in the tooltip. */
+  cliBehind?: boolean;
   entries?: readonly ProviderEntry[];
   open: boolean;
   fit: ModelFit;
@@ -77,8 +88,11 @@ export function ModelTrigger({
         <Icon name="down" className="model-chevron" />
       </button>
     );
-  const parts = modelLabelParts(selection, model, gone, noProviders);
-  const tip = noProviders ? t("composer.modelTrigger.noCLIProviderConfiguredOpenSettingsProviders") : triggerTip(parts, selection, entries);
+  // No real provider ready: «Collega un provider», never a provider's name with nothing behind it.
+  const none = noProviders || nothingReady(entries, model, gone);
+  const parts = modelLabelParts(selection, model, gone, none);
+  const base = none ? t("composer.modelTrigger.noCLIProviderConfiguredOpenSettingsProviders") : triggerTip(parts, selection, entries);
+  const tip = cliBehind && !none ? `${base} · ${t("composer.modelTrigger.cliBehind")}` : base;
   return (
     <button
       ref={buttonRef}
@@ -87,6 +101,7 @@ export function ModelTrigger({
       data-model-control
       data-fit={fit}
       data-gone={gone || undefined}
+      data-none={none || undefined}
       style={triggerHue(selection, entries)}
       aria-label={t("composer.modelTrigger.selectModel", { modelLabel: tip })}
       aria-expanded={open}
@@ -109,6 +124,7 @@ export function ModelTrigger({
           <path d="M13.9 2.6 5.5 13.3c-.4.5 0 1.3.7 1.3h5.1l-1.4 6.8c-.1.7.8 1.1 1.2.5l8.4-10.7c.4-.5 0-1.3-.7-1.3h-5.1l1.4-6.8c.1-.7-.8-1.1-1.2-.5Z" />
         </svg>
       )}
+      {cliBehind && !none && <i className="mp-cli-dot" aria-hidden="true" />}
       <Icon name="down" className="model-chevron" />
     </button>
   );

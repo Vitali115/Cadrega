@@ -43,8 +43,10 @@ import {
 } from "@cadrega/contracts";
 import { useCell, Icon } from "./ui";
 import { modelStore, pickerPermissionModes } from "./models";
+import { defaultPermissionLevel, permissionsAt } from "./onboarding/defaultPermissions";
 import { useProviders } from "./providerState";
-import { ModelPicker, modelLabelParts } from "./ModelPicker";
+import { ModelPicker, cliBehind, modelLabelParts } from "./ModelPicker";
+import { providerUpdates } from "./notch/updates";
 import { ModelTrigger } from "./ModelTrigger";
 import { useModelFit } from "./modelFit";
 import { chatSelection as chatModelOf, followChat, followLoadout, messageSelection, pick, settled, unavailable as modelGone } from "./chatModel";
@@ -535,7 +537,7 @@ export function Composer({
     // The picker stays on the page while it fades out after closing.
     [pickerShown, setPickerShown] = useState(false),
     [context, setContext] = useState<HTMLElement | null>(null),
-    [showCatalog, setShowCatalog] = useState<false | "models" | "providers">(
+    [showCatalog, setShowCatalog] = useState<false | "models" | "providers" | "versions">(
       false,
     ),
     [busy, setBusy] = useState(false),
@@ -1031,7 +1033,14 @@ export function Composer({
   // The context ring, in the row before the model (ContextUsage.tsx).
   const ringed = !!conversation && !edit && !simple && !imagine;
   const gone = !simple && !imagine && modelGone(selection, conversation);
-  const noProviders = !conversation && !simple && !imagine && !inOtherWindow() && modelRead === "read" && catalog.models.length === 0;
+  const noProviders = !conversation && !simple && !imagine && !inOtherWindow() && modelRead === "read" && !catalog.models.some((m) => m.provider !== "demo");
+  // The command behind the chosen provider's models has a newer version: a dot on the model button,
+  // and the picker says what to do. On this computer only: another Computer's commands are its own.
+  const cliVersions = useCell(providerUpdates(client).versions);
+  useEffect(() => {
+    if (!inOtherWindow()) providerUpdates(client).load();
+  }, [client]);
+  const behind = !inOtherWindow() && !noProviders && cliBehind(cliVersions?.versions, selection.provider);
   const labelParts = modelLabelParts(selection, model, gone, noProviders);
   // How much of the model's label the row has room for (modelFit.ts). Found before the
   // field's own sizing below, which reads the button's width to decide the composer's rows.
@@ -1690,7 +1699,7 @@ export function Composer({
           providerInstanceId: snapshot.selection.providerInstanceId,
           // Another Computer's page never chooses that Computer's permission level (its door
           // refuses it, as `permissions.configure`): the chat starts at that Computer's default.
-          ...(inOtherWindow() ? {} : { permissions: snapshot.permissions }),
+          ...(inOtherWindow() ? {} : { permissions: snapshot.permissions ?? permissionsAt(defaultPermissionLevel.get()) }),
         });
         // The chat (and its worktree) is made: the tray's switch goes off for the next new chat.
         if ("worktree" in worktree) clearWorktreeDraft(cwd);
@@ -1885,13 +1894,17 @@ export function Composer({
       onClose={closeStash}
     />
   );
+  // A new chat with no level of its own starts at the one the welcome asked («Permessi predefiniti»,
+  // onboarding/defaultPermissions.ts): on this Mac only, another Computer's chat is born at its own.
+  const startLevel = useCell(defaultPermissionLevel);
+  const startPermissions = conversation || inOtherWindow() ? undefined : permissionsAt(startLevel);
   const permissions = !simple && !edit && !imagine && <PermissionPicker
     key={`${conversation?.id ?? "new"}:${selection.provider}`}
     client={client} conversation={conversation} provider={selection.provider}
     // Another Computer's page inside this Mac's window: a chat that is there changes its level
     // (its door admits `permissions.configure`); its launcher's new chat is born at that
     // Computer's own level, so there the control is read only (inWindow.ts).
-    draftPermissions={draft.permissions} disabled={busy || (inOtherWindow() && !conversation)}
+    draftPermissions={draft.permissions ?? startPermissions} disabled={busy || (inOtherWindow() && !conversation)}
     onDraftChange={(value) => update({ permissions: value })}
     onOpen={() => { setPicker(null); setContext(null); }}
   />;
@@ -2303,6 +2316,7 @@ export function Composer({
                 model={model}
                 gone={gone}
                 noProviders={noProviders}
+                cliBehind={behind}
                 entries={providers}
                 open={!!picker}
                 fit={rowStep.fit}
@@ -2537,6 +2551,7 @@ export function Composer({
           placement={edit ? "below" : undefined}
           usage={usage}
           loaded={modelRead === "read"}
+          client={client}
         />
       )}
       {!edit && !simple && !imagine && !busy && !lockedNow && composer.current &&
@@ -2558,7 +2573,9 @@ export function Composer({
       {showCatalog && (
         <Settings
           client={client}
-          initialSection={showCatalog}
+          initialSection={showCatalog === "versions" ? "providers" : showCatalog}
+          // The picker's «a command is behind»: Settings › Provider on its Versioni tab.
+          initialAddress={showCatalog === "versions" ? "providers/versioni" : undefined}
           onClose={() => setShowCatalog(false)}
           onChoose={choose}
         />

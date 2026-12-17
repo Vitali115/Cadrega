@@ -20,9 +20,10 @@ export function Settings(props: Props) {
  * own, asked of the shell, and this page's is closed at once. What it would have done
  * for the page («Use in this chat») is not carried over.
  */
-function SettingsElsewhere({ initialSection, initialAccount, initialAppPath, onClose }: Props) {
+function SettingsElsewhere({ initialSection, initialAccount, initialAppPath, initialAddress, onClose }: Props) {
   useEffect(() => {
-    const section = initialSection === "providers" && initialAccount ? providersAt(initialAccount) : initialSection === "apps" && initialAppPath ? appsAt(initialAppPath) : initialSection;
+    // A whole address («providers/versioni») is said as it is: the shell's `section` carries it.
+    const section = initialAddress ? initialAddress : initialSection === "providers" && initialAccount ? providersAt(initialAccount) : initialSection === "apps" && initialAppPath ? appsAt(initialAppPath) : initialSection;
     void shell.request({ action: "settings.open", ...(section ? { section } : {}) }).catch(() => {});
     onClose();
     // eslint-disable-next-line react-hooks/exhaustive-deps

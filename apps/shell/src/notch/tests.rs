@@ -832,8 +832,8 @@ fn the_capsules_words_and_small_rules_are_the_web_builds() {
     assert_eq!([Severity::Ok, Severity::Info, Severity::Warn, Severity::Error, Severity::Block].map(words::badge_of), [None, None, None, Some(Badge::Error), Some(Badge::Ask)]);
     assert_eq!([Severity::Error, Severity::Warn, Severity::Info].map(words::word_tone), [Some(Ink::Danger), Some(Ink::Warn), None]);
     assert_eq!([Severity::Warn, Severity::Error].map(words::text_tone), [Some(Ink::Warn), None]);
-    assert_eq!(["codex", "claude", "grok", "meta", "antigravity", "opencode", "x"].map(words::provider_label), ["Codex", "Claude", "Grok", "Meta", "Antigravity", "OpenCode", "x"]);
-    assert_eq!(["meta", "demo", "codex", "opencode"].map(words::adapter_label), ["Meta Code", "Diagnostic", "Codex", "OpenCode"]);
+    assert_eq!(["codex", "claude", "grok", "meta", "antigravity", "opencode", "x"].map(words::provider_label), ["Codex", "Claude", "Grok", "Muse", "Antigravity", "OpenCode", "x"]);
+    assert_eq!(["meta", "demo", "codex", "opencode"].map(words::adapter_label), ["Muse Code", "Diagnostic", "Codex", "OpenCode"]);
     assert_eq!(words::account_name("opencode:default", &std::collections::HashMap::new()), "OpenCode");
     assert_eq!((words::adapter_of("claude:work"), words::instance_id("codex", None), words::instance_id("codex", Some("codex:2"))), ("claude", "codex:default".to_string(), "codex:2".to_string()));
     let failure = |class: &str, reset_at: Option<f64>| cadrega_core_client::TurnFailure { class: class.into(), message: String::new(), code: None, reset_at, windows: vec![], evidence: "structured".into(), retryable: false, need: None };

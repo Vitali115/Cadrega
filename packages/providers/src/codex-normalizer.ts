@@ -4,6 +4,26 @@ import { TurnEmitter, type KnownAgent } from "./types";
 import type { RpcMessage } from "./json-rpc";
 import { json, part } from "./activity";
 import { imageName, keepResultImages } from "./media";
+
+/** Codex delivers questions on an assistant message, separately from blocking
+ * requestUserInput calls. Keep the original text alone if the set is malformed
+ * or too large to fit alongside the other metadata in the 32 kB item budget. */
+function asyncQuestions(raw: unknown): ItemDetail["asyncQuestions"] {
+  if (!Array.isArray(raw) || !raw.length || raw.length > 50) return;
+  const questions: NonNullable<ItemDetail["asyncQuestions"]> = [];
+  for (const q of raw) {
+    if (typeof q?.title !== "string" || !q.title.trim()) return;
+    const options = q.options ?? [];
+    if (
+      !Array.isArray(options) ||
+      options.length > 50 ||
+      !options.every((o) => typeof o === "string" && o.trim())
+    ) return;
+    questions.push({ title: q.title, ...(options.length ? { options } : {}) });
+  }
+  if (Buffer.byteLength(JSON.stringify(questions)) <= 24_000) return questions;
+}
+
 /**
  * One child thread. `fresh` accepts everything, as buffered frames may precede
  * the first native turn; `open` is a running native turn; `ended` accepts only
@@ -427,6 +447,13 @@ export class CodexNormalizer {
       )
         detail.responsePhase =
           item.phase === "final_answer" ? "final" : "commentary";
+      if (type === "agentMessage" && item.delivery === "async") {
+        const questions = asyncQuestions(item.questions);
+        if (questions) {
+          detail.asyncQuestions = questions;
+          detail.responsePhase = "commentary";
+        }
+      }
       const activity: Activity = { kind: "unknown", nativeType: type };
       let title = this.e.items.get(key)?.title ?? type;
       if (type === "commandExecution")

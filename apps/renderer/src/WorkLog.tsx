@@ -68,10 +68,7 @@ import { useRunRests } from "./runRest";
 import "./work-log.css";
 import { useSmoothText } from "./smoothText";
 import { VisualSlot } from "./visual/VisualBlock";
-const Markdown = lazy(() => import("./MarkdownContent"));
-const StreamingMarkdown = lazy(() =>
-  import("./MarkdownContent").then((m) => ({ default: m.StreamingMarkdown })),
-);
+const ReplyMarkdown = lazy(() => import("./ReplyMarkdown"));
 const emptyTurn = new Cell<Turn | undefined>(undefined);
 export type { DisclosureState } from "./workLogRules";
 /** Where a row's records live: the root transcript, or one agent's lane window. */
@@ -845,7 +842,7 @@ const WorkItem = memo(function WorkItem({
           </span>
         </div>
       ) : body === "prose" ? (
-        <Prose item={item} />
+        <Prose item={item} client={client} />
       ) : body === "plan" ? (
         <PlanCard item={item} />
       ) : body === "bot-message" ? (
@@ -991,7 +988,7 @@ function ApprovalReceipt({
     </details>
   );
 }
-export function Prose({ item }: { item: Item }) {
+export function Prose({ item, client }: { item: Item; client: Client }) {
   const t = useT();
   const text = useSmoothText(item.text, item.status === "running");
   const { streaming, truncated } = proseShape(item, text);
@@ -1001,11 +998,7 @@ export function Prose({ item }: { item: Item }) {
         fallback={<span style={{ whiteSpace: "pre-wrap" }}>{text}</span>}
       >
         {/* Markdown takes shape while it is written; the settled text is parsed whole. */}
-        {streaming ? (
-          <StreamingMarkdown text={text} />
-        ) : (
-          <Markdown text={text} />
-        )}
+        <ReplyMarkdown text={text} streaming={streaming} client={client} conversationId={item.conversationId} media={item.media} />
       </Suspense>
       {truncated && (
         <div className="truncation">

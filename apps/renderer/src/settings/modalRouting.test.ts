@@ -5,6 +5,7 @@ import {
   MODAL_GROUPS,
   MODAL_SECTIONS,
   SEARCH,
+  WELCOME_ROW,
   SECTIONS,
   WALLET_VIEW,
   addressOf,
@@ -266,7 +267,9 @@ describe("the search", () => {
       const hit = rows(entry.title).find((h) => h.kind === "row" && h.row === entry.id && h.title === entry.title);
       expect(hit, entry.title).toBeDefined();
       expect(hit!.at).toEqual(entry.at);
-      expect(hit!.where.startsWith(modalSection(entry.at.section).label), entry.title).toBe(true);
+      // «Benvenuto» goes nowhere in the modal: its result says what it does instead.
+      if (entry.id === WELCOME_ROW) expect(hit!.where).toBe("Apre il benvenuto");
+      else expect(hit!.where.startsWith(modalSection(entry.at.section).label), entry.title).toBe(true);
     }
     expect(row("budget", "orchestra-budget")?.where).toBe("Orchestra › Mentre lavorano");
     expect(row("importa link", "import-link")?.where).toBe("Chat e memoria › Importa chat");
@@ -379,6 +382,8 @@ describe("the panels of the tabs", () => {
   it("draw the row of every search result on the tab the result goes to", () => {
     const missing: string[] = [];
     for (const entry of SEARCH) {
+      // Not a row of any panel: the welcome itself, opened from its result (Settings.tsx `openHit`).
+      if (entry.id === WELCOME_ROW) continue;
       const { section, tab, subView } = entry.at;
       const panel = viewPanel(section, subView ?? null) ?? mountOf(section, tab ?? "").panel;
       if (draws(panel, entry.id)) continue;

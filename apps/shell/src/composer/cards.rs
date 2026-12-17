@@ -108,7 +108,7 @@ impl QuestionCard {
             custom: BTreeMap::new(),
             other: BTreeSet::new(),
             skipped: Vec::new(),
-            collapsed: false,
+            collapsed: a.deferred_count > 0,
             recovery: a.recovery.is_some(),
         })
     }
@@ -618,7 +618,8 @@ pub fn question_geometry(card: &QuestionCard, other_h: f32, width: f32, viewport
         g.recovery = true;
         y += wrap_lines(recovery(), text_w, TextSpec::new(12., 400.), m) as f32 * HINT + 5.;
     }
-    g.prompt = wrap_lines(&q.question, text_w, TextSpec::new(18., 400.), m) as f32 * PROMPT;
+    g.prompt = (wrap_lines(&q.question, text_w, TextSpec::new(18., 400.), m) as f32 * PROMPT)
+        .min((0.25 * viewport_h).clamp(2. * PROMPT, 220.));
     y += g.prompt + PROMPT_AFTER;
     if q.multi {
         g.hint = true;

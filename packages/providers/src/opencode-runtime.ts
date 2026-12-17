@@ -1,3 +1,4 @@
+import { binaryOverride } from "./provider-binary";
 import { access, stat } from "node:fs/promises";
 import { constants } from "node:fs";
 import { isAbsolute, join } from "node:path";
@@ -73,7 +74,7 @@ async function executable(path: string) {
  * without a shell (windows-shim.ts, at each start below).
  */
 export async function findOpencodeBinary(env: NodeJS.ProcessEnv = personEnvironment(), platform: NodeJS.Platform = process.platform): Promise<string | undefined> {
-  const override = env.CADREGA_OPENCODE_BINARY;
+  const override = binaryOverride("opencode", env);
   if (override !== undefined) return isAbsolute(override) && (await executable(override)) ? override : undefined;
   // The installer's folder only under the environment's own HOME: an environment without one finds nothing there.
   // Windows: PATH in any case (`Path`), opencode.exe then opencode.cmd, USERPROFILE without a HOME (program-path.ts).

@@ -1,3 +1,4 @@
+import { codexBinary } from "./provider-binary";
 import { codexArgs, codexEnvironment, verifyCodexIdentity, type CodexLaunch } from "./codex-instance";
 import { claudeSdk } from "./claude-sdk";
 import type { ForkProviderSeed } from "@cadrega/contracts";
@@ -121,7 +122,7 @@ export async function forkNative(
   if (seed.checkpoint.kind !== "codex-turn")
     throw new Error("Wrong Codex checkpoint kind");
   const rpc = new JsonRpcProcess(
-    process.env.CADREGA_CODEX_BINARY ?? "codex",
+    codexBinary(),
     ["app-server", ...codexArgs(launch)],
     cwd,
     codexEnvironment(launch),

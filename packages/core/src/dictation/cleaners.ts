@@ -1,3 +1,4 @@
+import { codexBinary } from "../../../providers/src/provider-binary";
 import { person } from "../../../shared/src/processes";
 import { mkdirSync } from "node:fs";
 import { access, constants, mkdir } from "node:fs/promises";
@@ -331,7 +332,7 @@ export function codexCleaner(deps: CleanerDependencies): Cleaner {
   const spawn = (account: string, kept = false): CodexServer => {
     const launch = deps.codexLaunch(account);
     const rpc = new JsonRpcProcess(
-      deps.env.CADREGA_CODEX_BINARY ?? "codex",
+      codexBinary(deps.env),
       ["app-server", "-c", "mcp_servers={}", "-c", "notify=[]", ...codexArgs(launch), ...(deps.codexOverrides ?? [])],
       deps.root,
       codexEnvironment(launch, deps.env),

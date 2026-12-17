@@ -1,3 +1,4 @@
+import { Icon } from "./ui";
 import { menuBounds, type Bounds } from "./menuBounds";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -19,6 +20,7 @@ interface Tip {
   gap?: number;
   /** The sidebar board's variant: 12 px sides, 36 tall (data-tip-style="cc"). */
   variant?: string;
+  reply?: { destination: string; heading: string; detail: string };
   /** The room it has: the window, or what of its page shows (menuBounds.ts). */
   bounds: Bounds;
 }
@@ -54,6 +56,11 @@ export function TooltipLayer() {
         place: (element.dataset.tipPlace as Place | undefined) ?? "below",
         gap: element.dataset.tipGap ? Number(element.dataset.tipGap) : undefined,
         variant: element.dataset.tipStyle,
+        reply: element.dataset.tipStyle === "reply" && element.dataset.tipHeading ? {
+          destination: element.dataset.destination ?? "",
+          heading: element.dataset.tipHeading,
+          detail: element.dataset.tipDetail || element.textContent?.trim() || text,
+        } : undefined,
         bounds: menuBounds(element),
       });
     };
@@ -171,14 +178,22 @@ function TipBox({ tip }: { tip: Tip }) {
     top = Math.max(b.top + margin, Math.min(top, b.bottom - margin - h));
     setAt({ left: Math.round(left * 2) / 2, top: Math.round(top * 2) / 2 });
   }, [tip]);
+  const reply = tip.reply;
   return createPortal(
     <div
       ref={box}
-      className={tip.variant === "cc" && !tip.keys ? "tip cc-tip" : "tip"}
+      className={reply ? "tip reply-tip" : tip.variant === "cc" && !tip.keys ? "tip cc-tip" : "tip"}
       role="tooltip"
       style={at ?? { left: -9999, top: -9999, visibility: "hidden" }}
     >
-      <span>{tip.text}</span>
+      {reply ? <>
+        <span className="reply-tip-meta">
+          <Icon name={reply.destination === "web" ? "globe" : reply.destination === "page" ? "codexPage" : "file"} />
+          <span dir="auto">{reply.heading}</span>
+          {reply.destination === "web" && <Icon name="cxArrowUpRight" />}
+        </span>
+        <span dir="auto">{reply.detail}</span>
+      </> : <span>{tip.text}</span>}
       {tip.keys && <kbd>{tip.keys}</kbd>}
     </div>,
     document.body,

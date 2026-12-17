@@ -1,6 +1,6 @@
 {
   "name": "cadrega-3",
-  "version": "3.5.2",
+  "version": "3.5.3",
   "private": true,
   "license": "Apache-2.0",
   "repository": {
@@ -69,6 +69,7 @@
     "@xterm/xterm": "6.0.0",
     "emojibase-data": "17.0.0",
     "esbuild": "0.25.12",
+    "mdast-util-from-markdown": "2.0.3",
     "node-pty": "1.1.0",
     "onnxruntime-node": "^1.31.1",
     "parse5": "^8.0.1",

@@ -5,6 +5,7 @@ export interface AntigravityLogin {
   id: string;
   status: "pending" | "completed" | "cancelled" | "failed";
   authUrl?: string;
+  requiresCode?: boolean;
   error?: string;
 }
 export interface AntigravityStatus {
@@ -25,15 +26,20 @@ export const antigravityCommands = [
     id: z.string().uuid(),
   }),
   z.object({
+    method: z.literal("antigravity.completeLogin"),
+    id: z.string().uuid(),
+    code: z.string().trim().min(1).max(4096),
+  }),
+  z.object({
     method: z.literal("antigravity.cancelLogin"),
     id: z.string().uuid(),
   }),
 ] as const;
 
 /**
- * Only the native Google OAuth page may leave the shell, with a loopback callback. `agy acp` 1.5
- * asks `/o/oauth2/auth` with `http://localhost:<port>/auth/callback`; the v2 page with a
- * `127.0.0.1` root callback is Google's other form of the same request.
+ * Only the native Google OAuth page may leave the shell, with either a loopback
+ * callback (`agy acp` 1.5.25) or Google's official Antigravity OAuth callback
+ * (`agy acp --login` 1.5.32, which shows an authorization code to paste back).
  */
 export function antigravityLoginUrl(value: unknown): string {
   if (typeof value !== "string" || value.length > 16_384 || /\s/.test(value))
@@ -53,16 +59,24 @@ export function antigravityLoginUrl(value: unknown): string {
   )
     throw new Error("Invalid Antigravity sign-in URL");
   const callback = new URL(url.searchParams.get("redirect_uri")!);
-  if (
-    callback.protocol !== "http:" ||
-    !["127.0.0.1", "[::1]", "localhost"].includes(callback.hostname) ||
-    callback.username ||
-    callback.password ||
-    callback.search ||
-    callback.hash ||
-    !callback.port ||
-    Number(callback.port) < 1024
-  )
+  const isOfficialCodeCallback =
+    callback.origin === "https://antigravity.google" &&
+    callback.pathname === "/oauth-callback" &&
+    !callback.username &&
+    !callback.password &&
+    !callback.port &&
+    !callback.search &&
+    !callback.hash;
+  const isLoopbackCallback =
+    callback.protocol === "http:" &&
+    ["127.0.0.1", "[::1]", "localhost"].includes(callback.hostname) &&
+    !callback.username &&
+    !callback.password &&
+    !callback.search &&
+    !callback.hash &&
+    Boolean(callback.port) &&
+    Number(callback.port) >= 1024;
+  if (!isOfficialCodeCallback && !isLoopbackCallback)
     throw new Error("Invalid Antigravity sign-in callback");
   return url.href;
 }

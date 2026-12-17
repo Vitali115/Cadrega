@@ -73,6 +73,8 @@ function callsOf(files: { file: string; text: string }[], names: Set<string>) {
  * a fixed place, never under a folder a request named. Why, for each.
  */
 const OWN_READS: Record<string, string> = {
+  "packages/core/src/app-update.ts:stage": "old versions under the app's private updates/staging directory",
+  "packages/core/src/provider-binaries.ts:extraFolders": "installed Node versions in fixed nvm, fnm and Volta folders under the user's home",
   "packages/shared/src/folder-scope.ts:readFolder": "THE read of a directory under a folder a request named",
   "packages/core/src/canvas.ts:list": "the canvases' folder, in the data folder",
   "packages/core/src/canvas-files.ts:canvasFiles": "one level of a private store, regular files only, no linked components (callers below)",

@@ -251,6 +251,20 @@ impl FooterFeed {
             data.diff = c.run_id.as_ref().and_then(|run| self.diffs.get(run)).and_then(|d| super::LiveDiff::of(d, &self.chat));
             data.approvals
                 .retain(|a| Some(&a.run_id) == c.run_id.as_ref());
+            // Blocking requests always take precedence. Never publish this projection
+            // to the global approval list or filter it by the currently running turn.
+            data.deferred_id = c.deferred_questions.first().map(|q| q.id.clone());
+            if data.approvals.is_empty() && c.bot.is_none() && c.group.is_none()
+                && let Some(q) = c.deferred_questions.first()
+            {
+                data.approvals.push(cadrega_core_client::Approval {
+                    id: q.id.clone(), conversation_id: c.id.clone(), run_id: q.run_id.clone(),
+                    deferred_count: c.deferred_questions.len(), title: q.title.clone(),
+                    questions: Some(json!([{"id":q.id, "question":q.title, "options":q.options}])),
+                    detail: String::new(), provider: None, reason: None, resource: None,
+                    recovery: None, options: None, native: None, created_at: None,
+                });
+            }
         }
         (self.seq, data)
     }

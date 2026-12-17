@@ -1,3 +1,4 @@
+import { codexBinary } from "./provider-binary";
 import { codexArgs, codexEnvironment, verifyCodexIdentity, type CodexAccountRead, type CodexLaunch } from "./codex-instance";
 import { codexUpdate, type CodexRateLimitSnapshot } from "./usage";
 import { codexAuthMode, codexCredential, mergeCodexLimits, type Credential } from "./failure";
@@ -217,7 +218,7 @@ export class CodexSession implements SessionRuntime {
     const { browser, canvas, bots, pullRequests, orchestra, computers, turn, wallet, imports, devices } = options;
     const environment = codexEnvironment(options.launch, options.env);
     this.rpc = new JsonRpcProcess(
-      process.env.CADREGA_CODEX_BINARY ?? "codex",
+      codexBinary(),
       [
         "app-server",
         "-c",

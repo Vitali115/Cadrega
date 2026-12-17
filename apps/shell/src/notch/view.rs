@@ -119,7 +119,7 @@ pub fn sender_glyph(sender: &Sender) -> &'static str {
             "grok" | "xai" => "inline/notch/grok",
             "antigravity" | "gemini" | "google" => "inline/notch/antigravity",
             "cursor" => "inline/notch/cursor",
-            "meta" => "inline/notch/meta",
+            "meta" | "muse" => "inline/notch/meta",
             // Its two tones survive the mask: GPUI keeps each pixel's alpha, so the block draws at .38.
             "opencode" => "inline/notch/opencode",
             // A provider with no logo here speaks as Cadrega.

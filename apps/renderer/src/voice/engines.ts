@@ -73,7 +73,7 @@ export const ENGINE_LABELS: Record<DictationEngine, string> = {
   codex: "ChatGPT",
   claude: "Claude Code",
   grok: "Grok",
-  meta: "Meta (Muse Code)",
+  meta: "Muse Code",
   gemini: "Gemini",
 };
 export const ENGINE_MARKS: Record<DictationEngine, string> = {
@@ -88,6 +88,6 @@ export const ENGINE_SHORT: Record<DictationEngine, string> = {
   codex: "ChatGPT",
   claude: "Claude",
   grok: "Grok",
-  meta: "Meta",
+  meta: "Muse",
   gemini: "Gemini",
 };

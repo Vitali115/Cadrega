@@ -196,17 +196,76 @@ fn style_of(mark: Mark, base: Inherit, look: &Look) -> Style {
         s.line_height = look.metrics.code.1;
         s.boxed = Some(look.code_fill);
     }
+    if mark.citation.is_some() {
+        s.underline = false;
+        s.size = 13.;
+        s.line_height = 20.;
+        s.color = look.quote;
+        s.weight = if mark.strong { 600 } else { 500 };
+        s.boxed = mark.link.map(|_| look.text.opacity(0.07));
+    }
     s
 }
 
 /// One block of inline text laid out at a width.
-fn paragraph<S: Shaper>(shaper: &mut S, inline: &Inline, base: Inherit, look: &Look, width: Option<f32>, wrap: Wrap, align: TextAlign, strut_font: FontSpec) -> Paragraph<S::Glyphs> {
-    let (styles, map) = run_styles(inline, base, look);
+fn paragraph<S: Shaper>(shaper: &mut S, inline: &Inline, base: Inherit, cx: &Ctx, width: Option<f32>, wrap: Wrap, align: TextAlign, strut_font: FontSpec) -> Paragraph<S::Glyphs> {
+    let look = cx.look;
+    let (mut styles, map) = run_styles(inline, base, look);
+    let links: Vec<_> = inline.links.iter().map(|l| l.href.clone()).collect();
+    let mut reply_links = Vec::new();
+    if cx.reply && !links.is_empty() {
+        reply_links.resize(links.len(), super::text::ReplyLink::default());
+        for style in &mut styles {
+            let mark = style.mark;
+            let Some(id) = mark.link.map(usize::from) else { continue };
+            let Some(info) = reply_links.get_mut(id) else { continue };
+            if mark.citation.is_some() {
+                info.icon = (mark.link == mark.citation).then_some(super::citations::ICON);
+                info.source = super::citations::tip(&links[id], inline.links[id].title.as_deref());
+            } else {
+                info.icon = super::links::icon(&links[id]);
+                match info.icon {
+                    Some("file") => {
+                        style.mono = true;
+                        style.size = 16.;
+                        style.line_height = 22.;
+                        style.boxed = None;
+                        if mark.location { style.color = look.muted; }
+                    }
+                    Some("codexPage") => {
+                        style.size = 17.;
+                        style.line_height = 24.;
+                        style.weight = 500;
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
     let block = BlockText { strut: strut_font, size: base.size, line_height: base.line_height, tracking: TRACKING, wrap, align, scale: shaper.scale() };
-    let items = itemize(shaper, inline, &styles, &map, &block);
+    let mut items = itemize(shaper, inline, &styles, &map, &block);
+    if !reply_links.is_empty() {
+        let mut i = 0;
+        while i < items.len() {
+            let mark = styles[items[i].style].mark;
+            let Some(link) = mark.link else { i += 1; continue };
+            let first = i;
+            while i < items.len() && styles[items[i].style].mark.link == Some(link) { i += 1; }
+            let Some(info) = reply_links.get_mut(link as usize) else { continue };
+            let last = i - 1;
+            info.label = items[first].range.start..items[last].range.end;
+            info.title = inline.links[link as usize].title.clone();
+            let icon_item = if info.icon == Some("cxArrowUpRight") { last } else { first };
+            items[icon_item].link_icon = info.icon;
+            if mark.citation.is_some() {
+                super::text::shorten_source(shaper, &inline.text, &mut items[first..i], &styles, block.tracking);
+            }
+        }
+    }
     let strut = shaper.strut(strut_font, base.size);
     let mut p = lay_out(&inline.text, styles, items, &block, width, strut);
-    p.links = inline.links.iter().map(|l| l.href.clone()).collect();
+    p.links = links;
+    p.reply_links = reply_links;
     p.base = Some(style_of(Mark::default(), base, look));
     p
 }
@@ -310,6 +369,20 @@ fn flow<G>(children: Vec<Flowed<G>>, collapse_top: bool, collapse_bottom: bool) 
 
 struct Ctx<'a> {
     look: &'a Look,
+    /// Only the chat's own prose has per-block copy controls, never a tool's output.
+    reply: bool,
+}
+
+pub const CODE_HEADER: f32 = 36.;
+
+fn language(lang: Option<&str>) -> &str {
+    let lang = lang.unwrap_or_default();
+    if lang.is_empty() || ["text", "txt", "plain", "plaintext"].iter().any(|t| lang.eq_ignore_ascii_case(t)) {
+        cadrega_i18n::t("shell.timeline.plainText")
+    } else {
+        // A fence's info string can be as long as the answer. Only its short label is shaped.
+        &lang[..lang.floor_char_boundary(48)]
+    }
 }
 
 /// A list of blocks in a container of `width`: each laid out at the container's left.
@@ -360,26 +433,33 @@ fn block_box<S: Shaper>(shaper: &mut S, cx: &Ctx, block: &Block, width: f32, bas
     let look = cx.look;
     match block {
         Block::Paragraph(inline) => {
-            let p = paragraph(shaper, inline, base, look, Some(width), Wrap::Normal, TextAlign::Left, SANS);
+            let p = paragraph(shaper, inline, base, cx, Some(width), Wrap::Normal, TextAlign::Left, SANS);
             // `.markdown p:last-child { margin-bottom: 0 }`.
             text_flowed(p, 0., width, Role::Paragraph, "p", path, 0., if last { 0. } else { look.metrics.p_margin }, Some(("md.paragraph", text_look(base))))
         }
         Block::Plain(inline) => {
-            let p = paragraph(shaper, inline, base, look, Some(width), Wrap::Normal, TextAlign::Left, SANS);
+            let p = paragraph(shaper, inline, base, cx, Some(width), Wrap::Normal, TextAlign::Left, SANS);
             text_flowed(p, 0., width, Role::Block, "div", path, 0., 0., None)
+        }
+        Block::Picture { width: w, height: h } => {
+            let (w, h) = ((*w).max(1) as f32, (*h).max(1) as f32);
+            let scale = ((width - 2.).max(1.) / w).min(318. / h).min(1.);
+            let rect = Rect { x: 0., y: 0., w: w * scale + 2., h: h * scale + 2. };
+            let picture = BlockBox { role: "md.picture", rect, parent: None, text: None, marker: None, look: BoxLook::default() };
+            Flowed { mt: 10., mb: if last { 0. } else { look.metrics.p_margin }, height: rect.h, texts: Vec::new(), decos: Vec::new(), boxes: vec![picture] }
         }
         Block::Heading(level, inline) => {
             let (size, line_height, weight, mt, mb) = look.metrics.headings[(*level as usize).clamp(1, 6) - 1];
             let inherit = Inherit { size, line_height, weight, ..base };
             let strut = FontSpec { weight, ..SANS };
-            let p = paragraph(shaper, inline, inherit, look, Some(width), Wrap::Normal, TextAlign::Left, strut);
+            let p = paragraph(shaper, inline, inherit, cx, Some(width), Wrap::Normal, TextAlign::Left, strut);
             const TAGS: [&str; 6] = ["h1", "h2", "h3", "h4", "h5", "h6"];
             const ROLES: [&str; 6] = ["md.heading1", "md.heading2", "md.heading3", "md.heading4", "md.heading5", "md.heading6"];
             let n = (*level as usize).clamp(1, 6) - 1;
             text_flowed(p, 0., width, Role::Block, TAGS[n], path, mt, mb, Some((ROLES[n], text_look(inherit))))
         }
-        Block::Code { text, .. } => {
-            let (pre_pad_y, pre_pad_x) = look.metrics.pre_pad;
+        Block::Code { text, lang } => {
+            let (pre_pad_y, pre_pad_x) = if cx.reply { (14., 16.) } else { look.metrics.pre_pad };
             let inner = width - 2. * (PRE_BORDER + pre_pad_x);
             let inline = Inline::plain(text);
             // The pre's own strut is `monospace` at the prose's size and line; its code is 14 on 24.
@@ -389,31 +469,46 @@ fn block_box<S: Shaper>(shaper: &mut S, cx: &Ctx, block: &Block, width: f32, bas
             let (mut styles, map) = run_styles(&inline, styles_base, look);
             for s in &mut styles {
                 s.mono = true;
-                if look.pre_code_fill {
+                if look.pre_code_fill && !cx.reply {
                     s.boxed = Some(look.code_fill);
                 }
             }
-            let block = BlockText { strut: MONO, size: base.size, line_height: base.line_height, tracking: TRACKING, wrap: Wrap::Pre, align: TextAlign::Left, scale: shaper.scale() };
+            // The chat has no horizontal scroller inside a fence. Soft wrapping leaves every
+            // character readable, without inserting a single break into the text copied.
+            let wrap = if cx.reply { Wrap::PreWrap } else { Wrap::Pre };
+            let strut_style = if cx.reply { styles_base } else { base };
+            let block = BlockText { strut: MONO, size: strut_style.size, line_height: strut_style.line_height, tracking: TRACKING, wrap, align: TextAlign::Left, scale: shaper.scale() };
             let items = itemize(shaper, &inline, &styles, &map, &block);
-            let strut = shaper.strut(MONO, base.size);
-            let para = lay_out(&inline.text, styles, items, &block, None, strut);
+            let strut = shaper.strut(MONO, strut_style.size);
+            let para = lay_out(&inline.text, styles, items, &block, cx.reply.then_some(inner.max(1.)), strut);
             // Whole, however tall. The page caps a fence at `PRE_MAX_HEIGHT` and scrolls inside
             // it (`.markdown pre { overflow: auto }`); here nothing scrolls a fence yet, and cut
             // there its lines past the nineteenth could not be read at all, while a press under
             // it landed in the hidden ones (the text box kept its full height). The cap comes
             // back with a scroller of its own, as the work log's fields have.
             let content = para.height;
-            let height = content + 2. * (pre_pad_y + PRE_BORDER);
+            let top = if cx.reply { CODE_HEADER + 9. } else { pre_pad_y };
+            let height = content + top + pre_pad_y + 2. * PRE_BORDER;
             let rect = Rect { x: 0., y: 0., w: width, h: height };
             let inset = PRE_BORDER + pre_pad_x;
             let clip = Rect { x: PRE_BORDER, y: PRE_BORDER, w: width - 2. * PRE_BORDER, h: height - 2. * PRE_BORDER };
-            let text = TextBox { x: inset, y: PRE_BORDER + pre_pad_y, width: inner, para, role: Role::Block, tag: "pre", path: path.to_string(), clip: Some(clip) };
+            let text = TextBox { x: inset, y: PRE_BORDER + top, width: inner, para, role: Role::Block, tag: "pre", path: path.to_string(), clip: Some(clip) };
+            let mut texts = vec![text];
+            let mut decos = vec![Deco::Surface { rect, bubble: false }];
+            if cx.reply && inner > 0. {
+                let area = Rect { x: inset, y: 0., w: (inner - 84.).max(0.), h: CODE_HEADER };
+                let para = label(shaper, look, language(lang.as_deref()), 13., 18., 500, look.muted, false);
+                if area.w > 0. {
+                    texts.push(TextBox { x: inset, y: (CODE_HEADER - para.height) / 2., width: area.w, para, role: Role::Marker, tag: "code-language", path: path.to_string(), clip: Some(area) });
+                }
+                decos.push(Deco::Rule { rect: Rect { x: inset, y: CODE_HEADER, w: inner, h: 1. }, color: look.pre_edge });
+            }
             let look_box = BoxLook {
                 fill: ground(&look.pre),
                 border: [PRE_BORDER; 4],
                 border_color: Some(look.pre_edge),
                 radius: look.pre_radius,
-                pad: [pre_pad_y, pre_pad_x, pre_pad_y, pre_pad_x],
+                pad: [top, pre_pad_x, pre_pad_y, pre_pad_x],
                 family: 2,
                 pre: true,
                 ..text_look(base)
@@ -422,8 +517,8 @@ fn block_box<S: Shaper>(shaper: &mut S, cx: &Ctx, block: &Block, width: f32, bas
                 mt: look.metrics.pre_margin.0,
                 mb: look.metrics.pre_margin.1,
                 height,
-                texts: vec![text],
-                decos: vec![Deco::Surface { rect, bubble: false }],
+                texts,
+                decos,
                 boxes: vec![BlockBox { role: "md.code-block", rect, parent: None, text: Some(0), marker: None, look: look_box }],
             }
         }
@@ -589,7 +684,7 @@ fn table_box<S: Shaper>(shaper: &mut S, cx: &Ctx, table: &super::markdown::Table
     let mut min = vec![0f32; columns];
     for (head, cells) in &rows {
         for (c, cell) in cells.iter().enumerate().take(columns) {
-            let p = paragraph(shaper, cell, cell_base(*head), look, None, Wrap::Normal, TextAlign::Left, SANS);
+            let p = paragraph(shaper, cell, cell_base(*head), cx, None, Wrap::Normal, TextAlign::Left, SANS);
             max[c] = max[c].max(p.max_width + 2. * cell_pad_x + edges(c));
             // `overflow-wrap: anywhere` lets a cell's text break between any two clusters.
             let widest = p.items.iter().filter_map(|i| i.shaped.as_ref()).flat_map(|s| s.carets.windows(2).map(|w| w[1].x - w[0].x)).fold(0f32, f32::max);
@@ -646,7 +741,7 @@ fn table_box<S: Shaper>(shaper: &mut S, cx: &Ctx, table: &super::markdown::Table
                 Some(Align::Right) => TextAlign::Right,
                 _ => TextAlign::Left,
             };
-            let mut p = paragraph(shaper, cell, cell_base(*head), look, Some(inner), Wrap::Normal, align, SANS);
+            let mut p = paragraph(shaper, cell, cell_base(*head), cx, Some(inner), Wrap::Normal, align, SANS);
             if p.lines.is_empty() || cell.text.is_empty() {
                 p.height = p.height.max(base.line_height);
             }
@@ -723,7 +818,7 @@ fn table_box<S: Shaper>(shaper: &mut S, cx: &Ctx, table: &super::markdown::Table
 /// An assistant's answer, `width` wide (the prose's width), from its blocks.
 pub fn assistant<S: Shaper>(shaper: &mut S, look: &Look, docs: &[Doc], width: f32) -> Laid<S::Glyphs> {
     let base = Inherit { size: PROSE_SIZE, line_height: PROSE_LINE, weight: 400, color: look.text };
-    let cx = Ctx { look };
+    let cx = Ctx { look, reply: false };
     // Streaming blocks sit side by side in the same element: their children are its children.
     let all: Vec<Block> = docs.iter().flat_map(|d| d.blocks.iter().cloned()).collect();
     // The last block is laid out as if more could follow: its own bottom margin is what a
@@ -750,8 +845,19 @@ pub fn assistant<S: Shaper>(shaper: &mut S, look: &Look, docs: &[Doc], width: f3
 /// it, and a grid item (a work row's entry) keeps them as part of its height.
 pub fn markdown_at<S: Shaper>(shaper: &mut S, look: &Look, docs: &[Doc], width: f32, size: f32, line_height: f32, color: Hsla) -> (Laid<S::Glyphs>, (f32, f32)) {
     let base = Inherit { size, line_height, weight: 400, color };
-    let cx = Ctx { look };
-    let all: Vec<Block> = docs.iter().flat_map(|d| d.blocks.iter().cloned()).collect();
+    markdown_in(shaper, Ctx { look, reply: false }, docs, width, base)
+}
+
+pub fn answer_at<S: Shaper>(shaper: &mut S, look: &Look, docs: &[Doc], width: f32) -> (Laid<S::Glyphs>, (f32, f32)) {
+    let base = Inherit { size: PROSE_SIZE, line_height: PROSE_LINE, weight: 400, color: look.text };
+    markdown_in(shaper, Ctx { look, reply: true }, docs, width, base)
+}
+
+fn markdown_in<S: Shaper>(shaper: &mut S, cx: Ctx, docs: &[Doc], width: f32, base: Inherit) -> (Laid<S::Glyphs>, (f32, f32)) {
+    let mut all: Vec<Block> = docs.iter().flat_map(|d| d.blocks.iter().cloned()).collect();
+    if cx.reply {
+        super::citations::prepare(&mut all, false);
+    }
     let kids = blocks_in(shaper, &cx, &all, width, base, "", false);
     markdown_of(kids, all.first(), all.last(), width)
 }
@@ -805,7 +911,7 @@ pub struct Streamed<G> {
 /// replaced, a long one sliding, another width or look) is laid out whole.
 pub fn markdown_streaming<S: Shaper>(shaper: &mut S, look: &Look, stamp: u64, text: &str, kept: &mut Option<Streamed<S::Glyphs>>, width: f32, size: f32, line_height: f32, color: Hsla) -> (Laid<S::Glyphs>, (f32, f32)) {
     let base = Inherit { size, line_height, weight: 400, color };
-    let cx = Ctx { look };
+    let cx = Ctx { look, reply: false };
     let made_for = (stamp, look.narrow, width, size, line_height, color);
     if kept.as_ref().is_some_and(|k| k.made_for != made_for || !text.starts_with(k.head.as_str())) {
         *kept = None;
@@ -869,6 +975,7 @@ fn block_margins(block: &Block, first: bool, last: bool) -> (f32, f32) {
     match block {
         Block::Paragraph(_) => (0., if last { 0. } else { P_MARGIN }),
         Block::Plain(_) | Block::Table(_) => (0., 0.),
+        Block::Picture { .. } => (10., if last { 0. } else { P_MARGIN }),
         Block::Heading(level, _) => {
             let (_, _, _, mt, mb) = HEADINGS[(*level as usize).clamp(1, 6) - 1];
             (mt, mb)
@@ -1122,6 +1229,72 @@ mod tests {
     use crate::kit::style::StyleDoc;
     use crate::timeline::markdown::parse;
     use crate::timeline::text::tests::Fixed;
+
+    #[test]
+    fn sources_in_replies_match_the_web_for_complete_and_streaming_markdown() {
+        let look = Look::new(Mode::Dark, StyleDoc::flat(), None);
+        let cases: Vec<serde_json::Value> = serde_json::from_str(include_str!("fixtures/citations.json")).unwrap();
+        for case in cases {
+            let text = case["text"].as_str().unwrap();
+            for docs in [vec![parse(text)], crate::timeline::markdown::parse_streaming(text)] {
+                let (laid, _) = answer_at(&mut Fixed, &look, &docs, 248.);
+                let tips: Vec<_> = laid.texts.iter().flat_map(|t| &t.para.reply_links).filter_map(|l| l.source.as_deref()).collect();
+                assert_eq!(serde_json::json!(tips), case["tips"], "{}", case["case"]);
+                let (plain, _) = markdown_at(&mut Fixed, &look, &docs, 248., 18., 30., look.text);
+                assert!(plain.texts.iter().all(|t| t.para.reply_links.is_empty()));
+            }
+        }
+    }
+
+    #[test]
+    fn grouped_sources_keep_their_own_targets_and_wrap_without_changing_the_selection() {
+        let look = Look::new(Mode::Light, StyleDoc::flat(), None);
+        let doc = parse("Testo. [W3C](https://www.w3.org/ \"Fonte\") [**MDN**](https://developer.mozilla.org/ \"Source\")");
+        for width in [65., 132., 260.] {
+            let (laid, _) = answer_at(&mut Fixed, &look, std::slice::from_ref(&doc), width);
+            let p = &laid.texts[0].para;
+            assert_eq!(p.links, vec!["https://www.w3.org/", "https://developer.mozilla.org/"]);
+            assert_eq!(p.items.iter().filter_map(|i| i.link_icon).collect::<Vec<_>>(), vec!["citationQuote"]);
+            assert_eq!(copy_text(&laid.texts, (0, 0), (0, p.text.len())), "Testo. W3C MDN");
+            assert!(p.max_width <= width);
+            if width >= 132. {
+                assert!(p.lines.iter().any(|line| p.text[line.range.clone()].contains("W3C MDN")));
+            }
+        }
+    }
+
+    #[test]
+    fn long_captions_keep_their_full_label_and_locations_stay_part_of_the_file() {
+        let look = Look::new(Mode::Dark, StyleDoc::flat(), None);
+        let text = "Decorative Images — Web Accessibility Initiative";
+        let doc = parse(&format!("[{text}](https://www.w3.org/ \"Source\") [Apri **qui**](https://www.w3.org/) `README.md:24:7`"));
+        let (laid, _) = answer_at(&mut Fixed, &look, &[doc], 380.);
+        let p = &laid.texts[0].para;
+        assert_eq!(&p.text[p.reply_links[0].label.clone()], text);
+        assert!(p.items[0].width() <= 9.75 * 13.);
+        let arrow = p.items.iter().find(|i| i.link_icon == Some("cxArrowUpRight")).unwrap();
+        assert_eq!(&p.text[arrow.range.clone()], "qui");
+        assert_eq!(arrow.leading(arrow.range.start), 0.);
+        assert_eq!(arrow.trailing(arrow.range.end), 19.);
+        let location = p.items.iter().find(|i| p.styles[i.style].mark.location).unwrap();
+        assert_eq!(&p.text[location.range.clone()], ":24:7");
+        assert_eq!(p.styles[location.style].color, look.muted);
+        assert_eq!(p.links[2], "README.md:24:7");
+        assert_eq!(copy_text(&laid.texts, (0, 0), (0, p.text.len())), format!("{text} Apri qui README.md:24:7"));
+    }
+
+    #[test]
+    fn one_link_icon_per_target_and_none_in_the_clipboard() {
+        let look = Look::new(Mode::Dark, StyleDoc::flat(), None);
+        let doc = parse("[Fonte **W3C**](https://www.w3.org/) e [manuale](doc.md) in `src/lib.rs`");
+        let (laid, _) = answer_at(&mut Fixed, &look, &[doc], 104.);
+        let p = &laid.texts[0].para;
+        let icons: Vec<_> = p.items.iter().filter_map(|i| i.link_icon).collect();
+        assert_eq!(icons, vec!["citationQuote", "file", "file"]);
+        assert_eq!(p.links, vec!["https://www.w3.org/", "doc.md", "src/lib.rs"]);
+        assert_eq!(p.lines[0].frags[0].x, 27.);
+        assert_eq!(copy_text(&laid.texts, (0, 0), (0, p.text.len())), "Fonte W3C e manuale in src/lib.rs");
+    }
 
     fn laid(md: &str) -> Laid<()> {
         let look = Look::new(Mode::Dark, StyleDoc::flat(), None);

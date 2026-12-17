@@ -38,6 +38,10 @@ export const FLOATING = {
   radius: 25,
   /** Below this the composer drops the model and the context ring (Codex's 640 px). */
   compact: 731,
+  /** Distance from bottom edge within which releasing a drag gently re-docks at the bottom. */
+  bottomSnap: 36,
+  /** Distance from right/center anchors when docking at the bottom. */
+  anchorSnap: 36,
 } as const;
 export const DEFAULT_GEOMETRY: FloatingGeometry = {
   anchor: "right",
@@ -91,7 +95,7 @@ export interface Offset {
   dx: number;
   dy: number;
 }
-/** Dragged by the pointer, inside the room. */
+/** Dragged by the pointer, inside the room's margins. */
 export function dragOffset(
   start: Offset,
   pointer: { x: number; y: number },
@@ -101,8 +105,16 @@ export function dragOffset(
   const right = anchoredRight(card.anchor, card.width, room),
     bottom = anchoredBottom(room);
   return {
-    dx: clamp(start.dx + pointer.x, card.width - right, room.width - right),
-    dy: clamp(start.dy + pointer.y, card.height - bottom, room.height - bottom),
+    dx: clamp(
+      start.dx + pointer.x,
+      FLOATING.margin + card.width - right,
+      room.width - FLOATING.margin - right,
+    ),
+    dy: clamp(
+      start.dy + pointer.y,
+      FLOATING.margin + card.height - bottom,
+      anchoredBottom(room) - bottom,
+    ),
   };
 }
 /** Released: the anchor it lands on and where it is now, measured from there. */
@@ -120,6 +132,36 @@ export function release(
       dy: offset.dy,
     },
   };
+}
+/** Released after a drag: stays freely where placed when above the bottom dock zone;
+ * within `bottomSnap` of the bottom edge, gently re-docks to the bottom. */
+export function settleRelease(
+  offset: Offset,
+  card: { anchor: FloatingAnchor; width: number; height: number },
+  room: Room,
+): { anchor: FloatingAnchor; from: Offset; to: Offset } {
+  const clamped = dragOffset(offset, { x: 0, y: 0 }, card, room);
+  if (-clamped.dy > FLOATING.bottomSnap) {
+    return { anchor: card.anchor, from: clamped, to: clamped };
+  }
+  const right = anchoredRight(card.anchor, card.width, room) + clamped.dx;
+  const dRight = Math.abs(right - anchoredRight("right", card.width, room));
+  const dCenter = Math.abs(right - anchoredRight("center", card.width, room));
+  if (dRight <= FLOATING.anchorSnap && dRight <= dCenter) {
+    return {
+      anchor: "right",
+      from: { dx: right - anchoredRight("right", card.width, room), dy: clamped.dy },
+      to: { dx: 0, dy: 0 },
+    };
+  }
+  if (dCenter <= FLOATING.anchorSnap) {
+    return {
+      anchor: "center",
+      from: { dx: right - anchoredRight("center", card.width, room), dy: clamped.dy },
+      to: { dx: 0, dy: 0 },
+    };
+  }
+  return { anchor: card.anchor, from: clamped, to: { dx: clamped.dx, dy: 0 } };
 }
 /** Widened or narrowed from one side: the other side stays where it was until the
  * pointer lets go, then the card goes back to its anchor. */

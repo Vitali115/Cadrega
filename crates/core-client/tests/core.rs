@@ -145,15 +145,12 @@ fn the_client_reads_and_writes_a_real_core() {
     assert!(applied.revision > first.revision);
     let after = block_on(client.workspace_get()).unwrap();
     assert_eq!((after.workspace.width, after.revision), (512., applied.revision));
-    block_on(client.sidebar_apply(vec![json!({ "type": "chat.pin", "id": "x", "pinned": true }), json!({ "type": "width.set", "width": 300 })])).unwrap();
-    let after = block_on(client.sidebar_get()).unwrap();
-    assert_eq!((after.sidebar.pinned.clone(), after.sidebar.width), (vec!["x".to_string()], Some(300)));
     let appearance = Appearance { theme: Theme::Light, ..Appearance::default() };
     client.call_blocking("appearance.save", json!({ "appearance": appearance })).unwrap();
     assert_eq!(block_on(client.appearance_get()).unwrap(), Some(appearance));
 
     let styles = block_on(client.style_list()).unwrap();
-    assert_eq!(styles.active, "flat");
+    assert_eq!(styles.active, "fume");
     assert!(styles.styles.iter().any(|s| s.id == "fume" && s.kind == StyleKind::Certified));
     let fume = block_on(client.style_get("fume")).unwrap().expect("Fumé");
     assert_eq!(fume.component_material(StyleComponent::Sidebar, Mode::Dark).fill.solid(), "#161616");
@@ -166,15 +163,25 @@ fn the_client_reads_and_writes_a_real_core() {
     assert_eq!(pushed.id, made.id);
     assert_eq!(state.conversations.first().map(|c| c.id.as_str()), Some(made.id.as_str()));
 
+    // Both actions must name a real conversation. A stale card cannot start a turn.
+    block_on(client.sidebar_apply(vec![json!({ "type": "chat.pin", "id": made.id, "pinned": true }), json!({ "type": "width.set", "width": 300 })])).unwrap();
+    let after = block_on(client.sidebar_get()).unwrap();
+    assert_eq!((after.sidebar.pinned, after.sidebar.width), (vec![made.id.clone()], Some(300)));
+    assert!(pushed.deferred_questions.is_empty());
+    let stale = client.call_blocking("question.reply", json!({
+        "conversationId": made.id, "runId": "old", "id": "4ca90554-c6c3-4614-a649-740a00df7e10", "answer": "Estesa"
+    })).unwrap_err();
+    assert_eq!(stale.refusal(), Some("gone"));
+    assert!(block_on(client.bootstrap()).unwrap().outbox.is_empty());
+
     let renamed = block_on(client.conversation_rename(&made.id, "Plan")).unwrap();
     assert_eq!(renamed.title, "Plan");
     wait_for(&mut events, &mut state, "the rename's event", |event| conversation_event(event, &made.id).filter(|c| c.title == "Plan"));
     assert_eq!(state.conversation(&made.id).unwrap().title, "Plan");
-    // The first read sets the marker; another, with nothing said since, leaves it.
-    let read = block_on(client.conversation_read(&made.id, false)).unwrap();
-    assert!(read.read_at.is_some());
-    assert_eq!(block_on(client.conversation_read(&made.id, false)).unwrap(), read);
-    wait_for(&mut events, &mut state, "the read's event", |event| conversation_event(event, &made.id).filter(|c| c.read_at == read.read_at));
+    // Wire 4 reads through an outcome. The refused reply left this chat empty.
+    let read = block_on(client.conversation_read_through(&made.id, made.outcome)).unwrap();
+    assert_eq!((read.outcome, read.seen), (0, 0));
+    assert_eq!(block_on(client.conversation_read_through(&made.id, made.outcome)).unwrap(), read);
 
     // «Rigenera titolo» on a chat with nothing said yet is refused with its reason, before any model.
     let retitle = block_on(client.conversation_retitle(&made.id));

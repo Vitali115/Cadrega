@@ -829,7 +829,6 @@ const REVIEWED: Record<string, number> = {
   "ModelPicker.tsx": 1,
   // Static bundled SVG glyph map from icons.ts, indexed by a fixed permission mode key.
   "PermissionIcon.tsx": 1,
-  "ProviderSettings.tsx": 1,
   // Static bundled SVG glyph map from icons.ts, indexed by fixed sidebar card keys.
   "SidebarCards.tsx": 1,
   // Static bundled icons.gauge SVG body.

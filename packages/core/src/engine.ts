@@ -14,14 +14,14 @@ import { ThumbnailFailures } from "./attachments";
 import { startupInventory, startupModel, STARTUP_TURNS, RECENT_CONVERSATIONS, type StartupSummary } from "../../persistence/src/inventory";
 import { SummaryRefresh } from "./summary-refresh";
 import { cleanup } from "../../shared/src/cleanup";
-import { mobileSource, refuseFromAfar, type MobileSource, type MobileVisitor } from "./remote-commands";
+import { mobileSource, refuseFromAfar, remoteVersions, type MobileSource, type MobileVisitor } from "./remote-commands";
 import type { CodexAccounts } from "../../providers/src/codex-accounts";
 import type { ClaudeAccounts } from "../../providers/src/claude-accounts";
 import type { AntigravityAccounts } from "../../providers/src/antigravity-accounts";
 import { CodexSession } from "../../providers/src/codex-session";
 import type { CodexLaunch } from "../../providers/src/codex-instance";
 import type { ClaudeLaunch } from "../../providers/src/claude-instance";
-import { isTurnGoalsTool, isTurnPlanTool, TURN_GOALS_TOOL, TURN_PLAN_TOOL, turnPlanSteps, turnPlanWindow, turnProvider, type Activity, type TurnPlan, type TurnPlanStep, askedChats, COMPUTERS_TOOLS, jobAskerTitle, type JobOriginMark, canonicalModel, childStopSubjectOf, instanceId, launchOf, markedUnread, sameChildStopSubject, type AgentStopAnswer, type ChildStopAnswer, type ChildStopSubject, type ExecutionSummary, type StopAnswer, movingModel, readStateOf, readThrough, sameInstance, modelMatches, sameLaunchSubject, SubjectRefusal, type LaunchSubject, type ModelDescriptor, type ModelSelection, type ReadState, type VisualRef } from "@cadrega/contracts";
+import { isTurnGoalsTool, isTurnQuestionTool, TURN_QUESTION_TOOL, isTurnPlanTool, TURN_GOALS_TOOL, TURN_PLAN_TOOL, turnPlanSteps, turnPlanWindow, turnProvider, type Activity, type TurnPlan, type TurnPlanStep, askedChats, COMPUTERS_TOOLS, jobAskerTitle, type JobOriginMark, canonicalModel, childStopSubjectOf, instanceId, launchOf, markedUnread, sameChildStopSubject, type AgentStopAnswer, type ChildStopAnswer, type ChildStopSubject, type ExecutionSummary, type StopAnswer, movingModel, readStateOf, readThrough, sameInstance, modelMatches, sameLaunchSubject, SubjectRefusal, type LaunchSubject, type ModelDescriptor, type ModelSelection, type ReadState, type VisualRef } from "@cadrega/contracts";
 import manifest from "../../../package.json";
 import { randomUUID } from "node:crypto";
 import { canvasContext } from "./canvas-context";
@@ -185,7 +185,7 @@ import { routinesInstruction } from "./routines/mcp";
 import { ROUTINES_PATH, ROUTINES_SERVER } from "@cadrega/contracts";
 import { orchestraInstruction, parseOrchestraCall, type OrchestraOwner, type OrchestraToolRunner } from "./orchestra-mcp";
 import { COMPUTERS_INSTRUCTION } from "./computers-mcp";
-import { closePlan, reducePlan, reduceWork, TURN_CANCELLED, TURN_EARLIER_RUN, TURN_NOT_AT_WORK, turnPlanInstruction, workGoalsInstruction, type SetGoalsInput, type TurnCallMeta, type TurnDispatchRunner, type TurnOwner, type TurnPlanInput, type TurnToolRunner } from "./turn-plan";
+import { closePlan, reducePlan, reduceWork, TURN_CANCELLED, TURN_EARLIER_RUN, TURN_NOT_AT_WORK, turnPlanInstruction, workGoalsInstruction, type AskAsyncInput, type SetGoalsInput, type TurnCallMeta, type TurnDispatchRunner, type TurnOwner, type TurnPlanInput, type TurnToolRunner } from "./turn-plan";
 import { composeTreeMemory } from "./work-compose";
 import { remoteViews, scopeTreeAsks } from "./orchestra-view";
 import { composeBridge, formatBridgeNotice, scrubTreeMemory, type BridgeJobFrame, type BridgeReceipt } from "./session-bridge";
@@ -414,6 +414,7 @@ import type { PullRequestService } from "./pull-requests/service";
 import type { ImagineService } from "./imagine/service";
 import type { AntigravityService } from "./antigravity";
 import type { AppUpdateService } from "./app-update";
+import type { OnboardingService } from "./onboarding";
 import type { ProviderVersionService } from "./provider-versions";
 import { PULL_REQUESTS_INSTRUCTION } from "./pull-requests/mcp";
 import type { DeviceService } from "./device/DeviceService";
@@ -492,6 +493,8 @@ interface Run {
   inherited?: boolean;
   /** Wire 4: the Bot's messages of this run already counted, by their item's identity. */
   counted?: Set<string>;
+  /** Root assistant messages still eligible to supply questions on a later snapshot. */
+  questionSources?: Set<string>;
   providerInstanceId: string;
   accountLease?: AccountLease;
   id: string;
@@ -1079,6 +1082,7 @@ export class Engine {
       antigravity?: AntigravityService;
       /** Whether the providers' commands have newer versions (docs/notch.md). */
       providerVersions?: ProviderVersionService;
+      onboarding?: OnboardingService;
       appUpdate?: AppUpdateService;
       /** One sign-in per service, for every provider session (docs/wallet.md). */
       wallet?: WalletService;
@@ -1467,8 +1471,8 @@ export class Engine {
     options.orchestraMcp?.bind((owner, name, args, signal, call) => this.orchestra.tool(owner, name, args, signal, call));
     if (options.turnMcp?.bindTools) {
       options.turnMcp.bindTools((owner, name, args, meta, signal) =>
-        name === TURN_GOALS_TOOL
-          ? this.turnGoalsCall(owner.conversationId, args as SetGoalsInput, meta, signal)
+        name === TURN_GOALS_TOOL || name === TURN_QUESTION_TOOL
+          ? this.turnRecordCall(owner.conversationId, name, args as SetGoalsInput | AskAsyncInput, meta, signal)
           : this.turnPlanCall(owner.conversationId, args as TurnPlanInput, meta, signal),
       );
     } else {
@@ -3369,15 +3373,29 @@ export class Engine {
         if (cmd.method === "app.update.dismiss") return updates.dismiss(cmd.version);
         return cmd.method === "app.update.download" ? updates.download() : updates.cancel();
       }
-      case "provider.versions":
-        return this.options.providerVersions ? await this.options.providerVersions.read(cmd.check) : { versions: [], checkedAt: null, checking: false };
+      case "provider.versions": {
+        if (!this.options.providerVersions) return { versions: [], checkedAt: null, checking: false };
+        const state = await this.options.providerVersions.read(cmd.check, actor === "local" && cmd.force);
+        return actor === "local" ? state : remoteVersions(state);
+      }
+      case "provider.cli.update":
+      case "provider.cli.binary.set": {
+        const versions = this.options.providerVersions;
+        if (!versions || terminalSource !== "user") throw new Error("CLI changes unavailable");
+        return cmd.method === "provider.cli.update" ? versions.update(cmd.provider, cmd.action) : versions.setBinary(cmd.provider, cmd.path);
+      }
+      case "onboarding.status":
+      case "onboarding.complete": {
+        const onboarding = this.options.onboarding;
+        if (!onboarding || terminalSource !== "user") throw new Error("Onboarding unavailable");
+        return cmd.method === "onboarding.status" ? onboarding.status(this.conversations.size > 0) : onboarding.complete(cmd.dismissed);
+      }
       case "antigravity.status":
         // The first account's check holds it, as a chat does: a removal meanwhile is refused.
         if (this.options.antigravityAccounts?.has("antigravity:default")) return this.options.antigravityAccounts.refresh("antigravity:default");
         return this.options.antigravity?.refresh() ?? { installed: false, state: "unavailable" };
       case "antigravity.install":
       case "antigravity.login": {
-        if (!this.options.antigravity) throw new Error("Antigravity setup is unavailable");
         if ([...this.runs.values()].some((r) => r.provider === "antigravity") ||
             [...this.runtimes.values()].some((r) => r.provider === "antigravity"))
           throw new Error("Finish this Antigravity instance's active work before changing its installation or sign-in.");
@@ -3385,16 +3403,23 @@ export class Engine {
         this.antigravitySetup = true;
         try {
           // The setup card signs in the first account; after every account was removed, it comes back.
-          if (cmd.method === "antigravity.login") await this.options.antigravityAccounts?.restoreFirst();
+          if (cmd.method === "antigravity.login" && this.options.antigravityAccounts) {
+            await this.options.antigravityAccounts.restoreFirst();
+            return await this.options.antigravityAccounts.loginAttempt("antigravity:default");
+          }
+          if (!this.options.antigravity) throw new Error("Antigravity setup is unavailable");
           return await (cmd.method === "antigravity.install" ? this.options.antigravity.install() : this.options.antigravity.login());
         } finally { this.antigravitySetup = false; }
       }
+      case "antigravity.completeLogin":
       case "antigravity.loginStatus":
       case "antigravity.cancelLogin": {
-        if (!this.options.antigravity) throw new Error("Antigravity setup is unavailable");
+        const service = this.options.antigravityAccounts?.service("antigravity:default") ?? this.options.antigravity;
+        if (!service) throw new Error("Antigravity setup is unavailable");
+        if (cmd.method === "antigravity.completeLogin") return service.completeLogin(cmd.id, cmd.code);
         return cmd.method === "antigravity.loginStatus"
-          ? this.options.antigravity.loginStatus(cmd.id)
-          : this.options.antigravity.cancelLogin(cmd.id);
+          ? service.loginStatus(cmd.id)
+          : service.cancelLogin(cmd.id);
       }
       case "item.react": {
         const c = this.require(cmd.conversationId);
@@ -3433,7 +3458,7 @@ export class Engine {
               { id: "codex", label: "Codex" },
               { id: "claude", label: "Claude" },
               { id: "grok", label: "Grok" },
-              { id: "meta", label: "Meta Code" },
+              { id: "meta", label: "Muse Code" },
               { id: "antigravity", label: "Antigravity" },
               { id: "opencode", label: "OpenCode" },
               { id: "demo", label: "Diagnostic stream" },
@@ -4112,17 +4137,17 @@ export class Engine {
       case "accounts.loginStatus": return this.requireAccounts(cmd.accountId).loginStatus(cmd.accountId);
       case "accounts.cancelLogin": return this.requireAccounts(cmd.accountId).cancelLogin(cmd.accountId);
       case "accounts.completeLogin": {
-        if (!cmd.accountId.startsWith("claude:")) throw new Error("Il codice di accesso è supportato dai profili Claude.");
+        if (cmd.accountId.startsWith("antigravity:")) return this.requireGemini().completeLogin(cmd.accountId, cmd.code);
+        if (!cmd.accountId.startsWith("claude:")) throw new Error("Questo account non supporta il codice di accesso.");
         return this.requireAccounts("claude:default").completeLogin(cmd.accountId, cmd.code);
       }
       case "accounts.logout": return this.requireAccounts(cmd.accountId).logout(cmd.accountId);
       case "accounts.remove": {
-        if (!cmd.accountId.startsWith("antigravity:")) throw new Error("La rimozione è disponibile per gli account Gemini.");
         // A chat's turn holds its lease; a retained process of this account holds it too.
         if ([...this.runs.values()].some((r) => r.providerInstanceId === cmd.accountId) ||
-            [...this.runtimes.values()].some((r) => r.provider === "antigravity" && instanceId(r.snapshot) === cmd.accountId))
-          throw new Error("Account Gemini in uso. Termina le chat e le attività che lo usano prima di rimuoverlo.");
-        const removed = await this.requireGemini().remove(cmd.accountId);
+            [...this.runtimes.values()].some((r) => instanceId(r.snapshot) === cmd.accountId))
+          throw new Error("Account " + (cmd.accountId.startsWith("antigravity:") ? "Gemini" : cmd.accountId.startsWith("claude:") ? "Claude" : "Codex") + " in uso. Termina le chat e le attività che lo usano prima di rimuoverlo.");
+        const removed = await this.requireAccounts(cmd.accountId).remove(cmd.accountId);
         this.needEvent(cmd.accountId, { kind: "disabled" });
         return removed;
       }
@@ -5020,6 +5045,8 @@ export class Engine {
         await this.cancelRun(c.id, false, run);
         return stop("requested");
       }
+      case "question.reply":
+        return this.replyToQuestion(cmd);
       case "approval.resolve": {
         const p = this.approvals.get(cmd.id);
         if (!p) throw new SubjectRefusal("gone", "Approval expired or already resolved");
@@ -6803,6 +6830,48 @@ export class Engine {
    * ends, in the record its end writes (docs/piano-di-turno.md).
    */
   private livePlans = new Map<string, TurnPlan>();
+
+  /** Keep the chat record bounded. The full message is always in the transcript. */
+  private roomForQuestions(c: Conversation, questions: NonNullable<ItemDetail["asyncQuestions"]>) {
+    const waiting = c.deferredQuestions ?? [];
+    // Include the identifiers each new question acquires before publication.
+    return waiting.length + questions.length <= 50 &&
+      Buffer.byteLength(JSON.stringify([waiting, questions])) + questions.length * 96 <= 32_000;
+  }
+
+  private replying = new Set<string>();
+  private async replyToQuestion(cmd: Extract<ParsedCommand, { method: "question.reply" }>) {
+    const { conversationId, id, answer } = cmd;
+    const c = this.require(conversationId);
+    const question = c.deferredQuestions?.find((q) => q.id === id);
+    if (!question || this.replying.has(id)) throw new SubjectRefusal("gone", "Domanda già chiusa o in invio.");
+    if (question.runId !== cmd.runId) throw new SubjectRefusal("wrong_run", "La domanda è di un altro turno.");
+    this.replying.add(id);
+    try {
+      // The question id is also the outbox identity. A retry after a crash cannot
+      // create a second message. Never clear a question before its reply is durable.
+      const row = answer === null ? null : await this.outbox.command({
+        method: "queue.add", conversationId, id, text: `«${question.title.replace(/\s+/g, " ").trim()}»\n${answer}`,
+        selection: selectionOf(c), attachments: [], chats: [],
+      }, () => this.takenUp(conversationId));
+      const current = this.require(conversationId);
+      const rest = current.deferredQuestions?.filter((q) => q.id !== id);
+      this.update({ ...current, deferredQuestions: rest?.length ? rest : undefined });
+      await this.flush();
+      if (row?.state === "queued") {
+        const active = this.runs.get(conversationId);
+        if (!active || active.steer) {
+          return this.outbox.command({
+            method: "queue.send", id, conversationId, revision: row.revision,
+            mode: active ? "steer" : "next_turn", retryUncertain: false,
+          });
+        }
+      }
+      return row;
+    } finally {
+      this.replying.delete(id);
+    }
+  }
   /**
    * Each chat's turn-plan calls while their session lives, by who they are (`TurnCallMeta`: the tool
    * use, the MCP request): their answer, of whichever run they came in. The same call again is
@@ -6852,15 +6921,15 @@ export class Engine {
     return { answer: result.message, refused: false };
   }
   /**
-   * Durable multi-turn goals (`set_goals` on `cadrega_turn`): deduplicated by call identity like
-   * `turnPlanCall`, persisted onto `Conversation.work` via `this.update`.
+   * Goals and deferred questions share the same session-scoped retry protection.
+   * Keep the tool name in the key so a retry can only reuse its own result.
    */
-  private turnGoalsCall(conversationId: string, args: SetGoalsInput, meta: TurnCallMeta, signal: AbortSignal): string {
-    const keys = [meta.toolUseId ? `goals:tool:${meta.toolUseId}` : "", meta.request ? `goals:${meta.request}` : ""].filter(Boolean);
+  private turnRecordCall(conversationId: string, name: string, args: SetGoalsInput | AskAsyncInput, meta: TurnCallMeta, signal: AbortSignal): string {
+    const keys = [meta.toolUseId ? `${name}:tool:${meta.toolUseId}` : "", meta.request ? `${name}:${meta.request}` : ""].filter(Boolean);
     let calls = this.planCalls.get(conversationId);
     if (!calls) this.planCalls.set(conversationId, (calls = new Map()));
     const known = keys.map((key) => calls!.get(key)).find(Boolean);
-    const said = known ?? this.applyGoalsCall(conversationId, args, meta, signal);
+    const said = known ?? this.applyRecordCall(conversationId, name, args, meta, signal);
     if (!known && said.answer !== TURN_CANCELLED) {
       for (const key of keys) calls.set(key, said);
       while (calls.size > PLAN_MEMORY) calls.delete(calls.keys().next().value!);
@@ -6868,7 +6937,7 @@ export class Engine {
     if (said.refused) throw new Error(said.answer);
     return said.answer;
   }
-  private applyGoalsCall(conversationId: string, args: SetGoalsInput, meta: TurnCallMeta, signal: AbortSignal) {
+  private applyRecordCall(conversationId: string, name: string, args: SetGoalsInput | AskAsyncInput, meta: TurnCallMeta, signal: AbortSignal) {
     const refuse = (answer: string) => ({ answer, refused: true });
     const run = this.runs.get(conversationId);
     if (!run || run.controller.signal.aborted || this.closing || this.failure) return refuse(TURN_NOT_AT_WORK);
@@ -6877,7 +6946,18 @@ export class Engine {
     if (madeIn && madeIn !== run.id) return refuse(TURN_EARLIER_RUN);
     const cur = this.conversations.get(conversationId);
     if (!cur) return refuse(TURN_NOT_AT_WORK);
-    const result = reduceWork(cur.work, args);
+    if (name === TURN_QUESTION_TOOL) {
+      if (!run.emit || !run.plan?.offered || cur.bot || cur.group) return refuse(TURN_NOT_AT_WORK);
+      const q = args as AskAsyncInput;
+      if (!this.roomForQuestions(cur, [q])) return refuse("The chat already has too many unanswered questions. Continue without asking more.");
+      const text = [q.title, ...(q.options ?? []).map((option) => "- " + option)].join("\n");
+      run.emit({ type: "item.start", item: {
+        id: randomUUID(), conversationId, runId: run.id, turnId: run.turnId, provider: run.provider,
+        kind: "assistant", responsePhase: "commentary", title: "Domanda", status: "completed", text, asyncQuestions: [q],
+      } });
+      return { answer: "Question shown. Continue working. The person can reply later in a message.", refused: false };
+    }
+    const result = reduceWork(cur.work, args as SetGoalsInput);
     if (!result.ok) return refuse(result.message);
     const { work: _prev, ...rest } = cur;
     this.update({
@@ -6897,7 +6977,7 @@ export class Engine {
       if (
         event.item.kind !== "tool" ||
         !run.plan?.offered ||
-        (!isTurnPlanTool(event.item.activity, run.provider) && !isTurnGoalsTool(event.item.activity, run.provider))
+        (!isTurnPlanTool(event.item.activity, run.provider) && !isTurnGoalsTool(event.item.activity, run.provider) && !isTurnQuestionTool(event.item.activity, run.provider))
       )
         return false;
       run.plan.calls.add(event.item.id);
@@ -8359,13 +8439,14 @@ export class Engine {
     // without waiting on anything: a turn never waits for the pairings, and a kept session's key
     // does not flip with a pairing list read once wrong.
     const withComputers = !!this.options.computersMcp && this.delegations.offered(c) && issue("computers");
-    // `cadrega_turn`: `update_plan` on `TURN_PROVIDERS` (Claude, demo), and `set_goals` on ALL
-    // providers for root/director chats (read-only for leaf Orchestra children), while app «plan» is on.
+    // Codex sends structured async questions natively. Other sessions can ask via MCP.
+    // Only directors and independent chats can change durable goals.
     const turnToolsList = (): string[] => {
       if (!this.options.turnMcp || c.bot || c.group || !appOn("plan") || !issue("turn")) return [];
       const list: string[] = [];
       if (turnProvider(c.provider)) list.push(TURN_PLAN_TOOL);
       if (!c.orchestra || startsChats) list.push(TURN_GOALS_TOOL);
+      if (c.provider !== "codex" && this.options.turnMcp.bindTools) list.push(TURN_QUESTION_TOOL);
       return list;
     };
     let turnList = turnToolsList();
@@ -8567,8 +8648,8 @@ export class Engine {
           ...(scope ? { scope } : {}),
         },
       };
-      // A Bot's words and what they change on its record (its preview, one outcome more, wire 4):
-      // one group, the words first, so the count never overtakes nor outlives them.
+      // The same atomic group used for a Bot's preview keeps a deferred question and the
+      // resulting conversation update together, always journaling the message first.
       this.openGroup("a Bot's words");
       try {
         this.emit(
@@ -8580,6 +8661,22 @@ export class Engine {
           how,
         );
         if (this.isBot(c.id) && (!scope || scope === "root")) this.observeBot(c, run, observed);
+        if (scope === "root" && eventItem && !c.bot && !c.group && !run.controller.signal.aborted) {
+          if (observed.type === "item.start" && observed.item.kind === "assistant" && !observed.item.parentItemId)
+            (run.questionSources ??= new Set()).add(eventItem);
+          const questions = observed.type === "item.start" ? observed.item.asyncQuestions
+            : observed.type === "item.update" && !observed.patch.parentItemId ? observed.patch.asyncQuestions : undefined;
+          // A provider can send both a start and a completion carrying the same questions.
+          if (questions?.length && run.questionSources?.delete(eventItem)) {
+            const current = this.require(c.id);
+            if (this.roomForQuestions(current, questions)) {
+              this.update({ ...current, deferredQuestions: [
+                ...(current.deferredQuestions ?? []),
+                ...questions.map((q) => ({ ...q, id: randomUUID(), runId: run.id })),
+              ] });
+            }
+          }
+        }
       } finally {
         this.closeGroup();
       }
@@ -8828,7 +8925,8 @@ export class Engine {
                 scope.pages && this.options.spazio ? SPAZIO_INSTRUCTION : "",
                 scope.styles && this.options.styles ? STYLE_INSTRUCTION : "",
               ].filter(Boolean).map((part) => "\n" + part).join("")
-            : "") + (bots ? "\n" + (c.bot ? BOTS_INSTRUCTION : CHATS_BOTS_INSTRUCTION) : "") + (pullRequestTools ? "\n" + PULL_REQUESTS_INSTRUCTION : "") + (deviceTools ? "\n" + DEVICES_INSTRUCTION : "") + (importTools ? "\n" + IMPORT_INSTRUCTION : "") + (orchestraTools ? "\n" + orchestraInstruction(!!c.orchestra, startsChats, historyOn) : "") + (computersTools ? "\n" + COMPUTERS_INSTRUCTION : "") + (turnTools && turnList.includes(TURN_PLAN_TOOL) && turnProvider(c.provider) ? "\n" + turnPlanInstruction(c.provider) : "") + (turnTools && turnList.includes(TURN_GOALS_TOOL) ? "\n" + workGoalsInstruction(c.provider, this.conversations.get(c.id)?.work) : "") + (walletTools?.access.servers.some((server) => server.name === ROUTINES_SERVER) ? routinesInstruction(this.conversations.get(c.id)?.routines, this.routinesTimeZone()) : "") + (issue("wallet") ? (this.options.wallet?.instruction(walletOwner, walletTools?.access) ?? "") : "") + (walletTools?.access.servers.some((server) => server.name === "cadrega_apps") ? ((await this.options.apps?.instruction(walletOwner)) ?? "") : "") + (issue("app-views") ? (this.options.appViews?.contextFor(c.id) ?? "") : "") +
+            : "") + (bots ? "\n" + (c.bot ? BOTS_INSTRUCTION : CHATS_BOTS_INSTRUCTION) : "") + (pullRequestTools ? "\n" + PULL_REQUESTS_INSTRUCTION : "") + (deviceTools ? "\n" + DEVICES_INSTRUCTION : "") + (importTools ? "\n" + IMPORT_INSTRUCTION : "") + (orchestraTools ? "\n" + orchestraInstruction(!!c.orchestra, startsChats, historyOn) : "") + (computersTools ? "\n" + COMPUTERS_INSTRUCTION : "") + (turnTools && turnList.includes(TURN_PLAN_TOOL) && turnProvider(c.provider) ? "\n" + turnPlanInstruction(c.provider) : "") + (turnTools && turnList.includes(TURN_QUESTION_TOOL) ? "\nFor a question the person can answer later while you continue, use ask_async on cadrega_turn. Keep required decisions and permissions on their blocking path." : "") + (turnTools && turnList.includes(TURN_GOALS_TOOL) ? "\n" + workGoalsInstruction(c.provider, this.conversations.get(c.id)?.work) : "") + (walletTools?.access.servers.some((server) => server.name === ROUTINES_SERVER) ? routinesInstruction(this.conversations.get(c.id)?.routines, this.routinesTimeZone()) : "") + (issue("wallet") ? (this.options.wallet?.instruction(walletOwner, walletTools?.access) ?? "") : "") + (walletTools?.access.servers.some((server) => server.name === "cadrega_apps") ? ((await this.options.apps?.instruction(walletOwner)) ?? "") : "") + (issue("app-views") ? (this.options.appViews?.contextFor(c.id) ?? "") : "") +
+          '\nWhen citing a web source you used in chat, place a short Markdown link beside the claim, e.g. [Publisher](https://example.org/article "Source: Article title"). Separate adjacent sources with spaces. Use ordinary links for navigation, files and pages.' +
           (this.neighbors(c) ? `\nOther agents are working in ${c.cwd} at the same time. Changes you did not make may appear while you work: never revert, reset, stash or check out files you did not change, and re-read a file before editing it.` : "") +
           (c.forkOperationId ? `\nThis is a forked conversation. Work in ${c.cwd}. Resolve project files against this working directory; absolute paths in older messages may refer to another workspace.` : "") +
           (imported?.instruction ?? "") +

@@ -700,6 +700,118 @@ fn model_picker() -> ModelPickerState {
     ModelPickerState::new(Some(&catalog()), Some(&usage), &selection(Provider::Claude, None, "opus-5.5", "xhigh"), &PickerContext::default())
 }
 
+fn cli_fixture() -> Vec<super::picker::model::CliVersionHint> {
+    super::picker::model::CliVersionHint::parse(&json!({"versions":[
+        {"provider":"claude", "label":"Claude Code", "installed":"1.0.0", "latest":"2.0.0", "canUpdate":true, "newer":true},
+        {"provider":"codex", "label":"Codex", "installed":"1.0.0", "latest":"3.0.0", "newer":true,
+         "alternateBinaries":[{"path":"/old", "newer":false}, {"path":"/new", "newer":true}]},
+        {"provider":"grok", "label":"Grok", "installed":"1.0", "latest":"2.0", "newer":true},
+        {"provider":"meta", "label":"Meta", "installed":"1.0", "latest":"1.0", "newer":false},
+        {"provider":"demo", "label":"Demo", "installed":null, "newer":true}
+    ]}), None).unwrap()
+}
+
+#[test]
+fn cli_snapshots_parse_direct_and_wrapped_versions_without_false_success() {
+    use super::picker::model::CliVersionHint;
+    let hints = cli_fixture();
+    assert_eq!(hints.len(), 4);
+    assert_eq!(hints[1].alt_newer_path.as_deref(), Some("/new"));
+    assert!(hints[0].dot(Provider::Claude) && !hints[0].dot(Provider::Codex));
+    let mut snapshot = json!({"versions":[{"provider":"claude","label":"Claude","installed":"2","newer":false}]});
+    let direct = CliVersionHint::parse(&snapshot, Some("claude")).unwrap();
+    assert!(direct[0].updated && !direct[0].dot(Provider::Claude));
+    assert_eq!(CliVersionHint::parse(&json!({"type":"provider.versions","versions":snapshot}), Some("claude")), Some(direct));
+    snapshot["versions"][0]["updateError"] = json!("failed");
+    assert!(!CliVersionHint::parse(&snapshot, Some("claude")).unwrap()[0].updated);
+    assert!(CliVersionHint::parse(&json!({}), None).is_none());
+}
+
+#[test]
+fn cli_picker_keys_commit_the_advertised_action_only_in_an_unfiltered_local_list() {
+    let mut picker = model_picker();
+    picker.cli_hints = cli_fixture().into();
+    picker.toggle_models();
+    let i = picker.rows.len() - 5;
+    assert_eq!(picker.rows[i+3..], [ModelRow::DefaultModel, ModelRow::ManageProviders]);
+    picker.focus = ModelFocus::Row(i + 1);
+    picker.handle_key(&PickerKey::Up);
+    assert_eq!(picker.handle_key(&PickerKey::Enter), KeyOutcome::Commit(ModelCommit::CliUpdate { provider: "claude".into() }));
+    let mut hints = cli_fixture();
+    hints[0].updating = true;
+    picker.cli_hints = hints.into();
+    picker.rebuild();
+    assert_eq!(picker.handle_key(&PickerKey::Enter), KeyOutcome::Handled);
+    picker.handle_key(&PickerKey::Down);
+    assert_eq!(picker.handle_key(&PickerKey::Enter), KeyOutcome::Commit(ModelCommit::CliUseBinary { provider: "codex".into(), path: "/new".into() }));
+    picker.handle_key(&PickerKey::Down);
+    assert_eq!(picker.handle_key(&PickerKey::Enter), KeyOutcome::Commit(ModelCommit::Settings(CatalogPage::ProviderVersions)));
+    let mut hints = cli_fixture();
+    hints[0].newer = false;
+    hints[0].updated = true;
+    picker.cli_hints = hints.into();
+    picker.rebuild();
+    assert!(!picker.rows[i].focusable());
+    assert_eq!(picker.activate(i), KeyOutcome::Handled);
+    let no_hints = |p: &ModelPickerState| !p.rows.iter().any(|r| matches!(r, ModelRow::CliUpdate { .. }));
+    picker.query = "Claude".into();
+    picker.rebuild();
+    assert!(no_hints(&picker));
+    picker.query.clear();
+    picker.local = false;
+    picker.rebuild();
+    assert!(no_hints(&picker));
+}
+
+#[gpui::test]
+fn cli_picker_mouse_click_commits_without_closing_the_catalog(cx: &mut gpui::TestAppContext) {
+    use super::picker::PickerEvent;
+    let mut picker = model_picker();
+    picker.accounts.clear();
+    picker.cli_hints = vec![cli_fixture().remove(0)].into();
+    picker.toggle_models();
+    let (view, cx) = cx.add_window_view(|_, _| PickerView::new(PickerState::Model(picker), Theme::flat_dark()));
+    let sent = std::rc::Rc::new(std::cell::Cell::new(false));
+    let heard = sent.clone();
+    cx.update(|_, cx| {
+        cx.subscribe(&view, move |_, event: &PickerEvent, _| {
+            if let PickerEvent::Commit(commit) = event {
+                assert_eq!(commit, &PickerCommit::Model(ModelCommit::CliUpdate { provider: "claude".into() }));
+                assert!(!commit.closes());
+                heard.set(true);
+            }
+        }).detach();
+    });
+    cx.run_until_parked();
+    click(cx, "mp-row-0");
+    assert!(sent.get());
+}
+
+#[gpui::test]
+fn cli_dot_tracks_the_selected_local_provider_and_disappears_during_update(cx: &mut gpui::TestAppContext) {
+    use super::render::ComposerView;
+    let (view, cx) = cx.add_window_view(|window, cx| ComposerView::new(chat_target(), Placement::Main, snap(""), Theme::flat_dark(), window, cx));
+    let mut hints = cli_fixture();
+    for (placement, updating, visible) in [(Placement::Main, false, true), (Placement::Main, true, false), (Placement::Paired, false, false)] {
+        hints[0].updating = updating;
+        cx.update(|_, cx| view.update(cx, |v, cx| {
+            v.set_cli_hints(&hints.clone().into(), cx);
+            v.set_placement(placement, cx);
+        }));
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let v = view.read(cx);
+            let constraints = v.constraints(window, cx);
+            assert_eq!(constraints.cli_dot, visible);
+            let expected = measure(v.snapshot(), &constraints, &TextMetrics::from_window(window, Theme::flat_dark().font));
+            assert_eq!(v.layout().unwrap().rect(Control::Model), expected.rect(Control::Model));
+        });
+        if visible {
+            assert_eq!(cx.debug_bounds("cmp-cli-dot").unwrap().size.width, gpui::px(6.));
+        }
+    }
+}
+
 #[test]
 fn model_picker_steps_back_a_list_before_it_closes() {
     let mut p = model_picker();
@@ -1299,6 +1411,53 @@ fn press(k: &str) -> Keystroke {
 }
 
 #[gpui::test]
+fn a_deferred_question_never_takes_the_keyboard_and_a_permission_preserves_the_choice(cx: &mut gpui::TestAppContext) {
+    use super::render::{ComposerView, ComposerViewEvent, FooterFrame};
+    let mut snapshot = snap("");
+    let mut card: cadrega_core_client::Approval = serde_json::from_value(json!({
+        "id":"q", "conversationId":"c1", "runId":"past", "title":"Quale?",
+        "questions":[{"id":"q", "question":"Quale?", "options":["Breve","Estesa"]}]
+    })).unwrap();
+    card.deferred_count = 2;
+    snapshot.footer.deferred_id = Some(card.id.clone());
+    snapshot.footer.approvals = vec![card];
+    let start = snapshot.clone();
+    let (view, cx) = cx.add_window_view(|window, cx| ComposerView::new(chat_target(), Placement::Main, start, Theme::flat_dark(), window, cx));
+    let result = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let sent = result.clone();
+    cx.update(|_, cx| {
+        cx.subscribe(&view, move |_, event: &ComposerViewEvent, _| {
+            if let ComposerViewEvent::Resolve(r) = event {
+                sent.borrow_mut().replace(r.clone());
+            }
+        }).detach();
+        view.update(cx, |v, cx| {
+            v.set_frame(FooterFrame { width: 760., container_width: 848., column_height: 900. }, cx);
+            assert!(v.card_keys().is_none());
+        });
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("q-opt-0-1").is_none());
+    for selector in ["q-fold-0", "q-opt-0-1"] {
+        let point = cx.debug_bounds(selector).unwrap().center();
+        cx.simulate_click(point, Modifiers::default());
+        cx.run_until_parked();
+    }
+    let mut permission = snapshot.clone();
+    permission.footer.approvals = serde_json::from_value(json!([{
+        "id":"p", "conversationId":"c1", "runId":"now", "title":"Permesso?", "detail":""
+    }])).unwrap();
+    for next in [permission, snapshot] {
+        cx.update(|_, cx| view.update(cx, |v, cx| v.set_snapshot(next, cx)));
+        cx.run_until_parked();
+    }
+    let point = cx.debug_bounds("q-next-0").unwrap().center();
+    cx.simulate_click(point, Modifiers::default());
+    cx.run_until_parked();
+    assert_eq!(json!(result.borrow().as_ref().unwrap().answers)["q"], "Estesa");
+}
+
+#[gpui::test]
 fn a_questionnaire_card_takes_letters_and_sends_its_answers_and_skips(cx: &mut gpui::TestAppContext) {
     let (view, cx, sent) = hosted(
         cx,
@@ -1428,6 +1587,8 @@ fn heard(cx: &mut gpui::VisualTestContext, view: &gpui::Entity<super::render::Co
                 E::Intent(I::GoalClear) => "clear".into(),
                 E::Intent(I::OrchestraResume) => "orchestra resume".into(),
                 E::Intent(I::Resume) => "resume".into(),
+                E::OpenOnboarding { provider } => format!("welcome {}", provider.as_deref().unwrap_or("all")),
+                E::OpenSettings(page) => format!("settings {page:?}"),
                 E::Tray(item) => format!("tray {item:?}"),
                 E::TrayChoice(choice) => format!("choice {choice:?}"),
                 E::Intent(I::SendRow { id, mode, expected_run_id, .. }) => match expected_run_id {
@@ -3750,6 +3911,122 @@ fn launcher_view<'a>(cx: &'a mut gpui::TestAppContext, spec: TraySpec) -> (gpui:
     (view, cx)
 }
 
+#[test]
+fn zero_provider_layout_centres_the_whole_launcher_and_reserves_the_editor() {
+    use super::host::{footer_span, launcher_top};
+    let mut empty = snap("");
+    empty.catalog.as_mut().unwrap().models.clear();
+    let populated = snap("");
+    let m = metrics();
+    for viewport in (240..=1440).step_by(8) {
+        let w = viewport as f32;
+        let width = footer_span(Placement::Main, true, w, w).1;
+        let mut frame = LayoutConstraints { local_launcher: true, started: false, tray: Some(renteq_tray()), viewport: (w, 700.), column_height: 620., ..c(width) };
+        let layout = measure(&empty, &frame, &m);
+        let invite = layout.invitation.unwrap();
+        assert_eq!(invite.height, invite.content_height);
+        assert!(invite.height <= layout.tray.unwrap().0.y);
+        let room = width - 24.;
+        let art = invite.illustration;
+        assert_eq!(art.w, room.min(300.));
+        assert!((art.h - 164. * (art.w / 300.)).abs() < 0.001);
+        assert_eq!(invite.subtitle.w, room.min(390.));
+        assert_eq!(invite.subtitle.h, 42.);
+        assert_eq!(invite.connect.h, 36.);
+        if room >= 390. {
+            assert_eq!((art.w, art.h, invite.title.h), (300., 164., 28.));
+        }
+        let mut bottom = 0.;
+        for rect in [art, invite.title, invite.subtitle, invite.connect] {
+            assert_eq!(rect.x + rect.w / 2., width / 2.);
+            assert!(rect.x >= 0. && right(rect) <= width && rect.y >= bottom);
+            bottom = rect.y + rect.h;
+        }
+        assert!(bottom <= invite.height);
+        let top = launcher_top(frame.column_height, layout.height, frame.viewport);
+        assert!(top >= 0. && top + layout.height <= frame.column_height);
+        frame.column_height = 320.;
+        let small = measure(&empty, &frame, &m);
+        assert!(small.height <= 320. && small.editor.y + small.editor.h <= 320.);
+        let normal = measure(&populated, &frame, &m);
+        frame.local_launcher = false;
+        assert_eq!(normal, measure(&populated, &frame, &m));
+        assert!(measure(&empty, &frame, &m).invitation.is_none());
+        frame.local_launcher = true;
+        for placement in [Placement::Paired, Placement::Floating] {
+            frame.placement = placement;
+            assert!(measure(&empty, &frame, &m).invitation.is_none());
+        }
+    }
+}
+
+#[test]
+fn zero_provider_assets_are_embedded_transparent_retina_pngs() {
+    use crate::kit::Assets;
+    use gpui::AssetSource as _;
+    let dark = Theme::flat_dark();
+    let light = Theme::new(&Appearance::default(), StyleDoc::flat(), Mode::Light);
+    let listed = Assets.list("brands/").unwrap();
+    for (theme, name) in [(&dark, "brands/no-provider-dark.png"), (&light, "brands/no-provider-light.png")] {
+        let path = super::render::invitation_image(theme);
+        assert_eq!(path, name);
+        assert!(listed.iter().any(|entry| entry.as_ref() == path));
+        let gpui::ImageSource::Resource(gpui::Resource::Embedded(key)) = gpui::ImageSource::from(path) else {
+            panic!("GPUI should load {path} from the shell's assets");
+        };
+        let bytes = Assets.load(&key).unwrap().unwrap();
+        assert_eq!(Assets.load(&format!("{key}?stroke=2")).unwrap().unwrap(), bytes);
+        let image = image::load_from_memory_with_format(&bytes, image::ImageFormat::Png).unwrap().into_rgba8();
+        assert_eq!(image.dimensions(), (600, 328));
+        assert_eq!(image.get_pixel(0, 0)[3], 0);
+        assert!(image.pixels().any(|p| p[3] == 255));
+    }
+}
+
+#[gpui::test]
+fn zero_provider_invitation_waits_for_catalog_and_preserves_the_typed_draft(cx: &mut gpui::TestAppContext) {
+    use gpui::Focusable as _;
+    let (view, cx) = launcher_view(cx, renteq_tray());
+    let events = heard(cx, &view);
+    let mut draft = snap("");
+    draft.catalog = None;
+    cx.update(|_, cx| view.update(cx, |v, cx| v.set_snapshot(draft.clone(), cx)));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("invite-connect").is_none());
+    draft.catalog = Some(serde_json::from_value(json!({"models":[], "accounts":[], "errors":{}})).unwrap());
+    cx.update(|window, cx| view.update(cx, |v, cx| {
+        v.set_snapshot(draft, cx);
+        v.editor().read(cx).focus_handle(cx).focus(window);
+    }));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("b o z z a");
+    cx.run_until_parked();
+    let art = cx.debug_bounds("invite-illustration").unwrap();
+    assert_eq!(art.size, gpui::size(gpui::px(300.), gpui::px(164.)));
+    for selector in ["invite-settings", "invite-codex", "invite-claude", "invite-antigravity"] {
+        assert!(cx.debug_bounds(selector).is_none());
+    }
+    let old = cx.debug_bounds("invite-connect").unwrap().center();
+    assert_eq!(old.x, art.center().x);
+    click(cx, "invite-connect");
+    assert_eq!(*events.borrow(), ["welcome all"]);
+    cx.update(|_, cx| view.update(cx, |v, cx| {
+        let text = v.editor().read(cx).text();
+        assert_eq!(text, "bozza");
+        v.set_snapshot(snap(text), cx);
+    }));
+    cx.run_until_parked();
+    cx.read(|cx| {
+        let v = view.read(cx);
+        assert!(v.layout().unwrap().invitation.is_none());
+        assert_eq!(v.editor().read(cx).text(), "bozza");
+    });
+    // GPUI retains old debug bounds. Check the live hit target at its former position.
+    cx.simulate_click(old, Modifiers::default());
+    cx.run_until_parked();
+    assert_eq!(events.borrow().len(), 1, "the old button can no longer open Welcome");
+}
+
 fn renteq_tray() -> TraySpec {
     TraySpec { projectless: false, project: Some("Renteq".into()), machine: Some("Locale".into()), branch: Some("codex/founder-taxonomy-v7".into()), more: true, worktree: None }
 }
@@ -4548,4 +4825,45 @@ fn catalog_update_preserves_open_search() {
     assert_eq!(p.step, ModelStep::Catalog);
     assert_eq!(p.rows.iter().filter(|r| matches!(r, ModelRow::Model { .. })).count(), 2);
     assert!(PickerState::Model(p).preferred_height(360.) > before);
+}
+
+#[test]
+fn demo_only_catalog_and_unconfigured_errors_never_fake_ready_or_sign_in_rows() {
+    assert_eq!(labels::provider_label(Provider::Antigravity), "Gemini");
+    assert_eq!(labels::provider_label(Provider::Meta), "Muse");
+
+    let demo_only: ModelCatalog = serde_json::from_value(json!({
+        "models": [
+            {"provider": "demo", "model": "diagnostic", "label": "Diagnostic", "efforts": [], "effort": "", "isDefault": true}
+        ],
+        "accounts": [
+            {"id": "claude:default", "name": "Claude", "provider": "claude", "managed": false, "state": "unavailable", "enabled": true},
+            {"id": "codex:default", "name": "Codex", "provider": "codex", "managed": false, "state": "unavailable", "enabled": true},
+            {"id": "antigravity:work", "name": "Gemini Lavoro", "provider": "antigravity", "managed": true, "state": "signedOut", "enabled": true}
+        ],
+        "errors": {
+            "grok": "Grok non installato",
+            "meta": "Muse non installato",
+            "opencode": "OpenCode non installato"
+        }
+    })).unwrap();
+
+    assert!(!labels::has_real_models(&demo_only));
+
+    let mut s = snap("");
+    s.catalog = Some(demo_only.clone());
+    s.draft.selection = Some(selection(Provider::Codex, None, "", ""));
+    let frame = LayoutConstraints { local_launcher: true, started: false, tray: Some(renteq_tray()), viewport: (900., 700.), column_height: 620., ..c(700.) };
+    let layout = measure(&s, &frame, &metrics());
+    assert!(layout.invitation.is_some(), "demo-only catalog still shows the zero-provider invitation");
+    assert_eq!(layout.parts.name, "Collega un provider");
+
+    let mut p = ModelPickerState::new(Some(&demo_only), None, &selection(Provider::Codex, None, "", ""), &PickerContext::default());
+    assert_eq!(p.heading().1, "Nessun provider pronto");
+    p.toggle_models();
+    let sign_in_ids: Vec<&str> = p.rows.iter().filter_map(|r| match r {
+        ModelRow::SignIn { account, .. } => Some(p.accounts[*account].entry.id.as_str()),
+        _ => None,
+    }).collect();
+    assert_eq!(sign_in_ids, vec!["antigravity:work"], "only real managed signed-out accounts get SignIn rows");
 }

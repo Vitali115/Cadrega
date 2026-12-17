@@ -1,12 +1,15 @@
 import { Cell, type Client } from "@cadrega/client";
-import type { ProviderVersions } from "@cadrega/contracts";
+import type { BinaryProvider, ProviderVersions, VersionedProvider } from "@cadrega/contracts";
+import { modelStore } from "../models";
 import type { ProviderUpdate } from "./derive";
 
 /**
  * The providers' versions as the core last checked them (docs/notch.md), for
  * the island and for Settings › Providers: read once, then kept by the core's
  * `provider.versions` pushes. `check()` asks the core to look again (Settings ›
- * Providers opening); the core throttles it.
+ * Providers opening); the core throttles it, unless the person asked (`force`).
+ * `updateCli` and `setBinary` change the command a provider runs on; the models it
+ * lists may change with it, so the catalog is read again once they are done.
  */
 export class ProviderVersionStore {
   readonly versions = new Cell<ProviderVersions | null>(null);
@@ -22,16 +25,33 @@ export class ProviderVersionStore {
     this.loaded = true;
     void this.read(false);
   }
-  check() {
+  /** `force`: «Controlla aggiornamenti», pressed: the channels are asked now, however recent the last look. */
+  check(force = false) {
     this.loaded = true;
-    void this.read(true);
+    return this.read(true, force);
   }
-  private async read(check: boolean) {
+  private async read(check: boolean, force = false) {
     try {
-      this.versions.set(await this.client.request<ProviderVersions>({ method: "provider.versions", check }));
+      this.versions.set(await this.client.request<ProviderVersions>({ method: "provider.versions", check, ...(force ? { force: true } : {}) }));
     } catch {
       /* An older core, or none: no versions to show. */
     }
+  }
+  /** Updates a provider's command in place, or installs it. The core's pushes say how it goes; a refusal is thrown. */
+  updateCli(provider: VersionedProvider, action: "update" | "install" = "update") {
+    return this.changed(this.client.request<ProviderVersions>({ method: "provider.cli.update", provider, action }));
+  }
+  /** The copy of a provider's command Cadrega runs: a path on this computer, or null for the one it finds by itself. */
+  setBinary(provider: BinaryProvider, path: string | null) {
+    return this.changed(this.client.request<ProviderVersions>({ method: "provider.cli.binary.set", provider, path }));
+  }
+  private async changed(request: Promise<ProviderVersions>) {
+    const versions = await request;
+    this.loaded = true;
+    this.versions.set(versions);
+    // Another version of the command may list other models: the picker and the welcome show them at once.
+    void modelStore(this.client).load(true).catch(() => {});
+    return versions;
   }
   /** What has a newer version, as the island says it. */
   updates(): ProviderUpdate[] {

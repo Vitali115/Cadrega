@@ -14,6 +14,11 @@ use std::{borrow::Cow, time::Instant};
 #[prefix = "icons/"]
 struct Icons;
 
+#[derive(RustEmbed)]
+#[folder = "assets/brands"]
+#[prefix = "brands/"]
+struct Brands;
+
 /// Inline glyphs, including those exported from the renderer by export-icons.mjs: SidebarCards.tsx's `CC` (`inline/cc/`),
 /// PullRequestGlyph's shapes and its checks' dot (`inline/pr/`), UsageGlyph (`inline/usage`)
 /// and the MCP glyph (`inline/mcp`). Drawn as `icon("inline/cc/archive")`.
@@ -41,6 +46,9 @@ pub struct Assets;
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
         let (file, query) = path.split_once('?').unwrap_or((path, ""));
+        if file.starts_with("brands/") {
+            return Ok(Brands::get(file).map(|f| f.data));
+        }
         let Some(bytes) = Icons::get(file).or_else(|| Inline::get(file)).or_else(|| Faces::get(file)).map(|f| f.data) else { return Ok(None) };
         let svg = || String::from_utf8_lossy(&bytes).into_owned();
         Ok(Some(match query.split_once('=') {
@@ -51,7 +59,7 @@ impl AssetSource for Assets {
     }
 
     fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
-        Ok(Icons::iter().chain(Inline::iter()).chain(Faces::iter()).filter(|p| p.starts_with(path)).map(|p| SharedString::from(p.to_string())).collect())
+        Ok(Icons::iter().chain(Inline::iter()).chain(Faces::iter()).chain(Brands::iter()).filter(|p| p.starts_with(path)).map(|p| SharedString::from(p.to_string())).collect())
     }
 }
 

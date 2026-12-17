@@ -134,6 +134,48 @@ function codexItem(
 }
 const partText = (i: Item, id: string) =>
   i.parts?.find((p) => p.id === id)?.text;
+
+it("keeps Codex async questions in order through live updates and replay without opening an approval", async () => {
+  const h = await harness();
+  const title = "Preferisci la versione breve o estesa?";
+  const choice = { title, options: ["Breve", "Estesa"] };
+  const text = title + "\n- Breve\n- Estesa";
+  // A complete message in a single frame, then one whose questions arrive at the end.
+  codexItem(h.codex, "a", "agentMessage", { text, phase: "final_answer", delivery: "async", questions: [choice] }, true);
+  codexItem(h.codex, "b", "agentMessage", { text: "" });
+  codexItem(h.codex, "b", "agentMessage", {
+    text: "Quale formato?\nAltre note?",
+    delivery: "async",
+    questions: [{ title: "Quale formato?", options: null }, { title: "Altre note?" }],
+  }, true);
+  codexItem(h.codex, "final", "agentMessage", { phase: "final_answer", text: "Fatto." }, true);
+  expect(h.items()).toMatchObject([
+    { kind: "assistant", status: "completed", text, responsePhase: "commentary", asyncQuestions: [choice] },
+    { asyncQuestions: [{ title: "Quale formato?" }, { title: "Altre note?" }] },
+    { responsePhase: "final", text: "Fatto." },
+  ]);
+  expect(h.items().every((i) => !i.questionnaire)).toBe(true);
+  h.replay();
+});
+
+it("leaves plain questions, async notices and invalid or oversized sets as prose", async () => {
+  const h = await harness();
+  const text = "Preferisci la versione breve o estesa?\n- Breve\n- Estesa";
+  const frames = [
+    {},
+    { questions: [{ title: text }] },
+    { delivery: "async", questions: null },
+    { delivery: "async", questions: [] },
+    { delivery: "async", questions: [{ title: " " }] },
+    { delivery: "async", questions: [{ title: text, options: [{ label: "Breve" }] }] },
+    { delivery: "async", questions: [{ title: "🪑".repeat(9000) }] },
+  ];
+  frames.forEach((frame, i) => codexItem(h.codex, String(i), "agentMessage", { text, ...frame }, true));
+  expect(h.items()).toHaveLength(frames.length);
+  expect(h.items().every((i) => i.text === text && !i.asyncQuestions)).toBe(true);
+  h.replay();
+});
+
 it("preserves both C2 single-file and T3 changes[] patchUpdated forms before completion, including final reordering and omitted diffs", async () => {
   const h = await harness();
   codexItem(h.codex, "patch", "fileChange", { changes: [] });

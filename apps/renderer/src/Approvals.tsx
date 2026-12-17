@@ -1,4 +1,4 @@
-import { useT } from "./i18n";
+import { tPlural, useT } from "./i18n";
 import { armAnchor, armControl } from "./surfaces/arming";
 import { instanceId, modelMatches } from "@cadrega/contracts";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import {
   MAX_ATTACHMENT_BYTES,
   MAX_MESSAGE_ATTACHMENT_BYTES,
   type Approval,
+  type Conversation,
   type Answers,
 } from "@cadrega/contracts";
 import { Icon, useCell, useConversation } from "./ui";
@@ -36,16 +37,18 @@ export function Approvals({
   client,
   conversationId,
   questions = true,
+  deferred = [],
 }: {
   client: Client;
   conversationId: string;
   questions?: boolean;
+  deferred?: Conversation["deferredQuestions"];
 }) {
-  const approvals = useCell(client.approvals);
+  const approvals = useCell(client.approvals).filter((a) => a.conversationId === conversationId);
+  const first = deferred[0];
   return (
     <>
       {approvals
-        .filter((a) => a.conversationId === conversationId)
         .filter((a) => questions || !a.questions?.length)
         .map((a, index) =>
           a.questions?.length ? (
@@ -54,21 +57,39 @@ export function Approvals({
             <PermissionCard key={a.id} approval={a} client={client} first={index === 0} />
           ),
         )}
+      {/* Keep the draft and selection mounted while a blocking request takes priority. */}
+      {first && (
+        <QuestionCard
+          key={first.id}
+          client={client}
+          deferredCount={deferred.length}
+          hidden={approvals.length > 0}
+          approval={{
+            id: first.id, conversationId, runId: first.runId, title: first.title, detail: "",
+            questions: [{ id: first.id, question: first.title, options: first.options ?? [] }],
+          }}
+        />
+      )}
     </>
   );
 }
 function QuestionCard({
   approval,
   client,
+  deferredCount = 0,
+  hidden,
 }: {
+  deferredCount?: number;
+  hidden?: boolean;
   approval: Approval;
   client: Client;
 }) {
   const t = useT();
   const questions = approval.questions!;
-  const allowDetails = questions.every((question) => question.allowCustomAnswer !== false);
+  const deferred = deferredCount > 0;
+  const allowDetails = !deferred && questions.every((question) => question.allowCustomAnswer !== false);
   const [index, setIndex] = useState(0),
-    [collapsed, setCollapsed] = useState(false);
+    [collapsed, setCollapsed] = useState(deferred);
   const [answers, setAnswers] = useState<Answers>({}),
     [skipped, setSkipped] = useState<string[]>([]);
   const [custom, setCustom] = useState<Record<string, string>>({}),
@@ -142,6 +163,13 @@ function QuestionCard({
     }
     setBusy(true);
     try {
+      if (deferred) {
+        await client.request({
+          method: "question.reply", id: approval.id, runId: approval.runId, conversationId: approval.conversationId,
+          answer: omitted.includes(q.id) ? null : answerValues(values[q.id])[0]!,
+        });
+        return;
+      }
       await client.request({
         method: "approval.resolve",
         conversationId: approval.conversationId,
@@ -219,7 +247,7 @@ function QuestionCard({
     }
   };
   return (
-    <div className="question-interaction">
+    <div className="question-interaction" hidden={hidden} inert={hidden}>
       <section
         className="question-card"
         // Its answers (Skip, Continue) act on another Computer's page only on a card still for a moment (surfaces/arming.ts).
@@ -238,7 +266,12 @@ function QuestionCard({
           }
         }}
       >
-        <header>
+        {deferred ? (
+          <button type="button" className="question-later" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+            <span>{tPlural("composer.approvals.pending", deferredCount)} · {collapsed ? q.question : t("composer.approvals.later")}</span>
+            <span aria-hidden="true">{collapsed ? "+" : "−"}</span>
+          </button>
+        ) : <header>
           <span>{questions.length > 1 ? t("composer.approvals.questions") : t("composer.approvals.question")}</span>
           <button
             aria-label={collapsed ? t("composer.approvals.expandQuestions") : t("composer.approvals.collapseQuestions")}
@@ -247,7 +280,7 @@ function QuestionCard({
           >
             {collapsed ? "+" : "−"}
           </button>
-        </header>
+        </header>}
         {!collapsed && (
           <>
             {approval.recovery && (
@@ -294,8 +327,9 @@ function QuestionCard({
                   {String.fromCharCode(65 + q.options.length)}
                 </span>
                 <input
-                  aria-label={t("composer.approvals.otherAnswer", { question: q.question })}
-                  placeholder={t("composer.approvals.other")}
+                  aria-label={deferred ? t("composer.approvals.toQuestion", { question: q.question }) : t("composer.approvals.otherAnswer", { question: q.question })}
+                  maxLength={deferred ? 24000 : undefined}
+                  placeholder={deferred ? t("composer.approvals.write") : t("composer.approvals.other")}
                   value={custom[q.id] ?? ""}
                   disabled={busy}
                   onFocus={() => {
@@ -347,7 +381,7 @@ function QuestionCard({
                 disabled={busy || loading || (simple && voice.state !== "idle")}
                 onClick={() => next(true)}
               >
-                {t("composer.approvals.skip")}
+                {deferred ? t("composer.approvals.dismiss") : t("composer.approvals.skip")}
               </button>
               <button
                 className="question-continue"
@@ -355,7 +389,9 @@ function QuestionCard({
                 disabled={busy || loading || (simple && voice.state !== "idle") || !questionsAnswered([q], submitted)}
                 onClick={() => next()}
               >
-                {busy
+                {deferred
+                  ? busy ? t("chat.shared.sending") : conversation?.runId && !conversation.canSteer ? t("composer.approvals.queue") : t("composer.approvals.reply")
+                  : busy
                   ? t("chat.shared.sending")
                   : index < questions.length - 1
                     ? t("chat.shared.next")
@@ -444,7 +480,7 @@ function QuestionCard({
           </button>}
         </div>
       </div>}
-      {!simple && <div className="question-environment">
+      {!simple && !deferred && <div className="question-environment">
         <span>
           <Icon name="laptop" />
           {/* Where this chat runs: the Computer's name in a page of another Computer, as the

@@ -23,6 +23,7 @@ function fake(env: NodeJS.ProcessEnv = {}) {
     async refresh() { return this.status(); },
     async login() { return { id: "00000000-0000-4000-8000-000000000000", status: "pending" as const }; },
     loginStatus(id: string) { return { id, status: "pending" as const }; },
+    async completeLogin(id: string) { return { id, status: "completed" as const }; },
     async cancelLogin(id: string) { return { id, status: "cancelled" as const }; },
     async close() { service.closed = true; },
   } satisfies AntigravitySignIn & Record<string, unknown>;
@@ -149,7 +150,7 @@ it("tells each account's sign-in end by its id, and maps a sign-in to the accoun
   first.loginEnded!("completed");
   accounts.service(a.id).loginEnded!("failed");
   expect(ended).toEqual([`${DEFAULT_ANTIGRAVITY_ACCOUNT} completed`, `${a.id} failed`]);
-  expect(await accounts.login(a.id)).toEqual({ accountId: a.id, status: "pending", expiresAt: 0 });
+  expect(await accounts.login(a.id)).toEqual({ accountId: a.id, status: "pending", expiresAt: expect.any(Number) });
   expect(accounts.loginStatus(a.id)).toMatchObject({ accountId: a.id, status: "pending" });
   expect(await accounts.cancelLogin(a.id)).toMatchObject({ status: "cancelled" });
   await expect(accounts.logout(a.id)).rejects.toThrow("Rimuovi");

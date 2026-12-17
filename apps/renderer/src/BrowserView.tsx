@@ -183,9 +183,11 @@ export function BrowserView({
       ),
     );
   };
-  // Parked tabs follow nothing. Each page's title would otherwise render all of them.
+  // The shell owns the address bar, menus and live pages. Its home only needs
+  // history, never a copy of every browser tab or a subscription to their titles.
+  const nativeHome = !withChrome && !tabId && !restoreUrl;
   useEffect(() => {
-    if (!bridge || hidden) return;
+    if (!bridge || hidden || nativeHome) return;
     let live = true;
     // Refused in a window on another Computer, where this Mac's browser is not for its pages
     // (apps/desktop/computer.ts): then this view follows nothing, and the refusal is taken here
@@ -207,7 +209,7 @@ export function BrowserView({
       live = false;
       off();
     };
-  }, [bridge, hidden, tabId]);
+  }, [bridge, hidden, tabId, nativeHome]);
   // A tab saved with a page reopens it the first time it is shown, not at
   // start: every restored tab loading at once would cost memory for nothing.
   const restoring = useRef(false);
@@ -437,7 +439,6 @@ export function BrowserView({
 
   // The native shell can expose a parked surface before React hears it is in front.
   // Keep the new tab's page laid out in its inert TabBody, with its own scroll position.
-  const nativeHome = !withChrome && !tabId && !restoreUrl;
   if (hidden && !nativeHome) return null;
   /**
    * Several pages: the first takes this empty tab, the others get their own. One at
@@ -463,7 +464,7 @@ export function BrowserView({
     <div
       className={`browser-view ${live ? "is-live" : "is-new"} ${full ? "is-full" : ""}`}
     >
-      <div className="browser-chrome" ref={chrome} hidden={!withChrome}>
+      {withChrome && <div className="browser-chrome" ref={chrome}>
         <div className="browser-navigation">
           <div className="browser-pill browser-nav">
             <button
@@ -611,7 +612,7 @@ export function BrowserView({
             onClose={() => setPanel(null)}
           />
         )}
-      </div>
+      </div>}
       {menu && (
         <BrowserMenu
           anchor={menu}

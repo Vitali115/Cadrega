@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ProviderMark } from "../../ModelPicker";
 import { ORCHESTRA_PATHS } from "../../OrchestraMark";
 import { SegnoCapsule, SegnoCardBody, SegnoClose, SegnoCount, SegnoRest, SegnoSegments, SegnoText, SegnoTextAction, SegnoTicks } from "./Segno";
-import { META_LINE, OPENCODE_BLOCK, OPENCODE_LOGO, ORCHESTRA_CIRCLE, PROVIDER_LOGOS, SegnoMark, SegnoRing, SenderGlyph } from "./marks";
+import { OPENCODE_BLOCK, OPENCODE_LOGO, ORCHESTRA_CIRCLE, PROVIDER_LOGOS, SegnoMark, SegnoRing, SenderGlyph } from "./marks";
 import type { SegnoNotice, SegnoSender, SegnoSeverity } from "./types";
 import { badgeOf, resetLabel, ringOffset, senderOf, spoken, ticks, usageDetail, usageWords, windowLabel } from "./words";
 
@@ -81,7 +81,7 @@ const rule = (selector: string) => {
 
 describe("Segno: who speaks", () => {
   it("draws the providers' own logos, the same paths as the picker's marks", () => {
-    for (const provider of ["claude", "codex", "grok", "antigravity", "cursor"]) {
+    for (const provider of ["claude", "codex", "grok", "antigravity", "meta", "cursor"]) {
       const theirs = paths(renderToStaticMarkup(<ProviderMark provider={provider} />)).join("");
       expect(theirs.length, provider).toBeGreaterThan(20);
       expect(PROVIDER_LOGOS[provider], provider).toBe(theirs);
@@ -101,13 +101,18 @@ describe("Segno: who speaks", () => {
     expect(ours).not.toMatch(/#[0-9a-f]{3,8}\b|url\(/i);
   });
 
-  it("draws Meta as one line in the current colour, never the picker's fixed blues", () => {
+  it("draws Meta as Muse's handwritten «m», the picker's one filled path, under either name", () => {
     const theirs = renderToStaticMarkup(<ProviderMark provider="meta" />);
-    expect(theirs).toMatch(/#0082FB|url\(#/);
+    // One filled path in the colour round it: no fixed blues, no gradients, no ribbon drawn as a line.
+    expect(theirs).toContain('fill="currentColor"');
+    expect(theirs).not.toMatch(/#0082FB|url\(#/);
     const ours = renderToStaticMarkup(<SenderGlyph sender={{ kind: "provider", provider: "meta" }} />);
-    expect(paths(ours)).toEqual([META_LINE]);
-    expect(ours).toContain('stroke="currentColor"');
-    expect(ours).not.toMatch(/#[0-9a-f]{3,8}|url\(|gradient/i);
+    expect(paths(ours)).toEqual([PROVIDER_LOGOS.meta]);
+    expect(paths(ours)).toEqual(paths(theirs));
+    expect(ours).toContain(`<path d="${PROVIDER_LOGOS.meta}" fill="currentColor"></path>`);
+    expect(ours).not.toMatch(/stroke=|#[0-9a-f]{3,8}|url\(|gradient/i);
+    // «muse» is the same provider: the same mark.
+    expect(paths(renderToStaticMarkup(<SenderGlyph sender={{ kind: "provider", provider: "muse" }} />))).toEqual([PROVIDER_LOGOS.meta]);
   });
 
   it("draws every sender in the current colour alone, and an unknown provider as Cadrega", () => {

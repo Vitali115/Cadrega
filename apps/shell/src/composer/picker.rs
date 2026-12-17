@@ -79,7 +79,7 @@ impl PickerCommit {
     pub fn closes(&self) -> bool {
         use super::models::PermissionMode::FullAccess;
         match self {
-            PickerCommit::Model(ModelCommit::Select(_)) => false,
+            PickerCommit::Model(ModelCommit::Select(_) | ModelCommit::CliUpdate { .. } | ModelCommit::CliUseBinary { .. }) => false,
             PickerCommit::Model(ModelCommit::Settings(_)) => true,
             PickerCommit::Permission(PermissionCommit::Choose(FullAccess)) => false,
             PickerCommit::Permission(PermissionCommit::Choose(_)) => true,
@@ -1301,7 +1301,7 @@ fn tint(a: &model::Account, light: bool) -> Option<Hsla> {
 
 /// Meta's SVG has hard-coded fills. Render its alpha silhouette in the chosen ink
 /// for neutral tiles and tinted accounts. Untinted Antigravity has its own spectrum.
-fn brand(provider: &str, color: Option<Hsla>, neutral: bool, side: f32, theme: &Theme) -> gpui::AnyElement {
+pub(super) fn brand(provider: &str, color: Option<Hsla>, neutral: bool, side: f32, theme: &Theme) -> gpui::AnyElement {
     let light = theme.composer.light;
     let native = color.is_none() && !neutral;
     let ink = if neutral { gpui::hsla(0., 0., if light { 0.34 } else { 0.76 }, 1.) } else { color.unwrap_or_else(|| marks::tint(provider, theme.text, light)) };
@@ -1432,7 +1432,9 @@ impl PickerView {
             let pointer = div().flex().flex_none().justify_center().items_center().w(px(if tight { 16. } else { 22. }))
                 .children(checked.then(|| icon("check").size(px(16.)).color(theme.accent)))
                 .children((focused && !checked).then(|| text(font, 16., 20., 400., muted).child("↵")));
-            item = item.child(pointer);
+            if !matches!(row, ModelRow::CliUpdate { .. }) {
+                item = item.child(pointer);
+            }
             let caption = || text(font, size, 22., if checked { 500. } else { 430. }, ink)
                 .flex_1().min_w_0().truncate();
             match row {
@@ -1464,6 +1466,29 @@ impl PickerView {
                     item = item
                         .child(badge(a, false, 19., theme)).child(caption().child(a.entry.name.clone()))
                         .child(text(font, meta, 18., 400., muted).truncate().child(a.note.clone().unwrap_or_else(|| cadrega_i18n::t("shell.composer.unavailable").into())));
+                }
+                ModelRow::CliUpdate { label, installed, latest, can_update, alt_newer_path, updating, updated, .. } => {
+                    let first = i == 0 || !matches!(s.rows[i - 1], ModelRow::CliUpdate { .. });
+                    let short = installed.strip_suffix(".0").unwrap_or(installed);
+                    let versions = [("label", label.as_str()), ("installed", short), ("latest", latest.as_str())];
+                    let message = if *updating {
+                        cadrega_i18n::tf("shell.composer.cliUpdating", &[("label", label)])
+                    } else if *updated {
+                        cadrega_i18n::tf("shell.composer.cliUpdated", &[("label", label), ("installed", installed)])
+                    } else if *can_update {
+                        cadrega_i18n::tf("shell.composer.cliUpdate", &versions)
+                    } else if alt_newer_path.is_some() {
+                        cadrega_i18n::tf("shell.composer.cliUseCopy", &[("label", label), ("installed", short)])
+                    } else {
+                        cadrega_i18n::tf("shell.composer.cliAvailable", &versions)
+                    };
+                    let color = if focused { ink } else { muted };
+                    let glyph = if *updated { "check" } else if *updating { "refresh" } else { "updateDownload" };
+                    let tint = if *updated { theme.marks.pr_green } else { color };
+                    item = item.relative().px(px(9.)).gap(px(8.)).opacity(row_opacity(i, s.rows.len(), top, height))
+                        .when(first, |d| d.child(div().absolute().top_0().left(px(5.)).right(px(5.)).h(px(1.)).bg(theme.border)))
+                        .child(icon(glyph).size(px(14.)).color(tint))
+                        .child(tabular(text(font, 13., 18., 400., color)).flex_1().min_w_0().whitespace_normal().child(message));
                 }
                 action => {
                     let (glyph, words) = match action {

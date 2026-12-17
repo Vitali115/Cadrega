@@ -9,7 +9,7 @@ import { RingFilters } from "./bots/CharacterPicker";
 import { photoURL } from "./bots/BotMark";
 import { BotDialogs } from "./bots/BotDialogs";
 import { BotThreadHeader, botThread } from "./bots/BotThread";
-import { useCallback, useState, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useState, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { startedUnder } from "./pip/deck";
 import type { PipChat } from "./pip/bridge";
 import { Client, httpTransport } from "@cadrega/client";
@@ -73,6 +73,11 @@ import { setCallNav } from "./voice/callNav";
 import { installComputerScene } from "./settings/computersFake";
 import { computersSceneWants } from "./settings/computersScene";
 import { setSettingsOpener } from "./settings/settingsOpener";
+import { setOnboardingOpener } from "./onboarding/onboardingOpener";
+import { remoteComputer } from "./settings/workWhere";
+import type { OnboardingStatus } from "@cadrega/contracts";
+/** The welcome, loaded when it first opens: a first run, or asked for (onboarding/OnboardingSheet.tsx). */
+const OnboardingSheet = lazy(() => import("./onboarding/OnboardingSheet").then((m) => ({ default: m.OnboardingSheet })));
 /** For pictures and checks only (notch/scenes.ts): `?notch-scene=call`, read before the transport
  * takes the address's query and hash away. */
 const NOTCH_SCENE = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("notch-scene");
@@ -265,6 +270,17 @@ function AppShell() {
   useEffect(() => photoURL.set((id) => client.transport.attachmentURL?.(id)), [client]);
   // A control far from Settings opens it at a section (the context bar's «Lavora in»: settingsOpener.ts).
   useEffect(() => setSettingsOpener((section) => setCatalog(section)), []);
+  // The welcome: by itself on a first run, or asked for (Settings' «Benvenuto», the new chat's
+  // «Collega un provider»: onboardingOpener.ts). Settings makes way for it, and it for Settings.
+  const [onboarding, setOnboarding] = useState<{ manual: boolean; provider?: string; visit: number } | null>(null);
+  useEffect(
+    () =>
+      setOnboardingOpener((options) => {
+        setCatalog(false);
+        setOnboarding((now) => ({ manual: options?.manual ?? true, provider: options?.provider, visit: (now?.visit ?? 0) + 1 }));
+      }),
+    [],
+  );
   // A read-only exchange between Bots covers its own chat only, and closes with it.
   const openThread = useCell(botThread(client));
   const thread = openThread && openThread.conversationId === selected ? openThread : null;
@@ -751,9 +767,14 @@ function AppShell() {
   useEffect(() => {
     if (catalog) returnHere();
   }, [catalog]);
+  // The welcome is this machine's too.
+  useEffect(() => {
+    if (onboarding) returnHere();
+  }, [onboarding]);
   // The host's overlays hide the embedded view while open: a native view paints over the page.
   const menuOpen = !!useCell(rowMenu);
   useUnifiedOverlay("settings", away && !!catalog);
+  useUnifiedOverlay("onboarding", away && !!onboarding);
   useUnifiedOverlay("palette", away && searching);
   useUnifiedOverlay("row-menu", away && menuOpen);
   useUnifiedOverlay("usage", away && !!usageAnchor);
@@ -777,6 +798,20 @@ function AppShell() {
   // Another Computer's page inside the one window: its sidebar is the host's, and the host says
   // where to go (held until this page's bootstrap has come) and hears what this page shows.
   const [embedded] = useState(isEmbeddedComputer);
+  // A first run on this computer: the core says once whether the welcome is still owed. Never in
+  // another Computer's page or window (its providers are that Computer's), nor in a scene for pictures.
+  const askedWelcome = useRef(false);
+  useEffect(() => {
+    if (!connected || embedded || askedWelcome.current || remoteComputer() || NOTCH_SCENE || COMPUTER_SCENE_ON) return;
+    askedWelcome.current = true;
+    void client
+      .request<OnboardingStatus | null>({ method: "onboarding.status" })
+      .then((status) => {
+        if (status?.shouldShow) setOnboarding((now) => now ?? { manual: false, visit: 1 });
+      })
+      // An older core knows no welcome: nothing to show.
+      .catch(() => {});
+  }, [client, connected, embedded]);
   useLayoutEffect(() => {
     if (!embedded) return;
     shell.current?.classList.add("embedded-computer");
@@ -1084,6 +1119,17 @@ function AppShell() {
             fillComposer("new", { text: request, files: [] });
           }}
         />
+      )}
+      {onboarding && (
+        <Suspense fallback={null}>
+          <OnboardingSheet
+            key={onboarding.visit}
+            client={client}
+            manual={onboarding.manual}
+            initialProvider={onboarding.provider}
+            onClose={() => setOnboarding(null)}
+          />
+        </Suspense>
       )}
       {directoryOpen && (
         <div className="modal-backdrop">

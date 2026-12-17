@@ -260,3 +260,23 @@ it("T13 a late cancel reply for A must not cancel the new Codex sign-in B",async
   release();await cancelling;
   expect({status:accounts.loginStatus(id)?.status,events}).toEqual({status:"pending",events:["completed"]});
 });
+
+it("removes only idle managed profiles, cancelling pending sign-ins and rejecting links", async () => {
+  const { root, accounts } = await setup();
+  await expect(accounts.remove("codex:default")).rejects.toThrow();
+  const { id } = await accounts.add("Disposable");
+  const lease = accounts.acquire(id);
+  await expect(accounts.remove(id)).rejects.toThrow();
+  lease.release();
+  await accounts.login(id);
+  const folder = join(root, id.split(":")[1]!);
+  expect(await accounts.remove(id)).toEqual({ removed: true });
+  await expect(stat(folder)).rejects.toMatchObject({ code: "ENOENT" });
+  expect(JSON.parse(await readFile(join(root, "accounts.json"), "utf8")).accounts).toEqual([]);
+  const other = await accounts.add("Link");
+  const link = join(root, other.id.split(":")[1]!);
+  await rm(link, { recursive: true });
+  await symlink(root, link, "dir");
+  await expect(accounts.remove(other.id)).rejects.toThrow();
+  expect((await stat(root)).isDirectory()).toBe(true);
+});

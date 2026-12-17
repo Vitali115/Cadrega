@@ -44,7 +44,7 @@ impl Serves {
     pub fn button(self, action: &Button) -> bool {
         match self {
             Serves::All => true,
-            Serves::Reading => matches!(action, Button::CopyAnswer(_) | Button::CopyMessage(_) | Button::OpenChatReference(_)),
+            Serves::Reading => matches!(action, Button::CopyAnswer(_) | Button::CopyMessage(_) | Button::CopyCode { .. } | Button::OpenChatReference(_)),
         }
     }
 
@@ -52,7 +52,7 @@ impl Serves {
     /// another Computer's paths).
     pub fn link(self, target: &LinkTarget) -> bool {
         match self {
-            Serves::All => true,
+            Serves::All => !matches!(target, LinkTarget::None),
             Serves::Reading => matches!(target, LinkTarget::Address(url) if url.starts_with('#')),
         }
     }
@@ -121,6 +121,7 @@ mod tests {
             assert!(r.hit(&kind), "{kind:?}");
         }
         assert!(!r.button(&Button::Fork("i".into())));
+        assert!(r.button(&Button::CopyCode { block: "prose:i:0".into(), index: 0 }));
         assert!(r.button(&Button::CopyMessage("i".into())) && r.button(&Button::OpenChatReference(crate::references::Chip::test("c"))));
         assert!(!r.link(&LinkTarget::LocalFile { cwd: "/p".into(), path: "a".into() }));
         assert!(!r.link(&LinkTarget::Evidence("x".into())));

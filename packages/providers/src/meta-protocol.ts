@@ -1,3 +1,4 @@
+import { binaryOverride } from "./provider-binary";
 import { personEnvironment } from "../../shared/src/person-environment";
 import { access } from "node:fs/promises";
 import { constants } from "node:fs";
@@ -41,7 +42,8 @@ export async function metaLaunch(env: NodeJS.ProcessEnv, cwd: string): Promise<P
 }
 
 async function metaFile(env: NodeJS.ProcessEnv, names: string[]) {
-  if (env.CADREGA_META_BINARY) return env.CADREGA_META_BINARY;
+  const override = binaryOverride("meta", env);
+  if (override) return override;
   for (const directory of [
     // Windows: PATH in any case (`Path`), muse.exe; for metaLaunch then muse.cmd (program-path.ts).
     ...pathFolders(env).filter(Boolean),

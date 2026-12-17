@@ -15,6 +15,7 @@ pub mod bar;
 pub mod controls;
 pub mod browser;
 pub mod menu;
+mod new_tab;
 pub mod omnibox;
 pub mod preview;
 mod remote_browser;
@@ -33,6 +34,7 @@ use gpui::{AnyWindowHandle, Window};
 #[derive(Default)]
 pub struct PanelChrome {
     pub strip: strip::StripState,
+    pub(crate) prepared: Option<new_tab::Prepared>,
     pub browser: browser::BrowserState,
     /// The browser's menu, while it is open over the window.
     pub menu: Option<AnyWindowHandle>,

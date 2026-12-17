@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="62" viewBox="0 0 72 62" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fumetto con onda vocale">
+  <g transform="rotate(9 40 34)"><path d="M30 19h23q11 0 11 11v7q0 8-7 10v7l-10-6H30Z" stroke="#777" stroke-width="2.45" fill="#313131"/></g>
+  <g transform="rotate(-8 31 30)">
+    <path d="M19 11h23q12 0 12 13v8q0 12-12 12H27L15 52v-9q-8-2-8-11v-8q0-13 12-13Z" stroke="#999" stroke-width="2.8" stroke-linecap="butt" stroke-dasharray="14 5 12 4 15 5" fill="#1c1c1c"/>
+    <path d="M16 26v4m7-8v11m7-16v21m7-16v12m7-8v4" stroke="#ccc" stroke-width="3.6"/>
+  </g>
+</svg>

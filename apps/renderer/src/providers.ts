@@ -12,7 +12,7 @@ import {
  * An account's colour: its mark, the picker's accent (the effort's word, Speed,
  * the sparks) and the four colours of the effort bar's scene. Violet is Codex's own,
  * as the picker drew it before; Blue, Sage, Terracotta and Graphite are the colours
- * of Meta Code, Diagnostic, Claude and Grok. The light values deepen the accents,
+ * of Muse Code, Diagnostic, Claude and Grok. The light values deepen the accents,
  * as the picker's light theme does.
  */
 export interface ProviderPreset {
@@ -145,7 +145,7 @@ const LABELS: Record<string, string> = {
   claude: "Claude",
   codex: "Codex",
   grok: "Grok",
-  meta: "Meta Code",
+  meta: "Muse Code",
   antigravity: "Antigravity",
   opencode: "OpenCode",
   demo: "Diagnostic",

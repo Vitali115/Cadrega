@@ -1,3 +1,4 @@
+import { codexBinary } from "./provider-binary";
 import { own } from "../../shared/src/processes";
 import { personEnvironment } from "../../shared/src/person-environment";
 import { createHash } from "node:crypto";
@@ -61,7 +62,7 @@ export async function codexVoiceAuth(
 ): Promise<VoiceAuth | null> {
   signal?.throwIfAborted();
   const rpc = new JsonRpcProcess(
-    process.env.CADREGA_CODEX_BINARY ?? "codex",
+    codexBinary(),
     ["app-server", ...codexArgs(launch)],
     cwd,
     codexEnvironment(launch),

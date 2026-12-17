@@ -161,7 +161,7 @@ function CanvasView({
     )
       void current.showArtifact(wanted.artifactId, wanted.page);
   }, [wanted]);
-  return <div ref={host} className="canvas-host" hidden={hidden} />;
+  return <div ref={host} className="canvas-host" data-not-empty hidden={hidden} />;
 }
 
 const tabIcon = (tab: WorkspaceTab) =>
@@ -820,13 +820,24 @@ export const TabBody = memo(function TabBody({
           // Mounted only while in front: a closed lane loads nothing. Each
           // tab shows its own agent, so the Panoramica can show two. The
           // client holds the front chat's agents only: another chat's tab
-          // waits for its chat.
-          shown && own && chatId ? (
-            <AgentsView
-              key={`${tab.id}:${chatId}`}
-              client={client}
-              tab={tab}
-            />
+          // waits for its chat. On a new chat (no conversation yet), show the
+          // empty Subagenti illustration instead of a blank panel.
+          shown && own ? (
+            chatId && !isDraft(chatId) ? (
+              <AgentsView
+                key={`${tab.id}:${chatId}`}
+                client={client}
+                tab={tab}
+              />
+            ) : (
+              <div key={tab.id} className="sa-view">
+                <IllustratedEmpty
+                  kind="agents"
+                  title={t("orchestra.agentsView.noSubagentsTitle")}
+                  text={t("orchestra.agentsView.noSubagentsOrBackgroundProcessesInThis")}
+                />
+              </div>
+            )
           ) : null
         ) : null}
         {/* A page not in front is a native view it cannot be: its last still. A new

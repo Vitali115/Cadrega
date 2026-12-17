@@ -38,7 +38,7 @@ export const PROVIDER_LABELS = {
   codex: "Codex",
   claude: "Claude",
   grok: "Grok",
-  meta: "Meta Code",
+  meta: "Muse Code",
   antigravity: "Antigravity",
   opencode: "OpenCode",
   get demo() { return t("sidebar.sidebarView.diagnosticStream"); },

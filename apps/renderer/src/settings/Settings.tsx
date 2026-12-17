@@ -8,6 +8,7 @@ import { tPlural, useT } from "../i18n";
 import { Icon, useCell } from "../ui";
 import { AppearanceSettings } from "../AppearanceSettings";
 import { ProviderSettings } from "../ProviderSettings";
+import { onboardingOpener } from "../onboarding/onboardingOpener";
 import { OrchestraMark } from "../OrchestraMark";
 import { DeletedBotsSettingsPanel } from "../bots/DeletedBotsSettings";
 import { ArchivedChatsSettingsPanel } from "./ArchivedChats";
@@ -22,6 +23,7 @@ import {
   MODAL_GROUPS,
   MODAL_SECTIONS,
   WALLET_VIEW,
+  WELCOME_ROW,
   addressOf,
   fold,
   isWalletRoute,
@@ -158,6 +160,8 @@ export function Settings({
   const [cursor, setCursor] = useState(0);
   const [searchFocus, setSearchFocus] = useState(false);
   const [rail, setRail] = useState(false);
+  // «Benvenuto», under the sections: the welcome again, asked of whoever shows it here (none, no button).
+  const welcome = onboardingOpener();
   /** The account Providers opens at, and a count that starts it again when something sends it to another. */
   const [account, setAccount] = useState<{ id?: string; at: number }>({ ...(opening.account ? { id: opening.account } : {}), at: 0 });
   /** Where the App pages open, and a count that starts them again when something else sends them there. */
@@ -283,6 +287,13 @@ export function Settings({
     setSubViewState(view);
   };
   const openHit = (hit: SearchHit, keep = false) => {
+    // «Benvenuto» found by the search is the thing itself, not a row to go to: Settings makes way and
+    // the welcome opens, as the sidebar's own button does (hidden while a search is typed).
+    if (!keep && hit.row === WELCOME_ROW && welcome) {
+      onClose();
+      welcome({ manual: true });
+      return;
+    }
     go({ ...hit.at, ...(hit.row ? { row: hit.row } : {}), ...(hit.appPath !== undefined ? { appPath: hit.appPath } : {}) }, keep);
     // Out of the search: in a narrow modal the sidebar folds back to its rail, and the row is in sight.
     if (!keep) modal.current?.focus({ preventScroll: true });
@@ -794,6 +805,24 @@ export function Settings({
                   </div>
                 ))}
               </nav>
+            )}
+            {welcome && !query && (
+              <div className="st-side-welcome">
+                <button
+                  type="button"
+                  className="st-nav-item"
+                  data-action="reopen-onboarding"
+                  aria-label={t("settings.shell.welcome.label")}
+                  {...(rail && !searching ? { "data-tip": t("settings.shell.welcome.tip") } : { title: t("settings.shell.welcome.tip") })}
+                  onClick={() => {
+                    onClose();
+                    welcome({ manual: true });
+                  }}
+                >
+                  <Icon name="smile" />
+                  <span>{t("settings.shell.welcome.label")}</span>
+                </button>
+              </div>
             )}
             <div className="st-side-foot" aria-hidden="true">
               <span>

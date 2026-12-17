@@ -1,3 +1,4 @@
+import { remoteVersions } from "./remote-commands";
 import { BROWSER_DOOR_COMMANDS } from "../../contracts/src/browser-door";
 import { askerOf, peerOf, selfOf } from "./browser-remote";
 import { readFileSync } from "node:fs";
@@ -88,7 +89,9 @@ describe("pushes about this Mac alone (Dispositivo) never reach a window on anot
     const source = ts.createSourceFile("server.ts", readFileSync(join(__dirname, "server.ts"), "utf8"), ts.ScriptTarget.Latest, true);
     const fn = (name: string) => source.statements.find((s) => ts.isFunctionDeclaration(s) && s.name?.text === name)!.getText(source);
     const archiveMessage = evaluate(fn("archiveMessage"), {});
-    const sendPush = evaluate(fn("sendPush"), { archiveMessage, pushReaches }) as (client: { send(text: string): void }, actor: "local" | "remote", push: unknown) => void;
+    const sendPush = evaluate(fn("sendPush"), { archiveMessage, pushReaches, remoteVersions }) as (
+      client: { send(text: string): void }, actor: "local" | "remote", push: unknown,
+    ) => (client: { send(text: string): void }, actor: "local" | "remote") => void;
     return { source, sendPush };
   }
 
@@ -104,6 +107,21 @@ describe("pushes about this Mac alone (Dispositivo) never reach a window on anot
     }
     expect(sent.local).toEqual([device, { type: "reset" }]);
     expect(sent.remote).toEqual([{ type: "reset" }]);
+  });
+
+  it("keeps local binary paths and actions out of the cached remote versions push in both delivery orders", () => {
+    const { sendPush } = serverSendPush();
+    const row = { provider: "codex", label: "Codex", installed: "1.2.3", latest: null, newer: false, via: "cli" };
+    const local = { ...row, binaryPath: "/private/codex", canUpdate: true, alternateBinaries: [{ path: "/other/codex" }] };
+    const state = { checking: false, checkedAt: null, versions: [local] };
+    for (const first of ["remote", "local"] as const) {
+      const sent: Record<string, unknown> = {};
+      const client = (actor: string) => ({ send(text: string) { sent[actor] = JSON.parse(text).versions.versions[0]; } });
+      const deliver = sendPush(client(first), first, { type: "provider.versions", versions: state });
+      const second = first === "local" ? "remote" : "local";
+      deliver(client(second), second);
+      expect(sent).toEqual({ local, remote: row });
+    }
   });
 
   it("every push a page reads leaves server.ts through sendPush (the first state, the lease, the fanout)", () => {

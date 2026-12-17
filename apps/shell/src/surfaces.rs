@@ -1827,7 +1827,9 @@ impl Surfaces {
             };
             if level == layer.sight { continue; }
             if level == SurfaceSight::Away {
-                if layer.ready && layer.context != 0 && !crate::remote_tab::is_browser(id)
+                // A close already sent owns its own capture, if any. In particular
+                // an expired, never-claimed + page must leave no file behind.
+                if !layer.close.pending() && layer.ready && layer.context != 0 && !crate::remote_tab::is_browser(id)
                     && let Some(to) = crate::installation::destination(&self.stills.join(format!("{}.png", id.replace([':', '#', '/'], "_"))))
                 {
                     helper.send(&ToHelper::Capture { id: id.clone(), path: to.path, folder: to.folder });

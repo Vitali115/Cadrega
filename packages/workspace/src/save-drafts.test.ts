@@ -80,7 +80,7 @@ it("refuses a replacement folder or a replacement for a draft already shown", as
   expect(await readdir(drafts.directory)).toEqual([]);
 });
 
-it("refuses a restored recovery directory that grants other users write access", async () => {
+it.skipIf(process.platform === "win32")("refuses a restored recovery directory that grants other users write access", async () => {
   const root = await mkdtemp(join(tmpdir(), "coda-workspace-private-"));
   try {
     const drafts = new SaveDrafts(root);

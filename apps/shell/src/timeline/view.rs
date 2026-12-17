@@ -47,7 +47,7 @@ pub fn selection_color(active: bool) -> Hsla {
 
 /// Paints one text box: code boxes, the selection, glyphs, underlines and strikes.
 pub fn paint_text(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Option<(usize, usize)>, highlight: Hsla, window: &mut Window) {
-    paint_text_found(t, origin, selected, highlight, None, window)
+    paint_text_found(t, origin, selected, highlight, None, None, window)
 }
 
 /// Where a hit's part of a line is marked, from the line's own origin (left, top, width,
@@ -98,7 +98,7 @@ pub fn paint_marks(t: &TextBox<Glyphs>, line: &super::text::Line, line_origin: P
 
 /// `paint_text`, with the search's marks of this box under its glyphs (`found`: its block's
 /// marks, and its place among the block's texts).
-pub fn paint_text_found(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Option<(usize, usize)>, highlight: Hsla, found: Option<(&super::find::Marks, usize)>, window: &mut Window) {
+pub fn paint_text_found(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Option<(usize, usize)>, highlight: Hsla, found: Option<(&super::find::Marks, usize)>, hot: Option<(u16, Hsla)>, window: &mut Window) {
     let p = &t.para;
     let paint = |window: &mut Window| {
         // What the frame cuts away is not painted. A block far taller than its view (an answer
@@ -115,7 +115,8 @@ pub fn paint_text_found(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Op
             if y + line.height + slack < top || y - slack > bottom {
                 continue;
             }
-            // Inline code's boxes, one per piece of each element on the line.
+            // Code spans and source groups are beneath the selection. Their
+            // icons and dividers do not add characters to the copied text.
             let mut i = 0;
             while i < line.frags.len() {
                 let style = &p.styles[p.items[line.frags[i].item].style];
@@ -124,7 +125,40 @@ pub fn paint_text_found(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Op
                     continue;
                 };
                 let mut j = i;
-                while j + 1 < line.frags.len() && p.styles[p.items[line.frags[j + 1].item].style].mark.code == style.mark.code {
+                let mark_at = |k: usize| p.styles[p.items[line.frags[k].item].style].mark;
+                if let Some(group) = style.mark.citation {
+                    while j + 1 < line.frags.len() && mark_at(j + 1).citation == Some(group) { j += 1; }
+                    let mut left = f32::INFINITY;
+                    let mut right = f32::NEG_INFINITY;
+                    for frag in &line.frags[i..=j] {
+                        let item = &p.items[frag.item];
+                        if p.styles[item.style].mark.link.is_none() { continue; }
+                        left = left.min(frag.x - item.leading(frag.range.start) - super::citations::PAD);
+                        right = right.max(frag.x + frag.width + super::citations::PAD);
+                    }
+                    let top = line.baseline - 18.;
+                    let pill = Bounds { origin: line_origin + point(px(left), px(top)), size: size(px(right - left), px(24.)) };
+                    window.paint_quad(quad(pill, Corners::all(px(12.)), fill, Edges::default(), gpui::transparent_black(), gpui::BorderStyle::Solid));
+                    if let Some((id, color)) = hot
+                        && line.frags[i..=j].iter().any(|f| p.styles[p.items[f.item].style].mark.link == Some(id))
+                        && let Some((a, b)) = super::text::link_bounds(p, line, id)
+                    {
+                        let l = px(if a <= left { 12. } else { 0. });
+                        let r = px(if b >= right { 12. } else { 0. });
+                        let corners = Corners { top_left: l, bottom_left: l, top_right: r, bottom_right: r };
+                        let bounds = Bounds { origin: line_origin + point(px(a), px(top)), size: size(px(b - a), px(24.)) };
+                        window.paint_quad(quad(bounds, corners, color.opacity(0.07), Edges::default(), gpui::transparent_black(), gpui::BorderStyle::Solid));
+                    }
+                    for k in i + 1..j {
+                        if mark_at(k).link.is_some() { continue; }
+                        let gap = &line.frags[k];
+                        let x = gap.x + gap.width / 2.;
+                        window.paint_quad(gpui::fill(Bounds { origin: line_origin + point(px(x), px(top + 6.)), size: size(px(1.), px(12.)) }, style.color.opacity(0.25)));
+                    }
+                    i = j + 1;
+                    continue;
+                }
+                while j + 1 < line.frags.len() && mark_at(j + 1).citation.is_none() && mark_at(j + 1).code == style.mark.code {
                     j += 1;
                 }
                 let item = &p.items[line.frags[i].item];
@@ -166,7 +200,9 @@ pub fn paint_text_found(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Op
                 let item = &p.items[frag.item];
                 let style = &p.styles[item.style];
                 let Some(shaped) = &item.shaped else { continue };
-                let ink = if fade < 1. { style.color.opacity(fade) } else { style.color };
+                let over = hot.filter(|(id, _)| Some(*id) == style.mark.link);
+                let ink = over.map_or(style.color, |(_, color)| color);
+                let ink = if fade < 1. { ink.opacity(fade) } else { ink };
                 let start = item.x(frag.range.start);
                 let local = (frag.range.start - item.range.start)..(frag.range.end - item.range.start);
                 // The piece's glyphs from its own left: a line broken inside a run takes part of it.
@@ -189,8 +225,16 @@ pub fn paint_text_found(t: &TextBox<Glyphs>, origin: Point<Pixels>, selected: Op
                     let thickness = (style.size / 18.).round().max(1.);
                     // `text-underline-offset: 3px` from the baseline; the strike at Inter's
                     // strikeout, about a third of the size above the baseline.
-                    let y = if style.underline { line.baseline - up + 3. } else { line.baseline - up - style.size * 0.3 };
-                    window.paint_quad(gpui::fill(Bounds { origin: line_origin + point(px(frag.x), px(y)), size: size(px(width), px(thickness)) }, ink));
+                    let link = style.mark.link.and_then(|id| p.reply_links.get(id as usize));
+                    let offset = if link.is_some() { 4. } else { 3. };
+                    let y = if style.underline { line.baseline - up + offset } else { line.baseline - up - style.size * 0.3 };
+                    let color = if style.underline && link.is_some() && over.is_none() { ink.opacity(0.5) } else { ink };
+                    if over.is_none() && matches!(link.and_then(|l| l.icon), Some("file" | "codexPage")) {
+                        let line = Bounds { origin: line_origin + point(px(frag.x), px(y - 2.)), size: size(px(width), px(2. + thickness)) };
+                        window.paint_quad(quad(line, Corners::default(), gpui::transparent_black(), Edges { bottom: px(thickness), ..Default::default() }, color, gpui::BorderStyle::Dashed));
+                    } else {
+                        window.paint_quad(gpui::fill(Bounds { origin: line_origin + point(px(frag.x), px(y)), size: size(px(width), px(thickness)) }, color));
+                    }
                     if style.underline && style.strike {
                         let y = line.baseline - style.size * 0.3;
                         window.paint_quad(gpui::fill(Bounds { origin: line_origin + point(px(frag.x), px(y)), size: size(px(width), px(thickness)) }, ink));
@@ -300,7 +344,7 @@ mod tests {
                     for dark in [true, false] {
                         let (fill, lit) = colors(dark);
                         let marks = Marks { hits, active: active.and_then(|i| hits.get(i)), fill, lit };
-                        paint_text_found(text, bounds.origin, None, gpui::black(), Some((&marks, 0)), window);
+                        paint_text_found(text, bounds.origin, None, gpui::black(), Some((&marks, 0)), None, window);
                     }
                     painted.set(painted.get() + 1);
                 },

@@ -58,7 +58,7 @@ export interface AntigravityRuntimeLaunch {
 }
 
 /**
- * `agy acp` 1.5 opens Google's sign-in page itself on `authenticate`, through the `open` (macOS) or
+ * `agy acp` 1.5 opens Google's sign-in page itself on `acp --login`, through the `open` (macOS) or
  * `xdg-open` (Linux) found on its PATH; it ignores BROWSER. Each process gets its own folder first
  * on PATH with a command of that name: a Google sign-in page is never opened from there. A login
  * (`CADREGA_ANTIGRAVITY_AUTH_URL_FILE`, absolute) gets the page's address written to that file for
@@ -85,7 +85,7 @@ async function browserShim(
   };
   // Written beside, then renamed into place: the reader never sees half an address.
   const record = capture
-    ? `umask 077; printf '%s' "$1" > ${quote(`${capture}.part`)} && /bin/mv -f ${quote(`${capture}.part`)} ${quote(capture)}`
+    ? `umask 077; printf '%s' "$arg" > ${quote(`${capture}.part`)} && /bin/mv -f ${quote(`${capture}.part`)} ${quote(capture)}`
     : ":";
   // Linux: the next xdg-open on PATH (resolved by the shell at run time, never this folder).
   const passOn =
@@ -101,9 +101,12 @@ async function browserShim(
     join(folder, name),
     [
       "#!/bin/sh",
-      'case "$1" in',
+      'for arg do',
+      'case "$arg" in',
+      "  http://127.0.0.1:*/onboarding*|http://localhost:*/onboarding*) exit 0 ;;",
       `  https://accounts.google.com/*) ${record}; exit 0 ;;`,
       "esac",
+      "done",
       passOn,
       "",
     ].join("\n"),
@@ -174,6 +177,7 @@ export async function resolveAntigravityRuntime(
       binary: installation.binary,
       args: [
         "acp",
+        ...(capture ? ["--login"] : []),
         "--gemini-dir",
         profile,
         // The CLI joins this beneath --gemini-dir, also when absolute (T3 Code passes the same).

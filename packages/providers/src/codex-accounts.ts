@@ -1,3 +1,5 @@
+import { removeManagedProfile } from "./managed-profile";
+import { codexBinary } from "./provider-binary";
 import { t } from "@cadrega/i18n";
 import { personEnvironment } from "../../shared/src/person-environment";
 import { posixPermissions, restrictToUser } from "../../shared/src/platform-fs";
@@ -91,7 +93,7 @@ export class CodexAccounts {
     readonly root: string,
     private makeRpc: (launch: CodexLaunch, cwd?: string) => Rpc = (launch, cwd) =>
       new JsonRpcProcess(
-        process.env.CADREGA_CODEX_BINARY ?? "codex",
+        codexBinary(),
         ["app-server", ...codexArgs(launch)],
         cwd ?? launch.home ?? homedir(),
         codexEnvironment(launch),
@@ -525,6 +527,25 @@ export class CodexAccounts {
     }
     // The attempt this cancel was for, as it ended.
     return attempt ? { ...attempt.view } : null;
+  }
+  async remove(id: string) {
+    const attempt = this.attempts.get(id);
+    if (attempt?.view.status === "pending") await this.cancelLogin(id);
+    await this.waitForProbe(id);
+    this.assertMutable(id);
+    if (this.attempts.get(id) !== attempt) throw new Error(t("core.provider.loginInProgress"));
+    this.mutating.add(id);
+    try {
+      await removeManagedProfile(this.root, id.slice(6));
+      this.records = this.records.filter(record => record.id !== id);
+      this.attempts.delete(id);
+      this.statuses.delete(id);
+      this.busy.delete(id);
+      await this.save();
+      return { removed: true };
+    } finally {
+      this.mutating.delete(id);
+    }
   }
   async logout(id: string) {
     await this.waitForProbe(id);

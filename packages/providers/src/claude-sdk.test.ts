@@ -114,3 +114,31 @@ it("loads the SDK at its first use, never at import, and only once", async () =>
   expect(sdk.loadedClaudeSdk()).toBe(first);
   expect(loads).toHaveBeenCalledOnce();
 });
+
+it("recovers from a missing SDK in the same process via the private npm prefix", async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  vi.resetModules();
+  vi.doMock("@anthropic-ai/claude-agent-sdk", () => { throw missing(); });
+  const sdk = await import("./claude-sdk");
+  const prefix = await mkdtemp(join(tmpdir(), "claude-loader-"));
+  try {
+    sdk.setClaudeSdkInstallDir(prefix);
+    expect(await sdk.claudeSdkAvailable()).toBe(false);
+    const dir = join(prefix, "node_modules", sdk.CLAUDE_SDK_PACKAGE);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "package.json"), JSON.stringify({
+      name: sdk.CLAUDE_SDK_PACKAGE, version: "0.3.321", exports: { ".": { import: "./sdk.mjs" } },
+    }));
+    await writeFile(join(dir, "sdk.mjs"), "export const fixture = 1;");
+    expect(sdk.detectUserClaudeSdk()?.version).toBe("0.3.321");
+    expect(await sdk.claudeSdk()).toMatchObject({ fixture: 1 });
+    sdk.resetClaudeSdkLoader();
+    expect(() => sdk.loadedClaudeSdk()).toThrow();
+    expect(await sdk.claudeSdkAvailable()).toBe(true);
+  } finally {
+    sdk.setClaudeSdkInstallDir(null);
+    await rm(prefix, { recursive: true, force: true });
+  }
+});

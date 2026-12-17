@@ -111,7 +111,7 @@ export function SideChatView({
             onFork={(id) => onOpen(id)}
           />
           <div className="followup-wrap">
-            <Approvals client={client} conversationId={conversation.id} questions />
+            <Approvals client={client} conversationId={conversation.id} deferred={conversation.deferredQuestions} questions />
             <Composer
               key={conversation.id}
               focusInput={focusInput}

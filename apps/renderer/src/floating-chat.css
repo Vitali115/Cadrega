@@ -363,7 +363,10 @@ button.folder-crumb:not(:disabled):hover {
   height: 52px;
   padding: 0 9.5px 0 10px;
   opacity: clamp(0, calc((var(--fc-head, 0) - 0.35) * 2.2), 1);
-  cursor: default;
+  cursor: grab;
+}
+.floating-chat.is-dragging .fc-head-row {
+  cursor: grabbing;
 }
 /* Open on the chat, the row sits 2.4 px nearer the sides (5 px in the frames). */
 .floating-chat.is-expanded .fc-head-row {

@@ -96,7 +96,7 @@ pub fn engine_short(mark: &str) -> &'static str {
         "codex" => "ChatGPT",
         "claude" => "Claude",
         "grok" => "Grok",
-        "meta" => "Meta",
+        "meta" => "Muse",
         "antigravity" => "Gemini",
         _ => "",
     }

@@ -189,9 +189,18 @@ describe("the one rule for paths is not bypassed", () => {
     );
   });
 
-  it("every command that names a path is admitted by the rule with its actor, or reaches no file", () => {
+  it("every path belongs to an admitted folder, a local CLI selection or a command reaching no file", () => {
+    // Selecting an executable is a local user operation, outside any workspace.
+    const selection = "provider.cli.binary.set";
+    const source = read(engineFile);
+    expect(source).toContain("refuseFromAfar(cmd.method, actor)");
+    expect(read(join(__dirname, "remote-commands.ts"))).toContain('"provider.cli.binary.set"');
+    const body = requestCases(source).get(selection);
+    expect(body).toContain('terminalSource !== "user"');
+    expect(body).toContain("versions.setBinary(cmd.provider, cmd.path)");
+    expect(read(join(__dirname, "provider-binaries.ts"))).toContain("await validBinary(provider, path)");
     const naming = commandsNamingPaths(commandFields());
-    expect(naming, "a command with a path field that is neither through the rule nor listed with why").toEqual([...GUARDED, ...Object.keys(NO_FILE)].sort());
+    expect(naming, "a command with a path field that is neither through the rule nor listed with why").toEqual([...GUARDED, ...Object.keys(NO_FILE), "provider.cli.binary.set"].sort());
     expect(unguarded(requestCases(read(engineFile)), GUARDED)).toEqual([]);
   });
 
@@ -216,6 +225,6 @@ describe("the one rule for paths is not bypassed", () => {
     expect(unguarded(requestCases(local), GUARDED)).toEqual(["files.list"]);
     // A new command naming a folder, classified nowhere.
     expect(commandsNamingPaths([...commandFields(), "files.copy#.cwd"])).toContain("files.copy");
-    expect(commandsNamingPaths([...commandFields(), "files.copy#.cwd"])).not.toEqual([...GUARDED, ...Object.keys(NO_FILE)].sort());
+    expect(commandsNamingPaths([...commandFields(), "files.copy#.cwd"])).not.toEqual([...GUARDED, ...Object.keys(NO_FILE), "provider.cli.binary.set"].sort());
   });
 });

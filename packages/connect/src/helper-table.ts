@@ -166,6 +166,7 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
   "goal.clear": chat,
   "run.resume": chat,
   "approval.resolve": chat,
+  "question.reply": chat,
   "conversation.configure": chat,
   // A chat's permission level, changed from this window (the owner's ask, 22 November): only for a
   // chat that is there, named by its id, with the fields the page's picker sends
@@ -314,6 +315,7 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
   // Local administration: projects, files, terminals, installed apps and settings.
   ...Object.fromEntries(
     [
+      "provider.cli.update", "provider.cli.binary.set", "onboarding.status", "onboarding.complete",
       "project.id", "projects.candidates", "github.status", "files.write",
       "terminal.read", "terminal.write", "terminal.resize", "terminal.clear", "terminal.remove",
       "apps.scan", "apps.preview", "apps.install", "apps.update", "apps.publish", "apps.rollback",
@@ -342,7 +344,7 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
       "spazio.restore", "spazio.delete", "spazio.history", "spazio.version", "spazio.revert",
       "imagine.get", "imagine.tag.rename", "pullRequests.link", "usage.snapshot", "usage.history",
       "accounts.add", "accounts.cancelLogin", "accounts.completeLogin", "accounts.list", "accounts.login", "accounts.loginStatus", "accounts.logout", "accounts.remove", "accounts.update",
-      "antigravity.cancelLogin", "antigravity.install", "antigravity.login", "antigravity.loginStatus", "antigravity.status",
+      "antigravity.cancelLogin", "antigravity.completeLogin", "antigravity.install", "antigravity.login", "antigravity.loginStatus", "antigravity.status",
       "apps.list", "apps.setEnabled", "apps.view.call", "apps.view.close", "apps.view.context", "apps.view.link", "apps.view.open", "apps.views",
       "bot.delete", "bot.group.members", "bot.restore", "bots.settings.get", "bots.settings.save",
       // The timeline's (the native one reads through the broker), not the composer page's.
@@ -360,6 +362,8 @@ export const HELPER_METHODS: Readonly<Record<string, HelperRow>> = {
       // Settings › Appearance's list of who writes chat titles; refused from afar by the core too (remote-commands.ts).
       "titles.engines",
       "review.contents", "review.patch", "review.summary",
+      // Spazio page links open on this Computer only. A mirror cannot read or edit its pages.
+      "spazio.list", "spazio.get", "spazio.create", "spazio.edit", "spazio.pin", "spazio.trash", "spazio.restore", "spazio.delete",
       "style.activate", "style.botLight", "style.create", "style.delete", "style.history", "style.name", "style.revert", "style.update",
       "usage.report", "visual.toCanvas", "visual.width",
       "wallet.activity", "wallet.add", "wallet.cancelSignIn", "wallet.connectors", "wallet.import", "wallet.probe", "wallet.remove", "wallet.scan", "wallet.secrets", "wallet.signIn", "wallet.signOut", "wallet.snapshot", "wallet.tools", "wallet.update",
@@ -376,7 +380,7 @@ const REACTION_FIELDS: ReadonlySet<string> = new Set(["method", "conversationId"
 const ITEM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Wire 4: the commands that name their chat, and with it their object; never without it. */
-const NAME_THEIR_CHAT: ReadonlySet<string> = new Set(["queue.send", "queue.edit", "queue.remove", "run.cancel", "goal.set", "goal.clear", "approval.resolve", "conversation.read", "orchestra.stopStarted", "orchestra.stop", "execution.stop", "delegation.list", "delegation.stop", "item.react"]);
+const NAME_THEIR_CHAT: ReadonlySet<string> = new Set(["queue.send", "queue.edit", "queue.remove", "run.cancel", "goal.set", "goal.clear", "approval.resolve", "question.reply", "conversation.read", "orchestra.stopStarted", "orchestra.stop", "execution.stop", "delegation.list", "delegation.stop", "item.react"]);
 /** Delivery 1's two stops of ONE job: their chat, the job and what was drawn, nothing else. */
 const CHILD_STOP_FIELDS: ReadonlySet<string> = new Set(["method", "conversationId", "subject"]);
 const AGENT_STOP_FIELDS: ReadonlySet<string> = new Set(["method", "conversationId", "executionId", "subject"]);
@@ -443,7 +447,7 @@ export function helperCommand(body: Buffer): HelperCommand {
     if (other) return { ok: false, why: `run.cancel takes no ${other.slice(0, 40)} from this window` };
     if (!c.target || typeof c.target !== "object" || Array.isArray(c.target)) return { ok: false, why: "run.cancel names no object to stop" };
   }
-  if (method === "approval.resolve" && typeof c.runId !== "string") return { ok: false, why: "approval.resolve names no run of its chat" };
+  if ((method === "approval.resolve" || method === "question.reply") && typeof c.runId !== "string") return { ok: false, why: `${method} names no run of its chat` };
   if (method === "orchestra.stopStarted") {
     const other = Object.keys(c).find((key) => key !== "method" && key !== "conversationId" && key !== "turnId");
     if (other) return { ok: false, why: `orchestra.stopStarted takes no ${other.slice(0, 40)} from this window` };

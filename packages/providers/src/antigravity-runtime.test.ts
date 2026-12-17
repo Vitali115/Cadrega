@@ -145,6 +145,8 @@ it.skipIf(!shimName)(
     const folder = launch.env.PATH!.split(delimiter)[0];
     expect(folder.startsWith(launch.env.TMPDIR!)).toBe(true);
     const shim = await testable(folder, recorder);
+    for (const host of ["127.0.0.1", "localhost"])
+      await run(shim, ["--", "http://" + host + ":8000/onboarding?login=true"], { env: launch.env });
     // An expired credential's page: dropped, nothing written, nothing opened.
     await run(shim, [googlePage], { env: launch.env });
     expect(await readFile(passed, "utf8").catch(() => null)).toBeNull();
@@ -170,6 +172,7 @@ it.skipIf(!shimName)(
       PATH: ["/usr/bin", "/bin"].join(delimiter),
       HOME: path,
     });
+    expect(launch.args).toEqual(["acp", "--login", "--gemini-dir", join(path, "profile"), "--app-data-dir", "antigravity-acp"]);
     expect(launch.env.CADREGA_ANTIGRAVITY_AUTH_URL_FILE).toBeUndefined();
     const shim = await testable(launch.env.PATH!.split(delimiter)[0], recorder);
     await run(shim, [googlePage], { env: launch.env });

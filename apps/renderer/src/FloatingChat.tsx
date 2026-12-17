@@ -22,9 +22,9 @@ import {
   dragOffset,
   ease,
   fitGeometry,
-  release,
   resizeHeight,
   resizeWidth,
+  settleRelease,
   type FloatingGeometry,
   type Offset,
   type Room,
@@ -170,8 +170,7 @@ export function FloatingChat(props: FloatingChatProps) {
   };
 
   const active = !!conversation;
-  const [hover, setHover] = useState(false),
-    [expanded, setExpanded] = useState(false),
+  const [expanded, setExpanded] = useState(false),
     [menu, setMenu] = useState<"chat" | "more" | null>(null),
     [edge, setEdge] = useState<"left" | "right" | "top" | null>(null),
     [interacting, setInteracting] = useState<
@@ -185,17 +184,16 @@ export function FloatingChat(props: FloatingChatProps) {
     setMenu(null);
   }, [conversation?.id]);
 
-  const headOpen =
-    active && !g.minimized && (hover || expanded || !!menu || !!interacting);
+  const headOpen = active && !g.minimized;
   const bodyOpen = active && expanded && !g.minimized;
 
-  // Motion: three springs and the landing, written to the element every frame.
+  // Motion: three springs and optional bottom docking, written to the element every frame.
   const motion = useRef({
-    head: new Spring(0),
+    head: new Spring(active && !g.minimized ? 1 : 0),
     body: new Spring(0),
     mini: new Spring(g.minimized ? 1 : 0),
     offset: { dx: 0, dy: 0 } as Offset,
-    landing: null as null | { from: Offset; t0: number },
+    landing: null as null | { from: Offset; to: Offset; t0: number },
     frame: 0,
     footHeight: 50,
     /** The card's height when it started to reduce. */
@@ -218,12 +216,13 @@ export function FloatingChat(props: FloatingChatProps) {
     if (m.landing) {
       const p = ease((now - m.landing.t0) / LANDING_MS);
       m.offset = {
-        dx: m.landing.from.dx * (1 - p),
-        dy: m.landing.from.dy * (1 - p),
+        dx: m.landing.from.dx + (m.landing.to.dx - m.landing.from.dx) * p,
+        dy: m.landing.from.dy + (m.landing.to.dy - m.landing.from.dy) * p,
       };
       if (p >= 1) {
+        const target = m.landing.to;
         m.landing = null;
-        m.offset = { dx: 0, dy: 0 };
+        m.offset = { ...target };
       } else moving = true;
     }
     const head = Math.max(0, m.head.value),
@@ -355,12 +354,15 @@ export function FloatingChat(props: FloatingChatProps) {
     };
   }, [expanded, overlay]);
 
-  const land = () => {
+  const landTo = (target: Offset) => {
     const m = motion.current;
-    if (reduced() || (!m.offset.dx && !m.offset.dy)) {
-      m.offset = { dx: 0, dy: 0 };
+    const moved =
+      Math.abs(m.offset.dx - target.dx) > 0.5 ||
+      Math.abs(m.offset.dy - target.dy) > 0.5;
+    if (reduced() || !moved) {
+      m.offset = { ...target };
       m.landing = null;
-    } else m.landing = { from: { ...m.offset }, t0: performance.now() };
+    } else m.landing = { from: { ...m.offset }, to: { ...target }, t0: performance.now() };
     schedule();
   };
 
@@ -399,12 +401,16 @@ export function FloatingChat(props: FloatingChatProps) {
       handle.removeEventListener("pointerup", end);
       handle.removeEventListener("pointercancel", end);
       const { g, room } = geometryRef.current;
-      const landed = release(m.offset, { anchor: g.anchor, width: g.width }, room);
-      m.offset = landed.offset;
-      if (landed.anchor !== g.anchor) commit({ ...g, anchor: landed.anchor });
+      const settled = settleRelease(
+        m.offset,
+        { anchor: g.anchor, width: g.width, height },
+        room,
+      );
+      m.offset = settled.from;
+      if (settled.anchor !== g.anchor) commit({ ...g, anchor: settled.anchor });
       busy.current = false;
       setInteracting(null);
-      land();
+      landTo(settled.to);
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);
@@ -454,7 +460,7 @@ export function FloatingChat(props: FloatingChatProps) {
       busy.current = false;
       setInteracting(null);
       commit(next);
-      land();
+      schedule();
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);
@@ -515,8 +521,6 @@ export function FloatingChat(props: FloatingChatProps) {
         ready ? "" : "is-unmeasured",
       ].join(" ")}
       style={style}
-      onPointerEnter={() => setHover(true)}
-      onPointerLeave={() => setHover(false)}
     >
       {!g.minimized && error && (
         <div className="error-banner fc-error" role="alert">
@@ -528,7 +532,7 @@ export function FloatingChat(props: FloatingChatProps) {
         </div>
       )}
       {!g.minimized && active && (
-        <Approvals client={client} conversationId={conversation.id} />
+        <Approvals client={client} conversationId={conversation.id} deferred={conversation.deferredQuestions} />
       )}
       {!g.minimized && !active && (
         <ContextBar

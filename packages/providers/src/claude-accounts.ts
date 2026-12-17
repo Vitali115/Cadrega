@@ -1,3 +1,4 @@
+import { removeManagedProfile } from "./managed-profile";
 import { t } from "@cadrega/i18n";
 import { person } from "../../shared/src/processes";
 import { personEnvironment } from "../../shared/src/person-environment";
@@ -16,7 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { z } from "zod";
 import type { AccountInfo, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import { CLAUDE_SDK_PACKAGE, claudeSdk, ClaudeSdkUnavailableError } from "./claude-sdk";
+import { CLAUDE_SDK_PACKAGE, claudeSdk, ClaudeSdkUnavailableError, detectBundledClaudeSdk, detectUserClaudeSdk, isClaudeSdkAvailable } from "./claude-sdk";
 import {
   DEFAULT_CLAUDE_ACCOUNT,
   claudeLoginUrl,
@@ -92,10 +93,11 @@ function apiKeyValue(value: string) {
 function cliBinary() {
   if (process.env.CADREGA_CLAUDE_BINARY)
     return process.env.CADREGA_CLAUDE_BINARY;
-  const require = createRequire(import.meta.url);
+  const sdk = detectBundledClaudeSdk() ?? detectUserClaudeSdk();
+  if (!sdk) throw new ClaudeSdkUnavailableError();
   let pkg: string;
   try {
-    const sdkRequire = createRequire(require.resolve(CLAUDE_SDK_PACKAGE));
+    const sdkRequire = createRequire(sdk.entry);
     pkg = sdkRequire.resolve(
       `${CLAUDE_SDK_PACKAGE}-${process.platform}-${process.arch}/package.json`,
     );
@@ -465,6 +467,8 @@ export class ClaudeAccounts {
       },
       ...this.records.map((r) => this.publicAccount(r)),
     ];
+    if (this.dependencies.status === defaults.status && !process.env.CADREGA_CLAUDE_BINARY && !isClaudeSdkAvailable())
+      return entries.map(entry => entry.enabled ? { ...entry, state: "unavailable" as const } : entry);
     const probe = async (entry: ClaudeAccount): Promise<ClaudeAccount> => {
       if (
         !entry.enabled ||
@@ -760,6 +764,27 @@ export class ClaudeAccounts {
     }
     // The attempt this cancel was for, as it ended: not one begun since.
     return attempt ? { ...attempt.view } : null;
+  }
+  async remove(id: string) {
+    const attempt = this.attempts.get(id);
+    if (attempt?.view.status === "pending") await this.cancelLogin(id);
+    await this.probing.get(id);
+    this.assertMutable(id);
+    if (this.attempts.get(id) !== attempt) throw new Error(t("core.provider.loginInProgress"));
+    this.mutating.add(id);
+    try {
+      await removeManagedProfile(this.root, id.slice(7));
+      this.records = this.records.filter(record => record.id !== id);
+      this.attempts.delete(id);
+      this.statuses.delete(id);
+      this.busy.delete(id);
+      this.secrets.delete(id);
+      this.plans.delete(id);
+      await this.save();
+      return { removed: true };
+    } finally {
+      this.mutating.delete(id);
+    }
   }
   async logout(id: string) {
     this.assertMutable(id);

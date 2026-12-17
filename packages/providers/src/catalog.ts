@@ -1,3 +1,4 @@
+import { codexBinary } from "./provider-binary";
 import { t } from "@cadrega/i18n";
 import { personEnvironment } from "../../shared/src/person-environment";
 import type { AccountInfo } from "@anthropic-ai/claude-agent-sdk";
@@ -258,7 +259,7 @@ export class Catalog {
   }
   private async codex(launch?: CodexLaunch): Promise<CodexResult> {
     const rpc = new JsonRpcProcess(
-      process.env.CADREGA_CODEX_BINARY ?? "codex",
+      codexBinary(),
       ["app-server", ...codexArgs(launch)],
       this.cwd,
       codexEnvironment(launch),

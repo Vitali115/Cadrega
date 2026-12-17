@@ -1,0 +1,69 @@
+[
+  {
+    "case": "two explicit references and navigation to the very same URL",
+    "group": true,
+    "text": "Funzione dell’immagine. [W3C](https://www.w3.org/ \"Source: Images Tutorial\") [MDN](https://developer.mozilla.org/ \"Fonte: Immagini\"). [Apri il tutorial completo](https://www.w3.org/ \"Tutorial\")",
+    "tips": [
+      "www.w3.org · Images Tutorial",
+      "developer.mozilla.org · Immagini"
+    ]
+  },
+  {
+    "case": "a cue carries across a list of adjacent sources, not across a sentence",
+    "text": "Fonti: [W3C](https://www.w3.org/) [MDN](https://developer.mozilla.org/). [Apri](https://example.org/)",
+    "group": true,
+    "tips": ["www.w3.org", "developer.mozilla.org"]
+  },
+  {
+    "case": "emphasis outside the link and a reference definition",
+    "text": "[wai]: https://www.w3.org/ \"Source: Tutorial\"\nFonte: **[MDN](https://developer.mozilla.org/)**. [W3C][wai]",
+    "tips": ["developer.mozilla.org", "www.w3.org · Tutorial"]
+  },
+  {
+    "case": "Astra inline source and ordinary file",
+    "text": "Immagine. [Fonte **W3C**](https://www.w3.org/WAI/tutorials/images/)\n\n[Apri README](/tmp/README.md)",
+    "tips": [
+      "www.w3.org"
+    ]
+  },
+  {
+    "case": "Gemini source cue with inline code",
+    "text": "Testo alternativo — fonte: [MDN Web Docs (`<img>`)](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img).",
+    "tips": [
+      "developer.mozilla.org"
+    ]
+  },
+  {
+    "case": "Fable sources list with real inline markup",
+    "text": "Sources:\n- [HTML Standard, embedded content (WHATWG)](https://html.spec.whatwg.org/multipage/embedded-content.html)\n- [`<img>`: The Image Embed element (MDN)](https://developer.mozilla.org/)\n- [H37: Using alt attributes on img elements (W3C WCAG 2.2)](https://www.w3.org/WAI/WCAG22/Techniques/html/H37)",
+    "tips": [
+      "html.spec.whatwg.org",
+      "developer.mozilla.org",
+      "www.w3.org"
+    ]
+  },
+  {
+    "case": "only the following list, only web sources",
+    "text": "## Fonti\n\n1. [Uno](https://one.test/a)\n2. [File](README.md:24)\n3. [Pagina](spazio:page/abc)\n\n[Apri il sito](https://two.test/)",
+    "tips": [
+      "one.test"
+    ]
+  },
+  {
+    "case": "not evidence from the URL or label alone",
+    "text": "[Source code](https://host.test/repo) [1](https://host.test/page/1) [W3C](https://www.w3.org/)\n\n[Fonte](file:///tmp/icon.png \"Source: icon\") [Fonte](spazio:page/p) [Fonte](javascript:alert)\n\n`fonte:` [Apri](https://host.test)",
+    "tips": []
+  },
+  {
+    "case": "image alt and literal code are not citations",
+    "text": "![Fonte W3C](https://www.w3.org/image.png)\n\n`[Fonte W3C](https://www.w3.org)`\n\n```text\n[W3C](https://www.w3.org/ \"Source: WAI\")\n```",
+    "tips": []
+  },
+  {
+    "case": "show the true host, never trust the title",
+    "text": "**Fonte:** [w3.org](https://other.test:8081/real \"Source: Immagini\")",
+    "tips": [
+      "other.test:8081 · Immagini"
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Conversation, Event, Item } from "@cadrega/contracts";
@@ -73,6 +73,57 @@ async function harness(
       .items.find((i) => i.kind === "tool" && (!title || i.title === title))!;
   return { root, db, store, emit, events, item };
 }
+
+it("reuses just the viewed image explicitly embedded in the final answer, across archive rebuilds", async () => {
+  const h = await harness("codex");
+  const codex = new CodexNormalizer(h.emit);
+  codex.setRoot("root");
+  const done = (item: Record<string, unknown>) =>
+    codex.accept({ method: "item/completed", params: { threadId: "root", turnId: "turn", item } });
+  const path = join(h.root, "icon.png");
+  await writeFile(path, photo);
+  done({ id: "v", type: "imageView", path });
+  done({ id: "c", type: "agentMessage", phase: "commentary", text: "![Work](icon.png)" });
+  done({ id: "a", type: "agentMessage", phase: "final_answer", text: `![App](${path}) [file](other.png) ![Other](elsewhere/icon.png)` });
+  await h.emit.flushMedia();
+  const view = h.item("View image").media![0];
+  const replies = () => h.db.page("c").items.filter((i) => i.kind === "assistant").map((i) => i.media);
+  expect(replies()).toEqual([undefined, [{ ...view, src: path }]]);
+  expect(h.db.media("c")).toHaveLength(1);
+  h.db.rebuild();
+  expect(replies()).toEqual([undefined, [{ ...view, src: path }]]);
+});
+
+it("keeps a local reply reference by path or file URI, never following links or reading code examples", async () => {
+  const h = await harness("claude");
+  const other = await harness("claude");
+  const outside = join(other.root, "elsewhere.png");
+  await writeFile(outside, photo);
+  await symlink(outside, join(h.root, "alias.png"));
+  await symlink(other.root, join(h.root, "links"));
+  await writeFile(join(h.root, "bad.png"), "plain text");
+  await writeFile(join(h.root, "a b.png"), photo);
+  const uri = `file://${h.root}/a%20b.png`;
+  const text = [
+    `![Logo](${uri}) ![Second][img]`,
+    "[img]: ./a%20b.png",
+    `![x](${outside}) ![x](alias.png) ![x](links/elsewhere.png) ![x](bad.png) ![x](https://a.org/test.png)`,
+    "![x](data:image/png;base64,abc) ![x](file://host/a.png) ![x](%2e%2e/a.png)",
+    "`![example](a%20b.png)`",
+    "~~~text\n![example](a%20b.png)\n~~~",
+  ].join("\n\n");
+  h.emit.start("a", "assistant", "Claude", "Draft");
+  h.emit.complete("a");
+  h.emit.final("a", text); // Claude can correct the streamed text after closing it.
+  await h.emit.flushMedia();
+  await h.emit.flushMedia();
+  const item = h.db.page("c").items.find((i) => i.kind === "assistant")!;
+  expect(item.media?.map((m) => m.src)).toEqual([uri, "./a%20b.png"]);
+  expect(item.media![0].id).toBe(item.media![1].id);
+  const [file] = await h.store.resolve([item.media![0].id]);
+  expect(await readFile(file.path)).toEqual(photo);
+  expect(JSON.stringify(h.events)).not.toContain(b64.slice(0, 100));
+});
 
 it("shows a Claude Read of a picture on its activity, kept beside the attachments", async () => {
   const h = await harness("claude");
@@ -287,6 +338,29 @@ it("keeps Codex's viewed file as it was and its generated image without its byte
     { name: "canvas_render.png", action: "created" },
   ]);
   expect((mcp.parts ?? []).some((p) => p.kind === "output")).toBe(false);
+  h.emit.seal("completed");
+  // Only an intentional generation becomes a picture-only answer. The view and
+  // internal MCP screenshot stay in the work log.
+  const replies = h.db.page("c").items.filter((i) => i.kind === "assistant");
+  expect(replies).toMatchObject([{ responsePhase: "final", text: "", media: generated.media }]);
+  expect(h.db.media("c")).toHaveLength(3);
+});
+
+it.each(["Eccola", "![Gradient](art.png)"])("uses a generation once in an existing answer: %s", async (text) => {
+  const h = await harness("codex");
+  const codex = new CodexNormalizer(h.emit);
+  codex.setRoot("root");
+  const done = (item: Record<string, unknown>) =>
+    codex.accept({ method: "item/completed", params: { threadId: "root", turnId: "turn", item } });
+  done({ id: "g", type: "imageGeneration", status: "completed", result: b64, savedPath: join(h.root, "art.png") });
+  done({ id: "a", type: "agentMessage", phase: "final_answer", text });
+  await h.emit.flushMedia();
+  h.emit.seal("completed");
+  const made = h.item("Generate image").media![0];
+  const replies = h.db.page("c").items.filter((i) => i.kind === "assistant");
+  expect(replies).toMatchObject([{ text }]);
+  expect(replies[0].media).toEqual([text.includes("![") ? { ...made, src: "art.png" } : made]);
+  expect(h.db.media("c")).toHaveLength(1);
 });
 
 it("shows a Grok tool's ACP image", async () => {

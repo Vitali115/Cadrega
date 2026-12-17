@@ -151,6 +151,7 @@ pub fn epoch_ms() -> f64 {
 pub enum Event {
     /// A link to a file of the chat's folder: a File tab, as `files.openLocal`.
     OpenFile { cwd: String, path: String },
+    OpenLink { source: String, destination: super::links::Destination },
     /// The timeline took the keyboard: no page has it.
     Focused,
     /// ⌃O on the timeline: the chat moves to its next view (the page does it when it has the keyboard).
@@ -200,7 +201,7 @@ pub enum Event {
     CardGo { serial: u64, chat: String, item: String, peer: String, front: bool },
     /// The pointer on or off a sent card whose chat says what it is doing: its tip (the
     /// card's head's place in the window), as a control of the chrome shows its own.
-    CardTip { item: String, text: String, anchor: (f32, f32, f32, f32), hovered: bool },
+    CardTip { item: String, text: crate::tips::Tip, anchor: (f32, f32, f32, f32), hovered: bool },
     /// The plan's arrow above the live row: the plan docked in this chat's Riepilogo, which the
     /// window opens if it was closed (planPlacement.ts `movePlan`).
     DockPlan(String),
@@ -211,6 +212,36 @@ pub enum Event {
 pub struct Block {
     pub spec: Spec,
     pub drawn: Option<Arc<Drawn>>,
+}
+
+/// Tooltip key, text and anchor in window coordinates.
+type HoverTip = (String, crate::tips::Tip, (f32, f32, f32, f32));
+
+struct LinkHit<'a> {
+    href: &'a str,
+    info: Option<&'a super::text::ReplyLink>,
+    label: &'a str,
+    rect: Rect,
+    position: (usize, usize, u16),
+}
+
+impl LinkHit<'_> {
+    fn preview(&self) -> Option<crate::tips::Tip> {
+        use crate::tips::Tip;
+        let info = self.info?;
+        match info.icon {
+            Some("file") => Some(Tip::new(self.href.to_owned()).reply("file", cadrega_i18n::t("shell.timeline.file").into())),
+            Some("codexPage") => Some(Tip::new(self.label.to_owned()).reply("codexPage", cadrega_i18n::t("shell.timeline.page").into())),
+            _ => {
+                let url = url::Url::parse(self.href).ok()?;
+                if !url.has_host() { return None; }
+                let host = &url[url::Position::BeforeHost..url::Position::AfterPort];
+                let title = info.source.as_deref().and_then(|s| s.split_once(" · ").map(|(_, title)| title))
+                    .or_else(|| info.title.as_deref().filter(|_| info.source.is_none())).unwrap_or(self.label);
+                Some(Tip::new(title.to_owned()).reply("globe", host.into()))
+            }
+        }
+    }
 }
 
 /// A chat as the native timeline keeps it: its blocks and their layout, where it is read, what
@@ -277,7 +308,9 @@ pub struct ChatView {
     hover_since: f64,
     /// The sent card's tip currently announced as hovered (`Event::CardTip`), so scrolling or
     /// rebuilding blocks always dismisses the exact tip that was opened.
-    card_tip: Option<(String, String, (f32, f32, f32, f32))>,
+    card_tip: Option<HoverTip>,
+    /// A reply target under the pointer (block, paragraph, link).
+    hot_link: Option<(usize, usize, u16)>,
     /// When the reader last moved the list (`List::stirred`: a stream it follows is not that):
     /// the islands change only once it has been still for a while (islands.rs).
     moved_at: f64,
@@ -353,6 +386,7 @@ impl ChatView {
             was: None,
             hover_since: 0.,
             card_tip: None,
+            hot_link: None,
             fresh: HashMap::new(),
             seen_items: HashSet::new(),
         }
@@ -413,7 +447,9 @@ impl ChatView {
                 }
             }
             out.push_str(&part);
-            let sep = if texts[to.0.min(end)].role == Role::Paragraph { "\n\n" } else { "\n" };
+            // Headers and copy labels are decorations, even when placed last for painting.
+            let last_role = texts[..=to.0.min(end)].iter().rev().find(|t| t.role != Role::Marker).map(|t| t.role);
+            let sep = if last_role == Some(Role::Paragraph) { "\n\n" } else { "\n" };
             last = item.map(|i| (i, sep));
         }
         out
@@ -493,9 +529,8 @@ pub struct NativeTimeline {
     copied_label: Option<super::text::Paragraph<Glyphs>>,
     /// "Loading earlier activity", laid out once, for the history's edge (`HistoryEdge`).
     loading_label: Option<super::text::Paragraph<Glyphs>>,
-    /// Pictures a layout asked for this frame: (attachment, type); those that could not be read.
+    /// Pictures a layout asked for this frame (attachment, type).
     wanted: Vec<(String, String)>,
-    failed: HashSet<String>,
     /// The lines' thumbnails being asked for and read (those read are in `extra.thumbs`).
     thumbs: Thumbs,
     /// What the work log reads besides the records (worklog::Extra): the turns' diffs (the
@@ -877,8 +912,8 @@ enum Press {
     /// (which selects); the card's record.
     CardLink(LinkTarget, String),
     LogLink(LinkTarget),
-    /// A person's picture (record, attachment): the image viewer.
-    Picture(String, String),
+    /// A picture (record, attachment) opens the viewer, or its surrounding link.
+    Picture(String, String, Option<String>),
     Jump,
     Text,
 }
@@ -989,7 +1024,6 @@ impl NativeTimeline {
             copied_label: None,
             loading_label: None,
             wanted: Vec::new(),
-            failed: HashSet::new(),
             thumbs: Thumbs::default(),
             extra: worklog::Extra::default(),
             islands: Default::default(),
@@ -1625,6 +1659,7 @@ impl NativeTimeline {
         if front != self.front {
             if let Some(previous) = self.chats.get_mut(&self.front) {
                 previous.hover = None;
+                previous.hot_link = None;
                 previous.hit = None;
                 previous.was = None;
                 if let Some((item, text, anchor)) = previous.card_tip.take() {
@@ -2495,7 +2530,7 @@ impl NativeTimeline {
         // out with it (its signature reads its own record's copy), and frames go on until it goes.
         // Those gone are let go of.
         chat.copied.retain(|_, until| *until > now);
-        let copying = !chat.copied.is_empty();
+        let copying = chat.copied.keys().any(|key| !key.starts_with("prose:"));
         let mut wanted: Vec<(String, String)> = Vec::new();
         let mut log = blocks::LogCx {
             references: &self.references,
@@ -2632,11 +2667,15 @@ impl NativeTimeline {
             // of view are read again: a person's (its box keeps its size without it, so nothing
             // else asks), and the work log's (those its piece was laid out without).
             let Some(drawn) = &block.drawn else { continue };
-            if let Kind::User { item } = &block.spec.kind {
+            if let Kind::User { item } | Kind::Prose { item, .. } = &block.spec.kind {
                 self.artifact_wanted.extend(drawn.attachments.iter().filter_map(|a| a.artifact.as_ref()).map(|t| t.reference.clone()));
                 for a in drawn.attachments.iter().filter(|a| a.picture) {
                     self.pictures_near.insert(a.id.clone());
-                    let file = || feed.item(item)?.attachments.iter().flatten().find(|f| f.get("id").and_then(Value::as_str) == Some(a.id.as_str()));
+                    let file = || {
+                        let record = feed.item(item)?;
+                        let files = if matches!(block.spec.kind, Kind::User { .. }) { &record.attachments } else { &record.media };
+                        files.iter().flatten().find(|f| f.get("id").and_then(Value::as_str) == Some(a.id.as_str()))
+                    };
                     if !self.pictures.contains_key(&a.id)
                         && let Some(kind) = file().and_then(|f| f.get("type")).and_then(Value::as_str)
                     {
@@ -2909,15 +2948,15 @@ impl NativeTimeline {
                     // Not read: its box stays at 4:3, empty, as the page's "Image unavailable".
                     let Some((image, size)) = decoded else {
                         t.picture_sizes.insert(id.clone(), (4., 3.));
-                        t.failed.insert(id);
-                        t.relayout_people();
+                        t.relayout_picture(&id);
+                        t.extra.failed_pictures.insert(id);
                         cx.notify();
                         return;
                     };
                     t.picture_sizes.insert(id.clone(), (size.width.0 as f32, size.height.0 as f32));
                     t.extra.pictures.insert(id.clone(), image.clone());
+                    t.relayout_picture(&id);
                     t.pictures.insert(id, Some(image));
-                    t.relayout_people();
                     t.dirty_logs();
                     // Past the budget (a count and bytes) the least recently drawn go, but none a
                     // block near the view draws: it would be asked for again at once. Each keeps
@@ -3124,7 +3163,21 @@ impl NativeTimeline {
             // A sent card's tip: what its chat is doing (cards.rs). Dismiss when the pointer is
             // no longer over that tip or when scrolling moved its anchor away from where the
             // tooltip popover was anchored.
-            let now_tip = Self::card_tip(view, hit, at);
+            let mut hot_link = None;
+            let now_tip = Self::card_tip(view, hit, at).or_else(|| {
+                if hit.is_some() { return None; }
+                let (_, x, y) = point.as_ref()?;
+                let (area, left) = at?;
+                let link = Self::prose_link(view, *x, *y)?;
+                hot_link = Some(link.position);
+                let r = link.rect;
+                let anchor = (left + r.x, area.y + r.y - view.list.shown(), r.w, r.h);
+                Some(("reply-link".into(), link.preview()?, anchor))
+            });
+            if view.hot_link != hot_link {
+                view.hot_link = hot_link;
+                changed = true;
+            }
             let same_tip = match (&view.card_tip, &now_tip) {
                 (Some((item_a, text_a, anchor_a)), Some((item_b, text_b, anchor_b))) => {
                     item_a == item_b && text_a == text_b && (anchor_a.1 - anchor_b.1).abs() <= 1.0 && (anchor_a.0 - anchor_b.0).abs() <= 1.0
@@ -3495,6 +3548,14 @@ impl NativeTimeline {
         }
     }
 
+    /// Reflow just the messages and replies that used this picture's provisional size.
+    fn relayout_picture(&mut self, id: &str) {
+        for view in self.chats.values_mut() {
+            let keys = view.list.items.iter().filter(|b| b.data.drawn.as_ref().is_some_and(|d| d.attachments.iter().any(|a| a.id == id))).map(|b| b.key.clone());
+            view.dirty.extend(keys);
+        }
+    }
+
     /// Lets go of the chats out of sight past the budget, the least recent first. They are
     /// counted when what the count is of may have moved (`Trimmed`): a chat kept or let go,
     /// another in front, another in or out of sight, or a second gone by; the same chats go as
@@ -3540,10 +3601,10 @@ impl NativeTimeline {
 
     /// The link under a point of a chat's content.
     fn link_at(view: &ChatView, x: f32, y: f32) -> Option<String> {
-        Self::any_link_at(view, x, y).filter(|href| view.serves.link(&route(href)))
+        Self::prose_link(view, x, y).map(|link| link.href.to_owned())
     }
 
-    fn any_link_at(view: &ChatView, x: f32, y: f32) -> Option<String> {
+    fn prose_link(view: &ChatView, x: f32, y: f32) -> Option<LinkHit<'_>> {
         let range = view.list.visible(y - 1., y + 1.);
         for i in range {
             let item = &view.list.items[i];
@@ -3552,7 +3613,7 @@ impl NativeTimeline {
                 continue;
             }
             let ly = y - item.y;
-            for t in &drawn.laid.texts {
+            for (ti, t) in drawn.laid.texts.iter().enumerate() {
                 if t.role == Role::Marker || ly < t.y || ly > t.y + t.para.height {
                     continue;
                 }
@@ -3561,12 +3622,21 @@ impl NativeTimeline {
                         continue;
                     }
                     for frag in &line.frags {
+                        let run = &t.para.items[frag.item];
+                        let mark = t.para.styles[run.style].mark;
+                        let Some(id) = mark.link.map(usize::from) else { continue };
+                        let pad = if mark.citation.is_some() { super::citations::PAD } else { 0. };
                         let fx = t.x + line.x + frag.x;
-                        if x >= fx && x <= fx + frag.width {
-                            let style = &t.para.styles[t.para.items[frag.item].style];
-                            let link = style.mark.link?;
-                            return t.para.links.get(link as usize).cloned();
-                        }
+                        let left = fx - run.leading(frag.range.start) - pad;
+                        let right = fx + frag.width + run.trailing(frag.range.end) + pad;
+                        if x < left || x > right { continue; }
+                        let href = t.para.links.get(id)?;
+                        if href.is_empty() || !view.serves.link(&route(href)) { return None; }
+                        let info = t.para.reply_links.get(id);
+                        let label = info.and_then(|info| t.para.text.get(info.label.clone())).unwrap_or(href);
+                        let (start, end) = super::text::link_bounds(&t.para, line, id as u16)?;
+                        let rect = Rect { x: t.x + line.x + start, y: item.y + t.y + line.top, w: end - start, h: line.height };
+                        return Some(LinkHit { href, info, label, rect, position: (i, ti, id as u16) });
                     }
                 }
             }
@@ -3576,7 +3646,7 @@ impl NativeTimeline {
 
     /// A sent card's tip under a hit (worklog/cards.rs): its record, what its chat is doing, and
     /// its head's place in the window.
-    fn card_tip(view: &ChatView, hit: Option<(usize, Option<usize>)>, at: Option<(Rect, f32)>) -> Option<(String, String, (f32, f32, f32, f32))> {
+    fn card_tip(view: &ChatView, hit: Option<(usize, Option<usize>)>, at: Option<(Rect, f32)>) -> Option<HoverTip> {
         let (i, h) = hit?;
         let block = view.list.items.get(i)?;
         let out = block.data.drawn.as_ref()?.out.as_ref()?;
@@ -3584,12 +3654,12 @@ impl NativeTimeline {
         let (rect, left) = at?;
         let top = rect.y + block.y + hit.rect.y - view.list.shown();
         match &hit.kind {
-            worklog::HitKind::Card { item, tip: Some(tip), .. } => Some((item.clone(), tip.clone(), (left + hit.rect.x, top, hit.rect.w, 26.))),
+            worklog::HitKind::Card { item, tip: Some(tip), .. } => Some((item.clone(), crate::tips::Tip::new(tip.clone()), (left + hit.rect.x, top, hit.rect.w, 26.))),
             // A sent card's head: what its chat is doing, by the head (v7: its state gives way to
             // «Apri la chat ↗» under the pointer).
-            worklog::HitKind::CardHead { item, tip: Some(tip), .. } => Some((item.clone(), tip.clone(), (left + hit.rect.x, top, hit.rect.w, hit.rect.h))),
+            worklog::HitKind::CardHead { item, tip: Some(tip), .. } => Some((item.clone(), crate::tips::Tip::new(tip.clone()), (left + hit.rect.x, top, hit.rect.w, hit.rect.h))),
             // The plan's arrow says where it takes the plan, as the page's `data-tip` does.
-            worklog::HitKind::PlanDock => Some(("plan-dock".into(), cadrega_i18n::t("shell.timeline.moveToSummary").into(), (left + hit.rect.x, top, hit.rect.w, hit.rect.h))),
+            worklog::HitKind::PlanDock => Some(("plan-dock".into(), crate::tips::Tip::new(cadrega_i18n::t("shell.timeline.moveToSummary")), (left + hit.rect.x, top, hit.rect.w, hit.rect.h))),
             _ => None,
         }
     }
@@ -3772,8 +3842,7 @@ impl NativeTimeline {
     /// Where a link goes, as MarkdownContent and the window route it: a file of the chat's
     /// folder in a File tab (`files.openLocal`: a file inside the folder, its real place), browser
     /// evidence in the system's application (`browser.openEvidence`), a place in the page (a
-    /// footnote and back) scrolled to; an address nowhere, as in the app (the page's own
-    /// navigation to another origin is held back by its window's `will-navigate`).
+    /// footnote and back) scrolled to. The panel resolves other links for this chat.
     fn follow(&mut self, chat: &str, target: LinkTarget, cx: &mut Context<Self>) {
         if !self.serves.link(&target) {
             return;
@@ -3790,7 +3859,12 @@ impl NativeTimeline {
                 }
             }
             LinkTarget::Address(url) if url.starts_with('#') => self.go_to_anchor(chat, &url[1..]),
-            LinkTarget::Address(_) | LinkTarget::None => {}
+            LinkTarget::Address(url) => {
+                if let Some(destination) = super::links::destination(&url) {
+                    self.say(cx, Event::OpenLink { source: chat.into(), destination });
+                }
+            }
+            LinkTarget::None => {}
         }
     }
 
@@ -3849,7 +3923,7 @@ impl NativeTimeline {
             .filter(|f| {
                 let kind = f.get("type").and_then(Value::as_str).unwrap_or_default();
                 let fid = f.get("id").and_then(Value::as_str).unwrap_or_default();
-                matches!(kind, "image/png" | "image/jpeg" | "image/gif" | "image/webp") && !f.get("loading").and_then(Value::as_bool).unwrap_or(false) && !self.failed.contains(fid)
+                matches!(kind, "image/png" | "image/jpeg" | "image/gif" | "image/webp") && !f.get("loading").and_then(Value::as_bool).unwrap_or(false) && !self.extra.failed_pictures.contains(fid)
             })
             .cloned()
             .collect();
@@ -3874,20 +3948,19 @@ impl NativeTimeline {
         None
     }
 
-    /// The person's picture under a point, read (one not read, or failed, opens nothing):
-    /// its record and its attachment.
-    fn picture_at(view: &ChatView, x: f32, y: f32) -> Option<(String, String)> {
+    /// The picture under a point, in its own record.
+    fn picture_at(view: &ChatView, x: f32, y: f32) -> Option<(&str, &blocks::Attachment)> {
         if !view.serves.media() {
             return None;
         }
         for i in view.list.visible(y - 1., y + 1.) {
             let item = &view.list.items[i];
-            let Kind::User { item: record } = &item.data.spec.kind else { continue };
+            let (Kind::User { item: record } | Kind::Prose { item: record, .. }) = &item.data.spec.kind else { continue };
             let Some(drawn) = &item.data.drawn else { continue };
             for a in &drawn.attachments {
                 let r = a.rect;
                 if a.picture && x >= r.x && x < r.x + r.w && y - item.y >= r.y && y - item.y < r.y + r.h {
-                    return Some((record.clone(), a.id.clone()));
+                    return Some((record, a));
                 }
             }
         }
@@ -3983,8 +4056,8 @@ impl NativeTimeline {
             self.press = Some((chat, Press::Button(action)));
             return;
         }
-        if let Some((item, id)) = Self::picture_at(view, x, y) {
-            self.press = Some((chat, Press::Picture(item, id)));
+        if let Some((item, a)) = Self::picture_at(view, x, y) {
+            self.press = Some((chat, Press::Picture(item.to_string(), a.id.clone(), a.href.clone())));
             return;
         }
         let link = if e.modifiers.shift { None } else { Self::link_at(view, x, y) };
@@ -4225,14 +4298,17 @@ impl NativeTimeline {
                     self.log_press(&chat, i, h, cx);
                 }
             }
-            Press::Picture(item, id) => {
-                let Some((_, x, y)) = self.at(e.position) else { return };
+            Press::Picture(item, id, href) => {
+                let Some((at, x, y)) = self.at(e.position) else { return };
                 let Some(view) = self.chats.get(&chat) else { return };
-                if Self::picture_at(view, x, y).is_some_and(|(_, at)| at == id)
+                if at == chat && Self::picture_at(view, x, y).is_some_and(|(r, a)| r == item && a.id == id && a.href == href)
                     && let Some(record) = self.feed.as_ref().and_then(|f| f.item(&item))
                 {
-                    let files: Vec<Value> = record.attachments.iter().flatten().cloned().collect();
-                    self.open_images(&files, &id, cx);
+                    if let Some(href) = href {
+                        self.follow(&chat, route(&href), cx);
+                    } else {
+                        self.open_images(&super::reply_images::files(record), &id, cx);
+                    }
                 }
             }
             // A click on nothing: let go where it was pressed, before it became a hold, alone,
@@ -4354,8 +4430,7 @@ impl NativeTimeline {
             P::Link(href) => self.follow(chat, route(&href), cx),
             P::Picture(item, id) => {
                 if let Some(record) = self.feed.as_ref().and_then(|f| f.item(&item)) {
-                    let files: Vec<Value> = record.attachments.iter().flatten().cloned().collect();
-                    self.open_images(&files, &id, cx);
+                    self.open_images(&super::reply_images::files(record), &id, cx);
                 }
             }
             P::Jump => self.jump(chat),
@@ -4367,13 +4442,26 @@ impl NativeTimeline {
         cx.notify();
     }
 
+    /// A snippet is already whole in its box. Copy the text that was shown, even on a
+    /// read-only computer, without asking history for the rest of the message.
+    fn copy_code(&mut self, chat: &str, block: &str, index: usize, cx: &mut Context<Self>) {
+        let Some(view) = self.chats.get_mut(chat) else { return };
+        let Some(drawn) = view.list.get(block).and_then(|b| b.data.drawn.as_ref()) else { return };
+        let Some(text) = blocks::code_text(&drawn.laid, index) else { return };
+        cx.write_to_clipboard(ClipboardItem::new_string(text.to_string()));
+        view.copied.insert(blocks::code_key(block, index), epoch_ms() + 1400.);
+        view.dirty.insert(block.to_string());
+        cx.notify();
+    }
+
     /// A button of a block: copy an answer or a message (their whole text, read from the
     /// history when the window keeps only its end), fork (not native yet).
     fn act(&mut self, chat: &str, action: Action, cx: &mut Context<Self>) {
         let (Some(client), Some(feed)) = (self.client.clone(), self.feed.as_ref()) else { return };
-        let ids = match &action {
-            Action::CopyAnswer(ids) => ids.clone(),
-            Action::CopyMessage(id) => vec![id.clone()],
+        let (ids, key) = match &action {
+            Action::CopyAnswer(ids) => (ids.clone(), ids.first().cloned().unwrap_or_default()),
+            Action::CopyMessage(id) => (vec![id.clone()], id.clone()),
+            Action::CopyCode { block, index } => return self.copy_code(chat, block, *index, cx),
             Action::Fork(id) => {
                 if let Some(item) = feed.item(id) {
                     self.say(cx, Event::Fork { conversation: item.conversation_id.clone(), turn: None, item: serde_json::to_value(item).ok() });
@@ -4390,11 +4478,6 @@ impl NativeTimeline {
             }
         };
         let items: Vec<cadrega_core_client::Item> = ids.iter().filter_map(|id| feed.item(id)).filter(|i| matches!(action, Action::CopyMessage(_)) || i.kind == cadrega_core_client::ItemKind::Assistant).cloned().collect();
-        let key = match &action {
-            Action::CopyAnswer(ids) => ids.first().cloned().unwrap_or_default(),
-            Action::CopyMessage(id) => id.clone(),
-            Action::Fork(_) | Action::OpenChatReference(_) | Action::OpenArtifact(_) => String::new(),
-        };
         let chat = chat.to_string();
         // A reader copies what it holds: an answer's whole text is read from `history`, which a
         // paired Computer's door does not serve in S1.
@@ -4842,7 +4925,7 @@ fn thumbnail(bytes: &[u8], format: image::ImageFormat) -> Option<Arc<gpui::Rende
 /// `fileInside` of the desktop: a file in the folder (the folder absolute, the path relative
 /// and not empty), its real place inside the folder's, a file; as the File tab opens it, its
 /// folder and its name.
-fn file_inside(cwd: &str, path: &str) -> Option<(String, String)> {
+pub(crate) fn file_inside(cwd: &str, path: &str) -> Option<(String, String)> {
     // The chat's folder is another Computer's: the same path here may be another file.
     if crate::core::window().is_some() {
         return None;
@@ -5355,8 +5438,9 @@ fn paint_chat(view: &ChatView, work: &WorkLook, frozen: bool, paints: &Paints, b
                 if t >= drawn.hover_from && !shows {
                     continue;
                 }
-                let range = view.selection.range_in(Pos { row: i, text: t, at: 0 }, text.para.text.len());
-                super::view::paint_text_found(text, at, range, highlight, marks.as_ref().map(|m| (m, t)), window);
+                let range = if text.role == Role::Marker { None } else { view.selection.range_in(Pos { row: i, text: t, at: 0 }, text.para.text.len()) };
+                let hot = view.hot_link.filter(|&(row, index, _)| row == i && index == t).map(|(_, _, id)| (id, look.text));
+                super::view::paint_text_found(text, at, range, highlight, marks.as_ref().map(|m| (m, t)), hot, window);
             }
             for icon in &drawn.icons {
                 if icon.hover && !shows || icon.button.as_ref().is_some_and(|(_, a)| !view.serves.button(a)) {
@@ -5482,7 +5566,7 @@ impl NativeTimeline {
     /// Whether every picture asked for has been read (the check waits for them, as the
     /// reference waits for the page's).
     pub fn pictures_settled(&self) -> bool {
-        self.wanted.is_empty() && self.pictures.iter().all(|(id, p)| p.is_some() || self.failed.contains(id)) && self.thumbs.queued == 0 && self.thumbs.flying.is_empty()
+        self.wanted.is_empty() && self.pictures.iter().all(|(id, p)| p.is_some() || self.extra.failed_pictures.contains(id)) && self.thumbs.queued == 0 && self.thumbs.flying.is_empty()
     }
 
     pub fn shaper_mut(&mut self) -> Option<&mut GpuiShaper> {
@@ -6201,6 +6285,50 @@ mod marks_tests {
             assert!(t.frame_tops.is_none());
             // Without `frame_tops`, `chapter_list` falls back cleanly to `loaded_tops`.
             assert_eq!(t.chapter_list("c"), vec![("run-0".into(), Some(0.)), ("run-2".into(), Some(240.))]);
+        });
+        cx.quit();
+    }
+
+    #[test]
+    fn hovering_two_adjacent_sources_uses_distinct_targets_and_the_full_markdown_title() {
+        use crate::timeline::{layout::answer_at, markdown::parse, style::Look, text::{Face, FontSpec, Shaped, Shaper, tests::Fixed}};
+        use crate::kit::{Mode, style::StyleDoc};
+        struct TestShaper;
+        impl Shaper for TestShaper {
+            type Glyphs = Glyphs;
+            fn shape(&mut self, text: &str, font: FontSpec, size: f32, tracking: f32) -> Shaped<Glyphs> {
+                let s = Fixed.shape(text, font, size, tracking);
+                Shaped { carets: s.carets, width: s.width, glyphs: Glyphs(Arc::new(vec![]), false) }
+            }
+            fn covers(&mut self, face: Face, ch: char) -> bool { Fixed.covers(face, ch) }
+            fn metrics(&mut self, font: FontSpec, size: f32) -> (f32, f32) { Fixed.metrics(font, size) }
+        }
+        let doc = parse("[W3C](https://one.test/a \"Source: First\") [**M**DN](https://two.test/b \"Fonte: The full title\")");
+        let look = Look::new(Mode::Light, StyleDoc::flat(), None);
+        let (laid, _) = answer_at(&mut TestShaper, &look, &[doc], 400.);
+        let spec = Spec { key: "p".into(), row: 0, row_id: "r".into(), kind: Kind::Stand { estimate: 100. }, gap: 0., estimate: 100. };
+        let row = Block { spec, drawn: Some(Arc::new(Drawn { laid: Arc::new(laid), ..Default::default() })) };
+        let mut cx = gpui::TestAppContext::single();
+        let timeline = cx.new(NativeTimeline::new);
+        timeline.update(&mut cx, |t, cx| {
+            t.front = "chat".into();
+            let mut view = ChatView::new("chat");
+            view.list.viewport = 400.;
+            view.list.replace(vec![Item::new("p", 0., 100., row)], 0.);
+            let y = view.list.items[0].y - view.list.shown() + 10.;
+            t.chats.insert("chat".into(), view);
+            t.drawn_at.insert("chat".into(), (Rect { x: 0., y: 0., w: 400., h: 400. }, 0.));
+            for (x, id, label, href) in [(12., 0, "First", "https://one.test/a"), (75., 1, "The full title", "https://two.test/b")] {
+                t.mouse = point(px(x), px(y));
+                t.mouse_move_hover(t.mouse, cx);
+                let view = &t.chats["chat"];
+                assert_eq!(view.hot_link, Some((0, 0, id)));
+                assert_eq!(view.card_tip.as_ref().unwrap().1.text.as_ref(), label);
+                assert_eq!(NativeTimeline::link_at(view, x, y + view.list.shown()).as_deref(), Some(href));
+            }
+            assert!(t.hover_frame(false, cx));
+            assert!(t.chats["chat"].card_tip.is_none());
+            assert!(t.chats["chat"].hot_link.is_none());
         });
         cx.quit();
     }

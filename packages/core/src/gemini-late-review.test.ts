@@ -24,7 +24,7 @@ const model = (extra: Partial<ModelDescriptor> = {}): ModelDescriptor => ({ prov
 const connected = { installed: true, state: "connected" as const };
 /** A sign-in service as the core's: its check answers at once, keeps no result (so the catalog probes). */
 function service(): AntigravitySignIn {
-  return { busy: false, status: async () => connected, refresh: async () => connected, login: async () => ({ id: "f", status: "pending" as const }), loginStatus: () => ({ id: "f", status: "pending" as const }), cancelLogin: async () => ({ id: "f", status: "cancelled" as const }), close: async () => {} } as AntigravitySignIn;
+  return { busy: false, status: async () => connected, refresh: async () => connected, login: async () => ({ id: "f", status: "pending" as const }), loginStatus: () => ({ id: "f", status: "pending" as const }), completeLogin: async (id: string) => ({ id, status: "completed" as const }), cancelLogin: async () => ({ id: "f", status: "cancelled" as const }), close: async () => {} } as AntigravitySignIn;
 }
 const folder = (name: string) => { const dir = join(scratch, name); mkdirSync(dir, { recursive: true }); return dir; };
 const signedIn = (registry: AntigravityAccounts, id: string) => { mkdirSync(join(registry.profile(id), "antigravity-acp"), { recursive: true }); writeFileSync(join(registry.profile(id), "antigravity-acp", "antigravity-oauth-token"), "{}"); };

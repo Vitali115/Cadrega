@@ -1,5 +1,6 @@
 import {
   TURN_GOALS_TOOL,
+  TURN_QUESTION_TOOL,
   TURN_PLAN_TOOL,
   TURN_SERVER,
   type Activity,
@@ -236,6 +237,7 @@ export class AntigravityNormalizer {
     ].find(
       (name): name is string =>
         name === `${TURN_SERVER}_${TURN_GOALS_TOOL}` ||
+        name === `${TURN_SERVER}_${TURN_QUESTION_TOOL}` ||
         name === `${TURN_SERVER}_${TURN_PLAN_TOOL}`,
     );
     if (directTurnTool && !activity.server) {

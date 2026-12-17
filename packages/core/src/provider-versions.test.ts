@@ -1,8 +1,9 @@
 import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, delimiter, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { compareVersions } from "@cadrega/contracts";
+import { remoteVersions, refuseFromAfar } from "./remote-commands";
+import { commandSchema, compareVersions } from "@cadrega/contracts";
 import { ASK_AGAIN_MS, MAX_ANSWER_BYTES, ProviderVersionService, SOURCES, readBounded, validVersion, versionInPath } from "./provider-versions";
 
 const dirs: string[] = [];
@@ -99,6 +100,17 @@ describe("the checker", () => {
     expect(off).not.toHaveBeenCalled();
   });
 
+  it("force starts a fresh check during the throttle, including without check", async () => {
+    const fake = vi.fn(async () => new Response("1.2.3"));
+    const service = new ProviderVersionService({ dataDir: await temp(), fetch: fake, sources: [source("codex", "1.0.0")] });
+    await service.check();
+    await service.read(true);
+    expect(fake).toHaveBeenCalledTimes(1);
+    expect((await service.read(false, true)).checking).toBe(true);
+    await service.settled();
+    expect(fake).toHaveBeenCalledTimes(2);
+  });
+
   it("closed while the installed versions are read: the check saves nothing", async () => {
     const dataDir = await temp();
     let reads = 0;
@@ -140,4 +152,259 @@ describe("version answers", () => {
     await expect(readBounded(new Response("x".repeat(MAX_ANSWER_BYTES + 1)))).rejects.toThrow("answer too large");
     expect(await readBounded(new Response('{"version":"0.170.0"}'))).toContain("0.170.0");
   });
+});
+
+async function program(path: string, text = "") {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, text, { mode: 0o755 });
+  return path;
+}
+
+const sourcesFor = (provider: string) => SOURCES.filter(s => s.provider === provider);
+
+describe("local CLI discovery and selection", () => {
+  it("deduplicates symlinks, reads package and release versions, finds other Node installs and switches live", async () => {
+    const dataDir = await temp();
+    const env = { HOME: dataDir, PATH: ["first", "second", "third"].map(dir => join(dataDir, dir)).join(delimiter) };
+    const first = await program(join(dataDir, "first/codex"));
+    await writeFile(join(dataDir, "first/codex-package.json"), JSON.stringify({ version: "0.171.0" }));
+    await mkdir(join(dataDir, "second"));
+    await symlink(first, join(dataDir, "second/codex"));
+    const third = await program(join(dataDir, "third/codex"));
+    const npm = await program(join(dataDir, ".nvm/versions/node/v24.0.0/lib/node_modules/@openai/codex/bin/codex.js"));
+    await writeFile(join(dirname(npm), "../package.json"), JSON.stringify({ name: "@openai/codex", version: "0.175.0" }));
+    const newer = join(dataDir, ".nvm/versions/node/v24.0.0/bin/codex");
+    await mkdir(dirname(newer));
+    await symlink(npm, newer);
+    const onInstalledChanged = vi.fn();
+    const service = new ProviderVersionService({ dataDir, env, onInstalledChanged, sources: sourcesFor("codex") });
+    const [active] = (await service.read()).versions;
+    expect(active).toMatchObject({ binaryPath: first, installed: "0.171.0" });
+    expect(active?.alternateBinaries).toEqual(expect.arrayContaining([
+      { path: third, source: "path", version: null, newer: false },
+      { path: newer, source: "npm", version: "0.175.0", newer: true },
+    ]));
+    expect(active?.alternateBinaries?.some(b => b.path.includes("/second/"))).toBe(false);
+    const state = await service.setBinary("codex", newer);
+    expect(state.versions[0]).toMatchObject({ binaryPath: newer, installed: "0.175.0", customBinaryPath: newer, canUpdate: false });
+    expect(JSON.stringify(remoteVersions(state))).not.toContain(dataDir);
+    expect((await service.setBinary("codex", null)).versions[0]).toMatchObject({ binaryPath: first, customBinaryPath: null });
+    expect(onInstalledChanged).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads OpenCode's single-file trailer and treats unreadable versions as present", async () => {
+    const dataDir = await temp();
+    const path = await program(join(dataDir, ".opencode/bin/opencode"), "abc\0--user-agent=opencode/1.19.6 --use-system-ca");
+    const env = { PATH: "", HOME: dataDir };
+    const service = new ProviderVersionService({ dataDir, env, sources: sourcesFor("opencode") });
+    expect((await service.read()).versions[0]).toMatchObject({ binaryPath: path, installed: "1.19.6", canUpdate: true });
+    await writeFile(path, "unrecognized");
+    expect((await service.read()).versions[0]).toMatchObject({ binaryPath: path, installed: null, canInstall: false, installCommand: null });
+  });
+
+  it("does not mistake the desktop app version for a CLI or offer an executable updater", async () => {
+    const dataDir = await temp();
+    const dir = join(dataDir, "Applications/Codex.app/Contents/Resources");
+    await program(join(dir, "codex"));
+    const file = join(dir, "../Info.plist");
+    await writeFile(file, "<key>CFBundleShortVersionString</key><string>26.116.1</string>");
+    const service = new ProviderVersionService({ dataDir, env: { PATH: dir }, sources: sourcesFor("codex") });
+    expect((await service.read()).versions[0]).toMatchObject({ installed: null, installMethod: "app", canUpdate: false, canInstall: false });
+    await writeFile(file, "<key>CodexCLIVersion</key><string>0.178.1</string>");
+    expect((await service.read()).versions[0]?.installed).toBe("0.178.1");
+    await expect(service.update("codex")).rejects.toThrow();
+  });
+});
+
+describe("explicit install and upgrade", () => {
+  it.each([
+    ["brew", "Cellar/codex/0.170.0/bin", "codex", "brew upgrade codex"],
+    ["brew", "homebrew/bin", "opencode", "brew upgrade opencode"],
+    ["npm", "node_modules/@openai/codex/bin", "codex", "npm install -g @openai/codex@latest"],
+    ["pnpm", ".pnpm/node_modules/bin", "codex", "pnpm add -g @openai/codex@latest"],
+    ["bun", ".bun/install/global/node_modules/bin", "opencode", "bun add -g opencode-ai@latest"],
+    ["standalone", ".local/bin", "codex", "codex update"],
+    ["standalone", ".opencode/bin", "opencode", "opencode upgrade"],
+  ] as const)("uses %s for %s with fixed argv", async (method, location, provider, command) => {
+    const dataDir = await temp();
+    const dir = join(dataDir, location);
+    const env = { PATH: dir, HOME: dataDir };
+    const cli = await program(join(dir, provider));
+    const service = new ProviderVersionService({ dataDir, env, sources: sourcesFor(provider), runner: vi.fn().mockResolvedValue(undefined) });
+    if (method !== "standalone") {
+      expect((await service.read()).versions[0]).toMatchObject({ updateCommand: command, canUpdate: false });
+      await expect(service.update(provider)).rejects.toThrow();
+    }
+    const file = method === "standalone" ? cli : await program(join(dir, method));
+    const runner = vi.fn().mockResolvedValue(undefined);
+    const execute = new ProviderVersionService({ dataDir, env, sources: sourcesFor(provider), runner });
+    expect((await execute.read()).versions[0]).toMatchObject({ installMethod: method, updateCommand: command, canUpdate: true });
+    expect((await execute.update(provider)).versions[0]).toMatchObject({ updating: false, updatePhase: "done" });
+    expect(runner).toHaveBeenCalledWith(file, command.split(" ").slice(1), env, expect.any(AbortSignal));
+  });
+
+  it.each(["codex", "opencode"] as const)("offers npm then brew for absent %s and refreshes the install", async provider => {
+    const dataDir = await temp();
+    const env = { PATH: dataDir, HOME: dataDir };
+    const pkg = provider === "codex" ? "@openai/codex@latest" : "opencode-ai@latest";
+    const runner = vi.fn(async () => {
+      await program(join(dataDir, provider));
+      await writeFile(join(dataDir, "package.json"), JSON.stringify({ name: provider, version: "1.3.4" }));
+    });
+    const onInstalledChanged = vi.fn();
+    const service = new ProviderVersionService({ dataDir, env, runner, onInstalledChanged, sources: sourcesFor(provider) });
+    expect((await service.read()).versions[0]).toMatchObject({ canInstall: false, installCommand: "npm install -g " + pkg });
+    await program(join(dataDir, "brew"));
+    expect((await service.read()).versions[0]).toMatchObject({ canInstall: true, installCommand: "brew install " + provider });
+    const npm = await program(join(dataDir, "npm"));
+    expect((await service.read()).versions[0]).toMatchObject({ canInstall: true, installCommand: "npm install -g " + pkg });
+    const phases: unknown[] = [];
+    service.listeners.add(p => phases.push(p.versions.versions[0]?.updatePhase));
+    const running = service.update(provider, "install");
+    await expect(service.update(provider, "install")).rejects.toThrow(/progress/);
+    await expect(service.setBinary(provider, null)).rejects.toThrow(/progress/);
+    expect((await running).versions[0]).toMatchObject({ installed: "1.3.4", canInstall: false, updatePhase: "done" });
+    expect(phases).toEqual(["checking", "downloading", "installing", "verifying", "refreshing", "done"]);
+    expect(runner).toHaveBeenCalledWith(npm, ["install", "-g", pkg], env, expect.any(AbortSignal));
+    expect(onInstalledChanged).toHaveBeenCalledOnce();
+    await expect(service.update(provider, "install")).rejects.toThrow();
+  });
+
+  it("never leaks stderr or credentials, unlocks for retry and re-reads after success", async () => {
+    const dataDir = await temp();
+    const dir = join(dataDir, ".local/bin");
+    await program(join(dir, "codex"));
+    const file = join(dir, "codex-package.json");
+    await writeFile(file, '{"version":"0.170.1"}');
+    const onInstalledChanged = vi.fn();
+    const runner = vi.fn().mockRejectedValueOnce({ stderr: "\x1b[31mEACCES https://secret:password@example.org" })
+      .mockImplementationOnce(() => writeFile(file, '{"version":"0.177.1"}'));
+    const service = new ProviderVersionService({ dataDir, env: { PATH: dir }, sources: sourcesFor("codex"), runner, onInstalledChanged });
+    const error = (await service.update("codex")).versions[0];
+    expect(error).toMatchObject({ updating: false, updatePhase: "error", updateError: "CLI update failed (EACCES)" });
+    expect(onInstalledChanged).not.toHaveBeenCalled();
+    const result = (await service.update("codex")).versions[0];
+    expect(result).toMatchObject({ installed: "0.177.1", updatePhase: "done" });
+    expect(result?.updateError).toBeUndefined();
+    expect(onInstalledChanged).toHaveBeenCalledOnce();
+  });
+
+  it("does not claim success when brew exits successfully without installing or updating the active CLI", async () => {
+    const dataDir = await temp();
+    const dir = join(dataDir, "homebrew/bin");
+    const brew = await program(join(dir, "brew"));
+    const runner = vi.fn().mockResolvedValue(undefined);
+    const service = new ProviderVersionService({
+      dataDir, env: { PATH: dir }, sources: sourcesFor("codex"), runner,
+      fetch: async () => new Response('{"version":"0.177.1"}'),
+    });
+    const install = await service.update("codex", "install");
+    expect(runner).toHaveBeenCalledWith(brew, ["install", "codex"], expect.anything(), expect.anything());
+    expect(install.versions[0]).toMatchObject({ updatePhase: "error", canInstall: true });
+    await program(join(dir, "codex"));
+    await writeFile(join(dir, "codex-package.json"), '{"version":"0.170.0"}');
+    await service.check();
+    expect((await service.update("codex")).versions[0]).toMatchObject({ updatePhase: "error", newer: true });
+  });
+
+  it("does not use a different nvm installation's npm to update the selected copy", async () => {
+    const dataDir = await temp();
+    const root = join(dataDir, ".nvm/versions/node");
+    const env = { PATH: join(root, "v24/bin") };
+    await program(join(env.PATH, "npm"));
+    const cli = await program(join(root, "v22/lib/node_modules/@openai/codex/bin/codex.js"));
+    await symlink(cli, join(env.PATH, "codex"));
+    const runner = vi.fn();
+    const service = new ProviderVersionService({ dataDir, env, runner, sources: sourcesFor("codex") });
+    expect((await service.read()).versions[0]).toMatchObject({ installMethod: "npm", canUpdate: false });
+    await expect(service.update("codex")).rejects.toThrow();
+    expect(runner).not.toHaveBeenCalled();
+  });
+
+  it("routes Antigravity through the existing guarded installer only", async () => {
+    const runner = vi.fn();
+    const installAntigravity = vi.fn().mockResolvedValue(undefined);
+    const service = new ProviderVersionService({ dataDir: await temp(), env: {}, runner, installAntigravity,
+      antigravityVersion: async () => installAntigravity.mock.calls.length ? "1.5.0" : undefined, sources: sourcesFor("antigravity") });
+    expect((await service.read()).versions[0]?.canInstall).toBe(true);
+    expect((await service.update("antigravity", "install")).versions[0]).toMatchObject({ installed: "1.5.0", canUpdate: true });
+    expect(installAntigravity).toHaveBeenCalledOnce();
+    expect(runner).not.toHaveBeenCalled();
+  });
+});
+
+it("limits actions and providers and denies remote access to setup RPCs", () => {
+  for (const method of ["provider.cli.update", "provider.cli.binary.set", "onboarding.status", "onboarding.complete", "antigravity.completeLogin"]) {
+    expect(() => refuseFromAfar(method, "remote")).toThrow();
+    expect(() => refuseFromAfar(method, "local")).not.toThrow();
+  }
+  expect(commandSchema.safeParse({ method: "provider.cli.update", provider: "codex", action: "other" }).success).toBe(false);
+  expect(commandSchema.safeParse({ method: "provider.cli.binary.set", provider: "claude", path: null }).success).toBe(false);
+  expect(commandSchema.safeParse({ method: "provider.cli.binary.set", provider: "meta", path: "x".repeat(1025) }).success).toBe(false);
+});
+
+it("redirects even a Homebrew upgrade to isolated npm, and finds npm outside the GUI path", async () => {
+  const dataDir = await temp();
+  const home = join(dataDir, "home");
+  const bin = join(dataDir, "homebrew/bin");
+  await program(join(bin, "codex"));
+  await program(join(bin, "brew"));
+  const nodeBin = join(home, ".nvm/versions/node/v24.0.0/bin");
+  const npm = await program(join(nodeBin, "npm"));
+  await program(join(nodeBin, "node"));
+  const local = join(home, ".local/bin/codex");
+  const runner = vi.fn(async () => { await program(local); });
+  const service = new ProviderVersionService({ dataDir, isolatedHome: home, env: { PATH: bin, HOME: home }, runner, sources: sourcesFor("codex") });
+  expect((await service.read()).versions[0]).toMatchObject({ runtimeAvailable: true, installMethod: "brew", updateCommand: "npm install -g @openai/codex@latest" });
+  expect((await service.update("codex")).versions[0]).toMatchObject({ binaryPath: local, updatePhase: "done" });
+  expect(runner).toHaveBeenCalledWith(npm, ["install", "-g", "@openai/codex@latest"], expect.objectContaining({
+    HOME: home, NPM_CONFIG_PREFIX: join(home, ".local"), NPM_CONFIG_CACHE: join(home, ".npm"),
+    PATH: [nodeBin, join(home, ".local/bin"), bin].join(delimiter),
+  }), expect.any(AbortSignal));
+});
+
+it("reports login commands for the three external sign-ins, even for versionless executables", async () => {
+  const dataDir = await temp();
+  for (const name of ["grok", "muse", "opencode"]) await program(join(dataDir, name));
+  const service = new ProviderVersionService({ dataDir, env: { PATH: dataDir, HOME: dataDir }, sources: SOURCES.filter(s => ["grok","meta","opencode"].includes(s.provider)) });
+  const state = await service.read();
+  expect(state.versions.map(v => v.loginCommand)).toEqual(["grok login", "muse login", "opencode auth login"]);
+  expect(state.versions.every(v => v.runtimeAvailable && !v.installed)).toBe(true);
+  expect(JSON.stringify(remoteVersions(state))).not.toContain(dataDir);
+});
+
+it("keeps a packaged Claude SDK under the data directory and immediately refreshes its version", async () => {
+  const sdk = await import("../../providers/src/claude-sdk");
+  const dataDir = await temp();
+  const prefix = join(dataDir, "runtime", "claude-sdk");
+  const dir = join(prefix, "node_modules", sdk.CLAUDE_SDK_PACKAGE);
+  const npm = await program(join(dataDir, "npm"));
+  const bundled = vi.spyOn(sdk, "detectBundledClaudeSdk").mockReturnValue(null);
+  sdk.setClaudeSdkInstallDir(prefix);
+  try {
+    let version = "0.3.321";
+    const runner = vi.fn(async () => {
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, "package.json"), JSON.stringify({ name: sdk.CLAUDE_SDK_PACKAGE, version, main: "sdk.mjs" }));
+      await writeFile(join(dir, "sdk.mjs"), "export const query = () => {};");
+    });
+    const onInstalledChanged = vi.fn();
+    const env = { PATH: dataDir, HOME: dataDir };
+    const service = new ProviderVersionService({ dataDir, env, runner, onInstalledChanged,
+      sources: sourcesFor("claude"), fetch: async () => new Response('{"version":"0.3.322"}') });
+    await service.check();
+    expect(service.snapshot().versions[0]).toMatchObject({ via: "cli", runtimeAvailable: false, installed: null, canInstall: true });
+    expect((await service.update("claude", "install")).versions[0]).toMatchObject({
+      via: "cli", installMethod: "npm", installed: version, runtimeAvailable: true, binaryPath: dir, canUpdate: true, updatePhase: "done",
+    });
+    expect(runner).toHaveBeenCalledWith(npm, ["install", "--prefix", prefix, "--no-audit", "--no-fund", sdk.CLAUDE_SDK_PACKAGE + "@latest"], env, expect.any(AbortSignal));
+    version = "0.3.322";
+    expect((await service.update("claude")).versions[0]).toMatchObject({ installed: version, canUpdate: false, updatePhase: "done" });
+    expect(onInstalledChanged).toHaveBeenCalledTimes(2);
+    bundled.mockReturnValue({ dir, entry: join(dir, "sdk.mjs"), version });
+    expect((await service.read()).versions[0]).toMatchObject({ via: "cadrega", installMethod: "cadrega", runtimeAvailable: true, canInstall: false, canUpdate: false });
+  } finally {
+    bundled.mockRestore();
+    sdk.setClaudeSdkInstallDir(null);
+  }
 });

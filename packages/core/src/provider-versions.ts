@@ -1,14 +1,18 @@
 import { personEnvironment } from "../../shared/src/person-environment";
-import { access, readFile, realpath } from "node:fs/promises";
+import { open, mkdir } from "node:fs/promises";
 import { constants } from "node:fs";
-import { createRequire } from "node:module";
+import { CLAUDE_SDK_PACKAGE, detectBundledClaudeSdk, detectUserClaudeSdk, getClaudeSdkInstallDir, resetClaudeSdkLoader, claudeSdkAvailable } from "../../providers/src/claude-sdk";
+import { pathFolders } from "../../providers/src/program-path";
 import { homedir } from "node:os";
+import { stripVTControlCharacters } from "node:util";
 import { basename, delimiter, dirname, join } from "node:path";
 import { z } from "zod";
-import { compareVersions, type ProviderVersion, type ProviderVersions, type ProviderVersionsPush, type VersionedProvider } from "@cadrega/contracts";
+import { compareVersions, type AntigravityStatus, type BinaryProvider, type ProviderVersion, type ProviderVersions, type ProviderVersionsPush, type VersionedProvider } from "@cadrega/contracts";
 import { jsonFile } from "./json-file";
 import { ANTIGRAVITY_CLI_MANIFEST_BASE, antigravityCliTarget } from "../../providers/src/antigravity-installation";
-import { findOpencodeBinary, opencodeVersion } from "../../providers/src/opencode-runtime";
+import { person } from "../../shared/src/processes";
+import { launchArgs, launchEnv, programLaunch } from "../../providers/src/windows-shim";
+import { binarySource, discover, executable, installMethod, pathCommand, validBinary, ProviderBinaries, type Binary } from "./provider-binaries";
 
 /**
  * Whether a provider's command has a newer version (docs/notch.md, «Aggiornamenti»).
@@ -17,8 +21,8 @@ import { findOpencodeBinary, opencodeVersion } from "../../providers/src/opencod
  * `--version`: some update themselves on any launch). The latest is asked of each provider's own
  * public channel with a plain GET that carries nothing of the person's (no cookie, no token, no
  * account, no machine name): the answer is a version number. At most once a day, and when
- * Settings › Providers opens (then at most once every ten minutes). Nothing is updated here:
- * «Aggiorna» is not built (docs/notch.md says what it would take).
+ * Settings › Providers opens (then at most once every ten minutes unless forced).
+ * Only a separate, explicit local request may run an updater.
  */
 
 export const CHECK_EVERY_MS = 24 * 60 * 60_000;
@@ -64,7 +68,8 @@ interface Source {
   via: ProviderVersion["via"];
   /** The channel: a URL and how to read the version from its answer. */
   latest: { url: string; read: (body: string) => string | undefined };
-  installed: (env: NodeJS.ProcessEnv) => Promise<string | null>;
+  binary?: BinaryProvider;
+  installed: (env: NodeJS.ProcessEnv, bin?: Binary | null) => Promise<string | null>;
 }
 
 const json = (field: string) => (body: string) => {
@@ -73,18 +78,25 @@ const json = (field: string) => (body: string) => {
 };
 const text = (body: string) => body.trim().split(/\s/)[0] || undefined;
 
-/** A command on the PATH the core runs with (the login shell's), or in ~/.local/bin; its real file. */
-async function command(env: NodeJS.ProcessEnv, name: string, override?: string) {
-  const candidates = override ? [override] : [...(env.PATH ?? "").split(delimiter).filter(Boolean), join(homedir(), ".local", "bin")].map((d) => join(d, name));
-  for (const path of candidates) {
-    try {
-      await access(path, constants.X_OK);
-      return { path, real: await realpath(path) };
-    } catch {
-      /* the next one */
-    }
+/** A small metadata file, or the end of a Bun executable. Never follow metadata
+ * symlinks or read unbounded files, pipes or devices while inspecting the PATH. */
+async function metadata(path: string, tail = false) {
+  const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW).catch(() => null);
+  if (!file) return "";
+  try {
+    const info = await file.stat();
+    if (!info.isFile()) return "";
+    const { size } = info;
+    const limit = tail ? 1024 * 1024 : MAX_ANSWER_BYTES;
+    if (!tail && size > limit) return "";
+    const data = Buffer.alloc(Math.min(limit, size));
+    const { bytesRead } = await file.read(data, 0, data.length, size - data.length);
+    return data.toString("utf8", 0, bytesRead);
+  } catch {
+    return "";
+  } finally {
+    await file.close();
   }
-  return null;
 }
 
 /** The nearest package.json-like file up from a folder whose `version` names it (`name` matching). */
@@ -93,8 +105,9 @@ async function packageVersion(from: string, files: string[], name?: RegExp, leve
   for (let i = 0; i < levels; i++) {
     for (const file of files) {
       try {
-        const pkg = JSON.parse(await readFile(join(dir, file), "utf8")) as { name?: string; version?: string };
-        if (typeof pkg.version === "string" && (!name || !pkg.name || name.test(pkg.name))) return pkg.version;
+        const pkg = JSON.parse(await metadata(join(dir, file))) as { name?: string; version?: string };
+        const version = validVersion(pkg.version);
+        if (version && (!name || !pkg.name || name.test(pkg.name))) return version;
       } catch {
         /* not here */
       }
@@ -108,8 +121,45 @@ async function packageVersion(from: string, files: string[], name?: RegExp, leve
 
 /** The version in a path's segments: `releases/0.169.1-aarch64-apple-darwin`, `grok-1.0.88`. */
 export function versionInPath(path: string, prefix: string) {
-  const match = new RegExp(`${prefix}(\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.]+)?)`).exec(path);
+  const match = new RegExp(`${prefix}(\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9_.]+)?)`).exec(path);
   return match ? match[1]!.replace(/-(aarch64|x86_64|arm64)[\w-]*$/, "") : null;
+}
+
+async function diskVersion(provider: BinaryProvider, bin: Binary) {
+  const dir = dirname(bin.real);
+  const real = bin.real.replaceAll("\\", "/");
+  switch (provider) {
+    case "codex": {
+      const version = await packageVersion(dir, ["codex-package.json", "package.json"], /codex/i)
+        ?? versionInPath(real, "releases/") ?? versionInPath(real, "codex/");
+      if (version || !real.includes("Codex.app/Contents/")) return version;
+      const plist = await metadata(join(dir, "..", "Info.plist"));
+      // The desktop app's marketing version is a separate release channel.
+      return validVersion(/<key>CodexCLIVersion<\/key>\s*<string>([^<]+)<\/string>/i.exec(plist)?.[1]);
+    }
+    case "grok":
+      return versionInPath(basename(real), "grok-") ?? await packageVersion(dir, ["package.json"], /grok/i);
+    case "meta":
+      return validVersion(await metadata(join(dirname(bin.path), ".muse-version")))
+        ?? versionInPath(basename(real), "muse-bin-") ?? await packageVersion(dir, ["package.json"], /muse/i);
+    case "opencode": {
+      const version = versionInPath(real, "opencode/") ?? await packageVersion(dir, ["package.json"], /opencode/i);
+      if (version) return version;
+      // The official Bun single-file build embeds its user-agent near the trailer.
+      const trailer = await metadata(bin.real, true);
+      return validVersion(/--user-agent=opencode\/([^\s\0]+)/.exec(trailer)?.[1]);
+    }
+  }
+}
+
+function diskSource(binary: BinaryProvider) {
+  return {
+    binary,
+    async installed(env: NodeJS.ProcessEnv, bin?: Binary | null) {
+      const active = bin === undefined ? (await discover(binary, env)).binary : bin;
+      return active ? validVersion(await diskVersion(binary, active)) : null;
+    },
+  };
 }
 
 export const SOURCES: Source[] = [
@@ -119,37 +169,15 @@ export const SOURCES: Source[] = [
     via: "cli",
     // The installer's own channel is releases.openai.com (58 KB); npm says the same in 3.5 KB.
     latest: { url: "https://registry.npmjs.org/@openai/codex/latest", read: json("version") },
-    async installed(env) {
-      const bin = await command(env, "codex", env.CADREGA_CODEX_BINARY);
-      if (!bin) return null;
-      // The standalone install: …/releases/<version>-<target>/bin/codex, its codex-package.json beside.
-      return (await packageVersion(dirname(bin.real), ["codex-package.json", "package.json"], /codex/)) ?? versionInPath(bin.real, "releases/");
-    },
+    ...diskSource("codex"),
   },
   {
     provider: "claude",
     label: "Claude Code",
-    // Cadrega's Claude chats run the CLI inside its own SDK: it updates with Cadrega.
-    via: "cadrega",
-    latest: { url: "https://downloads.claude.ai/claude-code-releases/latest", read: text },
+    via: "cli",
+    latest: { url: "https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk/latest", read: json("version") },
     async installed() {
-      const require = createRequire(import.meta.url);
-      try {
-        const entry = require.resolve("@anthropic-ai/claude-agent-sdk");
-        let dir = dirname(entry);
-        for (let i = 0; i < 4; i++) {
-          try {
-            const pkg = JSON.parse(await readFile(join(dir, "package.json"), "utf8")) as { name?: string; claudeCodeVersion?: string };
-            if (pkg.name === "@anthropic-ai/claude-agent-sdk") return pkg.claudeCodeVersion ?? null;
-          } catch {
-            /* up */
-          }
-          dir = dirname(dir);
-        }
-      } catch {
-        /* not bundled */
-      }
-      return null;
+      return (detectBundledClaudeSdk() ?? detectUserClaudeSdk())?.version ?? null;
     },
   },
   {
@@ -157,12 +185,7 @@ export const SOURCES: Source[] = [
     label: "Grok",
     via: "cli",
     latest: { url: "https://x.ai/cli/stable", read: text },
-    async installed(env) {
-      const bin = await command(env, "grok", env.CADREGA_GROK_BINARY);
-      if (!bin) return null;
-      // ~/.grok/bin/grok → grok-<version>, or an npm install's package.json.
-      return versionInPath(basename(bin.real), "grok-") ?? (await packageVersion(dirname(bin.real), ["package.json"], /grok/));
-    },
+    ...diskSource("grok"),
   },
   {
     provider: "meta",
@@ -170,15 +193,7 @@ export const SOURCES: Source[] = [
     // Muse's launcher updates itself on any launch, at most once an hour.
     via: "self",
     latest: { url: "https://api.meta.ai/muse-code/channels/muse-stable", read: json("version") },
-    async installed(env) {
-      const bin = await command(env, "muse", env.CADREGA_META_BINARY);
-      if (!bin) return null;
-      try {
-        return (await readFile(join(dirname(bin.path), ".muse-version"), "utf8")).trim() || null;
-      } catch {
-        return versionInPath(basename(bin.real), "muse-bin-");
-      }
-    },
+    ...diskSource("meta"),
   },
   {
     provider: "antigravity",
@@ -195,17 +210,7 @@ export const SOURCES: Source[] = [
     // `opencode upgrade`, or the person's package manager; Cadrega's own servers never update it.
     via: "cli",
     latest: { url: "https://registry.npmjs.org/opencode-ai/latest", read: json("version") },
-    async installed(env) {
-      const binary = await findOpencodeBinary(env);
-      if (!binary) return null;
-      const real = await realpath(binary).catch(() => binary);
-      // A package manager's folder says it (Homebrew's Cellar/opencode/<version>, npm's package.json).
-      const onDisk = versionInPath(real, "opencode/") ?? (await packageVersion(dirname(real), ["package.json"], /opencode/));
-      if (onDisk) return onDisk;
-      // The installer's single file (~/.opencode/bin) keeps it nowhere else: its own `--version`, asked
-      // with updates off (OPENCODE_DISABLE_AUTOUPDATE), once per file (opencode-runtime.ts).
-      return (await opencodeVersion(binary, env)) ?? null;
-    },
+    ...diskSource("opencode"),
   },
 ];
 
@@ -216,6 +221,73 @@ const savedSchema = z.object({
 });
 type Saved = z.infer<typeof savedSchema>;
 
+type Action = "install" | "update";
+type Invocation = { file: string; args: string[] };
+type Plan = { action: Action; command: string; invocation?: Invocation };
+type Runner = (file: string, args: string[], env: NodeJS.ProcessEnv, signal: AbortSignal) => Promise<void>;
+
+/** No command text is parsed. The executable is an absolute path, the arguments
+ * come only from the fixed choices below, and no project config is in the cwd. */
+const runCli: Runner = (file, args, env, signal) => new Promise((resolve, reject) => {
+  const launch = programLaunch(file, env);
+  const child = person.execFile(launch.command, launchArgs(launch, args), {
+    shell: false, cwd: env.HOME || homedir(), env: launchEnv(launch, env), signal,
+    timeout: 180_000, killSignal: "SIGKILL", maxBuffer: 1024 * 1024, encoding: "utf8",
+  }, (error, _stdout, stderr) => {
+    if (error) reject(Object.assign(error, { stderr }));
+    else resolve();
+  });
+  child.stdin?.end();
+});
+
+/** Never forward a command line, terminal escape, home path, registry URL or credential. */
+function updateFailure(error: unknown) {
+  const e = error as { stderr?: unknown; code?: unknown; killed?: boolean } | null;
+  if (e?.killed) return "CLI update timed out";
+  const code = /\b(EACCES|EPERM|ENOSPC|ENOENT|EEXIST|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EINTEGRITY|E401|E403|E404|E429)\b/i
+    .exec(String(e?.code) + " " + stripVTControlCharacters(String(e?.stderr).slice(0, 4096)))?.[1];
+  return code ? "CLI update failed (" + code.toUpperCase() + ")" : "CLI update failed";
+}
+
+async function cliPlan(provider: BinaryProvider, bin: Binary | null, env: NodeJS.ProcessEnv, isolated: boolean): Promise<Plan | undefined> {
+  if (provider !== "codex" && provider !== "opencode") return;
+  const pkg = provider === "codex" ? "@openai/codex@latest" : "opencode-ai@latest";
+  const action = bin ? "update" : "install";
+  const plan = (name: string, args: string[], executable: Binary | null): Plan => ({
+    action, command: [name, ...args].join(" "),
+    ...(executable ? { invocation: { file: executable.path, args } } : {}),
+  });
+  // In Collaudo even a Homebrew or standalone copy is shadowed by a private npm install.
+  if (isolated) return plan("npm", ["install", "-g", pkg], await pathCommand("npm", env));
+  if (!bin) {
+    const npm = await pathCommand("npm", env);
+    if (!npm) {
+      const brew = await pathCommand("brew", env);
+      if (brew) return plan("brew", ["install", provider], brew);
+    }
+    return plan("npm", ["install", "-g", pkg], npm);
+  }
+  switch (installMethod(bin)) {
+    case "standalone":
+      if (!await validBinary(provider, bin.path)) return;
+      return plan(provider, [provider === "codex" ? "update" : "upgrade"], bin);
+    case "brew": return plan("brew", ["upgrade", provider], await pathCommand("brew", env));
+    case "pnpm": return plan("pnpm", ["add", "-g", pkg], await pathCommand("pnpm", env));
+    case "bun": return plan("bun", ["add", "-g", pkg], await pathCommand("bun", env));
+    case "npm": {
+      const npm = await pathCommand("npm", env);
+      // A global install under a different nvm/fnm Node would update the wrong copy.
+      const prefix = /^(.*\/(?:\.nvm\/versions\/node\/[^/]+|fnm\/node-versions\/[^/]+\/installation))\//.exec(bin.real)?.[1];
+      if (prefix && npm && !npm.real.startsWith(prefix + "/")) return;
+      return plan("npm", ["install", "-g", pkg], npm);
+    }
+  }
+}
+
+type Details = Omit<ProviderVersion, "provider" | "via" | "label" | "newer" | "latest">;
+type Inspection = { details: Details; invocation?: Invocation };
+type Progress = Pick<ProviderVersion, "updating" | "updatePhase" | "updateError" | "updateDetail">;
+
 export interface ProviderVersionOptions {
   dataDir: string;
   env?: NodeJS.ProcessEnv;
@@ -224,7 +296,14 @@ export interface ProviderVersionOptions {
   now?: () => number;
   /** Antigravity's installed version, from its own service. */
   antigravityVersion?: () => Promise<string | undefined>;
-  /** No asking at all (CADREGA_PROVIDER_VERSIONS=0, tests, a demo). */
+  antigravityStatus?: () => Promise<AntigravityStatus>;
+  installAntigravity?: (onInstalling: () => void) => Promise<unknown>;
+  binaries?: ProviderBinaries;
+  runner?: Runner;
+  onInstalledChanged?: () => void | Promise<void>;
+  readOnly?: boolean;
+  isolatedHome?: string;
+  /** No asking at all (CADREGA_PROVIDER_VERSIONS=0, tests). */
   offline?: boolean;
   sources?: Source[];
 }
@@ -242,11 +321,17 @@ export class ProviderVersionService {
   private closed = false;
   /** The check under way, stopped by `close`. */
   private abort: AbortController | null = null;
-  private installed: Partial<Record<VersionedProvider, string | null>> = {};
+  private installed = new Map<VersionedProvider, Details>();
+  private progress = new Map<VersionedProvider, Progress>();
+  private busy = new Set<VersionedProvider>();
+  private shutdown = new AbortController();
+  private scan = Promise.resolve();
+  private binaries: ProviderBinaries;
   private readonly now: () => number;
   private readonly sources: Source[];
 
   constructor(private options: ProviderVersionOptions) {
+    this.binaries = options.binaries ?? new ProviderBinaries(options.dataDir);
     this.file = jsonFile(options.dataDir, "provider-versions", savedSchema);
     this.now = options.now ?? (() => Date.now());
     this.sources = options.sources ?? SOURCES;
@@ -281,13 +366,14 @@ export class ProviderVersionService {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.abort?.abort();
+    this.shutdown.abort();
   }
 
   /** The versions as last read; `ask`: Settings › Providers opened, look again unless it was a moment ago. */
-  async read(ask = false): Promise<ProviderVersions> {
+  async read(ask = false, force = false): Promise<ProviderVersions> {
     await this.load();
     await this.readInstalled();
-    if (ask && !this.options.offline && !this.closed && (this.saved.checkedAt === null || this.now() - this.saved.checkedAt >= ASK_AGAIN_MS)) void this.check();
+    if ((ask || force) && !this.options.offline && !this.closed && (force || this.saved.checkedAt === null || this.now() - this.saved.checkedAt >= ASK_AGAIN_MS)) void this.check();
     return this.snapshot();
   }
 
@@ -347,24 +433,215 @@ export class ProviderVersionService {
     await this.file.save(this.saved).catch(() => {});
   }
 
-  private async readInstalled() {
+  private environment() {
     const env = this.options.env ?? personEnvironment();
-    await Promise.all(
-      this.sources.map(async (s) => {
+    const home = this.options.isolatedHome;
+    if (!home) return env;
+    const prefix = join(home, ".local");
+    // person.execFile merges into the parent environment. Mask inherited npm overrides explicitly.
+    const cleared = Object.fromEntries(Object.keys({ ...personEnvironment(), ...env })
+      .filter(key => /^npm_config_/i.test(key)).map(key => [key, undefined]));
+    return {
+      ...env, ...cleared, HOME: home,
+      PATH: [join(prefix, "bin"), ...pathFolders(env)].join(delimiter),
+      NPM_CONFIG_PREFIX: prefix, NPM_CONFIG_CACHE: join(home, ".npm"),
+      NPM_CONFIG_USERCONFIG: join(home, ".npmrc"),
+    };
+  }
+
+  private async inspect(s: Source, env: NodeJS.ProcessEnv): Promise<Inspection> {
+    const details: Details = {
+      runtimeAvailable: false, loginCommand: null,
+      installed: null, binaryPath: null, customBinaryPath: null, alternateBinaries: [],
+      canInstall: false, canUpdate: false, updateCommand: null, installCommand: null,
+    };
+    if (s.provider === "claude") {
+      const bundled = detectBundledClaudeSdk();
+      const sdk = bundled ?? detectUserClaudeSdk();
+      details.installed = validVersion(sdk?.version);
+      details.runtimeAvailable = !!sdk;
+      details.installMethod = bundled ? "cadrega" : sdk ? "npm" : null;
+      if (bundled) return { details };
+      details.binaryPath = sdk?.dir ?? null;
+      const prefix = getClaudeSdkInstallDir();
+      const npm = await pathCommand("npm", env);
+      const invocation = npm && prefix && !this.options.readOnly ? {
+        file: npm.path, args: ["install", "--prefix", prefix, "--no-audit", "--no-fund", CLAUDE_SDK_PACKAGE + "@latest"],
+      } : undefined;
+      if (sdk) {
+        details.updateCommand = "npm install -g " + CLAUDE_SDK_PACKAGE + "@latest";
+        const latest = this.saved.latest.claude;
+        details.canUpdate = !!(invocation && latest && details.installed && compareVersions(latest, details.installed) > 0);
+      } else {
+        details.installCommand = "npm install -g " + CLAUDE_SDK_PACKAGE;
+        details.canInstall = !!invocation;
+      }
+      return { details, invocation };
+    }
+    if (s.provider === "antigravity") {
+      const status = await this.options.antigravityStatus?.();
+      details.installed = validVersion(status?.version ?? await this.options.antigravityVersion?.());
+      details.runtimeAvailable = status?.installed ?? !!details.installed;
+      details.binaryPath = status?.binary ?? null;
+      details.installMethod = "cadrega";
+      const available = !!this.options.installAntigravity && !this.options.readOnly && !env.CADREGA_ANTIGRAVITY_BINARY;
+      if (status?.installed || details.installed) details.canUpdate = available;
+      else details.canInstall = available;
+      return { details };
+    }
+    if (!s.binary) {
+      details.installed = validVersion(await s.installed(env));
+      details.runtimeAvailable = !!details.installed;
+      details.installMethod = s.via === "cadrega" ? "cadrega" : "unknown";
+      return { details };
+    }
+
+    const custom = this.binaries.configured(s.binary);
+    const { binary, alternatives, override } = await discover(s.binary, env, custom);
+    details.runtimeAvailable = !!binary;
+    details.loginCommand = { codex: null, opencode: "opencode auth login", grok: "grok login", meta: "muse login" }[s.binary];
+    if (!binary && s.binary === "grok") details.installCommand = "curl -fsSL https://x.ai/cli/install.sh | bash";
+    details.customBinaryPath = custom ?? null;
+    details.binaryPath = binary?.path ?? null;
+    const installed = await s.installed(env, binary);
+    details.installed = installed;
+    details.installMethod = binary ? installMethod(binary) : null;
+    if (details.installMethod === "unknown" && (s.binary === "grok" || s.binary === "meta")) details.installMethod = "self";
+    details.alternateBinaries = await Promise.all(alternatives.map(async bin => {
+      const version = await s.installed(env, bin);
+      return { path: bin.path, source: binarySource(bin), version, newer: !!installed && !!version && compareVersions(version, installed) > 0 };
+    }));
+    // A broken explicit override is never repaired by installing over another copy.
+    const plan = override !== undefined && (!binary || this.options.isolatedHome) ? undefined : await cliPlan(s.binary, binary, env, !!this.options.isolatedHome);
+    const invocation = this.options.readOnly ? undefined : plan?.invocation;
+    if (plan?.action === "install") {
+      details.installCommand = plan.command;
+      details.canInstall = !!invocation;
+    } else if (plan) {
+      details.updateCommand = plan.command;
+      details.canUpdate = !!invocation;
+    }
+    return { details, invocation };
+  }
+
+  private readInstalled() {
+    // A scan begun before a selection or upgrade cannot overwrite the subsequent refresh.
+    return this.scan = this.scan.then(async () => {
+      const env = this.environment();
+      await Promise.all(this.sources.map(async s => {
         try {
-          const read = s.provider === "antigravity" && this.options.antigravityVersion ? await this.options.antigravityVersion() : await s.installed(env);
-          this.installed[s.provider] = validVersion(read);
+          this.installed.set(s.provider, (await this.inspect(s, env)).details);
         } catch {
-          this.installed[s.provider] = null;
+          this.installed.set(s.provider, { installed: null, runtimeAvailable: false, loginCommand: null, canInstall: false, canUpdate: false });
         }
-      }),
-    );
+      }));
+    });
+  }
+
+  private lock(provider: VersionedProvider) {
+    if (this.closed || this.options.readOnly) throw new Error("CLI changes unavailable");
+    if (this.busy.has(provider)) throw new Error("CLI change already in progress");
+    this.busy.add(provider);
+  }
+
+  private async changed() {
+    await this.readInstalled();
+    if (!this.closed) await this.options.onInstalledChanged?.();
+  }
+
+  async setBinary(provider: BinaryProvider, path: string | null): Promise<ProviderVersions> {
+    this.lock(provider);
+    try {
+      await this.load();
+      await this.binaries.set(provider, path);
+      this.progress.delete(provider);
+      await this.changed();
+      this.tell();
+      return this.snapshot();
+    } finally {
+      this.busy.delete(provider);
+    }
+  }
+
+  async update(provider: VersionedProvider, action: Action = "update"): Promise<ProviderVersions> {
+    this.lock(provider);
+    let updateDetail = provider === "claude" ? CLAUDE_SDK_PACKAGE : provider;
+    const phase = (updatePhase: NonNullable<ProviderVersion["updatePhase"]>, updateError?: string) => {
+      const updating = updatePhase !== "done" && updatePhase !== "error";
+      this.progress.set(provider, { updating, updatePhase, updateDetail, ...(updateError ? { updateError } : {}) });
+      this.tell();
+    };
+    try {
+      phase("checking");
+      await this.load();
+      const env = this.environment();
+      const source = this.sources.find(s => s.provider === provider);
+      if (!source) throw new Error("Unknown provider");
+      // Recompute from disk, never trust an old snapshot or accept argv from the caller.
+      const { details, invocation } = await this.inspect(source, env);
+      this.installed.set(provider, details);
+      if (this.closed || !(action === "install" ? details.canInstall : details.canUpdate))
+        throw new Error("CLI action unavailable");
+      const latest = this.saved.latest[provider];
+      if (details.installed && latest) updateDetail = details.installed + " → " + latest;
+      try {
+        phase("downloading");
+        let installing = false;
+        const onInstalling = () => {
+          if (!installing) phase("installing");
+          installing = true;
+        };
+        if (provider === "antigravity") {
+          await this.options.installAntigravity!(onInstalling);
+        } else if (invocation) {
+          if (this.options.isolatedHome) await mkdir(join(this.options.isolatedHome, ".local", "bin"), { recursive: true, mode: 0o700 });
+          if (provider === "claude") await mkdir(getClaudeSdkInstallDir()!, { recursive: true, mode: 0o700 });
+          const dir = dirname(invocation.file);
+          const paths = pathFolders(env);
+          let launch = env;
+          if (/^npm(\.cmd|\.exe)?$/i.test(basename(invocation.file))) {
+            const node = await executable(join(dir, process.platform === "win32" ? "node.exe" : "node"))
+              ?? await pathCommand("node", env);
+            const first = node ? [dir, dirname(node.path)] : [dir];
+            launch = { ...env, PATH: [...new Set([...first, ...paths])].join(delimiter) };
+          }
+          // A package manager does both in one process. Show installation once it takes over.
+          const running = (this.options.runner ?? runCli)(invocation.file, invocation.args, launch, this.shutdown.signal);
+          onInstalling();
+          await running;
+        } else throw new Error("Missing CLI");
+        onInstalling();
+        if (provider === "claude") resetClaudeSdkLoader();
+        phase("verifying");
+        await this.readInstalled();
+        const current = this.installed.get(provider);
+        if (!current?.runtimeAvailable) {
+          phase("error", "CLI executable not found after setup");
+        } else if (provider === "claude" && !await claudeSdkAvailable()) {
+          phase("error", "Claude SDK could not be loaded after setup");
+        } else if (latest && details.installed && details.installed === current.installed && compareVersions(latest, details.installed) > 0) {
+          phase("error", "Active CLI version did not change");
+        } else {
+          phase("refreshing");
+          if (!this.closed) await this.options.onInstalledChanged?.();
+          phase("done");
+        }
+      } catch (error) {
+        await this.readInstalled();
+        phase("error", updateFailure(error));
+      }
+      return this.snapshot();
+    } catch (error) {
+      phase("error", "CLI action unavailable");
+      throw error;
+    } finally {
+      this.busy.delete(provider);
+    }
   }
 
   private load() {
-    this.loaded ??= this.file
-      .get()
-      .then((saved) => {
+    this.loaded ??= Promise.all([this.file.get().catch(() => null), this.options.binaries ? undefined : this.binaries.load()])
+      .then(([saved]) => {
         // Only versions read as versions: a cache written elsewhere cannot put anything else in the windows.
         if (saved)
           this.saved = {
@@ -381,14 +658,17 @@ export class ProviderVersionService {
       checkedAt: this.saved.checkedAt,
       checking: !!this.checking,
       versions: this.sources.map((s) => {
-        const installed = this.installed[s.provider] ?? null;
+        const details = this.installed.get(s.provider);
+        const installed = details?.installed ?? null;
         const latest = this.saved.latest[s.provider] ?? null;
         return {
+          ...details,
+          ...(this.progress.get(s.provider) ?? { updating: false, updatePhase: "idle" as const }),
           provider: s.provider,
           label: s.label,
           installed,
           latest,
-          via: s.via,
+          via: s.provider === "claude" && details?.installMethod === "cadrega" ? "cadrega" : s.via,
           newer: !!installed && !!latest && compareVersions(latest, installed) > 0,
           ...(this.saved.errors[s.provider] ? { error: this.saved.errors[s.provider] } : {}),
         };

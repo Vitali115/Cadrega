@@ -124,6 +124,15 @@ impl Watch {
     }
 }
 
+/// Debug only. The helper uses the same wall clock (Date.now). Correlate by the
+/// shell-generated tab id, never a URL, title or owner.
+pub(crate) fn tab_time(tab: &str, stage: &str) {
+    if crate::switches::shell_debug().is_some() && uuid::Uuid::try_parse(tab).is_ok() {
+        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
+        eprintln!("Shell: tab:{tab} {stage} at {at}");
+    }
+}
+
 /// What happened to a surface.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum What {
@@ -217,6 +226,15 @@ impl Trace {
     }
 
     pub fn note(&mut self, id: &str, what: What, a: i32, b: i32) {
+        if let Some(tab) = id.strip_prefix("tab:") {
+            match what {
+                What::Opened => tab_time(tab, "surface.open"),
+                What::Ready => tab_time(tab, "surface.ready"),
+                What::Shown => tab_time(tab, "placed"),
+                What::Drawn if a > 0 => tab_time(tab, "surface.drawn"),
+                _ => {}
+            }
+        }
         let who = self.who(id);
         let at = self.start.elapsed().as_millis().min(u32::MAX as u128) as u32;
         self.ring[self.next] = Event { at, who, what, a, b };

@@ -23,7 +23,7 @@ use super::models::PermissionMode;
 use super::picker::commands::{self, Commands, Choice};
 use cadrega_core_client::composer::{SlashCommand, TurnMode};
 use super::picker::mention::{MentionCandidate, MentionState};
-use super::picker::model::{CatalogPage, ModelCommit, ModelPickerState, PickerContext};
+use super::picker::model::{CatalogPage, CliVersionHint, ModelCommit, ModelPickerState, PickerContext};
 use super::picker::permission::{PermissionCommit, PermissionPickerState};
 use super::picker::stash::{self, StashCommit, StashPanelState};
 use super::picker::tray::{self, BranchMenuState, GitFacts, TrayCommit};
@@ -42,7 +42,7 @@ use crate::motion::Rect;
 use cadrega_core_client::Approval;
 use cadrega_core_client::composer::{ApprovalResolution, ChatReference, SendMode};
 use gpui::{
-    AnyElement, AnyView, App, AppContext as _, Bounds, Context, Div, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, Hsla, InteractiveElement, IntoElement, KeyDownEvent,
+    AnyElement, AnyView, App, AppContext as _, Bounds, Context, CursorStyle, Div, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, Hsla, InteractiveElement, IntoElement, KeyDownEvent,
     Keystroke, MouseButton, MouseDownEvent, ParentElement, PathBuilder, Pixels, Render, SharedString, Stateful, StatefulInteractiveElement, Styled, StyledImage as _, Subscription,
     Window, canvas, div, font, point, prelude::FluentBuilder, px,
 };
@@ -83,12 +83,17 @@ pub enum ComposerViewEvent {
     ArchiveStash(String),
     /// Settings, in place of the model picker.
     OpenSettings(CatalogPage),
+    OpenOnboarding { provider: Option<String> },
+    CliUpdate { provider: String },
+    CliUseBinary { provider: String, path: String },
     /// A chip of the new chat's tray pressed: the window gathers what its popover lists (the
     /// Computers, the projects, the project's branches) and opens it (`open_tray`).
     Tray(TrayItem),
     /// A choice made on the tray or in one of its popovers: where the chat runs, its project,
     /// the worktree armed for it, a branch switched to. The window applies it.
     TrayChoice(TrayCommit),
+    /// Dragging the tray ear of a floating new chat moves the floating card.
+    FloatingDrag { x: f32, y: f32 },
     /// An approval answered from its card: a permission with the option chosen, or a
     /// questionnaire with its answers and the questions skipped, its ids those it was shown with.
     Resolve(ApprovalResolution),
@@ -165,6 +170,8 @@ pub struct ComposerView {
     /// (`LayoutConstraints::float_gap`).
     float_gap: f32,
     pub picker_context: PickerContext,
+    cli_hints: Rc<Vec<CliVersionHint>>,
+    pub(super) invitation_scroll: gpui::ScrollHandle,
     /// Settings › Provider: the accounts' order, colours and those hidden (this Mac's).
     provider_prefs: cadrega_core_client::ProviderOrder,
     command_key: Option<(super::models::ModelSelection, String, u64)>,
@@ -305,6 +312,8 @@ impl ComposerView {
             tray: None,
             float_gap: 0.,
             picker_context: PickerContext::default(),
+            cli_hints: Rc::default(),
+            invitation_scroll: gpui::ScrollHandle::new(),
             provider_prefs: Default::default(),
             command_key: None, command_rows: Rc::default(), command_load: None,
             mentions: Rc::new(Vec::new()),
@@ -761,21 +770,22 @@ impl ComposerView {
     /// takes its state away, and a new first card over an empty field takes the keyboard.
     fn follow_cards(&mut self, cx: &mut Context<Self>) {
         let approvals = self.snapshot.footer.approvals.clone();
-        self.cards.retain(|id, _| approvals.iter().any(|a| &a.id == id));
+        let deferred = self.snapshot.footer.deferred_id.as_ref();
+        self.cards.retain(|id, _| deferred == Some(id) || approvals.iter().any(|a| &a.id == id));
         for a in &approvals {
             let ui = self.cards.entry(a.id.clone()).or_default();
             if ui.question.is_none() {
                 ui.question = QuestionCard::new(a);
             }
         }
-        if self.other_for.as_ref().is_some_and(|id| !self.cards.get(id).is_some_and(|c| c.question.is_some())) {
+        if self.other_for.as_ref().is_some_and(|id| !approvals.iter().any(|a| a.id == *id && a.questions.is_some())) {
             self.other_for = None;
         }
         if self.other_for.is_none() {
             self.other_for = approvals.iter().find(|a| self.cards.get(&a.id).is_some_and(|c| c.question.is_some())).map(|a| a.id.clone());
             self.sync_other(cx);
         }
-        let first = approvals.first().map(|a| a.id.clone());
+        let first = approvals.first().filter(|a| a.deferred_count == 0).map(|a| a.id.clone());
         if first != self.first_approval {
             self.first_approval = first.clone();
             let empty = self.editor.read(cx).text().is_empty();
@@ -863,6 +873,25 @@ impl ComposerView {
             self.float_gap = gap;
             cx.notify();
         }
+    }
+
+    pub(super) fn set_cli_hints(&mut self, hints: &Rc<Vec<CliVersionHint>>, cx: &mut Context<Self>) -> bool {
+        if self.paired() || self.passive || Rc::ptr_eq(hints, &self.cli_hints) { return false; }
+        self.cli_hints = hints.clone();
+        self.cached_measurement = None;
+        self.popovers.update(cx, |state| {
+            if let PickerState::Model(m) = state {
+                m.cli_hints = hints.clone();
+                m.rebuild();
+            }
+        });
+        cx.notify();
+        true
+    }
+
+    fn cli_dot(&self) -> bool {
+        !self.paired() && !self.passive && !self.cli_hints.is_empty()
+            && self.snapshot.selection().is_some_and(|s| self.cli_hints.iter().any(|hint| hint.dot(s.provider)))
     }
 
     /// Settings › Provider's accounts for the picker and the trigger's colour; the popover in
@@ -980,6 +1009,8 @@ impl ComposerView {
             queue_folded: self.queue_folded,
             tray: self.tray.clone(),
             account_preset: self.account_preset(),
+            cli_dot: self.cli_dot(),
+            local_launcher: !self.passive && !self.paired() && matches!(self.target.place, super::state::ComposerPlace::Launcher(_)),
             approval_heights: self.card_heights(window, cx),
             float_gap: if self.placement == Placement::Floating { self.float_gap } else { 0. },
             artifact_tiles: self.artifact_tiles(cx),
@@ -1048,14 +1079,17 @@ impl ComposerView {
         let width = px(cards::option_text_width(self.frame.width));
         let style = other_style(&self.theme);
         let max_height = px(4. * cards::question_css::OPTION_LINE);
+        let deferred = self.other_for.is_some() && self.other_for == self.snapshot.footer.deferred_id;
+        let placeholder = if deferred { cadrega_i18n::t("shell.composer.write") } else { cadrega_i18n::t("shell.composer.other") };
         if let Some(other) = &self.other {
             other.update(cx, |e, _| {
+                e.set_placeholder(placeholder.into());
                 e.set_style(style);
                 e.set_constraints(EditorConstraints { width, zoom: 1., max_height });
             });
             return;
         }
-        let editor = cx.new(|cx| ComposerEditor::new(cadrega_i18n::t("shell.composer.other").into(), style, EditorConstraints { width, zoom: 1., max_height }, window, cx));
+        let editor = cx.new(|cx| ComposerEditor::new(placeholder.into(), style, EditorConstraints { width, zoom: 1., max_height }, window, cx));
         let subscription = cx.subscribe_in(&editor, window, |this, _, event: &EditorEvent, window, cx| this.on_other(event, window, cx));
         self._subscriptions.push(subscription);
         self.other = Some(editor);
@@ -1232,7 +1266,10 @@ impl ComposerView {
                 if labels::model_for(s.catalog.as_ref(), &sel).is_none() {
                     cx.emit(ComposerViewEvent::Intent(ComposerIntent::ReadModels { refresh: false }));
                 }
-                PickerState::Model(ModelPickerState::new(s.catalog.as_ref(), s.usage.as_ref(), &sel, &self.picker_context))
+                let mut model = ModelPickerState::new(s.catalog.as_ref(), s.usage.as_ref(), &sel, &self.picker_context);
+                model.local = !self.paired() && !self.passive;
+                if model.local { model.cli_hints = self.cli_hints.clone(); }
+                PickerState::Model(model)
             }
             PopoverKind::Permission => {
                 let Some(sel) = selection else { return };
@@ -1957,6 +1994,8 @@ impl ComposerView {
         let intent = |i| ComposerViewEvent::Intent(i);
         match commit {
             PickerCommit::Model(ModelCommit::Select(sel)) => cx.emit(intent(ComposerIntent::Pick(sel))),
+            PickerCommit::Model(ModelCommit::CliUpdate { provider }) => cx.emit(ComposerViewEvent::CliUpdate { provider }),
+            PickerCommit::Model(ModelCommit::CliUseBinary { provider, path }) => cx.emit(ComposerViewEvent::CliUseBinary { provider, path }),
             PickerCommit::Model(ModelCommit::Settings(page)) => cx.emit(ComposerViewEvent::OpenSettings(page)),
             PickerCommit::Permission(PermissionCommit::Choose(mode)) => cx.emit(intent(ComposerIntent::Permission(mode))),
             PickerCommit::Permission(PermissionCommit::Confirm(yes)) => cx.emit(intent(ComposerIntent::ConfirmFullAccess(yes))),
@@ -2124,6 +2163,10 @@ impl ComposerView {
 }
 
 // ── Drawing ───────────────────────────────────────────────────────────────────────────────
+
+pub(super) fn invitation_image(theme: &Theme) -> &'static str {
+    if theme.composer.light || theme.bg.l > 0.5 { "brands/no-provider-light.png" } else { "brands/no-provider-dark.png" }
+}
 
 fn at(r: Rect) -> Div {
     div().absolute().left(px(r.x)).top(px(r.y)).w(px(r.w)).h(px(r.h))
@@ -2352,6 +2395,8 @@ impl ComposerView {
                 el = el.child(painted(s, theme.corners));
             }
         }
+        let dot = self.cli_dot().then(|| div().debug_selector(|| "cmp-cli-dot".into()).flex_none().size(px(6.)).rounded_full()
+            .bg(gpui::rgb(if ink.light { 0xb36f00 } else { 0xf0a23b })));
         let mut row = div().flex().items_center().gap(px(t.model_gap)).child(crate::sidebar::marks::mark(labels::provider_id(sel.provider), mark, 15.));
         if fit != ModelFit::Icon {
             let em = 0.3 * t.model;
@@ -2366,11 +2411,13 @@ impl ComposerView {
                 // `.model-account::before { content: "·"; margin-right: .3em }`: the width the layout measured.
                 label = label.child(div().flex().items_baseline().gap(px(em)).child(words(theme, t.model, 30., 400., color.opacity(acc)).child("·")).child(words(theme, t.model, 30., 400., color.opacity(acc)).child(SharedString::from(a.clone()))));
             }
-            row = row.child(label);
+            row = row.child(label).children(dot);
             if sel.fast {
                 row = row.child(icon("bolt").size(px(13.)).color(color));
             }
             row = row.child(icon(if self.popovers.is_open(PopoverKind::Model) { "up" } else { "down" }).size(px(13.)).color(ink.chevron));
+        } else if let Some(dot) = dot {
+            el = el.child(dot.absolute().right(px(2.)).top(px(4.)));
         }
         el.child(row).into_any_element()
     }
@@ -2688,7 +2735,11 @@ impl ComposerView {
         };
         let held = self.card_keys.as_deref() == Some(a.id.as_str());
         let n = card.questions.len();
-        let title = if n > 1 { cadrega_i18n::t("shell.composer.questions") } else { cadrega_i18n::t("shell.composer.question") };
+        let deferred = a.deferred_count > 0;
+        let title = if deferred {
+            let count = cadrega_i18n::t_plural("shell.composer.pending", a.deferred_count as i64, &[]);
+            if card.collapsed { format!("{count} · {}", q.question.replace(['\r', '\n'], " ")) } else { format!("{count} · {}", cadrega_i18n::t("shell.composer.later")) }
+        } else if n > 1 { cadrega_i18n::t("shell.composer.questions").into() } else { cadrega_i18n::t("shell.composer.question").into() };
         let id = a.id.clone();
         let fold = id.clone();
         let mut el = at(r)
@@ -2711,8 +2762,19 @@ impl ComposerView {
                     .justify_between()
                     .h(px(HEAD))
                     .px(px(INSET))
-                    .child(words(theme, 16., 23.2, 400., theme.muted).child(title))
-                    .child(words(theme, 21., 25., 400., theme.muted).id(("q-fold", index)).w(px(28.)).h(px(25.)).flex().justify_center().child(if card.collapsed { "+" } else { "−" }).on_click(cx.listener(move |this, _, _, cx| {
+                    .child(words(theme, if deferred { 14. } else { 16. }, 23.2, 400., theme.muted)
+                        .flex_1().min_w(px(0.)).truncate().child(SharedString::from(title))
+                        .when(deferred, |el| {
+                            let card_id = id.clone();
+                            el.cursor_pointer().on_mouse_down(MouseButton::Left, cx.listener(move |this, _, _, cx| {
+                                if let Some(q) = this.cards.get_mut(&card_id).and_then(|c| c.question.as_mut()) {
+                                    q.collapsed = !q.collapsed;
+                                }
+                                this.cached_measurement = None;
+                                cx.notify();
+                            }))
+                        }))
+                    .child(words(theme, 21., 25., 400., theme.muted).id(("q-fold", index)).debug_selector(move || format!("q-fold-{index}")).cursor_pointer().w(px(28.)).h(px(25.)).flex().justify_center().child(if card.collapsed { "+" } else { "−" }).on_click(cx.listener(move |this, _, _, cx| {
                         if let Some(q) = this.cards.get_mut(&fold).and_then(|c| c.question.as_mut()) {
                             q.collapsed = !q.collapsed;
                         }
@@ -2728,7 +2790,7 @@ impl ComposerView {
             let h = (cards::wrap_lines(cards::recovery(), r.w - 2. * (BORDER + PAD_X + INSET) - 4., super::text::TextSpec::new(12., 400.), m) as f32) * HINT;
             el = el.child(prose(theme, 12., HINT, 400., theme.muted).mx(px(INSET)).mt(px(-5.)).mb(px(10.)).h(px(h)).flex_none().child(cards::recovery()));
         }
-        el = el.child(prose(theme, 18., PROMPT, 400., ink.text).px(px(INSET)).h(px(g.prompt)).flex_none().overflow_hidden().child(SharedString::from(q.question.clone()))).child(div().h(px(PROMPT_AFTER)).flex_none());
+        el = el.child(prose(theme, 18., PROMPT, 400., ink.text).id(("q-prompt", index)).px(px(INSET)).h(px(g.prompt)).flex_none().overflow_y_scroll().child(SharedString::from(q.question.clone()))).child(div().h(px(PROMPT_AFTER)).flex_none());
         if g.hint {
             el = el.child(words(theme, 12., HINT, 400., theme.muted).mx(px(INSET)).mt(px(-5.)).mb(px(10.)).flex_none().child(cadrega_i18n::t("shell.composer.selectAllThatApply")));
         }
@@ -2774,7 +2836,7 @@ impl ComposerView {
             let focus_id = id.clone();
             let field: AnyElement = match (&self.other, self.other_for.as_deref()) {
                 (Some(editor), Some(f)) if f == a.id => div().flex_1().min_w(px(0.)).child(editor.clone()).into_any_element(),
-                _ => words(theme, 16., OPTION_LINE, 400., theme.muted).flex_1().child(SharedString::from(if card.custom_text().is_empty() { cadrega_i18n::t("shell.composer.other").to_string() } else { card.custom_text().to_string() })).into_any_element(),
+                _ => words(theme, 16., OPTION_LINE, 400., theme.muted).flex_1().child(SharedString::from(if !card.custom_text().is_empty() { card.custom_text().to_string() } else if deferred { cadrega_i18n::t("shell.composer.write").into() } else { cadrega_i18n::t("shell.composer.other").into() })).into_any_element(),
             };
             list = list.child(
                 div()
@@ -2841,7 +2903,7 @@ impl ComposerView {
             );
         }
         foot = foot
-            .child(words(theme, 16., 23.2, 400., theme.muted).id(("q-skip", index)).debug_selector(move || format!("q-skip-{index}")).ml_auto().py(px(3.)).opacity(if locked { 0.4 } else { 1. }).child(cadrega_i18n::t("shell.composer.skip")).on_click(cx.listener(move |this, _, _, cx| this.advance_question(&skip_id, true, cx))))
+            .child(words(theme, 16., 23.2, 400., theme.muted).id(("q-skip", index)).debug_selector(move || format!("q-skip-{index}")).ml_auto().py(px(3.)).opacity(if locked { 0.4 } else { 1. }).child(if deferred { cadrega_i18n::t("shell.composer.dismiss") } else { cadrega_i18n::t("shell.composer.skip") }).on_click(cx.listener(move |this, _, _, cx| this.advance_question(&skip_id, true, cx))))
             .child(
                 div()
                     .id(("q-next", index))
@@ -2855,7 +2917,9 @@ impl ComposerView {
                     .rounded(px(999.))
                     .bg(amber)
                     .opacity(if can { 1. } else { 0.4 })
-                    .child(words(theme, 16., 21., 400., amber_ink).child(if locked { cadrega_i18n::t("shell.composer.sending") } else if last { cadrega_i18n::t("shell.composer.continue") } else { cadrega_i18n::t("shell.composer.next") }))
+                    .child(words(theme, 16., 21., 400., amber_ink).child(if deferred {
+                        if locked { cadrega_i18n::t("shell.composer.sending") } else if self.snapshot.footer.running && !self.snapshot.footer.can_steer { cadrega_i18n::t("shell.composer.queue") } else { cadrega_i18n::t("shell.composer.reply") }
+                    } else if locked { cadrega_i18n::t("shell.composer.sending") } else if last { cadrega_i18n::t("shell.composer.continue") } else { cadrega_i18n::t("shell.composer.next") }))
                     .child(words(theme, 13., 16., 400., amber_ink.opacity(0.65)).child("↵"))
                     .on_click(cx.listener(move |this, _, _, cx| this.advance_question(&next_id, false, cx))),
             );
@@ -3484,6 +3548,31 @@ impl ComposerView {
         out
     }
 
+    pub(super) fn invite(&self, cx: &mut Context<Self>) {
+        if self.paired() || self.passive || self.placement == Placement::Floating { return; }
+        cx.emit(ComposerViewEvent::OpenOnboarding { provider: None });
+    }
+
+    fn draw_invitation(&self, invitation: &super::layout::Invitation, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let theme = &self.theme;
+        let ink = &theme.composer;
+        let mut pearl = ink.primary.clone();
+        pearl.radius = invitation.connect.h / 2.;
+        let content = div().relative().w_full().h(px(invitation.content_height))
+            .child(at(invitation.illustration).debug_selector(|| "invite-illustration".into())
+                .child(gpui::img(invitation_image(theme)).size_full().object_fit(gpui::ObjectFit::Contain)))
+            .child(at(invitation.title).child(prose(theme, 22., 28., 400., theme.text).text_center().child(cadrega_i18n::t("shell.composer.zeroTitle"))))
+            .child(at(invitation.subtitle).child(prose(theme, 14.5, 21., 400., theme.muted).text_center().line_clamp(2).child(cadrega_i18n::t("shell.composer.zeroSubtitle"))))
+            .child(at(invitation.connect).id("connect").debug_selector(|| "invite-connect".into())
+                .flex().items_center().justify_center().gap(px(10.)).cursor_pointer()
+                .on_click(cx.listener(|this, _, _, cx| this.invite(cx)))
+                .hover(|d| d.opacity(0.86)).child(painted(pearl, theme.corners))
+                .child(words(theme, 14., 20., 500., ink.primary_ink).truncate().child(cadrega_i18n::t("shell.composer.zeroConnect")))
+                .child(icon("forward").size(px(16.)).color(ink.primary_ink)));
+        div().id("invite").absolute().top_0().w_full().h(px(invitation.height))
+            .overflow_y_scroll().track_scroll(&self.invitation_scroll).child(content)
+    }
+
     fn draw_tray(&self, layout: &ComposerLayout, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (rect, items) = layout.tray.as_ref()?;
         let theme = &self.theme;
@@ -3501,7 +3590,19 @@ impl ComposerView {
         let mut surface = ink.tray.clone();
         let longer = if floating { surface.radius.max(0.) } else { 0. };
         surface.fill = stretched(&surface.fill, rect.h, rect.h + longer);
-        let mut el = at(clip).overflow_hidden().child(div().absolute().left(px(RING)).top(px(RING)).w(px(rect.w)).h(px(rect.h + longer)).child(painted(surface, theme.corners)));
+        let mut el = at(clip)
+            .id("tray-drag")
+            .overflow_hidden()
+            .when(floating, |d| {
+                d.cursor(CursorStyle::OpenHand).on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|_, e: &MouseDownEvent, _, cx| {
+                        cx.stop_propagation();
+                        cx.emit(ComposerViewEvent::FloatingDrag { x: f32::from(e.position.x), y: f32::from(e.position.y) });
+                    }),
+                )
+            })
+            .child(div().absolute().left(px(RING)).top(px(RING)).w(px(rect.w)).h(px(rect.h + longer)).child(painted(surface, theme.corners)));
         let metrics = TextMetrics::from_window(window, theme.font);
         // A chip says what it is for under the pointer; never while a popover is open over the footer.
         let quiet = self.popovers.open.is_some();
@@ -3519,7 +3620,12 @@ impl ComposerView {
                     Some(branch) => format!("{} · {branch}", tray::MoreMenuState::heading_label()),
                     None => tray::MoreMenuState::heading_label().to_string(),
                 };
-                el = el.child(said(chip.justify_center().when(open, |d| d.bg(ink.tray_hover)).hover(|d| d.bg(ink.tray_hover)), Some(says)).child(icon("more").size(px(18.)).color(ink.tray_ink)).on_click(press));
+                el = el.child(
+                    said(chip.justify_center().when(open, |d| d.bg(ink.tray_hover)).hover(|d| d.bg(ink.tray_hover)), Some(says))
+                        .child(icon("more").size(px(18.)).color(ink.tray_ink))
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .on_click(press),
+                );
                 continue;
             }
             // The sidebar's own folder for the project, Codex's glyph for where the chat runs,
@@ -3578,6 +3684,7 @@ impl ComposerView {
                 .hover(|d| d.bg(ink.tray_hover))
                 .child(div().flex_none().child(icon(glyph).size(px(size)).color(color)))
                 .child(if shrunk { label_el.truncate() } else { label_el })
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(press);
             if item == TrayItem::Project {
                 chip = chip.on_hover(cx.listener(|this, hovered: &bool, _, cx| {
@@ -3771,6 +3878,9 @@ impl Render for ComposerView {
                     cx.stop_propagation();
                 }
             }));
+        if let Some(invitation) = &layout.invitation {
+            root = root.child(self.draw_invitation(invitation, cx));
+        }
         root = root.children(self.draw_bands(&layout, window, cx));
         if let Some(tray) = self.draw_tray(&layout, window, cx) {
             root = root.child(tray);

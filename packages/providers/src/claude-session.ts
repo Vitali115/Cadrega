@@ -12,7 +12,7 @@ import { claudeSdk, loadedClaudeSdk } from "./claude-sdk";
 import { DEVICES_TOOL_NAMES, SPAZIO_TOOL_NAMES, STYLE_TOOL_NAMES, type PermissionMode } from "@cadrega/contracts";
 import { ORCHESTRA_SERVER, ORCHESTRA_TOOLS } from "./orchestra-tools";
 import { COMPUTERS_SERVER, COMPUTERS_TOOLS } from "./computers-tools";
-import { TURN_GOALS_TOOL, TURN_PLAN_TOOL, TURN_SERVER, TURN_SUBAGENT } from "@cadrega/contracts";
+import { TURN_QUESTION_TOOL, TURN_GOALS_TOOL, TURN_PLAN_TOOL, TURN_SERVER, TURN_SUBAGENT } from "@cadrega/contracts";
 import { InputChannel } from "./input-channel";
 import { nativeQuestions, claudeAnswers } from "./questions";
 import {
@@ -373,6 +373,7 @@ export class ClaudeSession implements SessionRuntime {
               PreToolUse: [
                 { matcher: `mcp__${TURN_SERVER}__${TURN_PLAN_TOOL}`, hooks: [turnPlanHook] },
                 { matcher: `mcp__${TURN_SERVER}__${TURN_GOALS_TOOL}`, hooks: [turnPlanHook] },
+                { matcher: `mcp__${TURN_SERVER}__${TURN_QUESTION_TOOL}`, hooks: [turnPlanHook] },
               ],
             },
           }
@@ -404,7 +405,7 @@ export class ClaudeSession implements SessionRuntime {
               ...(options.orchestra ? ORCHESTRA_TOOLS.map((name) => `mcp__${ORCHESTRA_SERVER}__${name}`) : []),
               ...(options.computers ? COMPUTERS_TOOLS.map((name) => `mcp__${COMPUTERS_SERVER}__${name}`) : []),
               // The turn plan and durable goals only update Cadrega's Activity panel: no prompt.
-              ...(options.turn ? [`mcp__${TURN_SERVER}__${TURN_PLAN_TOOL}`, `mcp__${TURN_SERVER}__${TURN_GOALS_TOOL}`] : []),
+              ...(options.turn ? [`mcp__${TURN_SERVER}__${TURN_PLAN_TOOL}`, `mcp__${TURN_SERVER}__${TURN_GOALS_TOOL}`, `mcp__${TURN_SERVER}__${TURN_QUESTION_TOOL}`] : []),
               ...(options.canvas ? [...SPAZIO_TOOL_NAMES, ...STYLE_TOOL_NAMES].map((name) => `mcp__cadrega_canvas__${name}`) : []),
             ],
           }

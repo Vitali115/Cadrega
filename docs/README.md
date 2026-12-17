@@ -17,6 +17,7 @@ These pages describe the implementation of Cadrega 3.5: how it is built, how its
 
 - [Events and subagents](runtime/events.md)
 - [Timeline and long chats](runtime/timeline.md)
+- [Chat replies, links, images and deferred questions](runtime/chat-replies.md)
 - [Session context](runtime/context.md)
 - [Message queue and steering](runtime/queue.md)
 - [Permissions](runtime/permissions.md)

@@ -1,19 +1,16 @@
 import { personEnvironment } from "../../shared/src/person-environment";
 import { randomUUID } from "node:crypto";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, lstat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import {
   antigravityLoginUrl,
   type AntigravityLogin,
   type AntigravityStatus,
 } from "@cadrega/contracts";
-import { JsonRpcProcess } from "../../providers/src/json-rpc";
-import {
-  initializeAntigravity,
-  probeAntigravity,
-  antigravityModels,
-  removeAntigravityProbeSession,
-} from "../../providers/src/antigravity-protocol";
+import { signalProcessTree } from "../../shared/src/process-tree";
+import { person } from "../../shared/src/processes";
+import { stripVTControlCharacters } from "node:util";
+import { probeAntigravity } from "../../providers/src/antigravity-protocol";
 import {
   antigravityTokenPath,
   resolveAntigravityRuntime,
@@ -28,13 +25,15 @@ interface LoginFlow {
   view: AntigravityLogin;
   controller: AbortController;
   work: Promise<void>;
-  rpc?: JsonRpcProcess;
+  expiresAt: number;
+  submit?: (code: string) => void;
 }
 
 /** Owns only Cadrega's ACP installation and sign-in process, never other agents. */
 export class AntigravityService {
   readonly env: NodeJS.ProcessEnv;
   onChange?: () => void;
+  onInstalling?: () => void;
   /** A sign-in's completion, told once per attempt when this service learns it (docs/notch.md). */
   loginEnded?: (status: AntigravityLogin["status"]) => void;
   private flow?: LoginFlow;
@@ -55,7 +54,6 @@ export class AntigravityService {
       env?: NodeJS.ProcessEnv;
       /** Native boundaries injected by protocol tests; production always uses the real runtime. */
       launch?: typeof resolveAntigravityRuntime;
-      initialize?: typeof initializeAntigravity;
       probe?: typeof probeAntigravity;
     },
   ) {
@@ -93,18 +91,21 @@ export class AntigravityService {
   /** A saved login is confirmed with the runtime before reporting connected. */
   async refresh(): Promise<AntigravityStatus> {
     if (this.flow?.view.status === "pending") return this.status();
+    const previous = this.flow;
     const profile = resolve(
       this.env.CADREGA_ANTIGRAVITY_PROFILE_DIR || join(this.root, "profile"),
     );
     try {
-      await stat(antigravityTokenPath(profile));
+      if (!(await lstat(antigravityTokenPath(profile))).isFile()) throw new Error("Missing token");
       const probe = await (this.options.probe ?? probeAntigravity)(
         this.options.cwd,
         this.env,
       );
+      if (previous !== this.flow) return this.status();
       this.connected = probe.models.length > 0;
       this.lastProbe = { at: Date.now(), result: probe };
     } catch {
+      if (previous !== this.flow) return this.status();
       this.connected = false;
       this.lastProbe = undefined;
     }
@@ -122,7 +123,7 @@ export class AntigravityService {
       return Promise.reject(new Error("Antigravity setup is closed"));
     return (this.installing ??= (async () => {
       this.installController = new AbortController();
-      await installAntigravity(this.root, this.installController.signal);
+      await installAntigravity(this.root, this.installController.signal, () => this.onInstalling?.());
       this.onChange?.();
       return this.status();
     })().finally(() => {
@@ -147,9 +148,11 @@ export class AntigravityService {
     const flow: LoginFlow = {
       view: { id: randomUUID(), status: "pending" },
       controller: new AbortController(),
+      expiresAt: Date.now() + SIGN_IN_MS,
       work: Promise.resolve(),
     };
     this.flow = flow;
+    this.lastProbe = undefined;
     this.connected = false;
     flow.work = this.authorize(flow)
       .catch((error: unknown) => {
@@ -162,6 +165,10 @@ export class AntigravityService {
       })
       .finally(() => this.onChange?.());
     return { ...flow.view };
+  }
+
+  get loginExpiresAt() {
+    return this.flow?.expiresAt;
   }
 
   private pendingLogin() {
@@ -181,9 +188,20 @@ export class AntigravityService {
     if (flow.view.status === "pending") {
       flow.view = { id, status: "cancelled" };
       flow.controller.abort();
-      await flow.rpc?.dispose();
       await flow.work;
     }
+    return { ...flow.view };
+  }
+
+  async completeLogin(id: string, code: string): Promise<AntigravityLogin> {
+    const flow = this.pendingLogin();
+    if (!flow || flow.view.id !== id || !flow.view.requiresCode || !flow.submit)
+      throw new Error("Antigravity sign-in is no longer waiting for a code.");
+    const value = code.trim();
+    if (!value || value.length > 4096 || /[\r\n\0]/.test(value))
+      throw new Error("Paste one Google authorization code or callback URL.");
+    flow.submit(value);
+    await flow.work;
     return { ...flow.view };
   }
 
@@ -191,122 +209,111 @@ export class AntigravityService {
     const loginRoot = join(this.root, "logins");
     await mkdir(loginRoot, { recursive: true, mode: 0o700 });
     const folder = await mkdtemp(join(loginRoot, "attempt-"));
-    // `agy acp` opens Google's page itself through `open`/`xdg-open`; the runtime's shim for this
-    // launch writes the page's address here instead (antigravity-runtime.ts `browserShim`), and
-    // Settings opens it once. The native process owns its OAuth state and loopback listener.
     const urlFile = join(folder, "url.txt");
+    const { signal } = flow.controller;
     let release: (() => Promise<void>) | undefined;
-    let profile: string | undefined;
-    let sessionId: string | undefined;
     let poll: ReturnType<typeof setInterval> | undefined;
-    let reading = false;
+    const pendingLines: ReturnType<typeof setTimeout>[] = [];
+    let timeout = setTimeout(() => flow.controller.abort(new Error("timed out")), flow.expiresAt - Date.now());
     try {
-      flow.controller.signal.throwIfAborted();
+      signal.throwIfAborted();
       const launch = await (this.options.launch ?? resolveAntigravityRuntime)({
         ...this.env,
         CADREGA_ANTIGRAVITY_AUTH_URL_FILE: urlFile,
       });
       release = launch.release;
-      profile = launch.env.GEMINI_HOME;
-      flow.controller.signal.throwIfAborted();
-      const publishUrl = (value: string) => {
+      signal.throwIfAborted();
+      // The ACP login command owns OAuth state and PKCE. The interactive ACP
+      // authenticate method instead opens a local onboarding SPA on 1.5.32.
+      const masked = Object.fromEntries(Object.keys(personEnvironment()).filter(key => !(key in launch.env)).map(key => [key, undefined]));
+      const child = person.spawn(launch.binary, launch.args, {
+        cwd: folder,
+        env: { ...masked, ...launch.env, PWD: folder, AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1" },
+        stdio: ["pipe", "pipe", "pipe"],
+        detached: process.platform !== "win32",
+        windowsHide: true,
+      });
+      const stop = () => {
+        if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
+        try {
+          if (!signalProcessTree(child.pid, "SIGKILL")) child.kill("SIGKILL");
+        } catch { child.kill("SIGKILL"); }
+      };
+      signal.addEventListener("abort", stop, { once: true });
+      const exited = new Promise<number | null>((resolve, reject) => {
+        child.once("error", reject);
+        child.once("close", resolve);
+      });
+      child.stdin.on("error", () => flow.controller.abort(new Error("Code rejected")));
+      const publish = (value: string) => {
+        if (signal.aborted || this.flow !== flow || flow.view.status !== "pending" || flow.view.authUrl) return;
         const authUrl = antigravityLoginUrl(value);
-        if (flow.view.status === "pending")
-          flow.view = { ...flow.view, authUrl };
+        const callback = new URL(new URL(authUrl).searchParams.get("redirect_uri")!);
+        const requiresCode = callback.origin === "https://antigravity.google";
+        flow.view = { ...flow.view, authUrl, requiresCode };
+        if (requiresCode) flow.submit = (code) => {
+          flow.submit = undefined;
+          clearTimeout(timeout);
+          timeout = setTimeout(() => flow.controller.abort(new Error("timed out")), 90_000);
+          child.stdin.end(code + "\n");
+        };
       };
-      const rpc = (flow.rpc = new JsonRpcProcess(
-        launch.binary,
-        launch.args,
-        folder,
-        { ...launch.env, PWD: folder },
-        "acp",
-        { processGroup: true },
-      ));
-      const abort = () => {
-        void rpc.dispose();
-      };
-      flow.controller.signal.addEventListener("abort", abort, { once: true });
-      poll = setInterval(() => {
-        if (reading || flow.view.status !== "pending") return;
-        reading = true;
-        void readFile(urlFile, "utf8")
-          .then((raw) => {
-            // The shim renames a complete file into place; an empty one is not there yet.
-            if (raw.trim()) publishUrl(raw.trim());
-          })
-          .catch((error: unknown) => {
-            if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-            flow.view = {
-              id: flow.view.id,
-              status: "failed",
-              error:
-                "Antigravity returned an invalid sign-in URL. Start sign-in again.",
-            };
-            flow.controller.abort();
-          })
-          .finally(() => {
-            reading = false;
-          });
-      }, 150);
-      try {
-        const initialized = await (
-          this.options.initialize ?? initializeAntigravity
-        )(rpc);
-        if (
-          !Array.isArray(initialized.authMethods) ||
-          !initialized.authMethods.some(
-            (m: { id?: string }) => m.id === "oauth-personal",
-          )
-        )
-          throw new Error(
-            "This Antigravity runtime does not support Google account sign-in",
-          );
-        await rpc.request(
-          "authenticate",
-          { methodId: "oauth-personal" },
-          SIGN_IN_MS,
-        );
-        flow.controller.signal.throwIfAborted();
-        // Authentication alone does not prove access; native model discovery must succeed.
-        const available = await rpc.request(
-          "session/new",
-          { cwd: folder, mcpServers: [] },
-          30_000,
-        );
-        sessionId =
-          typeof available.sessionId === "string"
-            ? available.sessionId
-            : undefined;
-        if (!antigravityModels(available).length)
-          throw new Error(
-            "Antigravity signed in but exposed no available models",
-          );
-        // The sign-in must be where Cadrega reads it (file storage forced): a missing one fails here.
-        await chmod(antigravityTokenPath(launch.env.GEMINI_HOME!), 0o600);
-        if (this.flow === flow && flow.view.status === "pending") {
-          this.connected = true;
-          flow.view = { id: flow.view.id, status: "completed" };
-          try {
-            this.loginEnded?.("completed");
-          } catch {
-            // The listener's own trouble is not the sign-in's.
+      // Keep partial lines across chunks. Never expose the process output, even on failure.
+      let diagnostic = "";
+      for (const [index, stream] of [child.stdout, child.stderr].entries()) {
+        let partial = "";
+        stream.setEncoding("utf8").on("data", (chunk: string) => {
+          diagnostic = (diagnostic + chunk).slice(-4096);
+          if (flow.view.authUrl) return;
+          clearTimeout(pendingLines[index]);
+          const text = stripVTControlCharacters(partial + chunk);
+          for (const match of text.matchAll(/https:\/\/accounts\.google\.com\/\S+(?=\s)/g)) {
+            try { publish(match[0]); } catch { /* unrelated output */ }
           }
-        }
-      } finally {
-        flow.controller.signal.removeEventListener("abort", abort);
+          partial = text.split(/\s/).at(-1)!.slice(-16384);
+          // Some CLI builds print a URL without a newline and wait on the other stream.
+          if (partial.startsWith("https://accounts.google.com/"))
+            pendingLines[index] = setTimeout(() => {
+              try { publish(partial); } catch { /* still incomplete */ }
+            }, 250);
+        });
+      }
+      let reading = false;
+      poll = setInterval(() => {
+        if (reading || flow.view.authUrl || signal.aborted) return;
+        reading = true;
+        void readFile(urlFile, "utf8").then(raw => {
+          if (raw.trim()) publish(raw.trim());
+        }).catch((error: NodeJS.ErrnoException) => {
+          if (error.code !== "ENOENT") flow.controller.abort(new Error("Invalid sign-in URL"));
+        }).finally(() => { reading = false; });
+      }, 120);
+      const result = await exited;
+      signal.removeEventListener("abort", stop);
+      clearInterval(poll);
+      signal.throwIfAborted();
+      if (result !== 0)
+        throw new Error(diagnostic + (flow.view.requiresCode ? " Code rejected" : ""));
+      const token = antigravityTokenPath(launch.env.GEMINI_HOME!);
+      const entry = await lstat(token);
+      if (!entry.isFile() || !entry.size) throw new Error("Missing token");
+      await chmod(token, 0o600);
+      const probe = await (this.options.probe ?? probeAntigravity)(this.options.cwd, this.env, signal);
+      signal.throwIfAborted();
+      if (!probe.models.length) throw new Error("no available models");
+      if (this.flow === flow && flow.view.status === "pending") {
+        this.connected = true;
+        this.lastProbe = { at: Date.now(), result: probe };
+        flow.view = { id: flow.view.id, status: "completed" };
+        try { this.loginEnded?.("completed"); } catch { /* independent listener */ }
       }
     } finally {
-      if (poll) clearInterval(poll);
-      try {
-        await flow.rpc?.dispose();
-      } finally {
-        if (profile && sessionId)
-          await removeAntigravityProbeSession(profile, sessionId, folder);
-        try {
-          await release?.();
-        } finally {
-          await rm(folder, { recursive: true, force: true });
-        }
+      clearTimeout(timeout);
+      for (const timer of pendingLines) clearTimeout(timer);
+      clearInterval(poll);
+      flow.submit = undefined;
+      try { await release?.(); } finally {
+        await rm(folder, { recursive: true, force: true });
       }
     }
   }
@@ -333,5 +340,9 @@ function authFailure(error: unknown) {
     return "Antigravity signed in, but no models are available to this account.";
   if (/access_denied|denied access/i.test(message))
     return "Google sign-in was not approved. Start sign-in again.";
+  if (/invalid sign-in URL/i.test(message))
+    return "Antigravity returned an invalid sign-in URL. Start sign-in again.";
+  if (/code rejected/i.test(message))
+    return "Google did not accept the authorization code. Start sign-in again.";
   return "Antigravity could not confirm account access. Start sign-in again.";
 }

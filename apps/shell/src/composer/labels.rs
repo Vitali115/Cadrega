@@ -29,11 +29,16 @@ pub fn provider_label(p: Provider) -> &'static str {
         Provider::Demo => "Diagnostic stream",
         Provider::Codex => "Codex",
         Provider::Grok => "Grok",
-        Provider::Meta => "Meta Code",
-        Provider::Antigravity => "Antigravity",
+        Provider::Meta => "Muse",
+        Provider::Antigravity => "Gemini",
         Provider::Opencode => "OpenCode",
         _ => "Claude",
     }
+}
+
+/// Whether at least one real (non-diagnostic) provider has ready models in the catalog.
+pub fn has_real_models(catalog: &ModelCatalog) -> bool {
+    catalog.models.iter().any(|m| m.provider != Provider::Demo)
 }
 
 /// `instanceId`: the account a selection or a model runs on.

@@ -935,6 +935,9 @@ impl Shell {
                 v.set_dictation(watch, cx);
             }
             v.tray = tray;
+            if local {
+                changed |= v.set_cli_hints(&self.cli_versions, cx);
+            }
             v.set_other_computer(machine, cx);
             v.set_provider_prefs(prefs.as_ref(), cx);
             v.set_theme(self.theme.clone(), cx);
@@ -1103,6 +1106,21 @@ impl Shell {
         let interactive = opacity > 0. && !self.pano_showing();
         if interactive && self.accessibility.wanted() && !self.modal() {
             use crate::accessibility::{Node, Role};
+            if let Some(invitation) = &layout.invitation {
+                let viewport = crate::column::intersect(Rect { h: invitation.height, ..footer }, shown);
+                let scroll = f32::from(view.read(cx).invitation_scroll.offset().y);
+                let rect = invitation.connect;
+                let bounds = crate::column::intersect(Rect {
+                    x: footer.x + rect.x, y: footer.y + scroll + rect.y, ..rect
+                }, viewport);
+                if bounds.w > 0. && bounds.h > 0. {
+                    let node = Node::new(format!("composer:{}:invite:Connect", front.text()), Role::Button, cadrega_i18n::t("shell.composer.zeroConnect"));
+                    let view = view.clone();
+                    self.accessibility.node(node.frame(bounds).on_press(move |_, _, cx| {
+                        view.update(cx, |v, cx| v.invite(cx));
+                    }));
+                }
+            }
             for (control, bounds) in std::iter::once((Control::Field, layout.editor))
                 .chain(layout.controls.iter().copied().filter(|(c, _)| *c != Control::Field))
             {

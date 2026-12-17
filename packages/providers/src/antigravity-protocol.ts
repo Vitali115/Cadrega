@@ -504,15 +504,20 @@ export async function removeAntigravityProbeSession(
 export async function probeAntigravity(
   cwd: string,
   env: NodeJS.ProcessEnv = personEnvironment(),
+  signal?: AbortSignal,
 ): Promise<{ models: ModelDescriptor[]; permissionModes: PermissionMode[] }> {
   const directory = await mkdtemp(
     join(tmpdir(), "cadrega-antigravity-catalog-"),
   );
   let rpc: JsonRpcProcess | undefined, sessionId: string | undefined;
+  const abort = () => { void rpc?.dispose().catch(() => {}); };
   try {
+    signal?.throwIfAborted();
     // The isolated cwd prevents a workspace's instructions/hooks from becoming
     // active merely because the model picker was opened.
     rpc = await antigravityProcess(directory, env);
+    signal?.throwIfAborted();
+    signal?.addEventListener("abort", abort, { once: true });
     const initialized = await initializeAntigravity(rpc);
     await authenticateAntigravity(rpc, initialized);
     const setup = await rpc.request(
@@ -528,6 +533,7 @@ export async function probeAntigravity(
       );
     return { models, permissionModes: antigravityPermissionModes(setup) };
   } finally {
+    signal?.removeEventListener("abort", abort);
     const profile = rpc ? launches.get(rpc)?.profile : undefined;
     try {
       await rpc?.dispose();

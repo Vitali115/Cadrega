@@ -511,6 +511,13 @@ export function searchPlace(section: SettingsSection, id: string): SearchPlace {
   return { section: at, ...(tab ? { tab } : {}), ...(subView ? { subView } : {}) };
 }
 
+/**
+ * «Benvenuto» as the search finds it: not a row of a page but the welcome itself. Settings closes
+ * and opens it (Settings.tsx `openHit`), as its sidebar's button does; where nobody can show a
+ * welcome, the result goes to Provider › Account like any other.
+ */
+export const WELCOME_ROW = "reopen-onboarding";
+
 /** A row as data: its title is the catalog's `key`, read when it is shown. */
 type RawRow = Omit<SearchEntry, "at" | "title"> & { key: string };
 const ROWS: RawRow[] = [
@@ -557,6 +564,7 @@ const ROWS: RawRow[] = [
   { section: "providers", id: "antigravity", key: "settings.search.antigravity", words: "google gemini install sign in" },
   { section: "providers", id: "subagent-colours", key: "settings.search.subagent-colours", words: "sub-agents in their account's colour subagent subagents sub-agents subagenti colour color colore sfumature shades tint marks segni" },
   { section: "providers", id: "provider-versions", key: "settings.search.provider-versions", words: "versions updates provider aggiornamenti CLI" },
+  { section: "providers", id: WELCOME_ROW, key: "settings.search.reopen-onboarding", words: "benvenuto welcome onboarding primo avvio first run configurazione iniziale initial setup guida guide setup get started ricomincia riapri reopen" },
   { section: "models", id: "default-model", key: "settings.search.default-model", words: "default model new chat model effort predefinito modello nuova chat" },
   { section: "models", id: "loadout", key: "settings.search.loadout", words: "slots shortcuts models effort speed fast option scorciatoie modelli" },
   { section: "moveset", id: "double-command", key: "settings.search.double-command", words: "command twice moveset gesture gesti panoramica doppio command cmd mission control expose finestre trackpad swipe" },
@@ -690,7 +698,7 @@ const buildIndex = (): Indexed[] => {
   }
   for (const entry of SEARCH) {
     const appPath = entry.section === "apps" ? APP_ROW_PATHS[entry.id] : undefined;
-    hits.push({ kind: "row", title: entry.title, where: whereOf(entry.at), at: entry.at, row: entry.id, ...(appPath !== undefined ? { appPath } : {}), words: entry.words });
+    hits.push({ kind: "row", title: entry.title, where: entry.id === WELCOME_ROW ? t("settings.search.opensWelcome") : whereOf(entry.at), at: entry.at, row: entry.id, ...(appPath !== undefined ? { appPath } : {}), words: entry.words });
   }
   return hits.map(({ words, ...hit }) => ({ hit, ft: fold(hit.title), fw: fold(`${words} ${hit.where}`) }));
 };

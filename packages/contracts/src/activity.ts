@@ -96,6 +96,8 @@ export interface Activity {
  * attachment the agent reads stays the person's, with the same id.
  */
 export interface MediaRef extends Attachment {
+  /** An explicit Markdown image in an answer. Its bytes are served only by attachment id. */
+  src?: string;
   width?: number;
   height?: number;
   origin: "user" | "agent";
@@ -143,6 +145,8 @@ export interface ItemDetail {
   artifacts?: ArtifactReference[];
   /** Native assistant phase when supplied by the provider. */
   responsePhase?: "commentary" | "final";
+  /** Answered by a later message. The provider keeps working without an approval. */
+  asyncQuestions?: { title: string; options?: string[] }[];
   /** When the item began, from its journal event. */
   createdAt?: number;
   /** A message to or from another Bot. */
