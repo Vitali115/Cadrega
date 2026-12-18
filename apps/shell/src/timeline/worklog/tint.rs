@@ -72,13 +72,15 @@ pub struct Preset {
     pub mark: &'static str,
     pub light_mark: &'static str,
 }
-pub const PRESETS: [Preset; 10] = [
+pub const PRESETS: [Preset; 11] = [
     Preset { id: "violet", mark: "#838aff", light_mark: "#5d56d8" },
     Preset { id: "blue", mark: "#459cff", light_mark: "#1f6fe0" },
     Preset { id: "aqua", mark: "#3fbfce", light_mark: "#13808f" },
     Preset { id: "green", mark: "#5cc38d", light_mark: "#268250" },
     Preset { id: "sage", mark: "#b6bebc", light_mark: "#414947" },
     Preset { id: "amber", mark: "#e2a543", light_mark: "#a26a12" },
+    // Mistral Vibe's own: the orange stripe of its logo, burnt deeper for the light page.
+    Preset { id: "mistral", mark: "#ff8205", light_mark: "#c94f00" },
     Preset { id: "terracotta", mark: "#c6785c", light_mark: "#b0603f" },
     Preset { id: "coral", mark: "#ef7262", light_mark: "#c4452f" },
     Preset { id: "pink", mark: "#e67daa", light_mark: "#bb4079" },
@@ -90,17 +92,25 @@ const ANTIGRAVITY_PRESET: &str = "amber";
 /// The order new accounts take the free colours in.
 const AUTO: [&str; 10] = ["violet", "aqua", "pink", "green", "amber", "coral", "blue", "sage", "terracotta", "graphite"];
 /// The adapters in their default order (providers.ts `ADAPTERS`).
-const ADAPTERS: [&str; 7] = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "demo"];
+const ADAPTERS: [&str; 8] = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "mistral", "demo"];
 
 fn preset_by_id(id: Option<&str>) -> Option<&'static Preset> {
     let id = id?;
     PRESETS.iter().find(|p| p.id == id)
 }
 
-/// The colour a provider wears where nobody chose one (providers.ts `NATIVE_PRESETS`). Never
-/// OpenCode's: an OpenCode account with no colour chosen keeps its sub-agents in the creatures'
-/// own graphite (avatar.rs), switch on or off; Graphite's preset (`#f5f5f5`) would flatten their
-/// twelve shades into plain greys (w9-opencode-creatures §5).
+/// Providers whose sub-agents have a palette of their own (providers.ts `OWN_AGENT_PALETTE`):
+/// OpenCode's twelve graphite creatures and Mistral Vibe's cats in their twelve coats (avatar.rs).
+/// With the switch on they take the shades of a colour the person chose for the account, never
+/// those of their provider's own preset, so `native_preset` names none for them.
+const OWN_AGENT_PALETTE: [&str; 2] = ["opencode", "mistral"];
+
+/// The colour a provider's sub-agents wear where nobody chose one (providers.ts `agentPreset`,
+/// `NATIVE_PRESETS`). Never OpenCode's nor Mistral Vibe's (`OWN_AGENT_PALETTE`): with no colour
+/// chosen their sub-agents keep their own palette, switch on or off. Graphite's preset (`#f5f5f5`)
+/// would flatten OpenCode's twelve shades into plain greys (w9-opencode-creatures §5), and the
+/// shades of Mistral's own orange would dye every cat one colour, its black, white and yellow
+/// cats gone.
 fn native_preset(provider: &str) -> Option<&'static Preset> {
     preset_by_id(Some(match provider {
         "codex" => CODEX_PRESET,
@@ -162,6 +172,32 @@ pub fn luminance(hex: &str) -> f64 {
 pub fn contrast(a: &str, b: &str) -> f64 {
     let (x, y) = (luminance(a), luminance(b));
     (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+/// A colour in OKLab (Björn Ottosson's), whose distances follow how far apart colours look.
+fn oklab(hex: &str) -> [f64; 3] {
+    let n = u32::from_str_radix(hex.get(1..7).unwrap_or("000000"), 16).unwrap_or(0);
+    let lin = |c: u32| {
+        let v = c as f64 / 255.;
+        if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    let (r, g, b) = (lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255));
+    let l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b).cbrt();
+    let m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b).cbrt();
+    let s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b).cbrt();
+    [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ]
+}
+
+/// How far apart two colours look (agentShades.ts `apart`): their distance in OKLab, 0 for one
+/// colour, about 0.02 where a difference starts to show, past 0.1 for two plainly different
+/// ones. A Mistral cat's bell keeps its gold only on a coat this far from it (avatar.rs).
+pub fn apart(a: &str, b: &str) -> f64 {
+    let (x, y) = (oklab(a), oklab(b));
+    ((x[0] - y[0]).powi(2) + (x[1] - y[1]).powi(2) + (x[2] - y[2]).powi(2)).sqrt()
 }
 
 /// Each shade's step from the account's colour: lightness, and hue in degrees.
@@ -251,8 +287,9 @@ pub fn account_presets(catalog: &ModelCatalog, prefs: &ProviderOrder) -> HashMap
     for (id, provider) in &found {
         if provider == "antigravity" {
             out.insert(id.clone(), valid(id).unwrap_or(ANTIGRAVITY_PRESET));
-        } else if provider == "opencode" {
-            // The colour the person chose for it, else none (`native_preset`).
+        } else if OWN_AGENT_PALETTE.contains(&provider.as_str()) {
+            // OpenCode, Mistral Vibe: the colour the person chose for it, else none
+            // (`native_preset`), its sub-agents in their own palette.
             if let Some(p) = valid(id) {
                 out.insert(id.clone(), p);
             }
@@ -528,10 +565,15 @@ pub(crate) mod tests {
             for want in case["chats"].as_array().unwrap() {
                 let provider = want["provider"].as_str().unwrap();
                 let chat = want["chat"].as_object().map(|c| (c["provider"].as_str().unwrap(), c.get("providerInstanceId").and_then(|v| v.as_str())));
-                let preset = want["preset"].as_str().unwrap();
-                let tones = tints.tones_for(chat, provider).expect("tones");
-                let expected = PRESETS.iter().find(|p| p.id == preset).unwrap();
-                assert_eq!(*tones, Tones::new(expected.mark, expected.light_mark), "{} → {preset}", want);
+                let tones = tints.tones_for(chat, provider);
+                match want["preset"].as_str() {
+                    Some(preset) => {
+                        let expected = PRESETS.iter().find(|p| p.id == preset).unwrap();
+                        assert_eq!(*tones.expect("tones"), Tones::new(expected.mark, expected.light_mark), "{} → {preset}", want);
+                    }
+                    // OpenCode's and Mistral Vibe's sub-agents with no colour chosen: their own palette.
+                    None => assert!(tones.is_none(), "{want} keeps its own palette"),
+                }
             }
         }
     }
@@ -559,5 +601,66 @@ pub(crate) mod tests {
         // The others as they were: Claude still terracotta beside it.
         let terracotta = PRESETS.iter().find(|p| p.id == "terracotta").unwrap();
         assert_eq!(*tints.tones_for(Some(("claude", None)), "claude").unwrap(), Tones::new(terracotta.mark, terracotta.light_mark));
+    }
+
+    #[test]
+    fn a_mistral_account_tints_its_cats_only_in_a_colour_chosen_for_it() {
+        // The switch on and no colour chosen: no shades, so its cats keep their twelve coats
+        // (avatar.rs), black, white, yellow and orange among them, rather than all wearing the
+        // shades of one preset (Coral's, before).
+        let catalog: ModelCatalog = serde_json::from_value(serde_json::json!({
+            "models": [
+                { "provider": "mistral", "model": "devstral-2", "label": "Devstral 2", "effort": "medium", "efforts": ["off", "low", "medium", "high", "max"], "isDefault": true }
+            ],
+            "errors": {}, "accounts": [], "accountErrors": {}
+        }))
+        .unwrap();
+        let mut prefs: ProviderOrder = serde_json::from_value(serde_json::json!({ "order": [], "colors": {}, "hidden": [], "subagentTint": true })).unwrap();
+        assert_eq!(account_presets(&catalog, &prefs).get("mistral:default"), None);
+        let tints = AgentTints::new(Some(&catalog), &prefs);
+        assert!(tints.tones_for(Some(("mistral", None)), "mistral").is_none());
+        assert!(tints.tones_for(Some(("mistral", Some("mistral:default"))), "mistral").is_none());
+        assert!(tints.tones_for(None, "mistral").is_none());
+        // A colour chosen for it: that colour's twelve shades, as any account's, Mistral's own
+        // orange included when it is written down.
+        for chosen in ["aqua", "coral", "mistral"] {
+            prefs.colors.insert("mistral:default".into(), chosen.into());
+            assert_eq!(account_presets(&catalog, &prefs).get("mistral:default"), Some(&chosen));
+            let tints = AgentTints::new(Some(&catalog), &prefs);
+            let p = PRESETS.iter().find(|p| p.id == chosen).unwrap();
+            let want = Tones::new(p.mark, p.light_mark);
+            assert_eq!(*tints.tones_for(Some(("mistral", None)), "mistral").unwrap(), want, "{chosen}");
+            assert_eq!(*tints.tones_for(None, "mistral").unwrap(), want, "{chosen}");
+        }
+        // A colour outside the palette is none.
+        prefs.colors.insert("mistral:default".into(), "outside-palette".into());
+        assert!(AgentTints::new(Some(&catalog), &prefs).tones_for(Some(("mistral", None)), "mistral").is_none());
+    }
+
+    #[test]
+    fn the_presets_are_the_web_build_s_mistral_s_own_among_them() {
+        let fixture: serde_json::Value = serde_json::from_str(FIXTURE).unwrap();
+        let web: Vec<(&str, &str, &str)> = fixture["presets"].as_array().unwrap().iter().map(|p| (p["id"].as_str().unwrap(), p["mark"].as_str().unwrap(), p["light"].as_str().unwrap())).collect();
+        let ours: Vec<(&str, &str, &str)> = PRESETS.iter().map(|p| (p.id, p.mark, p.light_mark)).collect();
+        assert_eq!(ours, web);
+        // Mistral's orange keeps 3:1 on both pages, as every mark.
+        let mistral = PRESETS.iter().find(|p| p.id == "mistral").unwrap();
+        assert!(contrast(mistral.mark, PAGE_DARK) >= MIN_CONTRAST && contrast(mistral.light_mark, PAGE_LIGHT) >= MIN_CONTRAST);
+        // No provider wears it by default but Mistral Vibe, and its sub-agents not even then.
+        assert!(AUTO.len() == 10 && !AUTO.contains(&"mistral"));
+        assert!(ADAPTERS.iter().all(|p| native_preset(p).is_none_or(|n| n.id != "mistral")));
+    }
+
+    #[test]
+    fn colours_are_as_far_apart_as_the_web_build_measures_them() {
+        let fixture: serde_json::Value = serde_json::from_str(FIXTURE).unwrap();
+        let pairs = fixture["apart"].as_array().unwrap();
+        assert!(pairs.len() >= 40);
+        for p in pairs {
+            let (a, b, d) = (p["a"].as_str().unwrap(), p["b"].as_str().unwrap(), p["d"].as_f64().unwrap());
+            assert!((apart(a, b) - d).abs() < 1e-9, "{a} {b}: {} against {d}", apart(a, b));
+        }
+        assert_eq!(apart("#ffc800", "#ffc800"), 0.);
+        assert!((apart("#000000", "#ffffff") - 1.).abs() < 1e-6, "black to white is OKLab's whole lightness");
     }
 }

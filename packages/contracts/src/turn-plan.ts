@@ -85,6 +85,14 @@ function matchesTurnTool(activity: Pick<Activity, "tool" | "server"> | undefined
   ) {
     return true;
   }
+  // Mistral Vibe names an MCP tool `mcp_<server>.<tool>` (its `_meta.tool_name`).
+  if (
+    provider === "mistral" &&
+    (!activity.server || activity.server === TURN_SERVER) &&
+    activity.tool === `mcp_${TURN_SERVER}.${name}`
+  ) {
+    return true;
+  }
   if (activity.server !== TURN_SERVER) return false;
   if (provider === "claude") return activity.tool === `mcp__${TURN_SERVER}__${name}`;
   return (

@@ -631,7 +631,7 @@ function physicalLabels(tables: Record<string, unknown[]>) {
 /** Closed words by their structure, in the harness's own terms (not the product's): one reason of
  * the list, each parameter from its set, and at most one address naming a row the source holds.
  * Nothing open-ended: no tail of any text is accepted. */
-const SETS: Record<string, string> = { provider: "(?:codex|claude|grok|meta|antigravity|opencode|demo|an unknown provider)", count: "(?:-?\\d+|\\?)", code: "[A-Z][A-Za-z0-9_]{1,40}", operation: "[a-z][A-Za-z]{1,40}" };
+const SETS: Record<string, string> = { provider: "(?:codex|claude|grok|meta|antigravity|opencode|mistral|demo|an unknown provider)", count: "(?:-?\\d+|\\?)", code: "[A-Z][A-Za-z0-9_]{1,40}", operation: "[a-z][A-Za-z]{1,40}" };
 const SHAPES = REASONS.map(reason => new RegExp("^" + reason.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{(provider|count|code|operation)\\\}/g, (_, name: string) => SETS[name]!) + "$"));
 function closedWords(text: string, labels: Set<string>): boolean {
   const address = / \(tabella ([a-z_]+), riga "([^"]*)"\)$/.exec(text);

@@ -198,6 +198,8 @@ export const permissionPreferencesSchema = z.object({
   meta: z.enum(["ask", "fullAccess"]).optional(),
   antigravity: z.enum(["ask", "acceptEdits", "fullAccess"]).optional(),
   opencode: z.enum(["ask", "acceptEdits", "fullAccess"]).optional(),
+  /** Mistral Vibe's policies: ask, accept-edits, auto-approve (permissions.ts). */
+  mistral: z.enum(["ask", "acceptEdits", "fullAccess"]).optional(),
   demo: z.literal("ask").optional(),
 });
 export type Provider = z.infer<typeof providerSchema>;
@@ -949,8 +951,12 @@ export interface Turn {
   /**
    * A cursor is usable for a future fork only after provider confirmation. A
    * failed turn keeps one only when the provider confirmed its own boundary.
+   * `mistral-assistant`: Mistral Vibe's `messageId` of the turn's last assistant
+   * message (`assistant-<uuid>`), the same live and on a `session/load` replay;
+   * a fork finds there the user entry that opened the turn and passes that id
+   * as `session/fork`'s `_meta.messageId` (Vibe keeps that whole turn).
    */
-  checkpoint: { kind: "codex-turn" | "claude-assistant" | "grok-prompt" | "meta-turn" | "opencode-message" | "demo-turn"; id: string } | null;
+  checkpoint: { kind: "codex-turn" | "claude-assistant" | "grok-prompt" | "meta-turn" | "opencode-message" | "mistral-assistant" | "demo-turn"; id: string } | null;
   /** Why the turn failed, when the provider said so. */
   failure?: TurnFailure;
   legacy: boolean;

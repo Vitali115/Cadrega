@@ -290,6 +290,7 @@ describe.skipIf(!headless.binary)("Settings › Provider e modelli in Chromium",
     expect(await run('all("[data-pvx-unconfigured] [data-cli-row]").map((r) => [r.dataset.cliRow, r.dataset.state, r.querySelector(".pvx-prow-info b").textContent, r.querySelector(".pvx-prow-say").textContent, r.querySelector(".pvx-prow-tools .pvx-act")?.textContent])')).toEqual([
       ["antigravity", "auth", "Gemini", "CLI installata", "Accedi"],
       ["opencode", "auth", "OpenCode", "Accesso dal Terminale", "Configura"],
+      ["mistral", "missing", "Mistral Vibe", "Installazione dal Terminale", "Configura"],
       ["grok", "missing", "Grok", "CLI da installare", "Installa"],
       ["meta", "missing", "Muse", "Installazione dal Terminale", "Configura"],
     ]);
@@ -400,7 +401,7 @@ describe.skipIf(!headless.binary)("Settings › Provider e modelli in Chromium",
     await run(`$('[data-account="claude:1"] .pvx-card-hit').dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }))`);
     await expect.poll(() => run('!!$(".pvx-detail")')).toBe(true);
     expect(await run('(() => { const img = $(".pvx-detail-head img.provider-relief").getBoundingClientRect(), h = getComputedStyle($(".pvx-detail-head h1")); return [words(".pvx-back"), Math.round(img.width), words(".pvx-detail-head h1"), h.fontSize, h.fontWeight, words(".pvx-detail-copy p"), all("[data-detail-line]").map((l) => l.dataset.detailLine)]; })()')).toEqual(["Account", 63, "Claude lavoro", "26px", "400", "Claude · Claude Max · Accesso scaduto", ["signin", "picker", "place", "color", "subagents"]]);
-    expect(await run('[words(\'[data-detail-line="signin"] .pvx-copy\'), all(\'[data-detail-line="signin"] [data-detail-act]\').map((b) => b.dataset.detailAct), words(\'[data-detail-line="place"] .pvx-tools\'), all(".pvx-swatch").length, $(".pvx-swatch[aria-checked=true]").dataset.swatch]')).toEqual(["AccessoAccount · Portachiavi", ["signin", "signout"], "1 di 4", 10, "aqua"]);
+    expect(await run('[words(\'[data-detail-line="signin"] .pvx-copy\'), all(\'[data-detail-line="signin"] [data-detail-act]\').map((b) => b.dataset.detailAct), words(\'[data-detail-line="place"] .pvx-tools\'), all(".pvx-swatch").length, $(".pvx-swatch[aria-checked=true]").dataset.swatch]')).toEqual(["AccessoAccount · Portachiavi", ["signin", "signout"], "1 di 4", 11, "aqua"]);
     await shot("provider-detail");
     // Its name, from the pencil: kept on Return, asked of the core.
     await click('[data-detail-act="rename"]');
@@ -474,13 +475,13 @@ describe.skipIf(!headless.binary)("Settings › Provider e modelli in Chromium",
     await type("4/0AbCd");
     await click('[data-cli-row="antigravity"] [data-login-code] button[type=submit]');
     await expect.poll(() => asked("antigravity.completeLogin")).toEqual([{ method: "antigravity.completeLogin", id: "11111111-2222-4333-8444-555555555555", code: "4/0AbCd" }]);
-    await expect.poll(() => run('[all("[data-card]").map((c) => c.dataset.account), all("[data-pvx-unconfigured] [data-cli-row]").map((r) => r.dataset.cliRow)]')).toEqual([["claude:default", "codex:default", "antigravity:default"], ["opencode", "grok", "meta"]]);
+    await expect.poll(() => run('[all("[data-card]").map((c) => c.dataset.account), all("[data-pvx-unconfigured] [data-cli-row]").map((r) => r.dataset.cliRow)]')).toEqual([["claude:default", "codex:default", "antigravity:default"], ["opencode", "mistral", "grok", "meta"]]);
     // «Altre opzioni…» is the dialog where the name, the colour and the place of the credentials are chosen first.
     await click('[data-setting="add-account"]');
     await expect.poll(() => run('!!$(".cx-menu")')).toBe(true);
     await choose('data-add="more"');
     await expect.poll(() => run('!!$(".st-dialog")')).toBe(true);
-    expect(await run('[words(".st-dialog h2"), all(".st-dialog .pvx-swatch").length]')).toEqual(["Aggiungi un account Claude", 10]);
+    expect(await run('[words(".st-dialog h2"), all(".st-dialog .pvx-swatch").length]')).toEqual(["Aggiungi un account Claude", 11]);
   }, 60_000);
 
   it("connects what nobody connected from its row: a command to copy, an install in one press", async () => {
@@ -517,6 +518,7 @@ describe.skipIf(!headless.binary)("Settings › Provider e modelli in Chromium",
       ["codex", "auth", "CLI installata", "Accedi"],
       ["antigravity", "missing", "CLI da installare", "Installa"],
       ["opencode", "missing", "CLI da installare", "Installa"],
+      ["mistral", "missing", "Installazione dal Terminale", "Configura"],
       ["grok", "missing", "CLI da installare", "Installa"],
       ["meta", "missing", "Installazione dal Terminale", "Configura"],
     ]);

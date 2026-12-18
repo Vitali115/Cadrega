@@ -9250,6 +9250,13 @@
           "forks": {}
         },
         {
+          "id": "provider:mistral",
+          "label": "Mistral Vibe",
+          "cwd": null,
+          "chats": [],
+          "forks": {}
+        },
+        {
           "id": "provider:demo",
           "label": "Diagnostic stream",
           "cwd": null,
@@ -9425,6 +9432,13 @@
         {
           "id": "provider:opencode",
           "label": "OpenCode",
+          "cwd": null,
+          "chats": [],
+          "forks": {}
+        },
+        {
+          "id": "provider:mistral",
+          "label": "Mistral Vibe",
           "cwd": null,
           "chats": [],
           "forks": {}
@@ -9634,6 +9648,13 @@
           "forks": {}
         },
         {
+          "id": "provider:mistral",
+          "label": "Mistral Vibe",
+          "cwd": null,
+          "chats": [],
+          "forks": {}
+        },
+        {
           "id": "provider:demo",
           "label": "Diagnostic stream",
           "cwd": null,
@@ -9824,6 +9845,13 @@
         {
           "id": "provider:opencode",
           "label": "OpenCode",
+          "cwd": null,
+          "chats": [],
+          "forks": {}
+        },
+        {
+          "id": "provider:mistral",
+          "label": "Mistral Vibe",
           "cwd": null,
           "chats": [],
           "forks": {}
@@ -10076,6 +10104,13 @@
           "forks": {}
         },
         {
+          "id": "provider:mistral",
+          "label": "Mistral Vibe",
+          "cwd": null,
+          "chats": [],
+          "forks": {}
+        },
+        {
           "id": "provider:demo",
           "label": "Diagnostic stream",
           "cwd": null,
@@ -10284,6 +10319,13 @@
         {
           "id": "provider:opencode",
           "label": "OpenCode",
+          "cwd": null,
+          "chats": [],
+          "forks": {}
+        },
+        {
+          "id": "provider:mistral",
+          "label": "Mistral Vibe",
           "cwd": null,
           "chats": [],
           "forks": {}

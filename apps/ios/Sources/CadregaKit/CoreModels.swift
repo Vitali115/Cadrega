@@ -5,7 +5,7 @@ import Foundation
 // here, unknown fields are ignored, and values that grow with the product (providers, run states)
 // keep a value this app does not know instead of failing the whole answer.
 
-/// A provider, kept as the core names it ("codex", "claude", "grok", "meta", "antigravity", "opencode", "demo").
+/// A provider, kept as the core names it ("codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "demo").
 public struct ProviderID: RawRepresentable, Codable, Hashable, Sendable, Comparable, CustomStringConvertible {
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
@@ -22,9 +22,11 @@ public struct ProviderID: RawRepresentable, Codable, Hashable, Sendable, Compara
     public static let meta = ProviderID("meta")
     public static let antigravity = ProviderID("antigravity")
     public static let opencode = ProviderID("opencode")
+    /// Mistral Vibe (`vibe-acp`).
+    public static let mistral = ProviderID("mistral")
     public static let demo = ProviderID("demo")
     /// The sidebar's order (crates/sidebar view.rs `PROVIDER_LABELS`).
-    public static let known: [ProviderID] = [.codex, .claude, .grok, .meta, .antigravity, .opencode, .demo]
+    public static let known: [ProviderID] = [.codex, .claude, .grok, .meta, .antigravity, .opencode, .mistral, .demo]
 
     public var label: String {
         switch self {
@@ -34,6 +36,7 @@ public struct ProviderID: RawRepresentable, Codable, Hashable, Sendable, Compara
         case .meta: "Meta Code"
         case .antigravity: "Antigravity"
         case .opencode: "OpenCode"
+        case .mistral: "Mistral Vibe"
         case .demo: "Diagnostic stream"
         default: rawValue.capitalized
         }

@@ -12,6 +12,8 @@ const native = {
   grok: ["compact", "clear"],
   opencode: ["compact", "clear", "init"],
   meta: ["compact", "clear"],
+  // Mistral Vibe's ACP commands (vibe/acp/commands/registry.py) that answer in the chat.
+  mistral: ["compact", "retry", "usage", "reload"],
 } as const;
 
 const descriptions: Record<(typeof native)[keyof typeof native][number], string> = {
@@ -31,6 +33,9 @@ const descriptions: Record<(typeof native)[keyof typeof native][number], string>
   diff: "Show workspace changes.",
   status: "Show session status.",
   model: "Choose a model.",
+  retry: "Retry the last failed or interrupted response.",
+  usage: "Show the plan's usage and when it resets.",
+  reload: "Reload configuration, instructions and skills.",
 };
 
 const MAX_HEADER = 16 * 1024;
@@ -121,7 +126,11 @@ export async function listComposerCommands({ provider, cwd, home, exclusions = [
   } else {
     await scan("project", ".agents", "skills");
     if (provider === "codex") await scan("user", ".codex", "skills");
-    else await scan("project", ".cadrega", "skills");
+    else {
+      // Vibe lists the person's own skills (~/.vibe/skills) as commands of the same name.
+      if (provider === "mistral") await scan("user", ".vibe", "skills");
+      await scan("project", ".cadrega", "skills");
+    }
   }
   return { provider, commands };
 }

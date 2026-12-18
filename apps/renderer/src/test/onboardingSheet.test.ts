@@ -99,10 +99,10 @@ describe("what the welcome reads of a provider", () => {
   });
 
   it("names each provider one way, and whose account it signs in with", () => {
-    expect((["claude", "codex", "antigravity", "opencode", "grok", "meta"] as const).map(providerName)).toEqual(["Claude", "Codex", "Gemini", "OpenCode", "Grok", "Muse"]);
+    expect((["claude", "codex", "antigravity", "opencode", "mistral", "grok", "meta"] as const).map(providerName)).toEqual(["Claude", "Codex", "Gemini", "OpenCode", "Mistral Vibe", "Grok", "Muse"]);
     expect([...MAIN]).toEqual(["codex", "claude", "antigravity"]);
-    expect([...OTHERS]).toEqual(["opencode", "grok", "meta"]);
-    expect(ORDER.map((id) => vendorName(id))).toEqual(["ChatGPT", "Anthropic", "Google", "Terminale", "xAI", "Meta"]);
+    expect([...OTHERS]).toEqual(["opencode", "mistral", "grok", "meta"]);
+    expect(ORDER.map((id) => vendorName(id))).toEqual(["ChatGPT", "Anthropic", "Google", "Terminale", "Mistral AI", "xAI", "Meta"]);
   });
 
   it("starts with the provider pressed, else the one new chats already start on, else the first that works", () => {
@@ -367,17 +367,19 @@ describe("the welcome's second step: a provider each row, with the one thing to 
 
   it("keeps the others one row away, their badges on the row that opens them", () => {
     expect(html).toMatch(/<button type="button" class="wel-more" aria-expanded="false" data-wel-act="others">Altri provider<span class="wel-marks" aria-hidden="true">/);
-    expect([...html.slice(html.indexOf("wel-marks")).matchAll(/data-relief="([a-z]+)"[^>]*width="19"/g)].map((m) => m[1])).toEqual(["opencode", "grok", "meta"]);
+    expect([...html.slice(html.indexOf("wel-marks")).matchAll(/data-relief="([a-z]+)"[^>]*width="19"/g)].map((m) => m[1])).toEqual(["opencode", "mistral", "grok", "meta"]);
     expect(html).not.toContain('data-wel-provider="opencode"');
     // Named on the way here, one of them opens the fold and is pointed out among its rows.
     const muse = sheet({ versions: OUTDATED, catalog: OUTDATED_CATALOG }, { manual: true, initialProvider: "meta" });
     expect(muse).toMatch(/class="wel-more" aria-expanded="true"/);
     expect(muse).toMatch(/class="wel-page is-expanded" data-wel-page="providers"/);
-    expect(picks(muse).map(([id]) => id)).toEqual(["codex", "claude", "antigravity", "opencode", "grok", "meta"]);
+    expect(picks(muse).map(([id]) => id)).toEqual(["codex", "claude", "antigravity", "opencode", "mistral", "grok", "meta"]);
     // OpenCode is there and signs in from its own command; Grok is installed in one press; Muse only by hand.
     expect(text(pick(muse, "opencode"))).toBe("OpenCode Terminale · CLI installata Configura");
     expect(text(pick(muse, "grok"))).toBe("Grok xAI Installa");
     expect(text(pick(muse, "meta"))).toBe("Muse Meta Configura");
+    // Mistral Vibe, not on this computer: Mistral's own command to run, by Mistral AI's account.
+    expect(text(pick(muse, "mistral"))).toBe("Mistral Vibe Mistral AI Configura");
     expect(pick(muse, "meta")).toContain("is-named");
     // The fold's own row shows no badge once its rows are in sight.
     expect(muse).toMatch(/<span class="wel-marks" aria-hidden="true"><\/span>/);
@@ -522,6 +524,36 @@ describe("connecting a provider from the welcome", () => {
     expect(opencode).toContain('data-cli-copy="opencode providers login"');
     expect(primary(opencode)).toMatch(/data-wel-act="recheck">Verifica l’accesso</);
     expect(quiet(opencode)).toContain("Torna ai provider");
+  });
+
+  it("connects Mistral Vibe with Mistral's installer, then `vibe-acp --setup`, an API key the other way", () => {
+    // Not on this computer, and the core names no command for it: Mistral's own installer, to copy.
+    const missing = connect("mistral", { versions: versions([]), catalog: EMPTY_CATALOG });
+    expect(missing).toMatch(/data-wel-page="connect" data-wel-connect="mistral" data-state="missing"/);
+    expect(missing).toMatch(/<img class="provider-relief" data-relief="mistral" src="[^"]*mistral[^"]*\.png" width="78" height="78"/);
+    expect(missing).toMatch(/<h1 id="wel-title" tabindex="-1">Collega Mistral Vibe<\/h1>/);
+    expect(deck(missing)).toBe("Installa la CLI di Mistral Vibe dal Terminale. Cadrega la riconosce quando torni qui.");
+    expect(text(method(missing, 1))).toBe("1 Mistral Vibe CLI Da rilevare");
+    expect(missing).toContain('data-cli-copy="curl -LsSf https://mistral.ai/vibe/install.sh | bash"');
+    expect(primary(missing)).toMatch(/data-wel-act="recheck">Rileva la CLI</);
+    expect(missing).not.toContain("data-wel-key-way");
+    // Installed, signed in to nothing: its setup signs in to a Mistral account or takes an API key.
+    const installed = versions([{ provider: "mistral", label: "Mistral Vibe", installed: "2.1.0", latest: "2.1.0", via: "cli", newer: false, binaryPath: "/Users/me/.local/bin/vibe-acp" }]);
+    const auth = connect("mistral", { versions: installed, catalog: EMPTY_CATALOG });
+    expect(auth).toContain('data-state="auth"');
+    expect(deck(auth)).toBe("Accedi a Mistral Vibe dal Terminale. Cadrega riconosce l’account quando torni qui.");
+    expect(text(method(auth, 1))).toBe("Mistral Vibe CLI Installata · v2.1.0");
+    expect(auth).toContain('data-cli-copy="vibe-acp --setup"');
+    expect(auth).toMatch(/<p class="wel-under wel-note" data-wel-key-way="MISTRAL_API_KEY">Con una chiave API di Mistral \(console\.mistral\.ai\): «vibe-acp --setup» la chiede e la conserva per Vibe; Vibe legge anche MISTRAL_API_KEY dall’ambiente\.<\/p>/);
+    expect(primary(auth)).toMatch(/data-wel-act="recheck">Verifica l’accesso</);
+    // The core's own command, when it names one, comes first.
+    const told = connect("mistral", { versions: installed, catalog: EMPTY_CATALOG }, undefined, (v) => ({ ...v, loginCommand: "vibe --setup" }));
+    expect(told).toContain('data-cli-copy="vibe --setup"');
+    // Connected: «Continua», and the key's way no more (its setup command stays, as the others' do, to switch account).
+    const ready = connect("mistral", { versions: installed, catalog: { models: [model("mistral", "Devstral 2")], errors: {} } });
+    expect(ready).toContain('data-state="ready"');
+    expect(primary(ready)).toMatch(/data-wel-act="done">Continua/);
+    expect(ready).not.toContain("data-wel-key-way");
   });
 
   it("says an install phase by phase, and a refusal where it was asked, with another try", () => {

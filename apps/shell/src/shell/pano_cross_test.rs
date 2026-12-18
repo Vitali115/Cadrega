@@ -79,9 +79,7 @@ fn rested(now: Instant) -> crate::pano::Pano {
 
 /// The chat's column at home, where the Panoramica takes its size from (`pano_timeline_size`).
 fn home_of(s: &Shell, front: &Front) -> Rect {
-    let (frame, _) = s.frame_for(front);
-    let regions = frame.regions();
-    regions.chat.or(regions.body).unwrap_or(regions.workspace)
+    s.pano_home(front).2
 }
 
 /// One frame of the columns as the render lays them out (`place_column`, then the composers'

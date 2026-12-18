@@ -363,7 +363,8 @@ export class UsageService {
     const scanner = this.options.scanner;
     if (!scanner?.spent || this.closed || !queries.length) return {};
     const sources = this.sources();
-    // The harnesses whose sessions the ledger finds by id (Meta Code and OpenCode have no transcript folder).
+    // The harnesses whose sessions the ledger finds by id (Meta Code and OpenCode have no transcript
+    // folder; Mistral Vibe keeps only a running total per session, `LedgerProvider`).
     const read = (s: SpentQuery["sessions"][number]) =>
       SPENT_PROVIDERS.has(s.provider) && sources.some((source) => source.instanceId === s.instance && source.provider === s.provider);
     const known = queries.filter((q) => q.sessions.every(read));

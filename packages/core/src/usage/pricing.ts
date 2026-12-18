@@ -68,6 +68,35 @@ export function ratesFromLiteLLM(doc: Record<string, unknown>, fetchedAt: number
 /** Bare family names are ambiguous across generations: never guessed. */
 const AMBIGUOUS = new Set(["<synthetic>", "synthetic", "opus", "sonnet", "haiku", "fable", "grok", "default"]);
 
+const PER_MILLION = 1e-6;
+/** Mistral's input, output and cache-read prices per million tokens; a cache write costs the input's. */
+const mistralRates = (input: number, output: number, cached: number): ModelRates => ({
+  s: [input * PER_MILLION, output * PER_MILLION, cached * PER_MILLION, input * PER_MILLION, input * PER_MILLION],
+});
+/**
+ * Mistral's own list prices for the models Mistral Vibe runs, by the ids and aliases its catalog
+ * gives them (docs.mistral.ai/inference/pricing, Standard, read 18 December 2026). LiteLLM keeps
+ * Mistral's models under `mistral/` and lags its previews, and its daily table replaces the shipped
+ * one whole: these stand beside whatever table is loaded. Mistral Medium 3.5
+ * (`mistral-medium-latest`) is on no Mistral price list (deprecated on 31 October 2026): unpriced,
+ * as are the other publishers' models Vibe hosts (GLM, DeepSeek).
+ */
+export const MISTRAL_RATES: Readonly<Record<string, ModelRates>> = (() => {
+  const large = mistralRates(0.7, 2.1, 0.07);
+  const flash = mistralRates(0.21, 0.6, 0.025);
+  const nano = mistralRates(0.105, 0.3, 0.0125);
+  return {
+    "mistral-large-4-0": large,
+    "mistral-large-4": large,
+    "mistral-5-0-flash": flash,
+    "mistral-5-flash": flash,
+    "mistral-flash-5-0": flash,
+    "mistral-5-0-nano": nano,
+    "mistral-5-nano": nano,
+    "mistral-nano-5-0": nano,
+  };
+})();
+
 /** The table's entry for a transcript's model name, or null. */
 export function lookup(table: RateTable, model: string): ModelRates | null {
   let key = model.trim().toLowerCase();
@@ -81,7 +110,7 @@ export function lookup(table: RateTable, model: string): ModelRates | null {
     table.models[key] ??
     // A dated snapshot (`claude-haiku-4-5-20251001`) or `-latest` priced as its model.
     table.models[key.replace(/-(\d{8}|latest)$/, "")] ??
-    null
+    (Object.hasOwn(MISTRAL_RATES, key) ? MISTRAL_RATES[key]! : null)
   );
 }
 

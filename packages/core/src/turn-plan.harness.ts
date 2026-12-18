@@ -22,7 +22,7 @@ const METHODS = ["append", "list", "inventoryPage", "conversation", "page", "ses
 export const FIVE = ["Read the code", "Find the cause", "Fix it", "Run the tests", "Update the docs"].map((content, i) => ({ content, status: i === 0 ? "in_progress" : "pending" }));
 
 type Cleanup = Array<() => Promise<unknown>>;
-type Providers = "claude" | "codex" | "grok" | "demo";
+type Providers = "claude" | "codex" | "grok" | "mistral" | "demo";
 
 export async function turnCore(cleanup: Cleanup, adapters: Partial<Record<Providers, Adapter>>, options: { apps?: { on: Set<string> }; browser?: unknown } = {}) {
   const db = new Database(":memory:");

@@ -315,9 +315,12 @@ fn paint_op(out: &Out, look: &WorkLook, paint: &Paint, origin: Point<Pixels>, al
         }
         Paint::Mark { rect, id, provider, live, tones } => {
             let t = if m.frozen { 0. } else { m.marks_t };
-            let svg = faded_svg(super::avatar::svg(id, provider, rect.w, *live, t, !look.dark(), tones.as_deref()), rect.w, rect.h, alpha);
+            // A mark wider than its height (a Mistral cat, 4:3) laid in a square slot: as tall as
+            // the slot, its own width about the slot's centre (`mark_rect`), never squeezed.
+            let rect = mark_rect(*rect, provider);
+            let svg = faded_svg(super::avatar::svg(id, provider, rect.h, *live, t, !look.dark(), tones.as_deref()), rect.w, rect.h, alpha);
             if let Some(image) = rasterize(&svg, rect.w, rect.h, window.scale_factor()) {
-                let _ = window.paint_image(bounds(*rect, origin), Corners::default(), image, 0, false);
+                let _ = window.paint_image(bounds(rect, origin), Corners::default(), image, 0, false);
             }
         }
         Paint::Process { rect, kind, live, color } => {
@@ -615,6 +618,14 @@ fn faded_svg(svg: String, w: f32, h: f32, alpha: f32) -> String {
     }
     let inner = svg.replacen("<svg ", "<svg x=\"0\" y=\"0\" ", 1);
     format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><g opacity="{:.2}">{inner}</g></svg>"#, (alpha * 20.).round() / 20.)
+}
+
+/// Where an agent's mark paints in its slot: the slot itself for a square mark; for a wider one
+/// (a Mistral cat, `avatar::width`) the slot's height and the mark's own width, centred on the
+/// slot, so it is drawn at its proportions and its pixels as big as Claude's. Within `reach`'s 4.
+pub(crate) fn mark_rect(slot: Rect, provider: &str) -> Rect {
+    let w = super::avatar::width(provider, slot.h);
+    if w <= slot.w { slot } else { Rect { x: slot.x - (w - slot.w) / 2., w, ..slot } }
 }
 
 /// `ProcessMark`'s markup (AgentAvatar.tsx), in its colour, its cursor and its plug at their

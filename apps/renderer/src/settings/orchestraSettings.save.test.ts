@@ -57,7 +57,7 @@ const SEED: OrchestraSettings = orchestraSettingsSchema.parse({
 });
 const FIELDS = Object.keys(SEED).sort();
 /** The providers the page shows: the app's, the diagnostic one aside. */
-const KNOWN = ["claude", "codex", "grok", "meta", "antigravity", "opencode"];
+const KNOWN = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "mistral"];
 
 /** Synthetic accounts: a subscription and an API key on Claude, a subscription on Codex. */
 const ACCOUNTS = [
@@ -316,11 +316,11 @@ describe("every setting of Settings › Orchestra saves, and keeps the others", 
   it("23 · providers: one turned off narrows the list to the others", async () => {
     const seed = await open();
     press(setting("orchestra-provider-grok"), byRole("switch", "Chat su Grok"));
-    await expectSaved(seed, { providers: ["claude", "codex", "meta", "antigravity", "opencode"] }, { providers: { set: { grok: false }, known: KNOWN } });
+    await expectSaved(seed, { providers: ["claude", "codex", "meta", "antigravity", "opencode", "mistral"] }, { providers: { set: { grok: false }, known: KNOWN } });
   });
 
   it("24 · providers: the last one back on is every provider again, the empty list", async () => {
-    const seed = await open({ providers: ["claude", "codex", "meta", "antigravity", "opencode"] });
+    const seed = await open({ providers: ["claude", "codex", "meta", "antigravity", "opencode", "mistral"] });
     press(setting("orchestra-provider-grok"), byRole("switch", "Chat su Grok"));
     await expectSaved(seed, { providers: [] }, { providers: { set: { grok: true }, known: KNOWN } });
   });

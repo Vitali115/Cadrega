@@ -198,6 +198,7 @@ const PROVIDERS = [
   "meta",
   "antigravity",
   "opencode",
+  "mistral",
   "demo",
 ] as const;
 /** The provider an account belongs to: its id says it ("claude:work"), a Codex account may not say it otherwise. */

@@ -36,6 +36,7 @@ const lists = {
   grok: "compact clear",
   opencode: "compact clear init",
   meta: "compact clear",
+  mistral: "compact retry usage reload",
   demo: "compact review diff status clear cost memory model schedule browser init doctor",
 };
 const providers = Object.keys(lists) as Provider[];

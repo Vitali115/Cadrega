@@ -1091,7 +1091,7 @@ impl Shell {
             let live = (area.scale - 1.).abs() < 1e-3;
             if live {
                 let rect = TRect { x: t.x, y: t.y, w: t.w, h: t.h };
-                let column = (area.column.x + area.shift, area.column.w, area.narrow);
+                let column = (t.x + area.shift, t.w, area.narrow);
                 if !places.iter().any(|(c, ..)| *c == area.conversation) {
                     places.push((area.conversation.clone(), rect, column, area.opacity));
                     if c != t {
@@ -1115,7 +1115,7 @@ impl Shell {
             } else {
                 let h = area.home_timeline;
                 if area.conversation == self.current && front_home.is_none() {
-                    let column = (area.home_column.x + area.shift / area.scale.max(0.01), area.home_column.w, area.narrow / area.scale.max(0.01));
+                    let column = (h.x + area.shift / area.scale.max(0.01), h.w, area.narrow / area.scale.max(0.01));
                     front_home = Some(FrontHome { rect: TRect { x: h.x, y: h.y, w: h.w, h: h.h }, column, live: false, ground: area.ground, opacity: area.opacity });
                 }
                 scaled.push(area.clone());

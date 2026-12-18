@@ -97,6 +97,9 @@ body.synara-light .cc-usage.is-open {
 .usage-menu .provider-mark.opencode {
   color: #f1ecec;
 }
+.usage-menu .provider-mark.mistral {
+  color: #ff8205;
+}
 
 /* The picker's provider rows: what is left, grey like «Accedi» while there is room. */
 .mp-row .mp-usage {
@@ -152,6 +155,9 @@ body.synara-light .usage-menu .provider-mark.meta {
 }
 body.synara-light .usage-menu .provider-mark.opencode {
   color: #211e1e;
+}
+body.synara-light .usage-menu .provider-mark.mistral {
+  color: #c94f00;
 }
 
 /* ------------------------------------------------------------------------

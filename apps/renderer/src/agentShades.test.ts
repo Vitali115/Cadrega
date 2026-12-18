@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appearanceSchema } from "@cadrega/contracts";
-import { DOT, MIN_CONTRAST, PAGE, contrast, dotInk, luminance, shades } from "./agentShades";
+import { DOT, MIN_CONTRAST, PAGE, apart, contrast, dotInk, luminance, shades, type Shade } from "./agentShades";
 import { NATIVE_PRESETS, PRESETS, agentPreset, cardPreset, presetById } from "./providers";
 
 describe("the sub-agents' shades of an account's colour", () => {
@@ -64,6 +64,23 @@ describe("the sub-agents' shades of an account's colour", () => {
     // Every other provider's sub-agents take what its card wears, as before.
     for (const provider of ["codex", "claude", "grok", "meta", "antigravity", "demo"]) expect(agentPreset({ provider })).toEqual(cardPreset({ provider }));
   });
+
+  it("keeps Mistral's cats in their own coats until the person chooses its account a colour", () => {
+    // Its card and its picker wear Mistral, its logo's orange; its cats no preset's shades.
+    expect(cardPreset({ provider: "mistral" })?.id).toBe("mistral");
+    expect(agentPreset({ provider: "mistral" })).toBeUndefined();
+    expect(agentPreset({ provider: "mistral", preset: presetById("aqua") })?.id).toBe("aqua");
+    expect(agentPreset({ provider: "mistral", preset: presetById("mistral") })?.id).toBe("mistral");
+  });
+
+  it("measures how far apart two colours look in OKLab", () => {
+    expect(apart("#ffc800", "#ffc800")).toBe(0);
+    expect(apart("#000000", "#ffffff")).toBeCloseTo(1, 6);
+    expect(apart("#ffd800", "#ffc800")).toBeCloseTo(apart("#ffc800", "#ffd800"), 12);
+    // Mistral's yellow and the gold of its cats' bell look alike; its white cat and the gold do not.
+    expect(apart("#FFD800", "#FFC800")).toBeLessThan(0.05);
+    expect(apart("#F5F4EF", "#FFC800")).toBeGreaterThan(0.15);
+  });
 });
 
 describe("the switch in the appearance file", () => {
@@ -86,7 +103,7 @@ import type { ModelCatalog } from "@cadrega/contracts";
 
 const FIXTURE = new URL("../../shell/src/timeline/worklog/agent-shades.json", import.meta.url);
 
-/** The preset agentTintWatch.ts tints a chat's sub-agents with. */
+/** The preset agentTintWatch.ts tints a chat's sub-agents with: none for OpenCode's and Mistral's own palettes. */
 function presetFor(catalog: ModelCatalog, prefs: ProviderPrefs, chat: { provider: string; providerInstanceId?: string } | undefined, provider: string) {
   const colours = new Map<string, string>();
   for (const e of providerEntries(catalog, prefs)) {
@@ -95,7 +112,7 @@ function presetFor(catalog: ModelCatalog, prefs: ProviderPrefs, chat: { provider
   }
   const kind = chat?.provider ?? provider;
   const id = chat ? (chat.providerInstanceId ?? `${chat.provider}:default`) : `${kind}:default`;
-  return (presetById(colours.get(id)) ?? agentPreset({ provider: kind }))!.id;
+  return (presetById(colours.get(id)) ?? agentPreset({ provider: kind }))?.id ?? null;
 }
 
 // Sol's review of 6d1db0b3 (review-tests/tint-review.test.ts, «exports extra web/native parity
@@ -103,7 +120,7 @@ function presetFor(catalog: ModelCatalog, prefs: ProviderPrefs, chat: { provider
 // outside the palette or removed. Adapted: written into the fixture's `review` rather than a file
 // of its own; the generator is Sol's.
 function reviewCases() {
-  const values: unknown[] = [];
+  const values: { base: string; mode: "dark" | "light"; shades: Shade[]; inks: string[] }[] = [];
   let seed = 7919;
   for (let i = 0; i < 80; i++) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -128,6 +145,7 @@ function reviewCases() {
 }
 
 function fixture() {
+  const review = reviewCases();
   const bases = [...PRESETS.flatMap((p) => [{ base: p.mark, mode: "dark" as const }, { base: p.light.mark, mode: "light" as const }])];
   for (const base of ["#141414", "#ffffff", "#808080", "#ff0000", "#0a0a0a", "#f5f5f5", "#7fffd4"])
     for (const mode of ["dark", "light"] as const) bases.push({ base, mode });
@@ -161,11 +179,32 @@ function fixture() {
         { provider: "grok", chat: { provider: "grok" } },
         { provider: "codex", chat: null },
       ] },
+    // Mistral Vibe and OpenCode with no colour chosen: no shades, their own palettes (`null`).
+    { catalog: catalog([], { mistral: "not signed in", opencode: "not signed in" }), prefs: prefs(), chats: [
+      { provider: "mistral", chat: { provider: "mistral" } },
+      { provider: "mistral", chat: null },
+      { provider: "opencode", chat: { provider: "opencode" } },
+      { provider: "claude", chat: { provider: "claude" } },
+    ] },
+    // A colour chosen for Mistral Vibe's account: its cats take that colour's shades.
+    { catalog: catalog([], { mistral: "not signed in" }), prefs: prefs({ "mistral:default": "pink" }), chats: [
+      { provider: "mistral", chat: { provider: "mistral" } },
+      { provider: "mistral", chat: { provider: "mistral", providerInstanceId: "mistral:default" } },
+      { provider: "mistral", chat: null },
+    ] },
   ];
   return {
     // The centre's rule, and the centre each shade wears by it (avatar.rs reads both).
     dot: DOT,
-    review: reviewCases(),
+    // The presets as tint.rs lists them, Mistral's own among them.
+    presets: PRESETS.map((p) => ({ id: p.id, mark: p.mark, light: p.light.mark })),
+    // How far apart colours look (tint.rs `apart`): every base against the gold of Mistral's
+    // bell, and the review's colours two by two.
+    apart: [
+      ...bases.map(({ base }) => [base, "#ffc800"] as const),
+      ...review.shades.filter((_, i) => i % 2 === 0).map((c, i, all) => [c.base, all[(i + 1) % all.length]!.base] as const),
+    ].map(([a, b]) => ({ a, b, d: apart(a, b) })),
+    review,
     shades: bases.map(({ base, mode }) => ({ base, mode, shades: shades(base, mode), inks: shades(base, mode).map(dotInk) })),
     accounts: cases.map(({ catalog, prefs, chats }) => ({
       catalog,
@@ -182,4 +221,8 @@ it("the native shell's fixture is these shades and these accounts' colours", () 
   // Two accounts of one provider wear two colours; an account the person coloured keeps it.
   const second = made.accounts[1].chats;
   expect(second.map((c: { preset: string }) => c.preset)).toEqual(["aqua", "green", "violet", "pink", "terracotta", "coral", "graphite", "violet"]);
+  // Mistral's and OpenCode's sub-agents keep their own palettes until a colour is chosen.
+  expect(made.accounts[2].chats.map((c: { preset: string | null }) => c.preset)).toEqual([null, null, null, "terracotta"]);
+  expect(made.accounts[3].chats.map((c: { preset: string | null }) => c.preset)).toEqual(["pink", "pink", "pink"]);
+  expect(made.presets.map((p: { id: string }) => p.id)).toContain("mistral");
 });

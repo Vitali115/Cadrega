@@ -68,6 +68,7 @@ pub fn provider_label(provider: &str) -> String {
         "meta" => "Muse",
         "antigravity" => "Antigravity",
         "opencode" => "OpenCode",
+        "mistral" => "Mistral",
         other => other,
     }
     .to_string()
@@ -82,6 +83,7 @@ pub fn adapter_label(provider: &str) -> String {
         "meta" => "Muse Code",
         "antigravity" => "Antigravity",
         "opencode" => "OpenCode",
+        "mistral" => "Mistral Vibe",
         "demo" => "Diagnostic",
         other => other,
     }

@@ -22,7 +22,12 @@ import {
   type ContextObservation,
   isVisualTool,
   isAppOrWalletTool,
+  isToolsGateCall,
+  toolsGateActivity,
+  toolsGateCall,
+  ToolsGateInput,
   visualOfResult,
+  type Activity,
   type VisualRef,
 } from "@cadrega/contracts";
 import { scrubSecrets } from "../../shared/src/secrets";
@@ -438,6 +443,12 @@ interface EmittedItem {
   media?: Set<string>;
   /** A row of an earlier turn this one reports on: metadata updates only, no parts. */
   adopted?: boolean;
+  /**
+   * A call of the tools gate's `call` (visual.ts `isToolsGateCall`): its input as it is read, its
+   * activity as the provider reported it, and the call it makes once its input names it. The
+   * item's activity then reads as that call, whatever the provider reports again (`update`).
+   */
+  gate?: { input?: ToolsGateInput; own?: Activity; call?: { server: string; tool: string } };
 }
 /** How an event is emitted, beside it (`ProviderContext.emit`). */
 export interface EmitHow {
@@ -572,6 +583,9 @@ export class TurnEmitter {
       parts: new Map(),
     };
     this.items.set(key, item);
+    // A call through the gate is the call it makes, once its input names it (`input`).
+    if (isToolsGateCall(detail.activity))
+      item.gate = { input: new ToolsGateInput(), own: detail.activity };
     // A visual tool's page is asked for as soon as its item shows: its stream is announced here,
     // before the item is, so the core makes a stream only for a name it was given (widget-stream.ts).
     if (isVisualTool(detail.activity)) this.context.visualStream?.(item.id, "");
@@ -624,6 +638,24 @@ export class TurnEmitter {
         ? { agent: { ...item.detail.agent, ...patch.agent } }
         : {}),
     };
+    // A call through the gate reads as the call it makes, whatever the provider reports again: by
+    // the activity it tells, which may name no server and so not undo the one read (Mistral Vibe's
+    // mcp_cadrega_tools.call), and by the activity that results.
+    const told = patch.activity;
+    let resolvedByCaller = false;
+    if (
+      told &&
+      (isToolsGateCall({ ...told, kind: told.kind ?? "mcp" }) || isToolsGateCall(nextDetail.activity))
+    ) {
+      const call = item.gate?.call;
+      const read = call && toolsGateActivity(nextDetail.activity, call);
+      if (read) nextDetail.activity = read;
+      else item.gate ??= { input: new ToolsGateInput(), own: nextDetail.activity };
+    } else if (told && item.gate && !item.gate.call) {
+      // The normalizer itself resolved the gate call into the inner tool's activity (and will
+      // snapshot the inner tool's own input): stop parsing input as the gate's wrapper.
+      resolvedByCaller = true;
+    }
     const native = { ...item.native, ...patchNative };
     const title = patchTitle?.slice(0, 512) ?? item.title;
     if (
@@ -634,6 +666,15 @@ export class TurnEmitter {
       return;
     if (Buffer.byteLength(JSON.stringify(nextDetail)) > 32000)
       throw new Error("Activity metadata exceeded its budget");
+    if (resolvedByCaller) item.gate = undefined;
+    // A page's stream is announced before the item reads as its tool: the core makes one only
+    // for a name it was given (widget-stream.ts). A call that turns out not to show one ends it.
+    if (!item.done) {
+      const was = isVisualTool(item.detail.activity),
+        page = isVisualTool(nextDetail.activity);
+      if (page && !was) this.context.visualStream?.(item.id, "");
+      if (was && !page) this.context.visualStream?.(item.id, null);
+    }
     item.detail = nextDetail;
     item.native = native;
     item.title = title;
@@ -845,12 +886,7 @@ export class TurnEmitter {
     this.retained += difference;
     part.text = operation === "replace" ? text : part.text + text;
     part.length = part.text.length;
-    if (
-      !hydrate &&
-      descriptor.kind === "input" &&
-      isVisualTool(item.detail.activity)
-    )
-      this.context.visualStream?.(item.id, part.text);
+    if (!hydrate && descriptor.kind === "input") this.input(key, item, part.text);
     item.text = item.parts.get("body")?.text ?? "";
     // Replacements are explicit revisions. Split transport frames at valid UTF-16 boundaries.
     let offset = 0;
@@ -877,9 +913,63 @@ export class TurnEmitter {
       item.text = "";
     }
   }
+  /**
+   * An input as written so far, whole: the page a visual tool draws from it while it is written
+   * and, for a call through the gate, the call it makes as soon as the input names it, whose
+   * arguments then draw the page (a model may send them as JSON text).
+   */
+  private input(key: string, item: EmittedItem, text: string) {
+    const gate = item.gate;
+    if (!gate?.input) {
+      if (isVisualTool(item.detail.activity)) this.context.visualStream?.(item.id, text);
+      return;
+    }
+    const read = gate.input.read(text);
+    if (!gate.call && read.server !== undefined && read.tool !== undefined)
+      this.gated(key, item, { server: read.server, tool: read.tool });
+    if (gate.call) {
+      if (isVisualTool(item.detail.activity)) {
+        if (read.arguments) this.context.visualStream?.(item.id, read.arguments);
+      } else {
+        // Non-visual gate calls do not stream arguments; settleGate verifies the final input.
+        gate.input = undefined;
+      }
+    }
+  }
+  /** The call a call through the gate makes: its activity reads as that call from now on. */
+  private gated(key: string, item: EmittedItem, call: { server: string; tool: string }) {
+    const activity = toolsGateActivity(item.detail.activity, call);
+    if (!activity) return;
+    item.gate!.call = call;
+    this.update(key, { activity });
+  }
+  /**
+   * A call through the gate ends: the call its whole input makes stands, should its server and
+   * tool have been read before they were final (a key written twice), and none if the call it
+   * makes is no call the gate reads (`toolsGateActivity`) or its whole input is no longer valid.
+   */
+  private settleGate(key: string, item: EmittedItem) {
+    const gate = item.gate!;
+    gate.input = undefined;
+    const call = [...item.parts.values()]
+      .filter((p) => p.descriptor.kind === "input")
+      .map((p) => toolsGateCall(p.text))
+      .find(Boolean);
+    const activity = call && toolsGateActivity(item.detail.activity, call);
+    if (activity) {
+      if (call.server !== gate.call?.server || call.tool !== gate.call?.tool)
+        this.gated(key, item, call);
+      return;
+    }
+    if (!gate.call) return;
+    gate.call = undefined;
+    // Back to the gate's own call; a server it did not name is none (an update keeps what it omits).
+    this.update(key, { activity: { ...item.detail.activity, server: "", ...gate.own } as Activity });
+  }
   complete(key: string, failed: boolean | "interrupted" = false) {
     const item = this.items.get(key);
     if (!item || item.done || this.sealed) return;
+    if (item.gate) this.settleGate(key, item);
     if (isVisualTool(item.detail.activity))
       this.context.visualStream?.(item.id, null);
     // A page canvas_show put in the chat: the timeline gets its reference once,

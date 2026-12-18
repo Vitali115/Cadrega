@@ -41,13 +41,14 @@ pub fn filter_labels() -> [(SidebarFilter, &'static str); 6] {
     ]
 }
 /// The provider groups, in their order; also the metadata's names.
-pub const PROVIDER_LABELS: [(Provider, &str); 7] = [
+pub const PROVIDER_LABELS: [(Provider, &str); 8] = [
     (Provider::Codex, "Codex"),
     (Provider::Claude, "Claude"),
     (Provider::Grok, "Grok"),
     (Provider::Meta, "Muse Code"),
     (Provider::Antigravity, "Antigravity"),
     (Provider::Opencode, "OpenCode"),
+    (Provider::Mistral, "Mistral Vibe"),
     (Provider::Demo, "Diagnostic stream"),
 ];
 
@@ -383,6 +384,7 @@ fn provider_group(provider: Provider) -> String {
         Provider::Meta => "meta",
         Provider::Antigravity => "antigravity",
         Provider::Opencode => "opencode",
+        Provider::Mistral => "mistral",
         Provider::Demo => "demo",
         Provider::Unknown => "",
     };

@@ -743,11 +743,11 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "cadrega-bot-cubo"
-version = "3.5.3"
+version = "3.5.4"
 
 [[package]]
 name = "cadrega-core-client"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "futures",
  "indexmap",
@@ -761,11 +761,11 @@ dependencies = [
 
 [[package]]
 name = "cadrega-history"
-version = "3.5.3"
+version = "3.5.4"
 
 [[package]]
 name = "cadrega-i18n"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "core-foundation 0.10.0",
  "core-foundation-sys",
@@ -774,7 +774,7 @@ dependencies = [
 
 [[package]]
 name = "cadrega-shell"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "base64 0.22.1",
  "block",
@@ -815,7 +815,7 @@ dependencies = [
 
 [[package]]
 name = "cadrega-sidebar"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "cadrega-core-client",
  "cadrega-i18n",
@@ -829,7 +829,7 @@ dependencies = [
 
 [[package]]
 name = "cadrega-transcript"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "cadrega-core-client",
  "cadrega-i18n",

@@ -7,7 +7,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { z } from "zod";
-import { TURN_SERVER } from "@cadrega/contracts";
+import { TURN_SERVER, toolsGateCall } from "@cadrega/contracts";
 import { ORCHESTRA_SERVER } from "./orchestra-tools";
 import { COMPUTERS_SERVER } from "./computers-tools";
 
@@ -112,20 +112,53 @@ const words = (text: string) => ({ content: [{ type: "text", text }] });
 
 /**
  * A call through the gate read as the call it makes, for the timeline and for an approval: the
- * person sees the tool that runs, not the gate. `name` is ACP's tool name (`mcp_<server>_<tool>`);
- * OpenCode names the same tool `cadrega_tools_call` (opencode-protocol.ts `OPENCODE_GATE_CALL`).
+ * person sees the tool that runs, not the gate. Two records of it reach Cadrega. The agy CLI names
+ * the tool (`name`, `mcp_<server>_<tool>`) and gives the gate's input, `{server, tool, arguments}`
+ * (probed on 1.5.25, 2026-12-08); OpenCode names the same tool `cadrega_tools_call`
+ * (opencode-protocol.ts `OPENCODE_GATE_CALL`). agy's own record of an MCP call names no tool but
+ * the server and tool themselves around the input, `{ServerName: "cadrega_tools", ToolName:
+ * "call", Arguments: {server, tool, arguments}}`, titled «MCP Tool call» (seen on 2026-12-18, the
+ * page it showed never reached the chat). The arguments are an object, read out of their JSON text
+ * when a model sent them so (visual.ts `toolsGateCall`).
  */
+const OWN_RECORD_NAMES = new Set(["MCP Tool call", "call_mcp_tool"]);
+
 export function antigravityGateCall(
   name: unknown,
   input: unknown,
   callName = `mcp_${ANTIGRAVITY_GATE}_call`,
 ) {
-  if (name !== callName || !input || typeof input !== "object")
-    return undefined;
-  const { server, tool, arguments: given } = input as Record<string, unknown>;
-  if (typeof server !== "string" || !server || typeof tool !== "string" || !tool)
-    return undefined;
-  return { server, tool, arguments: given };
+  let raw = input;
+  if (typeof raw === "string")
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return undefined;
+    }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const record = raw as Record<string, unknown>;
+  const has = (key: string) => Object.prototype.hasOwnProperty.call(record, key);
+  const serverName = has("ServerName")
+    ? record.ServerName
+    : has("serverName")
+      ? record.serverName
+      : undefined;
+  const toolName = has("ToolName")
+    ? record.ToolName
+    : has("toolName")
+      ? record.toolName
+      : undefined;
+  const own = serverName === ANTIGRAVITY_GATE && toolName === "call";
+  // Never let a ServerName/ToolName payload spoof a different explicitly-named tool.
+  const ownAllowed =
+    name === undefined ||
+    name === null ||
+    name === "" ||
+    name === callName ||
+    (typeof name === "string" && OWN_RECORD_NAMES.has(name));
+  if (name !== callName && !(own && ownAllowed)) return undefined;
+  const call = toolsGateCall(record);
+  return call && { server: call.server, tool: call.tool, arguments: call.arguments };
 }
 
 export class AntigravityMcpGate {

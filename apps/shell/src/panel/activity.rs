@@ -32,7 +32,7 @@ mod pictures;
 use crate::front::Front;
 use crate::motion::Rect;
 use crate::popover::{self, Place as PopoverPlace};
-use crate::poses::{Entrance, Pose, SummaryPlace, summary_motion, summary_place};
+use crate::poses::{Entrance, Pose, SUMMARY_GAP, SUMMARY_RIGHT, SummaryPlace, summary_fits_beside, summary_motion, summary_place};
 use crate::shell::Shell;
 use card::{Act, CardView};
 use cocoa::base::id;
@@ -126,7 +126,13 @@ pub struct Summary {
     read_began: Option<Instant>,
     /// The chat in front and its pose as the last frame had them: a card that shows because
     /// another chat or pose came in front lands, it does not come in (`summary_reconcile`).
-    front_seen: Option<(Front, Pose)>,
+    front_seen: Option<(Front, Pose, bool)>,
+    /// While the switch's card floats: Escape is its, ahead of the focused timeline or composer
+    /// (which take Escape for themselves), read before any binding (`summary_escape_watch`).
+    escape_keys: Option<gpui::Subscription>,
+    /// The shell's own window, as the last frame placed the card in it: the only one whose
+    /// Escape closes it.
+    main: Option<AnyWindowHandle>,
 }
 
 /// What the eye chose in a chat's card: the sections folded, and whether every process shows.
@@ -195,15 +201,40 @@ impl Reveal {
     }
 }
 
-/// Extra air above the timeline when a pinned card occupies its top.
-const SUMMARY_GAP: f32 = 10.;
+const SUMMARY_TOP: f32 = crate::poses::SUMMARY_UNDER_HEADER + SUMMARY_GAP;
 
-/// Keep at least one single-line bubble and the list's own padding visible.
-/// A long card scrolls in its existing scroller instead of covering the composer.
-fn stacked_limit(room: f32) -> f32 {
-    use crate::timeline::{list, style};
-    let first = list::PAD_TOP + style::USER_LINE + 2. * (style::USER_PAD_Y + style::USER_BORDER) + list::PAD_BOTTOM;
-    (room - SUMMARY_GAP - first.min(room * 0.5)).floor().max(0.)
+/// The regular wide dock moves the composer and rows together. Elsewhere only
+/// the reader makes room for the card, keeping the composer at its own width.
+/// The card only ever stands beside the messages: never above them.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct SummarySpace {
+    pub right: f32,
+}
+
+/// Whether the Riepilogo floats in `pose` for a column `width` wide: over a tab at full view,
+/// or in a column too narrow to keep the messages beside it. It then tucks away, opens only on
+/// demand (the switch, `transient`) over the messages, and takes no room from them.
+pub(crate) fn summary_floats_in(pose: Pose, width: f32) -> bool {
+    pose == Pose::FullTab || !summary_fits_beside(width)
+}
+
+/// `docks`: the chat's rows and composer move aside together in a wide Normal-Full column
+/// (`summary_dock_of`, this Mac's chats only). A chat that never docks (a paired Computer's)
+/// keeps its reader clear of the card there too.
+fn reserves_space(pose: Pose, width: f32, docks: bool) -> bool {
+    if summary_floats_in(pose, width) {
+        return false;
+    }
+    match pose {
+        Pose::FullTab => false,
+        Pose::NormalFull => !docks || width < crate::poses::SUMMARY_DOCK_MIN_COLUMN,
+        Pose::Split | Pose::FullChat => true,
+    }
+}
+
+/// Beside the messages the card may take the whole height above the composer.
+fn summary_limit(room: f32) -> f32 {
+    (room - SUMMARY_TOP).floor().max(0.)
 }
 
 /// The card's height before it has laid itself out: its window opens this tall, unseen.
@@ -301,6 +332,11 @@ impl Summary {
             self.heights.remove(0);
         }
     }
+    /// Whether the window's Escape is held for the floating card (for the checks).
+    #[cfg(test)]
+    pub(crate) fn escape_held(&self) -> bool {
+        self.escape_keys.is_some()
+    }
     /// Whether its loop of reads runs now (for the checks).
     #[cfg(test)]
     pub(crate) fn reading(&self) -> bool {
@@ -340,16 +376,15 @@ impl Summary {
     }
 }
 
-/// What the Riepilogo should show this frame: `pose` of the chat in front, its pin, the strip's
-/// switch, and whether anything holds it out of sight. Pure, for the checks.
-pub fn wanted(front: &Front, pose: Pose, pinned: bool, transient: Option<&Front>, summary: bool) -> Option<Target> {
+/// What the Riepilogo should show this frame: `pose` of the chat in front, whether it floats
+/// there (`summary_floats_in`), its pin, the strip's switch, and whether anything holds it out
+/// of sight. A floating card is the switch's alone: a pin waits, untouched, for a column wide
+/// enough again (or for the full view's tab to go). Pure, for the checks.
+pub fn wanted(front: &Front, pose: Pose, floats: bool, pinned: bool, transient: Option<&Front>, summary: bool) -> Option<Target> {
     if !summary {
         return None;
     }
-    let on = match pose {
-        Pose::FullTab => transient == Some(front),
-        _ => pinned,
-    };
+    let on = if floats || pose == Pose::FullTab { transient == Some(front) } else { pinned };
     on.then(|| Target { front: front.clone(), pose })
 }
 
@@ -415,7 +450,9 @@ impl Shell {
     pub(crate) fn summary_reconcile(&mut self, cx: &mut Context<Self>) {
         let front = self.current.clone();
         let pose = self.front_pose();
-        if self.panel.summary.transient.as_ref().is_some_and(|t| *t != front || pose != Pose::FullTab) {
+        let floats = self.summary_floats(&front);
+        // The switch's card belongs to the chat and the floating layout it was opened in.
+        if self.panel.summary.transient.as_ref().is_some_and(|t| *t != front || !floats) {
             self.panel.summary.transient = None;
         }
         let would = if self.pano_showing() && self.panel.summary.grid.is_some() {
@@ -423,7 +460,7 @@ impl Shell {
             // when another full tab was covering that chat at home.
             Some(Target { front: front.clone(), pose })
         } else {
-            wanted(&front, pose, self.activity_open(&front), self.panel.summary.transient.as_ref(), self.has_summary(&front))
+            wanted(&front, pose, floats, self.activity_open(&front), self.panel.summary.transient.as_ref(), self.has_summary(&front))
         };
         let held = self.summary_held();
         let now = if held { None } else { would.clone() };
@@ -433,11 +470,13 @@ impl Shell {
         // Shown because another chat or pose came in front (or while a chat switch is active):
         // it lands directly, never re-triggering the drawer/grow entrance animation. Only toggling
         // the switch on the same settled chat plays the entrance animation.
-        let came = self.panel.summary.front_seen.as_ref().is_some_and(|seen| *seen != (front.clone(), pose));
-        if how == Change::Opens && (came || self.switch.is_some()) {
+        // Crossing the breakpoint (a divider dragged, the window resized) is such a change too: a
+        // pinned card lands beside the messages or tucks away at once, never sliding over them.
+        let came = self.panel.summary.front_seen.as_ref().is_some_and(|seen| *seen != (front.clone(), pose, floats));
+        if how == Change::Opens && (came || self.switch.is_some() || self.resizing.is_some()) {
             how = Change::Lands;
         }
-        self.panel.summary.front_seen = Some((front.clone(), pose));
+        self.panel.summary.front_seen = Some((front.clone(), pose, floats));
         self.panel.summary.held = if held { would.clone() } else { None };
         if how == Change::Same {
             if held {
@@ -470,7 +509,7 @@ impl Shell {
                 if !held {
                     self.panel.summary.opened_for = None;
                 }
-                let for_switch = came || self.switch.is_some();
+                let for_switch = came || self.switch.is_some() || self.resizing.is_some();
                 self.panel.summary.leaving_for_switch = for_switch && !held;
                 // Cancelling a cold opening must not first show a full card just to close it.
                 let visible = !reversing || start.is_some_and(|s| s.alpha > 0.);
@@ -503,7 +542,52 @@ impl Shell {
         }
         self.panel.summary.target = now;
         self.summary_exposure_changed();
+        self.summary_escape_watch(cx);
         cx.notify();
+    }
+
+    /// Holds the window's Escape while the switch's card floats, and lets it go with the card.
+    /// A focused native timeline clears its selection on Escape and a focused composer binds it
+    /// (`KeyCancel`): both take it before the window's own key handler, so the card is closed
+    /// from GPUI's keystroke interceptors, which run before any binding or listener.
+    fn summary_escape_watch(&mut self, cx: &mut Context<Self>) {
+        let want = self.panel.summary.transient.is_some();
+        if want == self.panel.summary.escape_keys.is_some() {
+            return;
+        }
+        if !want {
+            // Never dropped from inside its own callback.
+            let keys = self.panel.summary.escape_keys.take();
+            cx.defer(move |_| drop(keys));
+            return;
+        }
+        let shell = cx.entity().downgrade();
+        self.panel.summary.escape_keys = Some(cx.intercept_keystrokes(move |event, window, cx| {
+            let k = &event.keystroke;
+            if k.key != "escape" || k.modifiers.modified() {
+                return;
+            }
+            let Some(shell) = shell.upgrade() else { return };
+            let main = window.window_handle();
+            if shell.update(cx, |s, cx| s.summary_escape(main, cx)) {
+                cx.stop_propagation();
+            }
+        }));
+    }
+
+    /// Escape in `window` with the switch's card floating: closed (its pin untouched), unless
+    /// something over it takes Escape first (a layer, a menu, the card's branch menu).
+    pub(crate) fn summary_escape(&mut self, window: AnyWindowHandle, cx: &mut Context<Self>) -> bool {
+        let s = &self.panel.summary;
+        if s.transient.is_none() || s.main.is_some_and(|main| main != window) || self.modal() {
+            return false;
+        }
+        let branch_menu = s.native.as_ref().is_some_and(|n| n.view.read(cx).branch_menu_open());
+        if branch_menu || self.panel.menu.is_some() || self.panel.tabs_menu.is_open() || self.sidebar.menu.open_key().is_some() {
+            return false;
+        }
+        self.close_summary(cx);
+        true
     }
 
     /// How far the chat beside the Riepilogo has gone, as its motion stands: 1 open at rest,
@@ -528,10 +612,10 @@ impl Shell {
     /// panel, no tab in front, not the floating card), in a column wide enough; the chat in front
     /// on its card's curve, held out of sight (a layer, the Panoramica, a switch) where it was;
     /// another chat on screen (a switch crossing) beside its card if it has it pinned, as its card
-    /// lands there at once. Narrow columns reserve vertical space separately (`summary_top`).
+    /// lands there at once. Other columns make room separately (`summary_space`).
     pub(crate) fn summary_dock_of(&self, conversation: &Front, column_w: f32) -> crate::poses::Dock {
         let none = crate::poses::Dock::default();
-        if conversation.local().is_none() || conversation.paired().is_some() || self.remote_owner(conversation).is_some() || !self.has_summary(conversation) {
+        if !self.summary_docks(conversation) || !self.has_summary(conversation) {
             return none;
         }
         if Pose::of(&self.panel_of(conversation)) != Pose::NormalFull {
@@ -551,6 +635,64 @@ impl Shell {
             0.
         };
         crate::poses::moving_dock(&self.frame, column_w, p)
+    }
+
+    /// The Riepilogo's switch as the person presses it (the chat's header, the strip, the
+    /// command bar, a shortcut): the pin where the card fits beside the messages, the floating
+    /// card's own switch where it does not (a narrow column, a tab at full view).
+    pub(crate) fn press_summary(&mut self, cx: &mut Context<Self>) {
+        if self.summary_floats(&self.current) {
+            self.toggle_summary(cx);
+        } else {
+            self.toggle_activity(cx);
+        }
+    }
+
+    /// What a press of a pin (`Change::PinSummary`) does to `front` now: a floating card's pin is
+    /// its switch (`Change::Summary`), so the pin set for wider columns is left as it was.
+    pub(crate) fn summary_change(&self, front: &Front, change: crate::remote_tab::Change) -> crate::remote_tab::Change {
+        match change {
+            crate::remote_tab::Change::PinSummary if self.summary_floats(front) => crate::remote_tab::Change::Summary,
+            other => other,
+        }
+    }
+
+    /// A pin among `front`'s panel controls as it reads and acts now: where the card floats (a
+    /// narrow column) it is the card's switch, named so («Attiva/disattiva il riepilogo»), as
+    /// over a tab at full view. The header's and the strip's alike.
+    pub(crate) fn summary_control(&self, front: &Front, mut control: crate::panel::controls::Control) -> crate::panel::controls::Control {
+        if self.summary_change(front, control.change.clone()) != control.change {
+            control.change = crate::remote_tab::Change::Summary;
+            control.label = crate::panel::controls::summary_tab_label();
+        }
+        control
+    }
+
+    /// Whether the Riepilogo switch of `front` shows lit: its pin where the card stands beside
+    /// the messages, the floating card where it floats (not lit while tucked away).
+    pub(crate) fn summary_switch_on(&self, front: &Front) -> bool {
+        if self.summary_floats(front) {
+            self.panel.summary.transient.as_ref() == Some(front)
+        } else {
+            self.activity_open(front)
+        }
+    }
+
+    /// Whether `front`'s chat moves its rows and composer beside its card in a wide Normal-Full
+    /// column (`summary_dock_of`): this Mac's own chats; a paired Computer's chat reserves room.
+    fn summary_docks(&self, front: &Front) -> bool {
+        front.local().is_some() && front.paired().is_none() && self.remote_owner(front).is_none()
+    }
+
+    /// Whether `front`'s Riepilogo floats now (`summary_floats_in`), in its pose and column.
+    pub(crate) fn summary_floats(&self, front: &Front) -> bool {
+        let pose = Pose::of(&self.panel_of(front));
+        pose == Pose::FullTab || summary_floats_in(pose, self.summary_bare_place(front, pose).within.w)
+    }
+
+    /// Whether `front`'s card shows on its own: pinned where it fits, or opened by its switch.
+    pub(crate) fn summary_shows(&self, front: &Front) -> bool {
+        self.has_summary(front) && self.summary_switch_on(front)
     }
 
     /// The strip's switch, with a tab other than the chat in front of the full view.
@@ -618,33 +760,36 @@ impl Shell {
         cx.notify();
     }
 
-    /// The same measured card, capped by the space above this column's footer,
-    /// for the live list, its hit area and its picture. Never use another owner's height.
-    pub(crate) fn summary_top(&self, conversation: &Front, width: f32, room: f32) -> f32 {
-        if width >= crate::poses::SUMMARY_DOCK_MIN_COLUMN || !self.activity_open(conversation) || !self.has_summary(conversation) {
-            return 0.;
+    /// The same space for the live reader, its hit area and its picture. A card
+    /// beside the reader can grow without moving any row or changing its scroll.
+    /// The card floats (a narrow column, a tab at full view): the messages keep the whole column.
+    pub(crate) fn summary_space(&self, conversation: &Front, width: f32, room: f32) -> SummarySpace {
+        if !self.activity_open(conversation) || !self.has_summary(conversation) {
+            return SummarySpace::default();
         }
         let pose = Pose::of(&self.panel_of(conversation));
-        if pose == Pose::FullTab { return 0.; }
-        let s = &self.panel.summary;
-        let h = if s.opened_for.as_ref().is_some_and(|t| t.front == *conversation && t.pose == pose) {
-            s.height
-        } else {
-            self.summary_kept_height(&Target { front: conversation.clone(), pose }).unwrap_or(0.)
-        };
-        let shown = h.min(stacked_limit(room));
-        if shown > 0. { shown + SUMMARY_GAP } else { 0. }
+        if !reserves_space(pose, width, self.summary_docks(conversation)) || summary_limit(room) <= 0. {
+            return SummarySpace::default();
+        }
+        SummarySpace { right: SUMMARY_RIGHT }
     }
 
-    /// Where the Riepilogo of `target` stands now, in the window.
-    fn summary_place_for(&self, target: &Target) -> SummaryPlace {
-        let (frame, _) = self.frame_for(&target.front);
+    /// Where the pose puts `front`'s Riepilogo, before any limit of the messages beside it.
+    fn summary_bare_place(&self, front: &Front, pose: Pose) -> SummaryPlace {
+        let (frame, _) = self.frame_for(front);
         let regions = frame.regions();
         let column = regions.chat.unwrap_or(regions.workspace);
-        let mut place = summary_place(target.pose, column, regions.workspace, regions.strip, self.frame.height);
-        if target.pose != Pose::FullTab && place.within.w < crate::poses::SUMMARY_DOCK_MIN_COLUMN {
+        summary_place(pose, column, regions.workspace, regions.strip, self.frame.height)
+    }
+
+    /// Where the Riepilogo of `target` stands now, in the window. Floating, it reaches down to
+    /// the window's bottom margin as over a tab at full view; beside the messages, it stays
+    /// above the composer.
+    fn summary_place_for(&self, target: &Target) -> SummaryPlace {
+        let mut place = self.summary_bare_place(&target.front, target.pose);
+        if reserves_space(target.pose, place.within.w, self.summary_docks(&target.front)) {
             let (footer, top) = self.column_bands(&target.front, place.within.w, place.within.h);
-            place.max_h = place.max_h.min(stacked_limit(place.within.h - footer - top));
+            place.max_h = place.max_h.min(summary_limit(place.within.h - footer - top));
         }
         place
     }
@@ -664,6 +809,7 @@ impl Shell {
     /// way in or out, cut to what it stays inside. Nothing here changes what shows.
     pub(crate) fn place_summary(&mut self, view: id, window: &mut Window, cx: &mut Context<Self>) {
         let now = Instant::now();
+        self.panel.summary.main = Some(window.window_handle());
         // Its exit ended: gone.
         if self.panel.summary.leaving.as_ref().is_some_and(|(t, since)| {
             if self.panel.summary.leaving_for_switch {
@@ -1611,15 +1757,35 @@ mod tests {
     #[test]
     fn pinned_it_shows_in_normal_full_split_and_the_full_view_with_the_chat() {
         for pose in [Pose::NormalFull, Pose::Split, Pose::FullChat] {
-            assert_eq!(wanted(&chat(A), pose, true, None, true), Some(Target { front: chat(A), pose }));
-            assert_eq!(wanted(&chat(A), pose, false, None, true), None);
+            assert_eq!(wanted(&chat(A), pose, false, true, None, true), Some(Target { front: chat(A), pose }));
+            assert_eq!(wanted(&chat(A), pose, false, false, None, true), None);
+            // A narrow column tucks the pinned card away, exactly as a tab at full view does:
+            // only the switch opens it there, for that chat, and the pin stays the person's.
+            assert_eq!(wanted(&chat(A), pose, true, true, None, true), None);
+            assert_eq!(wanted(&chat(A), pose, true, false, Some(&chat(A)), true), Some(Target { front: chat(A), pose }));
+            assert_eq!(wanted(&chat(A), pose, true, true, Some(&chat(B)), true), None);
         }
         // With a tab in front, only the strip's switch opens it, for that chat.
-        assert_eq!(wanted(&chat(A), Pose::FullTab, true, None, true), None);
-        assert_eq!(wanted(&chat(A), Pose::FullTab, false, Some(&chat(A)), true).map(|t| t.pose), Some(Pose::FullTab));
-        assert_eq!(wanted(&chat(A), Pose::FullTab, false, Some(&chat(B)), true), None);
+        for floats in [false, true] {
+            assert_eq!(wanted(&chat(A), Pose::FullTab, floats, true, None, true), None);
+            assert_eq!(wanted(&chat(A), Pose::FullTab, floats, false, Some(&chat(A)), true).map(|t| t.pose), Some(Pose::FullTab));
+            assert_eq!(wanted(&chat(A), Pose::FullTab, floats, false, Some(&chat(B)), true), None);
+        }
         // A chat with no Riepilogo (a Bot's, a new chat's page): never.
-        assert_eq!(wanted(&chat(A), Pose::Split, true, None, false), None);
+        assert_eq!(wanted(&chat(A), Pose::Split, false, true, None, false), None);
+        assert_eq!(wanted(&chat(A), Pose::Split, true, false, Some(&chat(A)), false), None);
+    }
+
+    #[test]
+    fn it_floats_exactly_where_it_no_longer_fits_beside_the_messages() {
+        for pose in [Pose::NormalFull, Pose::Split, Pose::FullChat] {
+            for (width, floats) in [(360., true), (381., true), (620., true), (740., true), (740.9, true), (741., false), (951., false), (1200., false)] {
+                assert_eq!(summary_floats_in(pose, width), floats, "{pose:?} at {width}");
+                assert_eq!(reserves_space(pose, width, true), !floats && (pose != Pose::NormalFull || width < crate::poses::SUMMARY_DOCK_MIN_COLUMN));
+                assert_eq!(reserves_space(pose, width, false), !floats, "a chat that never docks keeps its reader clear");
+            }
+        }
+        assert!(summary_floats_in(Pose::FullTab, 1800.) && !reserves_space(Pose::FullTab, 1800., true) && !reserves_space(Pose::FullTab, 1800., false));
     }
 
     /// A real shell: a model with chats `a` and `b` and a Bot, and this Mac's workspace with a
@@ -1677,7 +1843,8 @@ mod tests {
                 .update(&mut cx, |_, window, cx| {
                     shell.update(cx, |s, cx| {
                         s.model = Some(model());
-                        s.frame.width = 1440.;
+                        // Wide enough for a split chat's column (879 pt) to keep its card beside it.
+                        s.frame.width = 1800.;
                         s.frame.height = 900.;
                         s.frame.rail = false;
                         s.frame.sidebar_open = true;
@@ -1707,7 +1874,9 @@ mod tests {
             use crate::layout::{Chrome, EDGE, RAIL};
             for layout in [normal(true), split(true), full_chat(true), full_tab(true)] {
                 with(layout, |s, cx| {
-                    s.frame.width = 1290.;
+                    // A split chat's column stays wider than the breakpoint (779 pt beside the
+                    // sidebar): its card stays beside the messages throughout.
+                    s.frame.width = if s.front_pose() == Pose::Split { 1700. } else { 1290. };
                     s.frame.sidebar = 320.;
                     s.summary_reconcile(cx);
                     if s.front_pose() == Pose::FullTab {
@@ -1887,7 +2056,7 @@ mod tests {
         }
 
         #[test]
-        fn the_chat_steps_aside_beside_its_riepilogo_only_alone_in_a_wide_window_on_the_cards_curve() {
+        fn the_composer_moves_with_the_rows_only_alone_in_a_wide_window_on_the_cards_curve() {
             use crate::poses::{Dock, summary_dock};
             let wide = 1354.;
             let docked = summary_dock(wide).unwrap();
@@ -1909,8 +2078,9 @@ mod tests {
                 s.panel.summary.height = 191.;
                 let narrow = crate::poses::SUMMARY_DOCK_MIN_COLUMN - 1.;
                 assert_eq!(s.summary_dock_of(&a, narrow), Dock::default());
-                assert_eq!(s.summary_top(&a, narrow, 800.), 201.);
-                assert_eq!(s.summary_top(&a, wide, 800.), 0.);
+                assert_eq!(s.summary_space(&a, narrow, 800.), SummarySpace { right: 381. });
+                assert_eq!(s.summary_space(&a, 740., 800.), SummarySpace::default(), "tucked: the messages keep the column");
+                assert_eq!(s.summary_space(&a, wide, 800.), SummarySpace::default());
                 // Held out of sight (a window-wide layer): it stays where it was, no jump.
                 s.overlay = Some(json!({"kind":"usage"}));
                 s.summary_reconcile(cx);
@@ -1931,7 +2101,7 @@ mod tests {
                 s.panel.summary.leaving = None;
                 assert_eq!(s.summary_dock_of(&a, wide), Dock::default());
             });
-            // Beside a panel, in the full view with the chat or with a tab in front: the card floats.
+            // Beside a panel or in the full view the composer keeps its usual place.
             for layout in [split(true), full_chat(true), full_tab(true)] {
                 with(layout, |s, cx| {
                     s.summary_reconcile(cx);
@@ -1948,6 +2118,114 @@ mod tests {
             });
         }
 
+        /// Sets the chat column of `pose` (sidebar closed, a 600 pt panel beside a split chat).
+        fn column_at(s: &mut Shell, pose: Pose, width: f32) {
+            s.frame.width = width + if pose == Pose::Split { 600. + crate::layout::DIVIDER } else { 0. };
+            assert_eq!(home(s).1.chat.unwrap_or(home(s).1.workspace).w, width);
+        }
+
+        #[test]
+        fn a_narrow_column_tucks_the_pin_and_floats_the_card_on_its_switch_as_a_full_tab_does() {
+            use crate::remote_tab::Change;
+            for layout in [split(true), full_chat(true), normal(true)] {
+                with(layout, |s, cx| {
+                    let a = s.current.clone();
+                    s.frame.sidebar_open = false;
+                    s.panel_width = Some(600.);
+                    let pose = s.front_pose();
+                    column_at(s, pose, 951.);
+                    s.summary_reconcile(cx);
+                    assert_eq!(s.panel.summary.target().map(|t| t.pose), Some(pose));
+                    assert!(!s.summary_floats(&a) && s.summary_switch_on(&a));
+                    assert_eq!(s.summary_change(&a, Change::PinSummary), Change::PinSummary, "wide: the header's button is the pin");
+                    // Narrow: tucked away as over a tab, the pin kept, its switch unlit.
+                    column_at(s, pose, 620.);
+                    s.summary_reconcile(cx);
+                    assert!(s.panel.summary.target().is_none(), "{pose:?}: tucked");
+                    assert!(s.activity_open(&a) && s.summary_floats(&a) && !s.summary_switch_on(&a));
+                    assert_eq!(s.summary_space(&a, 620., 800.), SummarySpace::default());
+                    assert_eq!(s.summary_change(&a, Change::PinSummary), Change::Summary, "narrow: the header's button is the switch");
+                    // The header's (or strip's) button: the card floats over the messages, 361 wide.
+                    s.apply_panel_op(&a, s.summary_change(&a, Change::PinSummary), cx);
+                    assert!(s.panel.summary.transient() && s.summary_switch_on(&a));
+                    let target = s.panel.summary.target().cloned().expect("floating");
+                    assert_eq!(target.pose, pose);
+                    let place = s.summary_place_for(&target);
+                    assert_eq!(place.w, crate::poses::SUMMARY_W);
+                    assert_eq!(place.max_h, s.frame.height - place.y - crate::poses::SUMMARY_BOTTOM, "not cramped: down to the window's margin");
+                    assert_eq!(s.summary_space(&a, 620., 800.), SummarySpace::default(), "over the messages, taking no room");
+                    // Pressed again: closed (a press on the button never closes it only to reopen it).
+                    s.apply_panel_op(&a, s.summary_change(&a, Change::PinSummary), cx);
+                    assert!(!s.panel.summary.transient() && s.panel.summary.target().is_none() && s.activity_open(&a));
+                    // Escape or a press beside it, its page closing it: the pin is untouched.
+                    s.press_summary(cx);
+                    assert!(s.panel.summary.transient());
+                    s.close_summary(cx);
+                    assert!(!s.panel.summary.transient() && s.activity_open(&a));
+                    s.press_summary(cx);
+                    s.dismiss_summary(cx);
+                    assert!(!s.panel.summary.transient() && s.panel.summary.target().is_none() && s.activity_open(&a));
+                    // Open, then widened: the switch's card goes and the pinned one is back beside
+                    // the messages. Both stand at the same place: the same opening, nothing moves.
+                    s.press_summary(cx);
+                    let opened = s.panel.summary.opened();
+                    column_at(s, pose, 951.);
+                    s.summary_reconcile(cx);
+                    assert!(!s.panel.summary.transient(), "the switch's card belongs to the narrow column");
+                    assert_eq!(s.panel.summary.target().map(|t| t.pose), Some(pose));
+                    assert_eq!(s.panel.summary.opened(), opened);
+                    assert!(s.panel.summary.leaving.is_none());
+                    // Wide, the same button is the pin again; narrow once more, nothing lingers.
+                    s.press_summary(cx);
+                    assert!(!s.activity_open(&a));
+                    s.press_summary(cx);
+                    assert!(s.activity_open(&a));
+                    column_at(s, pose, 620.);
+                    s.summary_reconcile(cx);
+                    assert!(s.panel.summary.target().is_none() && !s.panel.summary.transient());
+                    // Unpinned, a narrow column still floats the card on demand.
+                    s.toggle_activity(cx);
+                    s.press_summary(cx);
+                    assert!(s.panel.summary.target().is_some() && !s.activity_open(&a));
+                });
+            }
+        }
+
+        #[test]
+        fn a_divider_dragged_across_the_breakpoint_only_moves_the_card_and_never_leaves_it_behind() {
+            for layout in [split(true), full_chat(true)] {
+                with(layout, |s, cx| {
+                    let a = s.current.clone();
+                    s.frame.sidebar_open = false;
+                    s.panel_width = Some(600.);
+                    let pose = s.front_pose();
+                    let target = Target { front: a.clone(), pose };
+                    let mut widths: Vec<f32> = (0..=117).map(|i| 1200. - i as f32 * 7.).collect();
+                    widths.extend((0..=117).map(|i| 381. + i as f32 * 7.));
+                    widths.extend([740., 741., 740.5, 741., 381.]);
+                    let mut before = None;
+                    for width in widths {
+                        column_at(s, pose, width);
+                        s.summary_reconcile(cx);
+                        assert_eq!(s.summary_place_for(&target).w, crate::poses::SUMMARY_W, "{width}: one width, never an intermediate one");
+                        let fits = width >= 741.;
+                        assert_eq!(s.panel.summary.target().is_some(), fits, "{width}");
+                        if let Some((t, _)) = &s.panel.summary.leaving {
+                            assert!(s.panel.summary.leaving_for_switch, "{width}: tucked at once, no card sliding over the messages");
+                            assert_eq!(s.summary_place_for(t).w, crate::poses::SUMMARY_W);
+                        }
+                        if fits && before == Some(false) {
+                            assert!(s.panel.summary.coming.is_none(), "{width}: lands beside the messages");
+                        }
+                        let space = s.summary_space(&a, width, 800.);
+                        assert_eq!(space, if fits { SummarySpace { right: 381. } } else { SummarySpace::default() });
+                        before = Some(fits);
+                    }
+                    assert!(s.activity_open(&a));
+                });
+            }
+        }
+
         #[test]
         fn pinned_card_leaves_the_first_message_and_scroll_anchor_reachable() {
             use crate::timeline::list::{Item, List, PAD_TOP};
@@ -1958,17 +2236,27 @@ mod tests {
                     s.panel_width = Some(600.);
                     s.summary_reconcile(cx);
                     let target = s.panel.summary.target().unwrap().clone();
+                    let opened = s.panel.summary.opened();
                     let mut list = List::default();
                     list.replace((0..50).map(|i| Item::new(i.to_string(), 0., 46., ())).collect(), PAD_TOP);
                     list.set_viewport(800.);
                     list.pinned = false; // Reading a previous turn, away from the live tail.
                     list.scroll_to(347.);
                     let anchor = list.anchor();
-                    for width in [380., 381., 1034., 1035., 1036., 381.] {
+                    for width in [951., 733., 360., 380., 381., 468., 500., 620., 740., 741., 1034., 1035., 1036., 381.] {
                         s.frame.width = width + if target.pose == Pose::Split { 600. + crate::layout::DIVIDER } else { 0. };
                         let r = home(s).1;
                         let column = r.chat.unwrap_or(r.workspace);
                         assert_eq!(column.w, width);
+                        s.summary_reconcile(cx);
+                        if width < 741. {
+                            // Tucked away as over a tab at full view: no card, the pin untouched.
+                            assert!(s.panel.summary.target().is_none(), "tucked at {width} pt");
+                            assert!(s.panel.summary.leaving.is_none() || s.panel.summary.leaving_for_switch, "gone at once, never sliding over the messages");
+                        } else {
+                            assert_eq!(s.panel.summary.target(), Some(&target), "back beside the messages at {width} pt");
+                        }
+                        assert!(s.activity_open(&a));
                         for height in [128., 1900., 128.] {
                             s.panel.summary.height = height;
                             let mut p = crate::column::ColumnPlace::home(column, 0., 1.);
@@ -1977,44 +2265,59 @@ mod tests {
                             let _ = s.native_column_footers(window, cx);
                             let area = s.column.areas.pop().unwrap();
                             let card = s.summary_place_for(&target);
-                            assert_eq!(card.w, (width - 20.).min(361.));
+                            assert_eq!(card.x + card.w, column.x + width - 10.);
                             let shown = height.min(card.max_h);
-                            let top = if width < 1035. { shown + 10. } else { 0. };
-                            assert_eq!(area.timeline.y, column.y + top);
                             let foot = s.composer.footer_height(&a).unwrap_or_default();
-                            assert_eq!(area.timeline.h, column.h - foot - top);
+                            let room = column.h - foot;
+                            assert_eq!(area.timeline.y + area.timeline.h, column.y + room);
                             assert_eq!(area.timeline, area.clip);
                             assert_eq!(area.home_timeline, area.timeline);
-                            assert_eq!(s.column_timeline_size(&a, p.size), (width, area.timeline.h));
+                            assert_eq!(s.column_timeline_size(&a, p.size), (area.timeline.w, area.timeline.h));
                             list.set_viewport(area.timeline.h);
                             assert_eq!(list.anchor(), anchor);
-                            if width < 1035. {
-                                assert_eq!(area.underlap, 0.);
-                                assert!(area.clip.y > card.y + shown);
-                                list.scroll_to(0.);
-                                let first = area.timeline.y + list.items[0].y - list.shown();
-                                assert!(first >= card.y + shown + 10.);
-                                assert!(first + 46. <= area.clip.y + area.clip.h);
-                                list.scroll_to(347.);
+                            // Its one width, whatever the column: a drag only moves it.
+                            assert_eq!(card.w, 361f32.min(width - 20.));
+                            if width < 741. {
+                                // The whole column, its whole height and its fade under the header.
+                                assert_eq!(area.timeline.w, width);
+                                assert_eq!(area.timeline.y, column.y);
+                                assert_eq!(area.underlap, 50.);
+                                assert_eq!(card.max_h, s.frame.height - card.y - crate::poses::SUMMARY_BOTTOM, "floating, as over a tab: down to the window's margin");
+                            } else {
+                                assert_eq!(card.w, 361.);
+                                assert_eq!(area.timeline.y, column.y, "the card must not clip the whole conversation");
+                                assert_eq!(area.underlap, 50.);
+                                if width >= 1035. && target.pose == Pose::NormalFull {
+                                    assert_eq!(area.timeline.w, width, "the wide dock already moves the rows");
+                                } else {
+                                    assert!(area.timeline.w >= crate::layout::CHAT_MIN);
+                                    assert_eq!(area.timeline.x + area.timeline.w, card.x - 10.);
+                                    assert!(card.y + shown <= column.y + room - 10.);
+                                }
                             }
                             assert!(s.activity_open(&a));
                         }
                     }
+                    // Same pin, same chat: the opening a narrow column tucked away comes back as it was.
+                    assert!(s.panel.summary.opened() >= opened);
                     for _ in 0..3 {
                         s.toggle_activity(cx);
                         s.summary_reconcile(cx);
-                        assert_eq!(s.summary_top(&a, 381., 600.), 0.);
+                        assert_eq!(s.summary_space(&a, 381., 600.), SummarySpace::default());
+                        assert_eq!(s.summary_space(&a, 951., 600.), SummarySpace::default());
                         s.toggle_activity(cx);
                         s.summary_reconcile(cx);
                         s.panel.summary.height = 1900.;
-                        let top = s.summary_top(&a, 381., 600.);
-                        assert_eq!(top, 510., "a full bubble fits after the capped card");
+                        assert_eq!(s.summary_space(&a, 381., 600.), SummarySpace::default());
+                        assert_eq!(s.summary_space(&a, 733., 900.), SummarySpace::default());
+                        assert_eq!(s.summary_space(&a, 951., 600.).right, 381.);
                     }
                     set(s, full_tab(true));
                     s.summary_reconcile(cx);
                     s.toggle_summary(cx);
                     s.panel.summary.height = 250.;
-                    assert_eq!(s.summary_top(&a, 381., 600.), 0.);
+                    assert_eq!(s.summary_space(&a, 381., 600.), SummarySpace::default());
+                    assert_eq!(s.summary_space(&a, 951., 600.), SummarySpace::default());
                 });
             }
         }
@@ -2092,6 +2395,38 @@ mod tests {
                     assert_eq!(controls.iter().find(|c| c.act == Act::Summary).map(|c| c.change.clone()), Some(change));
                 }
             });
+        }
+
+        /// Where the card floats (a narrow column), the strip's and the header's Riepilogo say what
+        /// they do: the card's switch («Attiva/disattiva il riepilogo»), not its pin.
+        #[test]
+        fn a_floating_cards_button_is_named_as_its_switch_in_the_strip_and_the_header() {
+            use crate::panel::controls::{summary_tab_label, pin_tab_label, Act};
+            use crate::remote_tab::Change;
+            for (layout, spot) in [(full_chat(true), crate::panel::controls::Spot::End), (split(true), crate::panel::controls::Spot::Header)] {
+                with(layout, |s, cx| {
+                    s.frame.sidebar_open = false;
+                    s.panel_width = Some(600.);
+                    let front = s.current.clone();
+                    let pose = s.front_pose();
+                    for (width, floats) in [(951., false), (620., true)] {
+                        column_at(s, pose, width);
+                        s.summary_reconcile(cx);
+                        assert_eq!(s.summary_floats(&front), floats);
+                        let panel = s.panel_of(&front);
+                        let summary = if spot == crate::panel::controls::Spot::End {
+                            let plan = crate::panel::strip::plan(&panel, s.panel_caps(&front, &panel));
+                            let c = plan.end.into_iter().find(|c| c.act == Act::Summary).expect("the strip's Riepilogo");
+                            s.summary_control(&front, c)
+                        } else {
+                            let actions = crate::header::Actions::of(s, &front, &panel);
+                            actions.controls.into_iter().find(|c| c.act == Act::Pin).expect("the header's Riepilogo")
+                        };
+                        let (change, label) = if floats { (Change::Summary, summary_tab_label()) } else { (Change::PinSummary, pin_tab_label()) };
+                        assert_eq!((summary.change, summary.label), (change, label), "{pose:?} at {width}");
+                    }
+                });
+            }
         }
 
         /// The pinned Riepilogo of the chat in front of the full view is opened and closed from the
@@ -2265,6 +2600,35 @@ mod tests {
         }
 
         #[test]
+        fn a_paired_chat_alone_in_a_wide_window_keeps_its_rows_clear_of_its_card() {
+            with(normal(true), |s, cx| {
+                let pin = crate::front::Pin::new(&"K".repeat(43)).unwrap();
+                let key = crate::front::ChatKey::new(crate::front::Computer::Paired(pin), "m1").unwrap();
+                let paired = Front::Chat(key.clone());
+                s.sidebar.computers.panels.push((key, crate::remote_tab::RemotePanel { summary_pinned: true, ..Default::default() }));
+                s.current = paired.clone();
+                s.frame.sidebar_open = false;
+                s.frame.width = 1200.;
+                s.summary_reconcile(cx);
+                assert_eq!(s.front_pose(), Pose::NormalFull);
+                assert!(s.activity_open(&paired) && !s.summary_floats(&paired));
+                let target = s.panel.summary.target().cloned().expect("pinned, beside its rows");
+                let column = home(s).1.chat.unwrap_or(home(s).1.workspace);
+                assert!(column.w >= crate::poses::SUMMARY_DOCK_MIN_COLUMN, "{}: past the dock's width", column.w);
+                // Its rows never move aside (no dock of this Mac's)...
+                assert_eq!(s.summary_dock_of(&paired, column.w), crate::poses::Dock::default());
+                // ...so its reader makes room for the card instead, as in a split view.
+                assert_eq!(s.summary_space(&paired, column.w, 800.), SummarySpace { right: 381. });
+                let (reader, _) = s.column_timeline_size(&paired, (column.w, column.h));
+                let card = s.summary_place_for(&target);
+                assert!(column.x + reader + 10. <= card.x + 0.01, "rows end {} before the card at {}", column.x + reader, card.x);
+                // This Mac's chat at the same width keeps its own dock.
+                let a = Front::here("a").unwrap();
+                assert_eq!(s.summary_space(&a, column.w, 800.), SummarySpace::default());
+            });
+        }
+
+        #[test]
         fn a_paired_chats_riepilogo_is_drawn_on_its_computers_page() {
             let pin = crate::front::Pin::new(&"K".repeat(43)).unwrap();
             let key = crate::front::ChatKey::new(crate::front::Computer::Paired(pin), "m1").unwrap();
@@ -2274,7 +2638,8 @@ mod tests {
             assert_eq!(Shell::summary_page_of(&Front::here("a").unwrap()), ACTIVITY);
             // The same rules decide it for both owners.
             for pose in [Pose::NormalFull, Pose::Split, Pose::FullChat] {
-                assert_eq!(wanted(&Front::Chat(key.clone()), pose, true, None, true).map(|t| t.pose), Some(pose));
+                assert_eq!(wanted(&Front::Chat(key.clone()), pose, false, true, None, true).map(|t| t.pose), Some(pose));
+                assert_eq!(wanted(&Front::Chat(key.clone()), pose, true, true, None, true), None);
             }
         }
     }
@@ -2407,7 +2772,7 @@ mod parked {
             let shell = cx.new(|cx| {
                 let mut s = Shell::new(Helper::ready_for_test(), cx);
                 s.model = Some(model());
-                s.frame.width = 1440.;
+                s.frame.width = 1800.;
                 s.frame.height = 900.;
                 s.frame.rail = false;
                 s.frame.sidebar_open = true;
@@ -2467,7 +2832,7 @@ mod parked {
             let shell = cx.new(|cx| {
                 let mut s = Shell::new(Helper::ready_for_test(), cx);
                 s.model = Some(model());
-                s.frame.width = 1440.;
+                s.frame.width = 1800.;
                 s.frame.height = 900.;
                 s.frame.rail = false;
                 s.frame.sidebar_open = true;
@@ -2513,3 +2878,98 @@ mod parked {
 
 #[cfg(test)]
 mod card_tests;
+
+/// Escape with the switch's card floating, whatever holds the keyboard: the real composer field
+/// (its `KeyCancel` binding) or a timeline that takes Escape as timeline/native.rs does.
+#[cfg(test)]
+mod escape_tests {
+    use super::*;
+    use crate::composer::editor::{ComposerEditor, EditorConstraints, EditorEvent, EditorStyle};
+    use crate::helper::Helper;
+    use gpui::{FocusHandle, Focusable, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Styled, TestAppContext};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    struct Host {
+        editor: Entity<ComposerEditor>,
+        timeline: FocusHandle,
+        taken: Rc<RefCell<Vec<&'static str>>>,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let taken = self.taken.clone();
+            gpui::div().size_full().child(self.editor.clone()).child(
+                gpui::div().id("timeline").size(gpui::px(100.)).track_focus(&self.timeline).on_key_down(move |e: &KeyDownEvent, _, cx| {
+                    // As the native timeline: Escape clears its selection and goes no further.
+                    if e.keystroke.key == "escape" {
+                        taken.borrow_mut().push("timeline");
+                        cx.stop_propagation();
+                    }
+                }),
+            )
+        }
+    }
+
+    fn editor(w: &mut Window, cx: &mut Context<ComposerEditor>) -> ComposerEditor {
+        let ink = gpui::black();
+        let style = EditorStyle {
+            font: gpui::font("Menlo"), font_size: gpui::px(14.), line_height: gpui::px(20.), padding: gpui::px(2.), max_lines: 2,
+            max_height: gpui::px(200.), text: ink, placeholder: ink, caret: ink, selection: ink, marked_underline: ink,
+        };
+        ComposerEditor::new("Type".into(), style, EditorConstraints { width: gpui::px(100.), max_height: gpui::px(200.), zoom: 1. }, w, cx)
+    }
+
+    #[test]
+    fn escape_closes_the_floating_card_even_with_the_composer_or_the_timeline_focused() {
+        let mut app = TestAppContext::single();
+        app.update(|cx| cx.bind_keys(crate::composer::editor::bindings()));
+        let (helper, _wire) = Helper::piped();
+        let shell = app.new(|cx| Shell::new(helper, cx));
+        let taken = Rc::new(RefCell::new(Vec::new()));
+        let seen = taken.clone();
+        let (host, cx) = app.add_window_view(move |w, cx| Host { editor: cx.new(|cx| editor(w, cx)), timeline: cx.focus_handle(), taken: seen });
+        let composer_took = taken.clone();
+        cx.update(|_, cx| {
+            let editor = host.read(cx).editor.clone();
+            editor.update(cx, |_, cx| {
+                cx.subscribe_self(move |_, event, _| if matches!(event, EditorEvent::Cancel) { composer_took.borrow_mut().push("composer") }).detach();
+            });
+        });
+        shell.update(cx, |s, _| {
+            s.current = Front::here("a").unwrap();
+            (s.frame.width, s.frame.height, s.frame.rail, s.frame.sidebar_open) = (900., 700., false, true);
+            assert!(s.summary_floats(&s.current), "a 580 pt column: the card floats");
+        });
+        for (who, focus) in [("composer", 0), ("timeline", 1)] {
+            cx.update(|w, cx| {
+                let h = host.read(cx);
+                let handle = if focus == 0 { h.editor.read(cx).focus_handle(cx) } else { h.timeline.clone() };
+                handle.focus(w);
+            });
+            // Closed: Escape is the focused field's, as ever.
+            cx.simulate_keystrokes("escape");
+            assert_eq!(taken.borrow().last().copied(), Some(who), "{who}: its own Escape without the card");
+            let before = taken.borrow().len();
+            shell.update(cx, |s, cx| s.press_summary(cx));
+            shell.read_with(cx, |s, _| assert!(s.panel.summary.transient() && s.panel.summary.escape_held()));
+            cx.simulate_keystrokes("escape");
+            shell.read_with(cx, |s, _| assert!(!s.panel.summary.transient() && s.panel.summary.target().is_none(), "{who}: Escape closed the floating card"));
+            assert_eq!(taken.borrow().len(), before, "{who}: that Escape was the card's alone");
+            cx.run_until_parked();
+            shell.read_with(cx, |s, _| assert!(!s.panel.summary.escape_held(), "{who}: the keys let go with the card"));
+            // A layer over everything keeps its Escape order: the card waits.
+            shell.update(cx, |s, cx| {
+                s.press_summary(cx);
+                s.settings = Some("models".into());
+            });
+            cx.simulate_keystrokes("escape");
+            shell.update(cx, |s, cx| {
+                assert!(s.panel.summary.transient(), "{who}: Settings first");
+                s.settings = None;
+                s.close_summary(cx);
+            });
+            cx.run_until_parked();
+        }
+    }
+}

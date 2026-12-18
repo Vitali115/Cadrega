@@ -269,7 +269,7 @@ export const OWN: Record<string, { why: string; ways: readonly Way[]; runs: read
 export type OwnReason = "connect host" | "connect link" | "resident keeper" | "system ps" | "system tree" | "system acl" | "system copy" | "system images" | "system keychain" | "system scheduler" | "semantic worker" | "worker thread" | "smoke" | "screen viewing" | "screen app" | "code identity" | "machine kind" | "system route" | "computer flock";
 
 /** The person's tools: started only through `person`, never as Cadrega's own. */
-const PERSONS = /^(git|gh|curl|codex|claude|grok|muse|agy|antigravity|opencode|npx|uvx)$/;
+const PERSONS = /^(git|gh|curl|codex|claude|grok|muse|agy|antigravity|opencode|vibe-acp|npx|uvx)$/;
 
 type Env = NodeJS.ProcessEnv;
 type ExecFileCallback = (error: childProcess.ExecFileException | null, stdout: string, stderr: string) => void;

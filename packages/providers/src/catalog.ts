@@ -16,6 +16,7 @@ import { DEFAULT_CODEX_ACCOUNT, DEFAULT_CLAUDE_ACCOUNT } from "@cadrega/contract
 import { probeAntigravity } from "./antigravity-protocol";
 import { DEFAULT_ANTIGRAVITY_ACCOUNT, type AntigravityAccounts } from "./antigravity-accounts";
 import { probeOpencode } from "./opencode-models";
+import { probeMistral, type MistralAccount } from "./mistral-protocol";
 
 type CodexResult = {
   models: ModelDescriptor[];
@@ -64,6 +65,15 @@ export class Catalog {
   }
   /** A provider finished after the initial snapshot. Windows read the updated cache. */
   onLate?: () => void;
+  /**
+   * Mistral Vibe's account as its last probe read it: plan, e-mail, allowance; never its key
+   * (mistral-protocol.ts `mistralAccount`). Undefined until a probe signed in.
+   */
+  mistralAccount?: MistralAccount;
+  /** Each Mistral Vibe probe's account, for whoever shows it (the usage panel, Settings). */
+  onMistralAccount?: (account: MistralAccount | undefined) => void;
+  /** The permission modes the last Mistral Vibe probe advertised. */
+  private mistralModes?: ModelCatalog["permissionModes"];
   invalidate() { this.revision++; this.cached = undefined; this.codexProbes.clear(); }
   list(refresh = false): Promise<ModelCatalog> {
     if (this.pending && this.refreshing) return this.pending;
@@ -187,7 +197,7 @@ export class Catalog {
     };
     // Keep the account, voice and model-alias answers together. A slow optional
     // CLI needn't delay a usable catalog for windows that follow onLate.
-    const providers = ["grok", "meta", "opencode"] as const;
+    const providers = ["grok", "meta", "opencode", "mistral"] as const;
     type OptionalProvider = typeof providers[number] | "antigravity";
     const parts = new Map<OptionalProvider, ModelCatalog>();
     let published: ModelCatalog | undefined;
@@ -209,9 +219,10 @@ export class Catalog {
       try {
         if (provider === "antigravity") await antigravity(part);
         else part.models = await this[provider]();
+        if (provider === "mistral" && this.mistralModes) part.permissionModes = this.mistralModes;
       } catch (error) {
-        // Settings displays OpenCode's own words, without "Error:".
-        part.errors[provider] = provider === "opencode" && error instanceof Error ? error.message : String(error);
+        // Settings displays OpenCode's and Mistral Vibe's own words, without "Error:".
+        part.errors[provider] = (provider === "opencode" || provider === "mistral") && error instanceof Error ? error.message : String(error);
       }
       parts.set(provider, part);
       if (part.models.length) available();
@@ -234,6 +245,26 @@ export class Catalog {
     await new Promise((done) => setImmediate(done));
     published = snapshot();
     return published;
+  }
+  /**
+   * Mistral Vibe: a probe session's models, thinking levels and approval modes, and the account
+   * it signs in with (mistral-protocol.ts `probeMistral`). Not installed or signed out: its error alone.
+   */
+  private async mistral(): Promise<ModelDescriptor[]> {
+    this.mistralModes = undefined;
+    let probe;
+    try {
+      probe = await probeMistral(this.cwd, this.env);
+    } catch (error) {
+      // Signed out or gone: the account read before is no longer the one Vibe has.
+      this.mistralAccount = undefined;
+      this.onMistralAccount?.(undefined);
+      throw error;
+    }
+    this.mistralModes = { mistral: probe.permissionModes };
+    this.mistralAccount = probe.account;
+    this.onMistralAccount?.(probe.account);
+    return probe.models;
   }
   /** OpenCode: the person's connected providers, from `opencode models --verbose` (opencode-models.ts). */
   private opencode(): Promise<ModelDescriptor[]> {

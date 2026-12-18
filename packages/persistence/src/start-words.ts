@@ -130,7 +130,7 @@ const known = new Set<string>(REASONS);
 export type Address = { table: string; key: unknown } | { table: string; label: string } | { row: { message: string } };
 /** Parameters a reason may carry: each from a closed set, checked here; anything else is a fixed word. */
 export type Params = { provider?: unknown; count?: unknown; code?: unknown; operation?: unknown };
-const PROVIDERS = new Set(["codex", "claude", "grok", "meta", "antigravity", "opencode", "demo"]);
+const PROVIDERS = new Set(["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "demo"]);
 function parameter(name: string, value: unknown): string {
   switch (name) {
     case "provider": return typeof value === "string" && PROVIDERS.has(value) ? value : "an unknown provider";

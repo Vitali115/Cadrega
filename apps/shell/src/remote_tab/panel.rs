@@ -432,6 +432,9 @@ impl crate::shell::Shell {
     /// chooser, here a new tab without a jobs menu; everything else goes through
     /// the one door, `apply_panel_op`.
     pub(crate) fn panel_press(&mut self, front: &crate::front::Front, target: Option<&Target>, change: Change, _anchor: &str, window: &mut gpui::Window, cx: &mut gpui::Context<Self>) {
+        // A pin pressed where the card floats (a narrow column) opens or closes it over the
+        // messages, as over a tab at full view; the pin itself waits for a wider column.
+        let change = self.summary_change(front, change);
         if let Some(expected) = target { return self.remote_control(expected, change, window, cx); }
         if &self.current != front { return; }
         match change {
@@ -454,7 +457,9 @@ impl crate::shell::Shell {
                 }
                 return self.open_remote_chooser("panel-add", false, window, cx);
             }
-            self.apply_panel_op(&self.current.clone(), change, cx);
+            let front = self.current.clone();
+            let change = self.summary_change(&front, change);
+            self.apply_panel_op(&front, change, cx);
         }
     }
 

@@ -45,6 +45,7 @@ Each provider present at the cut prepares an independent session from its last i
 | Claude | `forkSession` with UUID and prefix verification. After a compaction, an earlier message is verified by reading the session as it was at that message from an in-memory store. With a different folder only the new SDK transcript is moved, never the source. |
 | Grok, Meta | Dedicated preparers (`grok-fork.ts`, `meta-fork.ts`). Meta refuses a different worktree and unsupported historical boundaries. |
 | [OpenCode](../providers/opencode.md) | `POST /session/:id/fork` on a short-lived server in the source's folder, at the turn's last assistant message. The copy is checked message by message; a session still working is refused. |
+| [Mistral Vibe](../providers/mistral.md) | `session/fork` on a short-lived `vibe-acp` in the source's folder, cut at the person's message that opened the checkpoint's turn (`_meta.messageId`). The copy is loaded back and its turns counted; a copy that is not the one asked for is deleted. Both sessions are closed before the process ends. |
 | [Antigravity](../providers/antigravity.md) | No ACP fork to a selected turn: the UI declares a history transfer. The journal up to the cutoff is copied, a new native session starts, and the model is told to read history with the history CLI. Internal context and subagent processes are not transferred. |
 
 There is no fallback to the most recent turn and no transcript injection to fake a fork.

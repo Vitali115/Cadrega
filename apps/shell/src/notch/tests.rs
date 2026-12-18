@@ -832,8 +832,8 @@ fn the_capsules_words_and_small_rules_are_the_web_builds() {
     assert_eq!([Severity::Ok, Severity::Info, Severity::Warn, Severity::Error, Severity::Block].map(words::badge_of), [None, None, None, Some(Badge::Error), Some(Badge::Ask)]);
     assert_eq!([Severity::Error, Severity::Warn, Severity::Info].map(words::word_tone), [Some(Ink::Danger), Some(Ink::Warn), None]);
     assert_eq!([Severity::Warn, Severity::Error].map(words::text_tone), [Some(Ink::Warn), None]);
-    assert_eq!(["codex", "claude", "grok", "meta", "antigravity", "opencode", "x"].map(words::provider_label), ["Codex", "Claude", "Grok", "Muse", "Antigravity", "OpenCode", "x"]);
-    assert_eq!(["meta", "demo", "codex", "opencode"].map(words::adapter_label), ["Muse Code", "Diagnostic", "Codex", "OpenCode"]);
+    assert_eq!(["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "x"].map(words::provider_label), ["Codex", "Claude", "Grok", "Muse", "Antigravity", "OpenCode", "Mistral", "x"]);
+    assert_eq!(["meta", "demo", "codex", "opencode", "mistral"].map(words::adapter_label), ["Muse Code", "Diagnostic", "Codex", "OpenCode", "Mistral Vibe"]);
     assert_eq!(words::account_name("opencode:default", &std::collections::HashMap::new()), "OpenCode");
     assert_eq!((words::adapter_of("claude:work"), words::instance_id("codex", None), words::instance_id("codex", Some("codex:2"))), ("claude", "codex:default".to_string(), "codex:2".to_string()));
     let failure = |class: &str, reset_at: Option<f64>| cadrega_core_client::TurnFailure { class: class.into(), message: String::new(), code: None, reset_at, windows: vec![], evidence: "structured".into(), retryable: false, need: None };
@@ -1323,6 +1323,55 @@ fn only_a_press_that_changes_columns_requests_a_new_placement() {
 }
 
 #[test]
+fn an_expanded_notice_stays_clear_of_the_pinned_summary() {
+    use crate::motion::Rect;
+    for w in [360., 380., 468., 620., 733., 740., 741., 951., 1035., 1354.] {
+        let column = Rect { x: 320., y: TOP, w, h: 800. };
+        let card = crate::poses::summary_place(crate::poses::Pose::Split, column, column, None, 850.);
+        let card = Rect { x: card.x, y: card.y, w: card.w, h: 320. };
+        let clear = clear_summary(column, card);
+        let ((x, y), page) = anchor(1750., Some(clear));
+        assert!(x + page <= card.x || y >= card.y + card.h, "{w}: {clear:?}");
+        assert!(x >= column.x && x + page <= column.x + w);
+        if w < 741. {
+            assert_eq!(y, card.y + card.h + 10.);
+            assert_eq!(x + page / 2., column.x + w / 2.);
+        }
+        if w == 1354. { assert_eq!(clear, column); }
+    }
+}
+
+#[test]
+fn a_tall_floating_summary_never_pushes_the_notice_out_of_the_window() {
+    use crate::motion::Rect;
+    use crate::poses::{Pose, SUMMARY_BOTTOM};
+    let window_h = 850.;
+    for w in [360., 380., 468., 620., 680., 733., 740.] {
+        let column = Rect { x: 320., y: TOP, w, h: window_h - TOP };
+        let place = crate::poses::summary_place(Pose::Split, column, column, None, window_h);
+        // As tall as a floating card gets: down to the window's bottom margin.
+        let card = Rect { x: place.x, y: place.y, w: place.w, h: place.max_h };
+        assert_eq!(card.y + card.h, window_h - SUMMARY_BOTTOM);
+        let clear = clear_summary(column, card);
+        let ((x, y), page) = anchor(1750., Some(clear));
+        let seat = seat((x, y), page);
+        assert!(seat.top + H <= window_h, "{w}: the notice stays inside the window ({} + {H})", seat.top);
+        assert!(y >= TOP && x >= column.x && x + page <= column.x + w, "{w}: inside its column");
+        let beside = card.x - column.x - 10.;
+        if beside >= view::CARD_LEAST + 2. * view::MARGIN {
+            assert!(x + page <= card.x, "{w}: beside the card when a notice fits there");
+        } else {
+            assert_eq!(clear, column, "{w}: no room beside or under it: the column's top");
+        }
+    }
+    // A card that leaves room under it: the notice goes under it, as before.
+    let column = Rect { x: 320., y: TOP, w: 620., h: window_h - TOP };
+    let place = crate::poses::summary_place(Pose::Split, column, column, None, window_h);
+    let card = Rect { x: place.x, y: place.y, w: place.w, h: 200. };
+    assert_eq!(clear_summary(column, card).y, card.y + card.h + 10.);
+}
+
+#[test]
 fn the_island_sits_at_the_top_centre_of_its_column_under_the_band() {
     assert_eq!(anchor(1200., None), ((370., TOP), W));
     let column = crate::motion::Rect { x: 700., y: 80., w: 240., h: 600. };
@@ -1531,7 +1580,7 @@ fn its_inks_read_on_the_menus_material_in_flat_and_fume_light_and_dark() {
 fn every_sender_has_its_glyph_among_the_shells_icons() {
     use gpui::AssetSource;
     let senders = [
-        Sender::provider("claude"), Sender::provider("codex"), Sender::provider("openai"), Sender::provider("grok"), Sender::provider("antigravity"), Sender::provider("gemini"), Sender::provider("meta"), Sender::provider("cursor"), Sender::provider("opencode"),
+        Sender::provider("claude"), Sender::provider("codex"), Sender::provider("openai"), Sender::provider("grok"), Sender::provider("antigravity"), Sender::provider("gemini"), Sender::provider("meta"), Sender::provider("cursor"), Sender::provider("opencode"), Sender::provider("mistral"),
         Sender::provider("demo"), Sender::Orchestra { root: None }, Sender::Usage, Sender::Connect { computer: "Studio".into() }, Sender::Reminder, Sender::Cadrega,
     ];
     for sender in &senders {
@@ -1540,6 +1589,7 @@ fn every_sender_has_its_glyph_among_the_shells_icons() {
     }
     assert_eq!(view::sender_glyph(&Sender::provider("demo")), view::sender_glyph(&Sender::Cadrega), "a provider with no logo speaks as Cadrega");
     assert_eq!(view::sender_glyph(&Sender::provider("opencode")), "inline/notch/opencode");
+    assert_eq!(view::sender_glyph(&Sender::provider("mistral")), "inline/notch/mistral");
     for file in ["badge-error", "badge-ask", "close", "call"] {
         assert!(crate::kit::Assets.load(&format!("icons/inline/notch/{file}.svg")).unwrap().is_some(), "{file}");
     }

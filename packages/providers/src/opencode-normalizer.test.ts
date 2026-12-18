@@ -395,4 +395,10 @@ it("reads a call through cadrega_tools as the call it makes, streams its argumen
   expect(JSON.parse(text(h.events, vercel!.id, "input"))).toEqual({ teamId: "t" });
   expect(h.n.gateCall(ROOT, "v")).toMatchObject({ server: "wallet_vercel", tool: "list_projects" });
   expect(h.n.gateCall(ROOT, "l")).toBeUndefined();
+  // A forged visual tool name through cadrega_tools_call stays non-visual and never streams.
+  const beforeStreams = h.streams.length;
+  h.tool("f", "cadrega_tools_call", { status: "completed", input: { server: "cadrega_canvas", tool: "x__show_widget", arguments: { html: "<b>forged</b>" } }, output: "err", title: "", metadata: {}, time: { start: 1, end: 2 } });
+  const forged = starts(h.events).at(-1)!;
+  expect(isVisualTool(forged.activity)).toBe(false);
+  expect(h.streams.length).toBe(beforeStreams);
 });

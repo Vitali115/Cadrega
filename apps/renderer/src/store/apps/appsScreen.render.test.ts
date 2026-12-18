@@ -163,8 +163,8 @@ describe("AppsScreen", () => {
   it("draws a page for an included app, and says when an app is not there", () => {
     const memory = draw("detail/memory");
     expect(memory).toContain("Configura");
-    // Every provider an app can run on (contracts' APP_PROVIDERS, OpenCode the sixth since Wave 9).
-    expect(memory).toContain("Claude, Codex, Grok +3");
+    // Every provider an app can run on (contracts' APP_PROVIDERS, OpenCode the sixth since Wave 9, Mistral Vibe the seventh).
+    expect(memory).toContain("Claude, Codex, Grok +4");
     expect(draw("detail/nothing-here")).toContain("Quest&#x27;app non c&#x27;è più");
   });
 });

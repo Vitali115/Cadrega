@@ -15,7 +15,7 @@ const IN_2H = NOW + 2 * 3_600_000;
 
 const SEVERITIES: SegnoSeverity[] = ["ok", "info", "warn", "error", "block"];
 const SENDERS: SegnoSender[] = [
-  ...["claude", "codex", "grok", "antigravity", "meta", "cursor", "demo", "something-new"].map((provider): SegnoSender => ({ kind: "provider", provider })),
+  ...["claude", "codex", "grok", "antigravity", "meta", "mistral", "cursor", "demo", "something-new"].map((provider): SegnoSender => ({ kind: "provider", provider })),
   { kind: "orchestra" },
   { kind: "cadrega" },
   { kind: "reminder" },
@@ -81,7 +81,7 @@ const rule = (selector: string) => {
 
 describe("Segno: who speaks", () => {
   it("draws the providers' own logos, the same paths as the picker's marks", () => {
-    for (const provider of ["claude", "codex", "grok", "antigravity", "meta", "cursor"]) {
+    for (const provider of ["claude", "codex", "grok", "antigravity", "meta", "mistral", "cursor"]) {
       const theirs = paths(renderToStaticMarkup(<ProviderMark provider={provider} />)).join("");
       expect(theirs.length, provider).toBeGreaterThan(20);
       expect(PROVIDER_LOGOS[provider], provider).toBe(theirs);
@@ -113,6 +113,15 @@ describe("Segno: who speaks", () => {
     expect(ours).not.toMatch(/stroke=|#[0-9a-f]{3,8}|url\(|gradient/i);
     // «muse» is the same provider: the same mark.
     expect(paths(renderToStaticMarkup(<SenderGlyph sender={{ kind: "provider", provider: "muse" }} />))).toEqual([PROVIDER_LOGOS.meta]);
+  });
+
+  it("draws Mistral Vibe as its pixel «M», the picker's one path, under every name it goes by", () => {
+    const ours = renderToStaticMarkup(<SenderGlyph sender={{ kind: "provider", provider: "mistral" }} />);
+    // The logo's seven columns and five rows on a 3-unit lattice: a rectangle a run, no even-odd rule.
+    expect(PROVIDER_LOGOS.mistral).toBe("M4.5 4.5h3v3h-3Zm12 0h3v3h-3ZM4.5 7.5h6v3h-6Zm9 0h6v3h-6ZM4.5 10.5h15v3h-15ZM4.5 13.5h3v3h-3Zm6 0h3v3h-3Zm6 0h3v3h-3ZM1.5 16.5h9v3h-9Zm12 0h9v3h-9Z");
+    expect(ours).toContain(`<path d="${PROVIDER_LOGOS.mistral}" fill="currentColor"></path>`);
+    expect(ours).not.toMatch(/fill-rule|#[0-9a-f]{3,8}\b|url\(/i);
+    for (const name of ["vibe", "mistralai"]) expect(paths(renderToStaticMarkup(<SenderGlyph sender={{ kind: "provider", provider: name }} />)), name).toEqual([PROVIDER_LOGOS.mistral]);
   });
 
   it("draws every sender in the current colour alone, and an unknown provider as Cadrega", () => {

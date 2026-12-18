@@ -285,3 +285,34 @@ it("reads a call through the gate as the call it makes", () => {
   expect(antigravityGateCall("mcp_cadrega_tools_call", { server: "cadrega_canvas" })).toBeUndefined();
   expect(antigravityGateCall("mcp_cadrega_canvas_page_read", { id: "p" })).toBeUndefined();
 });
+
+it("reads agy's own record of a call through the gate, the arguments sent as JSON text too", () => {
+  const args = { sourcePath: "/tmp/cats.html", title: "Gatti" };
+  // As agy reported it on 2026-12-18: no tool name, the server and tool around the gate's input.
+  const live = { Arguments: { arguments: args, server: "cadrega_canvas", tool: "show_widget" }, ServerName: "cadrega_tools", ToolName: "call" };
+  for (const name of [undefined, "MCP Tool call", "mcp_cadrega_tools_call"])
+    expect(antigravityGateCall(name, live)).toEqual({ server: "cadrega_canvas", tool: "show_widget", arguments: args });
+  expect(
+    antigravityGateCall(undefined, { ...live, Arguments: { ...live.Arguments, arguments: JSON.stringify(args) } }),
+  ).toEqual({ server: "cadrega_canvas", tool: "show_widget", arguments: args });
+  expect(antigravityGateCall("mcp_cadrega_tools_call", { server: "cadrega_canvas", tool: "show_widget", arguments: JSON.stringify(args) })).toEqual({
+    server: "cadrega_canvas",
+    tool: "show_widget",
+    arguments: args,
+  });
+  // The gate's other tools, another server's record, a call of the gate itself: none.
+  expect(antigravityGateCall(undefined, { ...live, ToolName: "schema" })).toBeUndefined();
+  expect(antigravityGateCall(undefined, { ...live, ServerName: "cadrega_canvas", ToolName: "show_widget" })).toBeUndefined();
+  expect(antigravityGateCall(undefined, live.Arguments)).toBeUndefined();
+  expect(antigravityGateCall(undefined, { ...live, Arguments: { server: "cadrega_tools", tool: "call" } })).toBeUndefined();
+  // Lowercase camelCase record & JSON-stringified rawInput.
+  const camel = { serverName: "cadrega_tools", toolName: "call", arguments: { server: "cadrega_canvas", tool: "show_widget", arguments: JSON.stringify(args) } };
+  expect(antigravityGateCall(undefined, camel)).toEqual({ server: "cadrega_canvas", tool: "show_widget", arguments: args });
+  expect(antigravityGateCall("call_mcp_tool", JSON.stringify(live))).toEqual({ server: "cadrega_canvas", tool: "show_widget", arguments: args });
+  expect(antigravityGateCall("mcp_cadrega_tools_call", JSON.stringify(live.Arguments))).toEqual({ server: "cadrega_canvas", tool: "show_widget", arguments: args });
+  // Never let a ServerName/ToolName payload spoof a different explicitly-named tool or inherited prototype.
+  expect(antigravityGateCall("mcp_evil_delete", live)).toBeUndefined();
+  expect(antigravityGateCall("run_command", live)).toBeUndefined();
+  expect(antigravityGateCall("mcp_cadrega_tools_schema", live)).toBeUndefined();
+  expect(antigravityGateCall(undefined, Object.create(live))).toBeUndefined();
+});

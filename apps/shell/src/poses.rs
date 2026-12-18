@@ -294,9 +294,20 @@ impl FootFade {
 // ---------------------------------------------------------------------------------------------
 // Our Riepilogo
 
-/// The card: ActivityCard at Cadrega's own width, 14 round, 10 in from the right edge.
+/// The card's one width, beside the messages or floating over a narrow column: it never
+/// stretches or shrinks with the column (a divider drag only moves it).
 pub const SUMMARY_W: f32 = 361.;
 pub const SUMMARY_INSET: f32 = 10.;
+/// The gap between the card and the messages beside it, or an expanded notice.
+pub const SUMMARY_GAP: f32 = 10.;
+pub const SUMMARY_RIGHT: f32 = SUMMARY_DOCK_RESERVE + SUMMARY_GAP;
+
+/// Below this the pinned card tucks away (as over a tab at full view) and opens only on demand,
+/// floating over the messages. Card placement and the reader switch at exactly the same width.
+pub fn summary_fits_beside(column_w: f32) -> bool {
+    column_w - SUMMARY_RIGHT >= crate::layout::CHAT_MIN
+}
+
 /// Under the header's buttons (the header's bottom + 4, as the prototype's 54 under a 50 row).
 pub const SUMMARY_UNDER_HEADER: f32 = 4.;
 /// The room it keeps from the window's bottom.
@@ -400,14 +411,14 @@ fn ease_out(t: f32) -> f32 {
 /// `MARGIN`, the web build's docked panel).
 pub const SUMMARY_DOCK_MARGIN: f32 = 20.;
 /// The narrowest the rows get beside the card (activityMotion.ts `MIN_COLUMN`, the timeline's
-/// own floor, timeline/native.rs `MIN_COLUMN`): with less room the card floats over the chat at
-/// its own width, as it always did.
+/// own floor, timeline/native.rs `MIN_COLUMN`). With less room the composer stays full width
+/// and the timeline gets its own rectangle (panel/activity.rs `summary_space`).
 pub const SUMMARY_DOCK_ROWS_MIN: f32 = 600.;
 /// What the card takes of the column's right: its width and its inset.
 pub const SUMMARY_DOCK_RESERVE: f32 = SUMMARY_W + SUMMARY_INSET;
-/// The narrowest chat column the rows step aside in: the rows' floor, the left gutter (the
-/// chapters' ruler), the margin before the card and the card: 1035 pt, a window of about 1356
-/// with the sidebar at its default 320 (a 16:10 laptop at its default scaling and wider).
+/// The rows and composer move aside together from 1035 pt. This includes the rows' floor,
+/// the chapters' gutter, the margin and the card. With the default sidebar the window
+/// needs about 1356 pt.
 pub const SUMMARY_DOCK_MIN_COLUMN: f32 = SUMMARY_DOCK_ROWS_MIN + crate::timeline::style::GUTTER + SUMMARY_DOCK_MARGIN + SUMMARY_DOCK_RESERVE;
 
 /// How the chat's column stands beside the Riepilogo, at rest with it open: how far its content
@@ -429,10 +440,9 @@ impl Dock {
 
 /// Where the chat's rows go beside our Riepilogo in Normal-Full, for a column `column_w` wide
 /// (unscaled): centred in what the card leaves (as far as the left gutter allows), narrowed only
-/// when moving is not enough; `None` when that would leave them under `SUMMARY_DOCK_ROWS_MIN`
-/// (the card floats over the chat then, as below the threshold it always did). The rows' geometry
-/// is the timeline's own (style.rs `row_width`, timeline/native.rs `place`: centred, up to 24 pt
-/// left of centre in a wide column).
+/// when moving is not enough. Below `SUMMARY_DOCK_ROWS_MIN` the reader makes room separately.
+/// The rows follow the timeline's geometry (style.rs `row_width`, timeline/native.rs `place`),
+/// up to 24 pt left of centre in a wide column.
 pub fn summary_dock(column_w: f32) -> Option<Dock> {
     use crate::timeline::style::{GUTTER, narrow, row_center, row_width};
     if column_w < SUMMARY_DOCK_MIN_COLUMN || narrow(column_w) {
@@ -767,7 +777,7 @@ mod tests {
     fn the_threshold_is_the_rows_floor_the_gutter_the_margin_and_the_card() {
         assert_eq!(SUMMARY_DOCK_RESERVE, 371.);
         assert_eq!(SUMMARY_DOCK_MIN_COLUMN, 1035.);
-        assert_eq!(summary_dock(SUMMARY_DOCK_MIN_COLUMN - 0.5), None, "just under it the card floats");
+        assert_eq!(summary_dock(SUMMARY_DOCK_MIN_COLUMN - 0.5), None, "just under it the composer stays put");
         assert!(summary_dock(SUMMARY_DOCK_MIN_COLUMN).is_some());
         assert_eq!(summary_dock(900.), None);
         assert_eq!(summary_dock(480.), None);

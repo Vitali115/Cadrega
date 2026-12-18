@@ -355,7 +355,7 @@ it("scopes duplicate model IDs, voice and failures to their Codex account", asyn
     return { models, voice: launch.instanceId === "codex:A" };
   });
   vi.spyOn(catalog as any, "claude").mockResolvedValue({ models: [], account: {} });
-  for (const method of ["grok", "meta", "opencode"]) vi.spyOn(catalog as any, method).mockResolvedValue([]);
+  for (const method of ["grok", "meta", "opencode", "mistral"]) vi.spyOn(catalog as any, method).mockResolvedValue([]);
   const value = await catalog.list();
   expect(value.models.map(m => [m.providerInstanceId ?? "codex:default", m.model])).toEqual([["codex:default", "shared"], ["codex:A", "shared"]]);
   expect(value.voice).toBe(false);

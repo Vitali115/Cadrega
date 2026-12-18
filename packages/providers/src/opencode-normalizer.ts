@@ -1,4 +1,4 @@
-import { patchStats, TURN_SERVER, type Activity, type ItemDetail, type NativeReferences } from "@cadrega/contracts";
+import { patchStats, toolsGateActivity, TURN_SERVER, type Activity, type ItemDetail, type NativeReferences } from "@cadrega/contracts";
 import { TurnEmitter } from "./types";
 import { json, part, toolActivity } from "./activity";
 import { dataURL, keepResultImages } from "./media";
@@ -517,14 +517,14 @@ export class OpenCodeNormalizer {
     const key = `oc:${sessionID}:tool:${callID}`;
     const raw = text(state.raw);
     // A call through cadrega_tools is shown as the call it makes, once its server and tool are written.
-    const through = name === OPENCODE_GATE_CALL ? gateCallOf(input, state.status === "pending" ? raw : undefined) : undefined;
-    if (name === OPENCODE_GATE_CALL && !through && state.status === "pending") return;
+    const rawThrough = name === OPENCODE_GATE_CALL ? gateCallOf(input, state.status === "pending" ? raw : undefined) : undefined;
+    if (name === OPENCODE_GATE_CALL && !rawThrough && state.status === "pending") return;
     if (!this.toolNames.has(key) && this.toolNames.size >= 10_000) throw new Error("OpenCode exceeded 10,000 tool calls in a turn");
     this.toolNames.set(key, name);
-    if (through && this.gateCalls.size < 10_000) this.gateCalls.set(key, { server: through.server, tool: through.tool, arguments: through.arguments });
-    const activity: Activity = through
-      ? { kind: "mcp", server: through.server.slice(0, 160), tool: through.tool.slice(0, 160), nativeType: name }
-      : this.activity(name, input);
+    if (rawThrough && this.gateCalls.size < 10_000) this.gateCalls.set(key, { server: rawThrough.server, tool: rawThrough.tool, arguments: rawThrough.arguments });
+    const throughActivity = rawThrough && toolsGateActivity({ kind: "mcp", nativeType: name }, rawThrough);
+    const through = throughActivity ? rawThrough : undefined;
+    const activity: Activity = throughActivity ?? this.activity(name, input);
     if (name === "bash" && typeof metadata.exit === "number" && Number.isSafeInteger(metadata.exit)) activity.exitCode = metadata.exit;
     const title =
       text(state.title) ||

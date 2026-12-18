@@ -21,7 +21,9 @@ import {
   cliCommand,
   cliPresent,
   cliUsable,
+  installCommandOf,
   isBinaryProvider,
+  loginCommandOf,
   methodLabel,
   newerCopy,
   phaseLabel,
@@ -76,9 +78,10 @@ export function ProviderSetupRow({ client, provider, v, catalog }: { client: Cli
     connected = state === "ready" || state === "old",
     keyOpen = provider === "claude" && !!keys[provider] && !signing && !connected,
     advanced = !!v && isBinaryProvider(provider) && (cliPresent(v) || !!v.alternateBinaries?.length || !!v.customBinaryPath),
-    // What only the person can do, from the Terminal: sign in from the command itself, or install it by hand.
+    // What only the person can do, from the Terminal: sign in from the command itself, or install it by hand
+    // (Mistral Vibe's own installer and `vibe-acp --setup` where the core names none).
     byHand = !connected && (state === "auth" ? !canSign : !v?.canInstall),
-    command = byHand ? (state === "auth" ? v?.loginCommand : v?.installCommand) ?? null : null;
+    command = byHand ? (state === "auth" ? loginCommandOf(provider, v) : installCommandOf(provider, v)) ?? null : null;
 
   let say: string;
   if (working) say = phaseLabel(v, busy, t);
@@ -145,6 +148,8 @@ export function ProviderSetupRow({ client, provider, v, catalog }: { client: Cli
                 {t("settings.setup.recheck")}
               </button>
             </div>
+            {/* Mistral Vibe signs in with an account or an API key: the key's way, once its command is there. */}
+            {provider === "mistral" && state === "auth" && <p data-cli-key-way="mistral">{t("settings.providers.others.mistralKey")}</p>}
             {advanced && v && <CliAdvanced v={v} store={store} withCommand={false} />}
           </div>
         )}

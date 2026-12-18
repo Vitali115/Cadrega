@@ -384,6 +384,53 @@ it("reads again the reference of a page saved without it, from the result still 
   expect(read).toEqual({ widget: visual, failed: undefined, other: undefined, unread: undefined });
 });
 
+it("reads a call through the gate saved as the gate's as the call it made, and the page it showed", () => {
+  const db = create();
+  const visual = { kind: "widget", sha256: "c".repeat(64), width: 729, height: 876, posters: {}, title: "Gatti" };
+  const shown = JSON.stringify({ shown: true, visual, note: "Shown in the chat above your final answer" });
+  // As Cadrega 3.5.3 saved agy's record of a call through the gate (2026-12-18): the gate's own activity.
+  const gateActivity = { kind: "mcp", server: "cadrega_tools", tool: "call" };
+  const record = (inner: object) => JSON.stringify({ Arguments: inner, ServerName: "cadrega_tools", ToolName: "call" }, null, 2);
+  const call = (id: string, activity: object, input: string, status: "completed" | "failed" = "completed"): Event[] => [
+    { type: "item.start", item: { id, conversationId: "c", runId: "r", kind: "tool", title: "MCP Tool call", text: "", status: "running", provider: "antigravity", activity } as never },
+    { type: "item.part", conversationId: "c", itemId: id, part: { id: "input", kind: "input", format: "json" }, operation: "replace", baseRevision: 0, revision: 1, text: input },
+    { type: "item.part", conversationId: "c", itemId: id, part: { id: "output", kind: "output", format: "text" }, operation: "replace", baseRevision: 0, revision: 1, text: shown },
+    { type: "item.complete", conversationId: "c", itemId: id, status },
+  ];
+  const args = { sourcePath: "/tmp/cats.html", title: "Gatti" };
+  // An inline HTML widget larger than VISIBLE_TEXT_LIMIT / 2 so parts.page() trims its input to the tail.
+  const bigInput = record({ arguments: { html: `<p>${"x".repeat(20_000)}</p>`, title: "Big" }, server: "cadrega_canvas", tool: "show_widget" });
+  const camelInput = JSON.stringify({ serverName: "cadrega_tools", toolName: "call", arguments: { server: "cadrega_canvas", tool: "show_widget", arguments: JSON.stringify(args) } });
+  db.append([
+    { type: "conversation", conversation },
+    ...call("cats", gateActivity, record({ arguments: args, server: "cadrega_canvas", tool: "show_widget" })),
+    ...call("text", gateActivity, record({ arguments: JSON.stringify(args), server: "cadrega_canvas", tool: "canvas_show" })),
+    ...call("big", gateActivity, bigInput),
+    ...call("camel", gateActivity, camelInput),
+    ...call("broken", gateActivity, "{not valid json"),
+    ...call("read", gateActivity, record({ arguments: { pageId: "p" }, server: "cadrega_canvas", tool: "page_read" })),
+    ...call("forged", gateActivity, record({ arguments: args, server: "cadrega_canvas", tool: "x__show_widget" })),
+    ...call("failed", gateActivity, record({ arguments: args, server: "cadrega_canvas", tool: "show_widget" }), "failed"),
+    ...call("other", { kind: "mcp", server: "someone_else", tool: "call" }, JSON.stringify({ arguments: args, server: "cadrega_canvas", tool: "show_widget" })),
+  ]);
+  const read = Object.fromEntries(db.page("c").items.map((i) => [i.id, { call: `${i.activity?.server} ${i.activity?.tool}`, visual: i.visual }]));
+  expect(read).toEqual({
+    cats: { call: "cadrega_canvas show_widget", visual },
+    text: { call: "cadrega_canvas canvas_show", visual },
+    big: { call: "cadrega_canvas show_widget", visual },
+    camel: { call: "cadrega_canvas show_widget", visual },
+    broken: { call: "cadrega_tools call", visual: undefined },
+    read: { call: "cadrega_canvas page_read", visual: undefined },
+    forged: { call: "cadrega_tools call", visual: undefined },
+    failed: { call: "cadrega_canvas show_widget", visual: undefined },
+    other: { call: "someone_else call", visual: undefined },
+  });
+  // Read-back never mutates the stored SQLite rows.
+  expect(db.page("c").items.find((i) => i.id === "big")?.visual).toEqual(visual);
+  const rawStored = (db as any).db.prepare("SELECT detail FROM items WHERE id=?").get("cats");
+  expect(JSON.parse(String(rawStored.detail)).activity).toEqual(gateActivity);
+});
+
 it("reads a closed legacy item as an unknown turn and a pre-budget Bot group as stored", () => {
   const db = create();
   const early = { ...conversation, runId: null, group: { members: ["bot"], createdBy: "me" } };

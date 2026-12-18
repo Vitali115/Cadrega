@@ -36,6 +36,7 @@ it("loads each Claude catalog in its own environment and contains per-account fa
   vi.spyOn(catalog as any, "grok").mockResolvedValue([]);
   vi.spyOn(catalog as any, "meta").mockResolvedValue([]);
   vi.spyOn(catalog as any, "opencode").mockResolvedValue([]);
+  vi.spyOn(catalog as any, "mistral").mockResolvedValue([]);
   const result = await catalog.list();
   expect(result.accounts).toEqual(rows);
   expect(result.accounts?.find(a => a.id === "claude:default")?.plan).toBe("Claude Max");
@@ -60,6 +61,7 @@ it("refreshes native account plans and model access together instead of reusing 
   vi.spyOn(catalog as any, "grok").mockResolvedValue([]);
   vi.spyOn(catalog as any, "meta").mockResolvedValue([]);
   vi.spyOn(catalog as any, "opencode").mockResolvedValue([]);
+  vi.spyOn(catalog as any, "mistral").mockResolvedValue([]);
   const native = vi.spyOn(catalog as any, "claude").mockImplementation(async () => ({ models: mergeClaudeModels(plan === "Claude Max" ? [
     { value: "default", resolvedModel: "claude-opus-5-5", displayName: "Opus 5.5", description: "" },
   ] : [

@@ -120,6 +120,11 @@ export class Client {
   /** How many views hold each lane: two tabs on one agent share it, and the
    * first to close must not take it from the other. */
   private laneHolds = new Map<string, number>();
+  /** Summaries pushed for the chat in front: a list read before the last of them is older than it. */
+  private executionsPushes = 0;
+  /** The lanes told to the core, one request at a time (`syncScopes`). */
+  private scopesRun?: Promise<boolean>;
+  private scopesDirty = false;
   readonly diffs = new Map<string, Cell<WorkspaceDiff | null>>();
   diffCell(runId: string) {
     let cell = this.diffs.get(runId);
@@ -233,6 +238,8 @@ export class Client {
       }
       if (p.type === "executions") {
         if (p.conversationId === this.active) {
+          // Newer than any list still being read: that list, when it comes, is let go.
+          this.executionsPushes++;
           this.executions.set(p.executions);
           this.executionsListed.set(p.conversationId);
         }
@@ -560,7 +567,12 @@ export class Client {
       this.rememberPage(id, page);
       this.replayLoading();
       void this.loadExecutions(id, generation);
-      if (same && this.lanes.size) void this.syncScopes();
+      // Shown again (a parked tab back on screen, a connection made again, a stream that
+      // overflowed): the core knows no lane of this connection, and what its lanes missed
+      // meanwhile is read again, as `followLanes` does. Another chat holds only the lanes
+      // opened while it was being followed, perhaps told to the core before it knew this
+      // connection: they are told again too.
+      if (this.lanes.size) await this.rereadLanes(generation);
     } catch (error) {
       // Switching chats replaces pending connections and snapshots. Their
       // failures belong to the old selection, just like their late results.
@@ -590,7 +602,6 @@ export class Client {
     // read of it stays on screen while it is read again, its summaries as its lanes. Emptied
     // first, its list said «nothing» for the time of the read, each time the page came back.
     const same = this.lanesOnly && id === this.active;
-    const again = same && this.lanes.size > 0;
     this.lanesOnly = true;
     if (this.unreadable && this.unreadable.chat !== id) {
       if (this.error.get() === this.unreadable.message) this.error.set(null);
@@ -608,19 +619,33 @@ export class Client {
     await this.transport.watch?.(id);
     if (generation !== this.generation) return;
     // A connection made again: the core knows no lane of it, and what was missed is read again.
-    if (again && this.lanes.size) {
-      await this.syncScopes();
-      for (const lane of this.lanes.values()) void lane.latest();
-    }
+    // Asked once the connection is there, for every lane open now: one opened while it was being
+    // made may have been told to a core that did not know this connection yet.
+    if (this.lanes.size) await this.rereadLanes(generation);
     await this.loadExecutions(id, generation);
   }
+  /**
+   * The open lanes of the chat followed again: the core is told them first, so nothing of them
+   * comes in between unheard, then each at the tail reads its latest page (a lane read empty
+   * too: a parked tab heard none of its records). One whose reader scrolled away from the tail
+   * (`followTail`, which the view keeps) or paged past its window stays where it is read, its
+   * older records too; it reads what came after as the reader gets back to it.
+   */
+  private async rereadLanes(generation: number) {
+    await this.syncScopes();
+    if (generation !== this.generation) return;
+    for (const lane of this.lanes.values())
+      if ((lane.live.get() && lane.followTail) || !lane.ids.get().length) void lane.latest();
+  }
   private async loadExecutions(id: string, generation: number) {
+    const pushes = this.executionsPushes;
     try {
       const executions = await this.request<ExecutionSummary[]>({
         method: "executions.list",
         conversationId: id,
       });
-      if (generation === this.generation) this.executions.set(executions);
+      // A push that came while it was read is newer than it: a «completed» stays completed.
+      if (generation === this.generation && this.executionsPushes === pushes) this.executions.set(executions);
     } catch (error) {
       if (generation === this.generation) this.error.set(requestErrorText(error));
     }
@@ -649,18 +674,41 @@ export class Client {
     this.lanes.delete(scope);
     void this.syncScopes();
   }
-  private async syncScopes() {
-    if (!this.active || !this.transport.clientId) return;
+  /**
+   * Tells the core the lanes open now. The core replaces the whole set with each request, so they
+   * go one at a time, and a call made while one is on its way sends the set again once it is
+   * back: an older set never lands after a newer one. Resolves when the set as it was at the call
+   * (or a newer one) has been told; false when the last request failed or found no connection of
+   * this page for the chat (one not made yet): a later call (the chat followed again, a
+   * connection made again) tells it again.
+   */
+  private syncScopes(): Promise<boolean> {
+    this.scopesDirty = true;
+    return (this.scopesRun ??= Promise.resolve().then(() => this.sendScopes()));
+  }
+  private async sendScopes() {
+    let told = true;
     try {
-      await this.request({
-        method: "events.scopes",
-        clientId: this.transport.clientId,
-        conversationId: this.active,
-        scopes: [...this.lanes.keys()],
-      });
-    } catch (error) {
-      this.error.set(requestErrorText(error));
+      while (this.scopesDirty) {
+        this.scopesDirty = false;
+        if (!this.active || !this.transport.clientId) continue;
+        try {
+          const answer = await this.request<{ subscribed?: boolean } | undefined>({
+            method: "events.scopes",
+            clientId: this.transport.clientId,
+            conversationId: this.active,
+            scopes: [...this.lanes.keys()],
+          });
+          told = answer?.subscribed !== false;
+        } catch (error) {
+          told = false;
+          this.error.set(requestErrorText(error));
+        }
+      }
+    } finally {
+      this.scopesRun = undefined;
     }
+    return told;
   }
   /** Back to the live tail of the open conversation. */
   latest() {

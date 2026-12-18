@@ -4,11 +4,12 @@ import { basename, isAbsolute, join } from "node:path";
 import { z } from "zod";
 import type { BinaryProvider, ProviderVersion } from "@cadrega/contracts";
 import { environmentBinary, programNames } from "../../providers/src/provider-binary";
+import { MISTRAL_SYSTEM_FOLDERS } from "../../providers/src/mistral-protocol";
 import { homeOf, pathFolders, programFiles } from "../../providers/src/program-path";
 import { jsonFile } from "./json-file";
 
 const pathField = z.string().max(1024).optional();
-const schema = z.strictObject({ codex: pathField, opencode: pathField, grok: pathField, meta: pathField });
+const schema = z.strictObject({ codex: pathField, opencode: pathField, grok: pathField, meta: pathField, mistral: pathField });
 type Overrides = z.infer<typeof schema>;
 
 export interface Binary {
@@ -41,6 +42,8 @@ function allowedTarget(provider: BinaryProvider, real: string) {
     case "grok": return /^grok(-\d+[.\w-]*|\.js)$/.test(name);
     case "meta": return /^muse(-bin(-\d+[.\w-]*)?|\.js)$/.test(name);
     case "opencode": return /^opencode(\.js|-(darwin|linux|windows)-[\w-]+)$/.test(name);
+    // A Python entry point keeps its name in every layout (uv tool, pipx, Homebrew, a venv).
+    case "mistral": return false;
   }
 }
 
@@ -148,7 +151,9 @@ async function extraFolders(home: string | undefined, provider?: BinaryProvider)
 
 /** Preserve launch order. Additional discoveries are choices, never launched or auto-selected. */
 export async function discover(provider: BinaryProvider, env: NodeJS.ProcessEnv, custom?: string) {
-  const override = environmentBinary(provider, env) ?? custom;
+  const named = environmentBinary(provider, env);
+  // An empty CADREGA_MISTRAL_BINARY names nothing, as the adapter reads it.
+  const override = (provider === "mistral" ? named?.trim() || undefined : named) ?? custom;
   const home = homeOf(env);
   const names = programFiles(programNames[provider], env);
   const inFolders = (dirs: string[]) => dirs.filter(isAbsolute).flatMap(dir => names.map(name => join(dir, name)));
@@ -156,6 +161,10 @@ export async function discover(provider: BinaryProvider, env: NodeJS.ProcessEnv,
   if (home && (provider === "opencode" || provider === "meta")) {
     normal.push(...inFolders([join(home, provider === "opencode" ? ".opencode" : ".local", "bin")]));
   }
+  // The order the Mistral Vibe adapter starts it in (mistral-protocol.ts `findMistralBinary`): where
+  // Mistral's installer and the package managers put it, then PATH.
+  if (provider === "mistral")
+    normal.unshift(...inFolders([...(home ? [join(home, ".local", "bin")] : []), ...(process.platform === "win32" ? [] : MISTRAL_SYSTEM_FOLDERS)]));
   const active = override === undefined ? normal : [override];
   const paths = new Set([...active, ...normal, ...inFolders(await extraFolders(home, provider))]);
   const found = new Map<string, Binary>();

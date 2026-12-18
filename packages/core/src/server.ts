@@ -115,6 +115,8 @@ import { meta } from "../../providers/src/meta";
 import { grok } from "../../providers/src/grok";
 import { antigravity } from "../../providers/src/antigravity";
 import { opencode } from "../../providers/src/opencode";
+import { mistral } from "../../providers/src/mistral";
+import { probeMistral } from "../../providers/src/mistral-protocol";
 import { AntigravityService } from "./antigravity";
 import { AntigravityAccounts } from "../../providers/src/antigravity-accounts";
 import { AppUpdateService } from "./app-update";
@@ -128,6 +130,7 @@ import { demo, demoUsage } from "../../providers/src/demo";
 import { browserCoreBridge } from "../../browser/src/core-bridge";
 import { checkoutBranch } from "./git-branch";
 import { UsageService } from "./usage/service";
+import { MistralUsage } from "./usage/mistral";
 import { PullRequestService } from "./pull-requests/service";
 import { branchPullRequest, currentBranch, openDetails, processRunner, pullRequestContext, viewPullRequest } from "./pull-requests/github";
 import { servePullRequestsMcp } from "./pull-requests/mcp";
@@ -441,6 +444,9 @@ async function cadregaRoot(settings?: ConnectSettings): Promise<string | null> {
 }
 const grokHome = personEnvironment().GROK_HOME?.trim() || join(homedir(), ".grok");
 const usageDemo = process.env.CADREGA_USAGE === "demo";
+// Mistral Vibe's allowance: the account its catalog probe read, else a probe of its own (usage/mistral.ts).
+const mistralUsage = new MistralUsage({ probe: () => probeMistral(defaultCwd, personEnvironment()) });
+catalog.onMistralAccount = (account) => mistralUsage.observed(account);
 // What the diagnostic provider's turns "use" ("spesa 0.40"), where the ledger reads it.
 const demoSessions = join(dataDir, "usage", "demo", "sessions");
 const usage =
@@ -490,11 +496,13 @@ const usage =
           // Codex compresses old rollouts and moves archived ones: both folders count.
           ...accounts.homes().map((h) => ({ instanceId: h.instanceId, provider: "codex" as const, transcripts: [join(h.home, "sessions"), join(h.home, "archived_sessions")], enabled: h.enabled })),
           { instanceId: "grok:default", provider: "grok", transcripts: join(grokHome, "sessions"), enabled: true },
+          // Its limits only: Vibe keeps no per-response record of tokens for the ledger to read.
+          ...(shielded ? [] : [{ instanceId: "mistral:default", provider: "mistral" as const, transcripts: [], enabled: true }]),
         ],
         read: async (instanceId, provider) =>
           provider === "codex"
             ? accounts.readUsage(instanceId)
-            : provider === "claude" ? claudeAccounts.readUsage(instanceId) : { limits: await readGrokUsage() },
+            : provider === "claude" ? claudeAccounts.readUsage(instanceId) : provider === "mistral" ? mistralUsage.read() : { limits: await readGrokUsage() },
       });
 if (usage) demoUsage(demoSessions);
 await usage?.start();
@@ -640,7 +648,7 @@ function makeMobilePush(host?: MobilePushHostBridge) {
 const mobilePush = desktop && !shielded && process.env.CADREGA_DEMO !== "1" ? makeMobilePush(connect) : undefined;
 const engine = new Engine(
   storage,
-  shielded ? { demo } : { codex, claude, grok, meta, antigravity, opencode, ...(process.env.CADREGA_DEMO === "1" ? { demo } : {}) },
+  shielded ? { demo } : { codex, claude, grok, meta, antigravity, opencode, mistral, ...(process.env.CADREGA_DEMO === "1" ? { demo } : {}) },
   {
     startupMark,
     machine: machine.now,
@@ -694,6 +702,7 @@ const engine = new Engine(
       { path: codexAccountsRoot },
       { path: claudeAccountsRoot },
       { path: antigravityRoot },
+      { path: homesOfProviders.mistral },
     ],
     forks: { root: join(dataDir, "worktrees"), native: async (seed, cwd) => {
       const lease = seed.provider === "codex" ? accounts.acquire(instanceId(seed)) : undefined;

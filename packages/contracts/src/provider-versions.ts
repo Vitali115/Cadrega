@@ -6,14 +6,15 @@ import { z } from "zod";
  * provider's public channel for the latest (a GET with nothing of the person's),
  * at most once a day and when Settings › Providers opens.
  */
-const versionedProvider = z.enum(["codex", "claude", "grok", "meta", "antigravity", "opencode"]);
-const binaryProvider = z.enum(["codex", "opencode", "grok", "meta"]);
+const versionedProvider = z.enum(["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral"]);
+/** Whose command Cadrega finds on disk, and lets the person choose (Mistral Vibe's is `vibe-acp`). */
+const binaryProvider = z.enum(["codex", "opencode", "grok", "meta", "mistral"]);
 export type VersionedProvider = z.infer<typeof versionedProvider>;
 export type BinaryProvider = z.infer<typeof binaryProvider>;
 
 export interface ProviderVersion {
   provider: VersionedProvider;
-  /** What the person reads: «Codex», «Claude Code», «Muse». */
+  /** What the person reads: «Codex», «Claude Code», «Muse», «Mistral Vibe». */
   label: string;
   /** Read from the install on disk; null when it is not installed or cannot be read. */
   installed: string | null;

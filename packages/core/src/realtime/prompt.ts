@@ -13,6 +13,7 @@ const PROVIDER_NAMES: Partial<Record<Provider, string>> = {
   meta: "Muse",
   antigravity: "Antigravity",
   opencode: "OpenCode",
+  mistral: "Mistral Vibe",
   demo: "the diagnostic agent",
 };
 export const providerName = (provider: Provider) => PROVIDER_NAMES[provider] ?? provider;

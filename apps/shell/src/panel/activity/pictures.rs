@@ -7,7 +7,7 @@ use crate::front::Front;
 use crate::model::CHAT_TAB;
 use crate::motion::Rect;
 use crate::pano::Laid;
-use crate::poses::{SUMMARY_BOTTOM, SUMMARY_INSET, SUMMARY_UNDER_HEADER, SUMMARY_W};
+use crate::poses::{SUMMARY_BOTTOM, SUMMARY_INSET, SUMMARY_UNDER_HEADER, SummaryPlace};
 use gpui::{AnyElement, AppContext, Bounds, Context, IntoElement, KeptPicture, ParentElement, Styled, Window, canvas, div, point, px, size};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -25,14 +25,14 @@ pub(crate) struct Tile {
 impl Tile {
     /// Follow the actual interpolated rectangle, including a grid's row offset,
     /// its delayed arrival from behind a full tab and an interrupted glide.
-    fn of(laid: &Laid) -> Option<Self> {
+    fn of(laid: &Laid, place: SummaryPlace) -> Option<Self> {
         let scale = laid.scale;
         if laid.id != CHAT_TAB || laid.closing || scale <= 0. { return None; }
         let r = laid.rect;
         let head = if laid.header.is_some() { crate::layout::HEADER } else { 0. };
-        let width = SUMMARY_W.min(laid.home.w.min(r.w / scale) - 2. * SUMMARY_INSET);
+        let width = place.w.min(laid.home.w.min(r.w / scale) - 2. * SUMMARY_INSET);
         let y = head + SUMMARY_UNDER_HEADER;
-        let max_h = r.h / scale - y - SUMMARY_BOTTOM;
+        let max_h = place.max_h.min(r.h / scale - y - SUMMARY_BOTTOM);
         (width > 0. && max_h > 0.).then_some(Self {
             x: r.x + r.w - (width + SUMMARY_INSET) * scale, y: r.y + y * scale,
             width, max_h, scale, opacity: laid.opacity,
@@ -96,12 +96,15 @@ impl Pictures {
 
 impl Shell {
     pub(crate) fn summary_tile(&self, owner: &Front, grid: &[Laid]) -> Option<Tile> {
-        if !self.has_summary(owner) || !(self.activity_open(owner) || self.panel.summary.transient.as_ref() == Some(owner)) {
+        // Tucked away in a narrow column at home: no card over the chat's picture either.
+        if !self.summary_shows(owner) {
             return None;
         }
         let chat = grid.iter().find(|item| item.id == CHAT_TAB)?;
         if chat.header.as_ref().is_some_and(|id| id != owner) { return None; }
-        Tile::of(chat)
+        // Use the live card's width and height limit even if the cached picture predates a resize.
+        let target = Target { front: owner.clone(), pose: crate::poses::Pose::of(&self.panel_of(owner)) };
+        Tile::of(chat, self.summary_place_for(&target))
     }
 
     pub(crate) fn summary_tile_height(&self) -> f32 {

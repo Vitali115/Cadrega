@@ -30,9 +30,9 @@ import { Icon, useCell } from "../ui";
 /* ── Names ──────────────────────────────────────────────────────────────────── */
 
 /** The providers a person connects: «demo» is Cadrega's own stand-in, never one of them. */
-export const REAL_PROVIDERS: readonly VersionedProvider[] = ["claude", "codex", "antigravity", "opencode", "grok", "meta"];
+export const REAL_PROVIDERS: readonly VersionedProvider[] = ["claude", "codex", "antigravity", "opencode", "mistral", "grok", "meta"];
 export const isRealProvider = (provider: string): provider is VersionedProvider => (REAL_PROVIDERS as readonly string[]).includes(provider);
-const NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", antigravity: "Gemini", opencode: "OpenCode", grok: "Grok", meta: "Muse", demo: "Diagnostic" };
+const NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", antigravity: "Gemini", opencode: "OpenCode", mistral: "Mistral Vibe", grok: "Grok", meta: "Muse", demo: "Diagnostic" };
 /** A provider's one name, wherever it is said: the welcome, Settings, the versions, the picker. */
 export const providerName = (provider: string) => NAMES[provider] ?? provider;
 /** What an adapter was called before its present label: a core or a saved list may still say it. */
@@ -43,8 +43,8 @@ export const entryName = (entry: { provider: string; name: string }) =>
 /** Whether the catalog lists a model of a real provider: what «ready» counts, never the demo. */
 export const realProvidersReady = (catalog: Pick<ModelCatalog, "models">) => REAL_PROVIDERS.filter((id) => catalog.models.some((m) => m.provider === id));
 
-/** The providers whose command Cadrega can be pointed at (contracts `provider.cli.binary.set`). */
-export const BINARY_PROVIDERS: readonly VersionedProvider[] = ["codex", "opencode", "grok", "meta"];
+/** The providers whose command Cadrega can be pointed at (contracts `provider.cli.binary.set`; Mistral Vibe's is `vibe-acp`). */
+export const BINARY_PROVIDERS: readonly VersionedProvider[] = ["codex", "opencode", "grok", "meta", "mistral"];
 export const isBinaryProvider = (provider: VersionedProvider): provider is BinaryProvider => BINARY_PROVIDERS.includes(provider);
 
 /** A command's present copy: installed, or there with no version to read. */
@@ -127,8 +127,24 @@ export function deviceName(t: typeof translate = translate) {
   return mac ? "Mac" : t("settings.onboarding.computer");
 }
 
+/**
+ * Mistral Vibe's way in, for a computer that has never seen it: Mistral's own installer (it puts
+ * `vibe` and `vibe-acp` on the PATH, in ~/.local/bin), then `vibe-acp --setup`, which signs in to a
+ * Mistral account or takes an API key and keeps it for Vibe; Vibe also reads a `MISTRAL_API_KEY`
+ * from the environment. Said wherever the core names no command of its own for it.
+ */
+export const MISTRAL_SETUP = {
+  install: "curl -LsSf https://mistral.ai/vibe/install.sh | bash",
+  signIn: "vibe-acp --setup",
+  apiKey: "MISTRAL_API_KEY",
+} as const;
+/** The command that installs a provider from the Terminal: the core's, else the provider's own (Mistral Vibe's installer). */
+export const installCommandOf = (provider: string, v: ProviderVersion | undefined) => v?.installCommand ?? (provider === "mistral" ? MISTRAL_SETUP.install : undefined);
+/** The command that signs a provider in from the Terminal: the core's, else the provider's own (`vibe-acp --setup`). */
+export const loginCommandOf = (provider: string, v: ProviderVersion | undefined) => v?.loginCommand ?? (provider === "mistral" ? MISTRAL_SETUP.signIn : undefined);
+
 /** The command that does by hand what the button does: update when installed, install when not. */
-export const cliCommand = (v: ProviderVersion) => (cliUsable(v) ? v.updateCommand : v.installCommand) ?? null;
+export const cliCommand = (v: ProviderVersion) => (cliUsable(v) ? v.updateCommand : installCommandOf(v.provider, v)) ?? null;
 
 async function copyText(text: string) {
   try {
@@ -335,7 +351,7 @@ type Pid = VersionedProvider;
 /** The providers Cadrega signs in itself; the others sign in from their own command. */
 export const SIGN_IN: readonly Pid[] = ["claude", "codex", "antigravity"];
 /** What a sign-in is called by: the subscription the person already has. */
-export const PLAN_NAMES: Record<string, string> = { claude: "Claude", codex: "ChatGPT", antigravity: "Google", opencode: "OpenCode", grok: "Grok", meta: "Muse" };
+export const PLAN_NAMES: Record<string, string> = { claude: "Claude", codex: "ChatGPT", antigravity: "Google", opencode: "OpenCode", mistral: "Mistral", grok: "Grok", meta: "Muse" };
 
 /** missing: nothing to run it · auth: there, but it lists no model · old: it works, its command is behind · ready. */
 export type RowState = "missing" | "auth" | "old" | "ready";

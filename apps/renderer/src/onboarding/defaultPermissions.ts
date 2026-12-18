@@ -13,7 +13,7 @@ export const DEFAULT_PERMISSION_LEVELS = ["ask", "acceptEdits", "fullAccess"] as
 export type DefaultPermissionLevel = (typeof DEFAULT_PERMISSION_LEVELS)[number];
 
 const KEY = "cadrega.defaultPermissions";
-const PROVIDERS = ["codex", "claude", "grok", "meta", "antigravity", "opencode"] as const satisfies readonly Provider[];
+const PROVIDERS = ["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral"] as const satisfies readonly Provider[];
 const isLevel = (value: unknown): value is DefaultPermissionLevel => DEFAULT_PERMISSION_LEVELS.includes(value as DefaultPermissionLevel);
 
 function storage(): Storage | undefined {

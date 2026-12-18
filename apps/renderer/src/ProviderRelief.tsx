@@ -3,14 +3,16 @@ import claude from "./assets/providers/claude.png";
 import codex from "./assets/providers/codex.png";
 import gemini from "./assets/providers/gemini.png";
 import grok from "./assets/providers/grok.png";
+import mistral from "./assets/providers/mistral.png";
 import muse from "./assets/providers/muse.png";
 import opencode from "./assets/providers/opencode.png";
 import { ProviderMark } from "./ModelPicker";
 
 /**
  * A provider's mark in relief: the satin 3D badge of the welcome, the empty new chat and Settings ›
- * Provider e modelli. Six transparent PNGs (512 × 512, rendered once from the marks' outlines), each
- * shipped with the app: nothing here is fetched. Gemini's is Antigravity's «A», Muse's is Meta's.
+ * Provider e modelli. Seven transparent PNGs (512 × 512, rendered once from the marks' outlines), each
+ * shipped with the app: nothing here is fetched. Gemini's is Antigravity's «A», Muse's is Meta's,
+ * Mistral Vibe's is Mistral's pixel «M» in satin silver, like the others.
  */
 const RELIEFS: Readonly<Record<string, string>> = {
   codex,
@@ -18,6 +20,7 @@ const RELIEFS: Readonly<Record<string, string>> = {
   antigravity: gemini,
   gemini,
   opencode,
+  mistral,
   grok,
   meta: muse,
   muse,

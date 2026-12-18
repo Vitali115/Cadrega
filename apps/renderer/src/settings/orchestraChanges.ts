@@ -9,7 +9,7 @@ import type { OrchestraSettings, OrchestraSettingsPatch } from "@cadrega/contrac
  */
 
 /** The providers the app knows, in the app's order. */
-export const PROVIDER_ORDER = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "demo"];
+export const PROVIDER_ORDER = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "mistral", "demo"];
 
 /**
  * The providers the page shows, in the app's order: every one the app runs, those the

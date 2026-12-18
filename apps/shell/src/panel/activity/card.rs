@@ -406,6 +406,11 @@ impl CardView {
     }
 
     /// The branch row pressed: its menu opens, its branches read; pressed again, it closes.
+    /// Its branch menu is open: Escape is the menu's first.
+    pub fn branch_menu_open(&self) -> bool {
+        self.branch_menu.is_some()
+    }
+
     pub fn toggle_branch_menu(&mut self, cx: &mut Context<Self>) {
         if self.branch_menu.is_some() {
             self.close_branch_menu(cx);
@@ -657,9 +662,11 @@ fn title_group(section: Section) -> SharedString {
 }
 
 /// Use the same execution seed, palette and raster cache as the chat's work log.
+/// A Mistral cat is wider than tall (`avatar::width`): its image is its own width, as the web
+/// build's box is.
 fn agent_image(face: &data::AgentFace, live: bool, time: f64, light: bool, scale: f32) -> Option<Arc<RenderImage>> {
     let svg = crate::timeline::worklog::avatar::svg(&face.id, &face.provider, grid::MARK, live, time, light, face.tones.as_deref());
-    crate::timeline::worklog::paint::rasterize(&svg, grid::MARK, grid::MARK, scale)
+    crate::timeline::worklog::paint::rasterize(&svg, crate::timeline::worklog::avatar::width(&face.provider, grid::MARK), grid::MARK, scale)
 }
 
 /// What the card's parts are drawn with.
@@ -1683,7 +1690,7 @@ impl CardView {
         let time = if live && !agents.rests && !crate::motion::reduced_cached() { self.beat_epoch.elapsed().as_secs_f64() * 1000. } else { 0. };
         let faces = div().flex().flex_none().items_center().gap(px(4.)).children(agents.faces.iter().filter_map(|face| {
             let image = agent_image(face, live, time, look.light, look.scale)?;
-            Some(img(ImageSource::Render(image)).size(px(grid::MARK)).flex_none().when(!live, |d| d.opacity(0.45)))
+            Some(img(ImageSource::Render(image)).w(px(crate::timeline::worklog::avatar::width(&face.provider, grid::MARK))).h(px(grid::MARK)).flex_none().when(!live, |d| d.opacity(0.45)))
         }));
         let running = live.then(|| cadrega_i18n::tf("shell.panel.running", &[("value", &(agents.running).to_string())]));
         let tip = [running.clone(), (agents.finished > 0).then(|| data::done_words(agents.finished))].into_iter().flatten().collect::<Vec<_>>().join(" · ");
@@ -1890,7 +1897,7 @@ mod c3_tests {
 
     #[test]
     fn subagents_on_one_provider_have_their_own_worklog_images() {
-        for provider in ["claude", "codex", "opencode"] {
+        for provider in ["claude", "codex", "opencode", "mistral"] {
             let avatar = |id: &str| data::AgentFace { id: id.into(), provider: provider.into(), tones: None };
             let first = agent_image(&avatar("e1"), true, 0., false, 2.).unwrap();
             let second = agent_image(&avatar("e2"), true, 0., false, 2.).unwrap();

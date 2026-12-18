@@ -103,7 +103,7 @@ export interface NotchAnswer {
   moments: Moment[];
 }
 
-const PROVIDER_LABEL: Record<string, string> = { codex: "Codex", claude: "Claude", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode" };
+const PROVIDER_LABEL: Record<string, string> = { codex: "Codex", claude: "Claude", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode", mistral: "Mistral Vibe" };
 export const providerLabel = (p: string) => PROVIDER_LABEL[p] ?? p;
 
 /** The tree a chat belongs to: its root, or itself. */

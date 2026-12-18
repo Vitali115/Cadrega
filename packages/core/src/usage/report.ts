@@ -113,6 +113,8 @@ export function environmentOf(provider: string, origin: string | null): UsageEnv
   if (provider === "grok") return "grok-cli";
   if (provider === "antigravity") return "antigravity";
   if (provider === "opencode") return "opencode";
+  // Mistral Vibe's own CLI (its ACP agent, vibe-acp, when Cadrega did not start it).
+  if (provider === "mistral") return "vibe-cli";
   return "other";
 }
 

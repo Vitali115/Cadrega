@@ -94,6 +94,7 @@ impl ProviderAccount {
                     Provider::Meta => "meta",
                     Provider::Antigravity => "antigravity",
                     Provider::Opencode => "opencode",
+                    Provider::Mistral => "mistral",
                     Provider::Demo => "demo",
                     Provider::Unknown => "unknown",
                 })

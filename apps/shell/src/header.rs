@@ -325,7 +325,9 @@ pub(crate) struct Actions {
 impl Actions {
     /// The controls of `front`'s panel, as `shell` has them now.
     pub(crate) fn of(shell: &Shell, front: &crate::front::Front, panel: &Panel) -> Actions {
-        let controls = crate::panel::controls::controls(panel, shell.panel_caps(front, panel));
+        // Where the card floats (a narrow column) the pin is its switch, as over a full tab.
+        let controls: Vec<_> = crate::panel::controls::controls(panel, shell.panel_caps(front, panel))
+            .into_iter().map(|c| shell.summary_control(front, c)).collect();
         let target = shell.remote_target(front);
         let bounds = target.as_ref().map_or_else(Vec::new, |t| controls.iter().filter(|c| c.spot == crate::panel::controls::Spot::Header).map(|c| (c.id, shell.accessibility.bounds(t.control_id(c.id)).into_any_element())).collect());
         Actions { controls, front: front.clone(), target, bounds }

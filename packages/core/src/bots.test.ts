@@ -81,7 +81,7 @@ it("creates independent persistent non-project directories, without changing ord
   expect(b.cwd).not.toBe(a.cwd);
   expect((await stat(a.cwd)).isDirectory()).toBe(true);
   await expect(stat(join(a.cwd, ".git"))).rejects.toThrow();
-  expect(a.permissions).toEqual({ codex: "fullAccess", claude: "fullAccess", grok: "fullAccess", meta: "fullAccess", antigravity: "fullAccess", opencode: "fullAccess" });
+  expect(a.permissions).toEqual({ codex: "fullAccess", claude: "fullAccess", grok: "fullAccess", meta: "fullAccess", antigravity: "fullAccess", opencode: "fullAccess", mistral: "fullAccess" });
   await engine.request({
     method: "bot.update",
     conversationId: a.id,

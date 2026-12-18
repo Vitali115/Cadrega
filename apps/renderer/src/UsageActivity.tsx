@@ -50,6 +50,7 @@ const ENVIRONMENTS: Record<UsageEnvironment, string> = {
   "grok-cli": "Grok CLI",
   antigravity: "Antigravity",
   opencode: "OpenCode",
+  "vibe-cli": "Mistral Vibe CLI",
   get other() { return t("activity.usageActivity.other"); },
 };
 /** Bars in each account's colour: the picker's for Codex, the provider's own otherwise. */
@@ -61,6 +62,8 @@ const OWN: Record<string, [string, string]> = {
   antigravity: ["#e2a543", "#a26a12"],
   // OpenCode's monolith: its frame's ink in each theme, as its mark wears it.
   opencode: ["#f1ecec", "#211e1e"],
+  // Mistral Vibe's own orange (its preset's mark), the colour its «M» wears until the person chooses one.
+  mistral: ["#ff8205", "#c94f00"],
 };
 const GREY: [string, string] = ["#8a8a8a", "#707070"];
 
@@ -316,7 +319,7 @@ export function UsageActivity({
       const entry = byId.get(key);
       const provider = entry?.provider ?? key.slice(0, key.indexOf(":"));
       const colors: [string, string] = entry?.preset ? [entry.preset.mark, entry.preset.light.mark] : (OWN[provider] ?? GREY);
-      const name = entry?.name ?? (provider === "antigravity" ? "Antigravity" : provider === "opencode" ? "OpenCode" : provider === "codex" ? t("activity.usageActivity.codexRemoved") : provider);
+      const name = entry?.name ?? (provider === "antigravity" ? "Antigravity" : provider === "opencode" ? "OpenCode" : provider === "mistral" ? "Mistral Vibe" : provider === "codex" ? t("activity.usageActivity.codexRemoved") : provider);
       return { name, provider, colors, preset: entry?.preset };
     };
   }, [t, entries]);
@@ -712,7 +715,7 @@ function glyphOf(group: UsageGroupBy, row: UsageRow, series: SeriesOf) {
     const e = row.id;
     if (e === "cadrega") return <Icon name="layers" />;
     if (e === "antigravity" || e === "opencode") return <ProviderMark provider={e} />;
-    const provider = e.startsWith("codex") ? "codex" : e.startsWith("claude") ? "claude" : e.startsWith("grok") ? "grok" : null;
+    const provider = e.startsWith("codex") ? "codex" : e.startsWith("claude") ? "claude" : e.startsWith("grok") ? "grok" : e === "vibe-cli" ? "mistral" : null;
     return provider ? <ProviderMark provider={provider} /> : <Icon name="terminal" />;
   }
   const key = row.instanceId ?? (group === "account" ? row.id : row.provider ? `${row.provider}:default` : "");

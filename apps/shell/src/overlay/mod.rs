@@ -1184,7 +1184,7 @@ impl Shell {
             Run::OpenFolder => self.sidebar_event(Event::AddProject, cx),
             Run::ShowTool(name) => tool(self, "tool.show", name, cx),
             Run::OpenTool(name) => tool(self, "tool.open", name, cx),
-            Run::ToggleActivity => self.toggle_summary(cx),
+            Run::ToggleActivity => self.press_summary(cx),
             Run::ToggleSidebar => self.sidebar_event(Event::ToggleSidebar, cx),
             Run::ToggleWorkspace => {
                 crate::app::press("shift-cmd-b", cx);

@@ -2627,6 +2627,8 @@ fn agents_row(cx: &mut Cx, e: &WorkEntry, y: f32, width: f32) -> f32 {
             continue;
         }
         let provider = serde_json::to_value(item.provider).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
+        // A Mistral cat takes its own width on the line (4:3, `avatar::width`), as the web build's box.
+        let r = rect(mx, y + 6., super::avatar::width(&provider, 16.), 16.);
         let tones = cx.data.tint.and_then(|tint| tint(Some(&item.conversation_id), &provider));
         cx.out.op(Paint::Mark { rect: r, id: a.id.clone(), provider, live: a.live && cx.settings.activity_at.is_none(), tones });
         cx.out.block("icon.agent-mark", r, st.clone());
@@ -2634,7 +2636,7 @@ fn agents_row(cx: &mut Cx, e: &WorkEntry, y: f32, width: f32) -> f32 {
         if a.live && !cx.settings.frozen {
             cx.out.paint_every(super::out::MARK_MS);
         }
-        mx += 16. + 3.;
+        mx += r.w + 3.;
     }
     let tx = mx - 3. + 8.;
     let tst = st.clone().ws("nowrap");

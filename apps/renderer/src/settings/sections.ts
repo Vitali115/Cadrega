@@ -203,7 +203,7 @@ const MODAL_RAW: readonly RawSection[] = [
       { id: "versioni", words: "versions updates cli installed update versioni aggiornamenti installate aggiorna" },
     ],
     views: [],
-    words: "providers accounts default models loadout claude codex grok antigravity muse opencode api key provider account modelli",
+    words: "providers accounts default models loadout claude codex grok antigravity muse opencode mistral vibe api key provider account modelli",
   },
   {
     id: "orchestra",
@@ -559,7 +559,7 @@ const ROWS: RawRow[] = [
   { section: "styles", id: "styles", key: "settings.search.styles", words: "style styles skin look custom certified certificato tema temi flat fumé fume materiali famiglie" },
   { section: "styles", id: "bot-light", key: "settings.search.bot-light", words: "bot light luce alone ambient glow sfumatura" },
   { section: "styles", id: "style-history", key: "settings.search.style-history", words: "history versions restore cronologia ripristina versione stile" },
-  { section: "providers", id: "providers", key: "settings.search.providers", words: "providers and accounts codex claude grok meta antigravity opencode account sign in login order colour color ordine colore accedi" },
+  { section: "providers", id: "providers", key: "settings.search.providers", words: "providers and accounts codex claude grok meta antigravity opencode mistral vibe account sign in login order colour color ordine colore accedi" },
   { section: "providers", id: "add-account", key: "settings.search.add-account", words: "add an account codex claude api key new account aggiungi" },
   { section: "providers", id: "antigravity", key: "settings.search.antigravity", words: "google gemini install sign in" },
   { section: "providers", id: "subagent-colours", key: "settings.search.subagent-colours", words: "sub-agents in their account's colour subagent subagents sub-agents subagenti colour color colore sfumature shades tint marks segni" },

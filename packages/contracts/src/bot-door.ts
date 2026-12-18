@@ -39,7 +39,7 @@ import { CHAT_ID, COMPUTER_ID } from "./projects";
  */
 
 /** The providers a Bot may run on, its selection's own: the diagnostic one only where its adapter exists (the core checks). */
-export const BOT_PROVIDERS = ["codex", "claude", "grok", "meta", "antigravity", "opencode", "demo"] as const;
+export const BOT_PROVIDERS = ["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "demo"] as const;
 
 /**
  * The profile fields a window of another Computer may set, at its creation and after: name, shape,

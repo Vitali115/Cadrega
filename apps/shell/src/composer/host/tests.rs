@@ -909,9 +909,7 @@ fn no_composer_stream_outlives_its_frame() {
                 let frame = |s: &mut Shell, columns: &[(&Front, f32)], w: &mut Window, cx: &mut Context<Shell>| {
                     s.column.areas.clear();
                     for (front, opacity) in columns {
-                        let (f, _) = s.frame_for(front);
-                        let r = f.regions();
-                        let home = r.chat.or(r.body).unwrap_or(r.workspace);
+                        let home = s.pano_home(front).2;
                         s.place_column(std::ptr::null_mut(), front, ColumnPlace { scale: 0.7, ..ColumnPlace::home(home, 0., *opacity) });
                     }
                     let _ = s.native_column_footers(w, cx);

@@ -756,7 +756,8 @@ mod window {
             let shell = cx.new(|cx| {
                 let mut s = Shell::new(Helper::ready_for_test(), cx);
                 s.model = Some(staged);
-                s.frame.width = 1440.;
+                // Wide enough for a split chat's column (879 pt) to keep its card beside it.
+                s.frame.width = 1800.;
                 s.frame.height = 900.;
                 s.frame.rail = false;
                 s.frame.sidebar_open = true;
@@ -825,6 +826,70 @@ mod window {
     }
 
     #[test]
+    fn resizing_the_pinned_window_across_the_breakpoint_tucks_the_card_and_lands_it_back() {
+        let (mut app, handle, shell) = start(split(true));
+        settle(&mut app, handle, &shell);
+        rest(&shell, &mut app);
+        let height = shell.read_with(&app, |s, _| s.panel.summary.height);
+        for width in [741., 1034., 733., 469., 740., 951., 733., 741.] {
+            shell.update(&mut app, |s, _| {
+                s.frame.sidebar = 320.;
+                s.panel_width = Some(378.);
+                s.frame.width = s.frame.sidebar + width + crate::layout::DIVIDER + 378.;
+            });
+            settle(&mut app, handle, &shell);
+            shell.read_with(&app, |s, _| {
+                let summary = &s.panel.summary;
+                assert!(s.activity_open(&s.current), "the pin is the person's at every width");
+                if width < 741. {
+                    // Tucked away, as over a tab at full view: no window, nothing over the messages.
+                    assert!(summary.card_window().is_none(), "{width}: tucked");
+                    assert!(summary.shown_rect().is_none() && summary.target().is_none());
+                } else {
+                    // Beside the messages, its one width and its own height, at once.
+                    let (_, _, [x, _, w, h], alpha) = summary.card_window().expect("back beside the messages");
+                    assert_eq!(x + w, 320. + width - 10.);
+                    assert_eq!((w, h, alpha), (361., height, 1.));
+                }
+            });
+        }
+        app.quit();
+    }
+
+    #[test]
+    fn in_a_narrow_column_the_switch_floats_the_card_over_the_messages_at_its_one_width() {
+        let (mut app, handle, shell) = start(split(true));
+        shell.update(&mut app, |s, _| {
+            s.frame.sidebar = 320.;
+            s.panel_width = Some(378.);
+            s.frame.width = s.frame.sidebar + 620. + crate::layout::DIVIDER + 378.;
+        });
+        settle(&mut app, handle, &shell);
+        assert!(shell.read_with(&app, |s, _| s.panel.summary.card_window().is_none()), "tucked");
+        shell.update(&mut app, |s, cx| s.press_summary(cx));
+        settle(&mut app, handle, &shell);
+        rest(&shell, &mut app);
+        settle(&mut app, handle, &shell);
+        shell.read_with(&app, |s, _| {
+            let summary = &s.panel.summary;
+            let (_, _, [x, y, w, h], alpha) = summary.card_window().expect("floating");
+            assert_eq!((x + w, w, alpha), (320. + 620. - 10., 361., 1.));
+            assert_eq!(h, summary.height, "not cramped to a strip above the messages");
+            assert!(y + h <= s.frame.height - crate::poses::SUMMARY_BOTTOM);
+            assert!(summary.transient() && s.activity_open(&s.current));
+        });
+        // Dragged wider than the breakpoint: the switch's card goes, the pinned one lands beside.
+        shell.update(&mut app, |s, _| s.frame.width = s.frame.sidebar + 951. + crate::layout::DIVIDER + 378.);
+        settle(&mut app, handle, &shell);
+        shell.read_with(&app, |s, _| {
+            assert!(!s.panel.summary.transient());
+            let (_, _, [x, _, w, _], alpha) = s.panel.summary.card_window().expect("pinned beside");
+            assert_eq!((x + w, w, alpha), (320. + 951. - 10., 361., 1.));
+        });
+        app.quit();
+    }
+
+    #[test]
     fn a_drawer_stands_where_the_normal_view_has_it() {
         let (mut app, handle, shell) = start(normal(true));
         settle(&mut app, handle, &shell);
@@ -884,21 +949,26 @@ mod window {
         let (mut app, handle, shell) = start(split(true));
         settle(&mut app, handle, &shell);
         rest(&shell, &mut app);
-        settle(&mut app, handle, &shell);
-        let (_, view, open, _) = shell.read_with(&app, |s, _| s.panel.summary.card_window()).unwrap();
-        view.update(&mut app, |v, cx| {
-            v.fold(Section::Processes);
-            cx.notify();
-        });
-        settle(&mut app, handle, &shell);
-        let folded = shell.read_with(&app, |s, _| s.panel.summary.card_window().unwrap().2);
-        assert_eq!(open[3] - folded[3], 33., "its one row is gone");
-        view.update(&mut app, |v, cx| {
-            v.fold(Section::Processes);
-            cx.notify();
-        });
-        settle(&mut app, handle, &shell);
-        assert_eq!(shell.read_with(&app, |s, _| s.panel.summary.card_window().unwrap().2), open);
+        for width in [1800., 1900.] {
+            shell.update(&mut app, |s, _| s.frame.width = width);
+            settle(&mut app, handle, &shell);
+            let (_, view, open, _) = shell.read_with(&app, |s, _| s.panel.summary.card_window()).unwrap();
+            let height = shell.read_with(&app, |s, _| s.panel.summary.height);
+            for folded in [true, false] {
+                view.update(&mut app, |v, cx| {
+                    v.fold(Section::Processes);
+                    cx.notify();
+                });
+                settle(&mut app, handle, &shell);
+                shell.read_with(&app, |s, _| {
+                    let measured = height - if folded { 33. } else { 0. };
+                    assert_eq!(s.panel.summary.height, measured);
+                    let rect = s.panel.summary.card_window().unwrap().2;
+                    assert_eq!(rect[3], measured);
+                    if !folded { assert_eq!(rect, open); }
+                });
+            }
+        }
         app.quit();
     }
 

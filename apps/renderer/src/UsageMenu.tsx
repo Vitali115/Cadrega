@@ -151,7 +151,8 @@ export const LIMIT_WORDS: LimitWords = {
   left: "left",
   noHours: "No 5-hour limit",
   temporary: " (temporary: Anthropic removes it once the account is verified)",
-  window: (w) => (w.model ? `Weekly · ${w.model}` : w.kind === "session" ? "5-hour" : w.kind === "weekly" ? "Weekly" : w.kind === "monthly" ? "Monthly" : "Credits"),
+  // Mistral Vibe's one window is its plan's budget for the month (`budget`, from its `_account/read`).
+  window: (w) => (w.model ? `Weekly · ${w.model}` : w.id === "budget" ? "Monthly budget" : w.kind === "session" ? "5-hour" : w.kind === "weekly" ? "Weekly" : w.kind === "monthly" ? "Monthly" : "Credits"),
   when: (at, now) => resetLabel(at, now),
   read: (checkedAt, now, stale) => (stale ? `last read failed, values from ${ago(checkedAt, now)}` : `read ${ago(checkedAt, now)}`),
   off: (entry, reason, plan) => ({
@@ -188,7 +189,7 @@ export const LIMIT_WORDS_IT: LimitWords = {
   get left() { return t("activity.usageMenu.left"); },
   get noHours() { return t("activity.usageMenu.no5HourLimit"); },
   get temporary() { return t("activity.usageMenu.temporaryAnthropicRemovesItOnceTheAccount"); },
-  window: (w) => (w.model ? t("activity.usageMenu.weekly", { model: w.model }) : w.kind === "session" ? t("chat.shared.5Hours") : w.kind === "weekly" ? t("chat.shared.week") : w.kind === "monthly" ? t("chat.shared.month") : t("chat.shared.credits")),
+  window: (w) => (w.model ? t("activity.usageMenu.weekly", { model: w.model }) : w.id === "budget" ? t("activity.usageMenu.monthlyBudget") : w.kind === "session" ? t("chat.shared.5Hours") : w.kind === "weekly" ? t("chat.shared.week") : w.kind === "monthly" ? t("chat.shared.month") : t("chat.shared.credits")),
   when: (at, now) => resetLabel(at, now, dayNames(), intlLocale()),
   read: (checkedAt, now, stale) => (stale ? t("activity.usageMenu.lastReadFailedValuesFrom", { fa: fa(checkedAt, now) }) : t("activity.usageMenu.read", { fa: fa(checkedAt, now) })),
   off: (entry, reason, plan) => {

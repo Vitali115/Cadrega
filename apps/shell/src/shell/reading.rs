@@ -189,8 +189,8 @@ impl Shell {
         if c.bot.is_none() {
             let id = c.id.clone();
             ax.node(Node::new("chat-menu", Role::Button, cadrega_i18n::t("shell.header.chatOptions")).parent("header").on_press(move |this: &mut Shell, window, cx| this.open_chat_menu(&id, window, cx)));
-            let on = if crate::front::Front::here(&c.id).is_some_and(|f| self.activity_open(&f)) { "on" } else { "off" };
-            ax.node(Node::new("hd-activity", Role::Button, cadrega_i18n::t("shell.sidebar.activity")).parent("header").value(on).on_press(|this: &mut Shell, _, cx| this.toggle_activity(cx)));
+            let on = if crate::front::Front::here(&c.id).is_some_and(|f| self.summary_switch_on(&f)) { "on" } else { "off" };
+            ax.node(Node::new("hd-activity", Role::Button, cadrega_i18n::t("shell.sidebar.activity")).parent("header").value(on).on_press(|this: &mut Shell, _, cx| this.press_summary(cx)));
             if !panel.open {
                 // One empty new tab at most behind its "+": showing them is opening one.
                 let (count, empty) = (crate::header::tab_count(panel), panel.tabs.is_empty());

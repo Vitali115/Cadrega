@@ -5,7 +5,14 @@ import { ProjectionViolation } from "./projection-violation";
 import { own } from "../../shared/src/processes";
 import { instanceId, JOB_ASKER_TITLE_PREFIX, launchOf, readStateOf } from "../../contracts/src/chat-record";
 import { MAX_ITEM_LENGTH, VISIBLE_TEXT_LIMIT, withParts, attachmentMetadata } from "../../contracts/src/activity";
-import { isVisualTool, visualOfResult, visualRef } from "../../contracts/src/visual";
+import {
+  isToolsGateCall,
+  isVisualTool,
+  toolsGateActivity,
+  toolsGateCall,
+  visualOfResult,
+  visualRef,
+} from "../../contracts/src/visual";
 import { createHash, randomUUID } from "node:crypto";
 import { DatabaseSync, type SQLInputValue, type SQLOutputValue } from "node:sqlite";
 import { constants, copyFileSync, existsSync, unlinkSync } from "node:fs";
@@ -1154,6 +1161,7 @@ export class Database {
             grok: "grok-prompt",
             meta: "meta-turn",
             opencode: "opencode-message",
+            mistral: "mistral-assistant",
           } as Record<string, string>
         )[turn.selection.provider];
         if (own && expected && own.kind !== expected)
@@ -2706,6 +2714,40 @@ export class Database {
           r.frozen === null
             ? this.parts.page(item.id)
             : frozenParts([r.id,r.version_key],String(r.frozen));
+        // A call through the gate (cadrega_tools) saved before its call could be
+        // read reads as the call it made, as a turn records it now: a page it
+        // showed is then read below. Read the full input when the page view trimmed
+        // it (e.g. an inline show_widget HTML page longer than the per-part budget).
+        if (isToolsGateCall(item.activity)) {
+          const room = parts.length ? Math.floor(VISIBLE_TEXT_LIMIT / parts.length) : 0;
+          const call = parts
+            .filter((p) => p.kind === "input")
+            .map((p) => {
+              if (p.length <= room) return toolsGateCall(p.text);
+              const full =
+                r.frozen === null
+                  ? this.db
+                      .prepare("SELECT text FROM item_parts WHERE item_id=? AND id=?")
+                      .get(item.id, p.id)?.text
+                  : useRow(
+                      "item_versions",
+                      [r.id, r.version_key],
+                      String(r.frozen),
+                      () =>
+                        storedRow<{ id: string; text: string }[]>(
+                          "item_versions",
+                          [r.id, r.version_key],
+                          String(r.frozen),
+                          "parts",
+                        ).find((row) => row.id === p.id)?.text,
+                      "parts",
+                    );
+              return typeof full === "string" ? toolsGateCall(full) : undefined;
+            })
+            .find(Boolean);
+          const activity = call && toolsGateActivity(item.activity, call);
+          if (activity) item.activity = activity;
+        }
         // A page shown before its provider's result could be read (Grok's
         // wrapped MCP results) was saved without its reference: its result is
         // still here, so it is read now and the chat shows the page again.

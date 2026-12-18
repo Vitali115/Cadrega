@@ -27,7 +27,7 @@ import type { ModelDescriptor, ModelSelection, ProviderVersion } from "@cadrega/
 import { Icon, useCell } from "./ui";
 import { providerUpdates } from "./notch/updates";
 import { cliPresent, deviceName, entryName, isBinaryProvider, isRealProvider, newerCopy, providerName } from "./settings/cliParts";
-import { catalogModelKey, catalogModelLabel, opencodeProvider, thinkingLabel } from "./models";
+import { catalogModelKey, catalogModelLabel, mistralEffortOrder, opencodeProvider, thinkingLabel } from "./models";
 import type { ModelParts } from "./modelFit";
 import "./usage.css";
 import {
@@ -46,7 +46,11 @@ import {
  * «m» (Meta's Muse mark on the 24 grid), one path in the one colour like the
  * rest: no gradients of its own any more. OpenCode's monolith is two
  * paths in the one colour: its frame, the window a hole, and the recessed block
- * in the window's lower half at .38, the opacity of its sub-agents' blocks. */
+ * in the window's lower half at .38, the opacity of its sub-agents' blocks.
+ * Mistral's pixel «M» is its logo's seven columns and five rows on a 3-unit
+ * lattice (21 × 15, centred), one rectangle a run: no holes to fill, so no
+ * even-odd rule; whole device pixels at 16 px and at 24 px on a 2× screen.
+ * The native shell draws this very string (apps/shell/src/sidebar/marks.rs). */
 const PROVIDER_PATHS: Record<string, string> = {
   codex:
     '<path fill="currentColor" d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z"/>',
@@ -60,16 +64,24 @@ const PROVIDER_PATHS: Record<string, string> = {
     '<path fill="currentColor" d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/>',
   opencode:
     '<path fill="currentColor" fill-opacity=".38" d="M8 10h8v8H8Z"/><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20 22H4V2h16v20ZM16 6H8v12h8V6Z"/>',
+  mistral:
+    '<path fill="currentColor" d="M4.5 4.5h3v3h-3Zm12 0h3v3h-3ZM4.5 7.5h6v3h-6Zm9 0h6v3h-6ZM4.5 10.5h15v3h-15ZM4.5 13.5h3v3h-3Zm6 0h3v3h-3Zm6 0h3v3h-3ZM1.5 16.5h9v3h-9Zm12 0h9v3h-9Z"/>',
 };
 /** The marks a provider draws in its own colours where providers are chosen:
  * the open model picker's provider list and corner, Settings › Provider and
  * the provider menus (`<ProviderMark brand />`). Antigravity's «A» is then
  * its mask over the brand's blurred colours; a provider absent here draws its
  * monochrome mark there too. The mask and the blurs are addressed by id, so
- * every copy numbers its own. */
+ * every copy numbers its own. Mistral's is its official logo: the same «M» in
+ * the five stripes of its spectrum, top to bottom #FFD800, #FFAF00, #FF8205,
+ * #FA500F, #E10500, on the monochrome mark's lattice. Each stripe runs on half
+ * a cell under the next one wherever a cell lies below it, and the next one is
+ * painted over it: where two colours meet no seam lets the ground through. */
 export const PROVIDER_BRAND_PATHS: Record<string, string> = {
   antigravity:
     '<mask height="23" id="ag-mask-__UID__" maskUnits="userSpaceOnUse" width="24" x="0" y="1"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z" fill="#fff"/></mask><g mask="url(#ag-mask-__UID__)"><g filter="url(#ag1-__UID__)"><path d="M-1.018-3.992c-.408 3.591 2.686 6.89 6.91 7.37 4.225.48 7.98-2.043 8.387-5.633.408-3.59-2.686-6.89-6.91-7.37-4.225-.479-7.98 2.043-8.387 5.633z" fill="#FFE432"/></g><g filter="url(#ag2-__UID__)"><path d="M15.269 7.747c1.058 4.557 5.691 7.374 10.348 6.293 4.657-1.082 7.575-5.653 6.516-10.21-1.058-4.556-5.691-7.374-10.348-6.292-4.657 1.082-7.575 5.653-6.516 10.21z" fill="#FC413D"/></g><g filter="url(#ag3-__UID__)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"/></g><g filter="url(#ag5-__UID__)"><path d="M-7.608 14.703c3.352 3.424 9.126 3.208 12.896-.483 3.77-3.69 4.108-9.459.756-12.883C2.69-2.087-3.083-1.871-6.853 1.82c-3.77 3.69-4.108 9.458-.755 12.883z" fill="#00B95C"/></g><g filter="url(#ag6-__UID__)"><path d="M9.932 27.617c1.04 4.482 5.384 7.303 9.7 6.3 4.316-1.002 6.971-5.448 5.93-9.93-1.04-4.483-5.384-7.304-9.7-6.301-4.316 1.002-6.971 5.448-5.93 9.93z" fill="#3186FF"/></g><g filter="url(#ag7-__UID__)"><path d="M2.572-8.185C.392-3.329 2.778 2.472 7.9 4.771c5.122 2.3 11.042.227 13.222-4.63 2.18-4.855-.205-10.656-5.327-12.955-5.122-2.3-11.042-.227-13.222 4.63z" fill="#FBBC04"/></g><g filter="url(#ag8-__UID__)"><path d="M-3.267 38.686c-5.277-2.072 3.742-19.117 5.984-24.83 2.243-5.712 8.34-8.664 13.616-6.592 5.278 2.071 11.533 13.482 9.29 19.195-2.242 5.713-23.613 14.298-28.89 12.227z" fill="#3186FF"/></g><g filter="url(#ag9-__UID__)"><path d="M28.71 17.471c-1.413 1.649-5.1.808-8.236-1.878-3.135-2.687-4.531-6.201-3.118-7.85 1.412-1.649 5.1-.808 8.235 1.878s4.532 6.2 3.119 7.85z" fill="#749BFF"/></g><g filter="url(#ag10-__UID__)"><path d="M18.163 9.077c5.81 3.93 12.502 4.19 14.946.577 2.443-3.612-.287-9.727-6.098-13.658-5.81-3.931-12.502-4.19-14.946-.577-2.443 3.612.287 9.727 6.098 13.658z" fill="#FC413D"/></g><g filter="url(#ag11-__UID__)"><path d="M-.915 2.684c-1.44 3.473-.97 6.967 1.05 7.804 2.02.837 4.824-1.3 6.264-4.772 1.44-3.473.97-6.967-1.05-7.804-2.02-.837-4.824 1.3-6.264 4.772z" fill="#FFEE48"/></g></g><defs><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag1-__UID__"><feGaussianBlur stdDeviation="1.117"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag2-__UID__"><feGaussianBlur stdDeviation="5.4"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag3-__UID__"><feGaussianBlur stdDeviation="4.591"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag5-__UID__"><feGaussianBlur stdDeviation="4.591"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag6-__UID__"><feGaussianBlur stdDeviation="4.363"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag7-__UID__"><feGaussianBlur stdDeviation="3.954"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag8-__UID__"><feGaussianBlur stdDeviation="3.531"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag9-__UID__"><feGaussianBlur stdDeviation="3.159"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag10-__UID__"><feGaussianBlur stdDeviation="2.669"/></filter><filter color-interpolation-filters="sRGB" x="-60%" y="-60%" width="220%" height="220%" id="ag11-__UID__"><feGaussianBlur stdDeviation="3.303"/></filter></defs>',
+  mistral:
+    '<path fill="#FFD800" d="M4.5 4.5h3V9h-3Zm12 0h3V9h-3Z"/><path fill="#FFAF00" d="M4.5 7.5h6V12h-6Zm9 0h6V12h-6Z"/><path fill="#FF8205" d="M4.5 10.5h15V15h-3v-1.5h-3V15h-3v-1.5h-3V15h-3Z"/><path fill="#FA500F" d="M4.5 13.5h3V18h-3Zm6 0h3v3h-3Zm6 0h3V18h-3Z"/><path fill="#E10500" d="M1.5 16.5h9v3h-9Zm12 0h9v3h-9Z"/>',
 };
 let markUID = 0;
 const dayNames = () => [t("chat.shared.sun"), t("chat.shared.mon"), t("chat.shared.tue"), t("chat.shared.wed"), t("chat.shared.thu"), t("chat.shared.fri"), t("chat.shared.sat")];
@@ -87,7 +99,8 @@ function usageTip(limits?: UsageLimits | null) {
   const tip = limits.windows
     .map((w) => {
       const l = leftPercent(w);
-      const nome = w.model ? t("composer.modelPicker.week", { model: w.model }) : NOMI[w.kind];
+      // Mistral Vibe's one window, its plan's budget for the month (`budget`).
+      const nome = w.model ? t("composer.modelPicker.week", { model: w.model }) : w.id === "budget" ? t("activity.usageMenu.monthlyBudget") : NOMI[w.kind];
       return `${nome}: ${l === 0 ? t("composer.modelPicker.exhausted") : t("composer.modelPicker.left", { l })}${w.resetsAt ? (l === 0 ? t("composer.modelPicker.back", { quando: quando(w.resetsAt) }) : t("composer.modelPicker.resets", { quando: quando(w.resetsAt) })) : ""}`;
     })
     .join(" — ");
@@ -181,14 +194,14 @@ interface Visual {
   fast: boolean;
 }
 const keyOf = instanceId;
-const PROVIDERS = ["claude", "codex", "antigravity", "grok", "meta", "opencode", "demo"];
+const PROVIDERS = ["claude", "codex", "antigravity", "grok", "meta", "opencode", "mistral", "demo"];
 const CONTEXT_SUFFIX = /\s*(?:with\s+(\S+)\s+context|\((\S+)\s+context\))$/i;
 const LEVEL_SUFFIX = /\s*\((low|medium|high)\)$/i;
 const LEVEL_ORDER = ["low", "medium", "high"];
 const effortText = (e: string) => e === "auto" ? t("composer.modelPicker.automatic") : thinkingLabel(e);
 const baseLabel = catalogModelLabel;
 const rowKey = (m: Model) => m.provider + ":" + catalogModelKey(m);
-const nativeNames = (m: Model) => m.provider === "antigravity" || m.provider === "opencode";
+const nativeNames = (m: Model) => m.provider === "antigravity" || m.provider === "opencode" || m.provider === "mistral";
 const closedLabel = (m: Model) => nativeNames(m) ? baseLabel(m) : baseLabel(m).replace(/\s+Contributor$/, "");
 const levelOf = (m: Model) => nativeNames(m) ? undefined : m.label.match(LEVEL_SUFFIX)?.[1]?.toLowerCase();
 const contextOf = (m: Model) => {
@@ -204,7 +217,9 @@ function scaleOf(models: Model[], model: Model) {
   ) : [];
   const levels = kin.length
     ? LEVEL_ORDER.filter((level) => kin.some((m) => levelOf(m) === level))
-    : model.efforts;
+    : model.provider === "mistral"
+      ? mistralEffortOrder(model.efforts)
+      : model.efforts;
   return { levels, kin };
 }
 function defaultEffort(model: Model, preferred?: string) {
@@ -413,6 +428,8 @@ const nativeTrails: Record<string, string[]> = {
   grok: ["#696f78", "#8c929b", "#a8aeb9", "#dae0e6"],
   meta: ["#175cd3", "#2281ed", "#49acff", "#8ed8ff"],
   opencode: ["#727378", "#94949b", "#aeaeb7", "#dad9de"],
+  // Mistral's spectrum, deep to light: its logo's red, orange and amber stripes up to its yellow.
+  mistral: ["#e10500", "#fa500f", "#ff8205", "#ffd800"],
   demo: ["#546260", "#879c93", "#b2c7b9", "#def5e5"],
 };
 function trail(provider: string, preset?: ProviderPreset): CSSProperties {

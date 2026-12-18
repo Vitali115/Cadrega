@@ -23,6 +23,8 @@ public enum ProviderLogo: String, CaseIterable, Sendable, Hashable {
     case meta
     /// OpenCode: T3 Code's monolith, its frame and its recessed block.
     case opencode
+    /// Mistral Vibe: the pixel «M» of Mistral's five stripes, in one colour.
+    case mistral
     /// The diagnostic stream: a terminal.
     case demo
     /// Any other provider: the desktop's plain block.
@@ -35,6 +37,7 @@ public enum ProviderLogo: String, CaseIterable, Sendable, Hashable {
         "grok": .grok, "xai": .grok,
         "meta": .meta, "muse": .meta, "llama": .meta,
         "opencode": .opencode,
+        "mistral": .mistral, "vibe": .mistral,
         "demo": .demo,
     ]
 
@@ -44,6 +47,7 @@ public enum ProviderLogo: String, CaseIterable, Sendable, Hashable {
         ("gemini", .antigravity),
         ("grok", .grok),
         ("muse", .meta), ("llama", .meta),
+        ("mistral", .mistral), ("devstral", .mistral), ("codestral", .mistral),
     ]
 
     /// The provider's own mark; for a provider nobody knows, the mark its model's name points to;
@@ -67,6 +71,7 @@ public enum ProviderLogo: String, CaseIterable, Sendable, Hashable {
         case .grok: "Grok"
         case .meta: "Meta Code"
         case .opencode: "OpenCode"
+        case .mistral: "Mistral Vibe"
         case .demo: "Diagnostic"
         case .generic: "Modello"
         }
@@ -107,6 +112,9 @@ public enum ProviderLogo: String, CaseIterable, Sendable, Hashable {
         ]
         case .opencode: [
             "M20 22H4V2h16v20ZM16 6H8v12h8V6Z"
+        ]
+        case .mistral: [
+            "M4.5 4.5h3v3h-3Zm12 0h3v3h-3ZM4.5 7.5h6v3h-6Zm9 0h6v3h-6ZM4.5 10.5h15v3h-15ZM4.5 13.5h3v3h-3Zm6 0h3v3h-3Zm6 0h3v3h-3ZM1.5 16.5h9v3h-9Zm12 0h9v3h-9Z"
         ]
         case .demo: [
             "M4 5h16v14H4Zm4 5 3 2.5L8 15m5 0h3"

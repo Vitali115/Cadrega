@@ -7,7 +7,7 @@ import {
 import { ChatMark } from "./orchestraChats";
 import { useCell } from "./ui";
 import { agentTint } from "./agentTint";
-import { dotInk, type Shade } from "./agentShades";
+import { apart, dotInk, type Shade } from "./agentShades";
 import "./agent-avatar.css";
 
 /** An agent's shades when the switch is on: its account's, in both themes (the CSS picks one). */
@@ -15,11 +15,12 @@ type Tones = { dark: Shade[]; light: Shade[] } | undefined;
 
 /**
  * The agents' marks. A Claude subagent is one of Claude Code's pixel
- * creatures, an OpenCode one a creature of OpenCode's monolith; any other
- * agent a shape of the generic family. Shape and colour
- * are drawn apart from the execution's id, so an agent keeps its mark for ever
- * and a chat rarely shows the same one twice. While an agent works its mark
- * moves: the creature steps, the shape's centre breathes.
+ * creatures, an OpenCode one a creature of OpenCode's monolith, a Mistral one
+ * one of Mistral's pixel cats; any other agent a shape of the generic family.
+ * Shape and colour are drawn apart from the execution's id, so an agent keeps
+ * its mark for ever and a chat rarely shows the same one twice. While an agent
+ * works its mark moves: the creature steps, the cat swishes its tail, twitches
+ * an ear or blinks, the shape's centre breathes.
  */
 const hash = (id: string) => {
   let h = 0;
@@ -278,7 +279,8 @@ const CLAUDE_COLOURS = [
  * A creature as one path: runs of pixels side by side in a single shape, so no
  * seam shows between rows at sizes that are not whole pixels. `ink` is the
  * character it draws: Claude's creatures draw "#" alone, OpenCode's draw "#"
- * and "=" as two paths.
+ * and "=" as two paths, Mistral's cats their coat, each stripe of their collar
+ * and their bell as seven.
  */
 function pixels(rows: string[], ink = "#") {
   let d = "";
@@ -667,6 +669,335 @@ function OpenCodeCreature({
   );
 }
 
+// ── Mistral Vibe: Mistral's pixel cats, four cells wider ─────────────────────
+// Mistral's own cats (its sitting and chilling pixel art) on a grid of 16 × 12, two units a
+// pixel: as tall as Claude's creatures, their pixels as big, four cells wider for a cat's body
+// and tail. "#" is the coat, "." a hole: the eyes and the nose show the ground behind, as the
+// official black cat's are cream and the white cat's ink. "1" to "5" are the collar in Mistral's
+// five stripes, yellow to red from left to right, and "b" its bell, gold, bronze on a golden coat
+// (`mistralBell`). Every cat has its ears, its collar and its bell in both frames; the second frame
+// swishes a tail, steps a paw, twitches an ear or blinks.
+export const MISTRAL_CATS: Creature[] = [
+  // Seduto, Mistral's own sitting cat: its tall tail flicks its tip out
+  {
+    rows: [
+      "....#...#.......",
+      "....##.##.......",
+      "....#####.......",
+      "....#.#.#.......",
+      "...###.###......",
+      "....12345.......",
+      "....##b###....#.",
+      "....######....#.",
+      "....#######...#.",
+      "...########..#..",
+      "...########..#..",
+      ".############...",
+    ],
+    step: { 6: "....##b###.....#", 7: "....######.....#" },
+  },
+  // Pigro, Mistral's own chilling cat on a ledge, a paw hanging: its tail swings from a curl to a hook
+  {
+    rows: [
+      "................",
+      "................",
+      "..#...#.........",
+      "..##.##.###.....",
+      "..##########....",
+      "..#.#.#######...",
+      ".###.########...",
+      "##12345######...",
+      "....b.#.....#...",
+      "......#..#..#...",
+      "......#...##....",
+      "................",
+    ],
+    step: { 9: "......#.....#...", 10: "......#......###" },
+  },
+  // Passeggio, walking with its tail up in a hook: its feet go from together to a stride
+  {
+    rows: [
+      "................",
+      ".#...#..........",
+      ".##.##.......#..",
+      ".#####.......#..",
+      ".#.#.#........#.",
+      "###.###.......#.",
+      ".12345#######.#.",
+      "..#b##########..",
+      "...###########..",
+      "...#.#.....#.#..",
+      "...#.#.....#.#..",
+      "................",
+    ],
+    step: { 10: "..#...#...#...#." },
+  },
+  // Agguato, crouched to pounce, its head under its shoulders: the hips wiggle, the tail flicks up
+  {
+    rows: [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      ".#...#..........",
+      ".##.##.####.....",
+      ".#####.#######..",
+      ".#.#.#########..",
+      "###.##########..",
+      ".12345#########.",
+      "...b..##...##..#",
+    ],
+    step: {
+      6: ".##.##.###...##.",
+      7: ".#####.#######.#",
+      11: "...b..##...##...",
+    },
+  },
+  // Stiracchio, the play bow, chest down and rump up: the tail sways
+  {
+    rows: [
+      "................",
+      "...............#",
+      "..............#.",
+      "..............#.",
+      "...........####.",
+      ".#...#...######.",
+      ".##.##..######..",
+      ".#####.######...",
+      ".#.#.#######....",
+      "###.#####..#.#..",
+      ".12345#....#.#..",
+      "###b###....#.#..",
+    ],
+    step: {
+      1: "..............#.",
+      2: ".............#..",
+      3: ".............#..",
+    },
+  },
+  // Gomitolo, curled up asleep, its eyes shut: an ear twitches and one eye peeks
+  {
+    rows: [
+      "................",
+      "................",
+      "................",
+      "................",
+      "..#...#.........",
+      "..##.##.#####...",
+      "..#####.######..",
+      "..############..",
+      ".###.##########.",
+      "..12345########.",
+      ".#.b############",
+      ".##############.",
+    ],
+    step: { 4: "..#....#........", 7: "..#.###########." },
+  },
+  // Toeletta, sitting to wash: the paw rises from its chest to its face
+  {
+    rows: [
+      "....#...#.......",
+      "....##.##.......",
+      "....#####.......",
+      "....#.#.#.......",
+      "...###.###......",
+      "..#.12345.......",
+      "..###b####......",
+      "....######......",
+      "....#######.....",
+      "...########.....",
+      "...########...#.",
+      ".#############..",
+    ],
+    step: { 3: "..#.#.#.#.......", 4: "..#.##.###......" },
+  },
+  // Curioso, sitting up with its paws at its chest, its tail a question mark: an ear twitches
+  {
+    rows: [
+      "....#...#.......",
+      "....##.##.......",
+      "....#####.......",
+      "....#.#.#.......",
+      "...###.###......",
+      "....12345.......",
+      "...#.#b#.#......",
+      "....#####.......",
+      "....#####...##..",
+      "....#####..#..#.",
+      "....#####..#....",
+      "...###.#####....",
+    ],
+    step: { 0: "....#....#......" },
+  },
+  // Balzo, in mid-leap with its forepaws ahead: the hind legs kick
+  {
+    rows: [
+      "........#...#...",
+      "........##.##...",
+      "........#####...",
+      "........#.#.#...",
+      ".......###.###..",
+      "....#####12345..",
+      "...#########b##.",
+      "..##########..##",
+      ".##...####......",
+      "##.....##.......",
+      "#...............",
+      "................",
+    ],
+    step: { 9: "##......##......", 10: "#........#......" },
+  },
+  // Saluto, standing to greet, its tail straight up: the tail's hook flicks
+  {
+    rows: [
+      "...........##...",
+      "............#...",
+      "............#...",
+      ".#...#......#...",
+      ".##.##......#...",
+      ".#####......#...",
+      ".#.#.#......#...",
+      "###.###.....#...",
+      ".12345#######...",
+      "..#b#########...",
+      "...#.#....#.#...",
+      "...#.#....#.#...",
+    ],
+    step: { 0: "..........##....", 1: "...........#...." },
+  },
+  // Sguardo, walking off to the right with a look back: the tail lifts, the feet stride
+  {
+    rows: [
+      "................",
+      "..........#...#.",
+      "..........##.##.",
+      "..........#####.",
+      "..........#.#.#.",
+      ".........###.###",
+      "...#######12345.",
+      "..##########b##.",
+      ".############...",
+      "#..#.#....#.#...",
+      "#..#.#....#.#...",
+      ".#..............",
+    ],
+    step: {
+      7: "#.##########b##.",
+      8: "#############...",
+      9: "...#.#....#.#...",
+      10: "..#...#..#...#..",
+      11: "................",
+    },
+  },
+  // Pagnotta, the loaf, its paws tucked: a slow blink, the tail's tip curls
+  {
+    rows: [
+      "................",
+      "................",
+      "................",
+      "...#...#........",
+      "...##.##........",
+      "...#####........",
+      "...#.#.#####....",
+      "..###.#######...",
+      "...12345#####...",
+      "..##b#########..",
+      "..############.#",
+      "...##########.#.",
+    ],
+    step: {
+      6: "...#########....",
+      10: "..##############",
+      11: "...##########...",
+    },
+  },
+];
+/** Mistral's five stripes, yellow to red: the collar's "1" to "5". */
+export const MISTRAL_STRIPES = ["#FFD800", "#FFAF00", "#FF8205", "#FA500F", "#E10500"] as const;
+/** The collar's bell, the gold of the official cats. */
+export const MISTRAL_BELL = "#FFC800";
+/** The bell on a coat of gold itself (Mistral's yellow and amber cats, a golden shade): bronze. */
+export const MISTRAL_BELL_DEEP = "#A86E00";
+/** How far apart (`apart`, OKLab) a coat must look from the gold for the bell to keep it. */
+export const MISTRAL_BELL_APART = 0.1;
+/** The bell a coat wears: gold wherever gold shows on it, bronze on a golden coat. */
+export const mistralBell = (coat: string) => (apart(coat, MISTRAL_BELL) < MISTRAL_BELL_APART ? MISTRAL_BELL_DEEP : MISTRAL_BELL);
+/**
+ * A cat's coat, one a theme, index for index. Mistral's own first: the official pair (the white
+ * cat on the dark page, the black cat on the light one), then the other official cat as it reads
+ * on that page (charcoal by night, silver by day), then Mistral's five stripes as coats, yellow,
+ * amber, orange, vermilion and red; then companions round the colour wheel, rose, lavender, sky,
+ * teal and mint, so a larger squad stays vivid and apart. Each keeps 3:1 on its theme's page, so
+ * Claude's light filter stays off them; no two of a theme look alike (OKLab 0.08 apart at least);
+ * on every coat four of the collar's five stripes stand out, the fifth continuing the coat.
+ */
+export const MISTRAL_DARK = ["#F5F4EF", "#666676", "#FFD800", "#FFAF00", "#FF8205", "#FA500F", "#E5243B", "#FF85B5", "#C29BFF", "#5BB8FF", "#3FCFD0", "#56D88F"];
+export const MISTRAL_LIGHT = ["#151524", "#80808E", "#9A8600", "#C46A00", "#A34400", "#D63A0E", "#A8102E", "#C2386E", "#7A55D8", "#1F6FC2", "#08808F", "#2A8A3E"];
+/** A cat's width for its height: sixteen pixels to twelve, each pixel size / 12 as Claude's are. */
+export const mistralCatWidth = (size: number) => Math.ceil((size * 4) / 3);
+type CatFrame = { coat: string; collar: string[]; bell: string };
+const catFrame = (rows: string[]): CatFrame => ({
+  coat: pixels(rows),
+  collar: MISTRAL_STRIPES.map((_, i) => pixels(rows, String(i + 1))),
+  bell: pixels(rows, "b"),
+});
+/** Each cat's two frames: its coat's path, its collar's five and its bell's. */
+const MISTRAL_PIXELS = MISTRAL_CATS.map((c) => ({ rest: catFrame(c.rows), step: catFrame(c.rows.map((row, y) => c.step[y] ?? row)) }));
+function MistralCatCreature({
+  id,
+  size,
+  live,
+  tones,
+}: {
+  id: string;
+  size: number;
+  live: boolean;
+  tones: Tones;
+}) {
+  const h = hash(id);
+  const art = MISTRAL_PIXELS[h % MISTRAL_PIXELS.length]!;
+  const index = Math.floor(h / MISTRAL_PIXELS.length) % MISTRAL_DARK.length;
+  // The coat always through the theme's variables, as OpenCode's creatures: its own, or its
+  // account's shades with the switch on. The collar is Mistral's whatever the coat; the bell its
+  // gold, bronze on a golden coat, the theme picking it with the coat.
+  const dark = tones ? tones.dark[index]!.fill : MISTRAL_DARK[index]!,
+    light = tones ? tones.light[index]!.fill : MISTRAL_LIGHT[index]!;
+  const tint = {
+    "--agent-fill-dark": dark,
+    "--agent-fill-light": light,
+    "--agent-bell-dark": mistralBell(dark),
+    "--agent-bell-light": mistralBell(light),
+  } as CSSProperties;
+  const width = mistralCatWidth(size);
+  const crisp = size % 6 === 0 ? "crispEdges" : undefined;
+  const body = (frame: CatFrame) => (
+    <>
+      <path style={{ fill: "var(--agent-fill)" }} d={frame.coat} />
+      {frame.collar.map((d, i) => (d ? <path key={i} fill={MISTRAL_STRIPES[i]} d={d} /> : null))}
+      <path style={{ fill: "var(--agent-bell)" }} d={frame.bell} />
+    </>
+  );
+  if (!live)
+    return (
+      <svg className="agent-mark is-pixel is-mistral is-tinted" width={width} height={size} viewBox="0 0 32 24" shapeRendering={crisp} style={tint} aria-hidden="true">
+        {body(art.rest)}
+      </svg>
+    );
+  // Working, its two frames are two layers whose opacity steps, as Claude's creatures do.
+  const frame = (f: CatFrame, className: string) => (
+    <svg className={className} width={width} height={size} viewBox="0 0 32 24" shapeRendering={crisp} aria-hidden="true">
+      {body(f)}
+    </svg>
+  );
+  return (
+    <span className="agent-mark is-pixel is-mistral is-live is-tinted agent-layers" style={{ width, height: size, ...tint }} aria-hidden="true">
+      {frame(art.rest, "agent-step-a")}
+      {frame(art.step, "agent-step-b")}
+    </span>
+  );
+}
+
 // ── Generic: one family, one weight, a white centre ──────────────────────────
 type Shape = { body: string; dot?: [number, number] };
 const petal = (a: number) =>
@@ -810,7 +1141,7 @@ export function AgentAvatar({
   tones: given,
 }: {
   id: string;
-  /** The provider that runs the agent: Claude's and OpenCode's are creatures, the rest shapes. */
+  /** The provider that runs the agent: Claude's, OpenCode's and Mistral's are creatures, the rest shapes. */
   provider?: Provider | string;
   /** The chat it works for: with the switch on, its account's colour tints the mark. */
   conversationId?: string;
@@ -825,6 +1156,8 @@ export function AgentAvatar({
     <PixelCreature id={id} size={size} live={live} tones={tones} />
   ) : provider === "opencode" ? (
     <OpenCodeCreature id={id} size={size} live={live} tones={tones} />
+  ) : provider === "mistral" ? (
+    <MistralCatCreature id={id} size={size} live={live} tones={tones} />
   ) : (
     <GenericMark id={id} size={size} live={live} tones={tones} />
   );

@@ -28,7 +28,7 @@ Three ideas shape the project:
 
 ## What ships in 3.5
 
-- **Six providers, one conversation.** [Codex](docs/providers/accounts.md), [Claude Code](docs/providers/claude.md), [Grok](docs/providers/grok.md), [Meta Code](docs/providers/meta.md), [Antigravity](docs/providers/antigravity.md) (Google's `agy acp`, 1.5.x) and [OpenCode](docs/providers/opencode.md) (1.x), each with per-account profiles, usage and limits.
+- **Seven providers, one conversation.** [Codex](docs/providers/accounts.md), [Claude Code](docs/providers/claude.md), [Grok](docs/providers/grok.md), [Meta Code](docs/providers/meta.md), [Antigravity](docs/providers/antigravity.md) (Google's `agy acp`, 1.5.x), [OpenCode](docs/providers/opencode.md) (1.x) and [Mistral Vibe](docs/providers/mistral.md) (`vibe-acp`, 3.2.x), each with per-account profiles, usage and limits.
 - **Native macOS app.** A Rust/[GPUI](https://gpui.rs/) shell on Apple Metal draws the window, sidebar, Bot rail, tab strip, Panoramica, timeline, composer and Riepilogo. See [native shell](docs/native-shell.md).
 - **Multi-provider Core.** Turn admission, provider sessions, approvals, MCP servers for agents and SQLite persistence in workers. See [architecture](docs/architecture.md).
 - **History on demand.** The `cadrega-history` command (Rust) lets agents search and read past chats without having them injected. See [history](docs/runtime/history.md).
@@ -303,7 +303,7 @@ Start at the [documentation index](docs/README.md). Key guides:
 - [Artifacts](docs/features/artifacts.md)
 - [Connect](docs/connect.md) *(Early Access)*
 - [Orchestra](docs/features/orchestra.md) *(Early Access)*
-- Providers: [Codex accounts](docs/providers/accounts.md), [Claude Code](docs/providers/claude.md), [Grok](docs/providers/grok.md), [Meta Code](docs/providers/meta.md), [Antigravity](docs/providers/antigravity.md), [OpenCode](docs/providers/opencode.md)
+- Providers: [Codex accounts](docs/providers/accounts.md), [Claude Code](docs/providers/claude.md), [Grok](docs/providers/grok.md), [Meta Code](docs/providers/meta.md), [Antigravity](docs/providers/antigravity.md), [OpenCode](docs/providers/opencode.md), [Mistral Vibe](docs/providers/mistral.md)
 
 ## Contributing
 

@@ -7,7 +7,7 @@ import type { Provider } from "./index";
  * compiled in as data; a package on disk can never claim to be one of them.
  */
 
-export const APP_PROVIDERS = ["claude", "codex", "grok", "meta", "antigravity", "opencode"] as const satisfies readonly Provider[];
+export const APP_PROVIDERS = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "mistral"] as const satisfies readonly Provider[];
 
 /** Where an app can show. Each maps to a place in the window, see docs/apps.md. */
 export const appSurfacesSchema = z

@@ -56,11 +56,11 @@ pub const STAGGER_FROM: f32 = 0.1;
 pub const STAGGER_IN: f32 = 0.55;
 pub const STAGGER_APART: f32 = 0.12;
 
-/// The chat stays wide when its panel is hidden, even though its tabs all
-/// have windows in the grid. A full panel gives it the same size as a tab.
+/// Match place_home even when the chat is the full view's first tab. Only tool
+/// tabs lose the panel edge. A point less can stack the reader under a side card.
 pub(crate) fn chat_home(frame: Frame, panel_open: bool) -> Rect {
     let r = Frame { panel_open: panel_open && frame.panel_open, ..frame }.regions();
-    r.chat.or(r.body).unwrap_or(r.workspace)
+    r.chat.unwrap_or(r.workspace)
 }
 
 #[derive(Clone, Copy, PartialEq)]

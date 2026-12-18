@@ -19,11 +19,12 @@ afterEach(async () => {
 
 function fixture(accounts: CodexAccounts) {
   const catalog = new Catalog(root, false, accounts, { list: async () => [] } as unknown as ClaudeAccounts);
-  const providers = catalog as unknown as Record<"meta" | "grok" | "opencode", () => Promise<ModelDescriptor[]>>;
+  const providers = catalog as unknown as Record<"meta" | "grok" | "opencode" | "mistral", () => Promise<ModelDescriptor[]>>;
   const meta = vi.spyOn(providers, "meta").mockResolvedValue([]);
   const grok = vi.spyOn(providers, "grok").mockResolvedValue([]);
   const opencode = vi.spyOn(providers, "opencode").mockResolvedValue([]);
-  return { catalog, meta, grok, opencode };
+  const mistral = vi.spyOn(providers, "mistral").mockResolvedValue([]);
+  return { catalog, meta, grok, opencode, mistral };
 }
 const status = (id: string) => ({ account: { type: "chatgpt", email: id + "@test.invalid" } });
 const row = { model: "same", displayName: "Same", description: "", supportedReasoningEfforts: [], defaultReasoningEffort: "", isDefault: true };

@@ -1,4 +1,5 @@
 import {
+  toolsGateActivity,
   TURN_GOALS_TOOL,
   TURN_QUESTION_TOOL,
   TURN_PLAN_TOOL,
@@ -14,6 +15,14 @@ import { antigravityGateCall } from "./antigravity-mcp-gate";
 
 const record = (value: unknown): Record<string, any> =>
   value && typeof value === "object" && !Array.isArray(value) ? value : {};
+const parseObject = (value: unknown): Record<string, any> => {
+  if (typeof value !== "string") return record(value);
+  try {
+    return record(JSON.parse(value));
+  } catch {
+    return {};
+  }
+};
 const text = (value: unknown) =>
   typeof value === "string" ? value : undefined;
 const rows = (value: unknown): any[] => (Array.isArray(value) ? value : []);
@@ -166,9 +175,18 @@ export class AntigravityNormalizer {
     if (!this.tools.has(id) && this.tools.size >= 10_000)
       throw new Error("Antigravity exceeded 10,000 tool calls in a turn");
     const old = this.tools.get(id) ?? {};
+    // Do not let an empty/null placeholder rawInput on a completion update wipe out the call's input.
+    const emptyInput =
+      update.rawInput === null ||
+      (update.rawInput !== undefined &&
+        typeof update.rawInput === "object" &&
+        !Array.isArray(update.rawInput) &&
+        Object.keys(update.rawInput).length === 0);
+    const preserveInput = old.rawInput !== undefined && emptyInput;
     const u: Record<string, any> = {
       ...old,
       ...update,
+      ...(preserveInput ? { rawInput: old.rawInput } : {}),
       _meta: { ...record(old._meta), ...record(update._meta) },
     };
     this.tools.set(id, u);
@@ -217,17 +235,29 @@ export class AntigravityNormalizer {
     };
     if (u._meta.is_mcp_tool_call === true) {
       activity.kind = "mcp";
-      const mcpServer = text(input.ServerName) ?? text(input.serverName);
-      const mcpTool = text(input.ToolName) ?? text(input.toolName);
+      const mcpInput = parseObject(u.rawInput);
+      const mcpServer = text(mcpInput.ServerName) ?? text(mcpInput.serverName);
+      const mcpTool = text(mcpInput.ToolName) ?? text(mcpInput.toolName);
       if (mcpServer && !activity.server) activity.server = mcpServer.slice(0, 160);
       if (mcpTool) activity.tool = mcpTool.slice(0, 160);
     }
-    // A tool reached through cadrega_tools reads as the tool it calls (antigravity-mcp-gate.ts).
-    const through = antigravityGateCall(u.name, u.rawInput);
-    if (through) {
-      activity.kind = "mcp";
-      activity.server = through.server.slice(0, 160);
-      activity.tool = through.tool.slice(0, 160);
+    // A tool reached through cadrega_tools reads as the tool it calls (antigravity-mcp-gate.ts),
+    // never a forged visual tool name (`toolsGateActivity`) and never from a non-MCP command row.
+    const rawThrough =
+      u.name !== undefined ||
+      u._meta.is_mcp_tool_call === true ||
+      (!command &&
+        (!nativeKind || nativeKind === "other") &&
+        (u.title === "MCP Tool call" || u.title === "call_mcp_tool"))
+        ? antigravityGateCall(u.name, u.rawInput)
+        : undefined;
+    const throughActivity =
+      rawThrough && toolsGateActivity(activity, rawThrough);
+    const through = throughActivity ? rawThrough : undefined;
+    if (throughActivity) {
+      activity.kind = throughActivity.kind;
+      activity.server = throughActivity.server;
+      activity.tool = throughActivity.tool;
     }
     // The agy CLI names a declared MCP tool `mcp_<server>_<tool>`; the registry runtime titled it bare.
     const directTurnTool = [
@@ -276,17 +306,14 @@ export class AntigravityNormalizer {
       native,
       detail,
     );
-    if (update.rawInput !== undefined)
+    // A call through the gate shows the input of the tool it runs, as its approval does: the page
+    // of show_widget is drawn from it as it comes, and found again by it (canvas-show.ts `recall`).
+    const given = through ? (through.arguments ?? {}) : update.rawInput;
+    if (update.rawInput !== undefined && !preserveInput)
       this.emit.snapshot(
         key,
-        part(
-          "input",
-          "input",
-          typeof update.rawInput === "string" ? "text" : "json",
-        ),
-        typeof update.rawInput === "string"
-          ? update.rawInput
-          : json(update.rawInput),
+        part("input", "input", typeof given === "string" ? "text" : "json"),
+        typeof given === "string" ? given : json(given),
       );
     if (update.rawOutput !== undefined) {
       const body = output.combinedOutput ?? output.combined_output;

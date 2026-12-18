@@ -19,6 +19,7 @@ pub fn provider_id(p: Provider) -> &'static str {
         Provider::Meta => "meta",
         Provider::Antigravity => "antigravity",
         Provider::Opencode => "opencode",
+        Provider::Mistral => "mistral",
         Provider::Demo => "demo",
         Provider::Unknown => "unknown",
     }
@@ -32,6 +33,7 @@ pub fn provider_label(p: Provider) -> &'static str {
         Provider::Meta => "Muse",
         Provider::Antigravity => "Gemini",
         Provider::Opencode => "OpenCode",
+        Provider::Mistral => "Mistral",
         _ => "Claude",
     }
 }
@@ -74,6 +76,13 @@ pub fn permission_modes(provider: Provider) -> Vec<PermissionOption> {
             opt(AcceptEdits, cadrega_i18n::t("shell.composer.acceptEdits"), cadrega_i18n::t("shell.composer.askForCommands")),
             opt(FullAccess, cadrega_i18n::t("shell.composer.fullAccess"), cadrega_i18n::t("shell.composer.allowToolsWithoutApprovalQuestions")),
         ],
+        // Mistral Vibe's approval policies (ask, accept-edits, auto-approve); never its
+        // smart-approve. The catalog's `permissionModes` says which the runtime advertised.
+        Provider::Mistral => vec![
+            opt(Ask, cadrega_i18n::t("shell.composer.manual"), cadrega_i18n::t("shell.composer.mistralPermissionRequestsAppearIn")),
+            opt(AcceptEdits, cadrega_i18n::t("shell.composer.acceptEdits"), cadrega_i18n::t("shell.composer.askForCommands")),
+            opt(FullAccess, cadrega_i18n::t("shell.composer.fullAccess"), cadrega_i18n::t("shell.composer.approveAllToolsWithoutRequests")),
+        ],
         Provider::Meta => vec![
             opt(Ask, cadrega_i18n::t("shell.composer.nativePermissions"), cadrega_i18n::t("shell.composer.metaCodeManagesSandboxingAnd")),
             opt(FullAccess, cadrega_i18n::t("shell.composer.fullAccess"), cadrega_i18n::t("shell.composer.unsandboxedAccessWithoutApprovalPrompts")),
@@ -99,9 +108,15 @@ pub fn permission_modes(provider: Provider) -> Vec<PermissionOption> {
     }
 }
 
-/// models.ts `pickerPermissionModes`: Antigravity lists only what its runtime reports.
+/// models.ts `pickerPermissionModes`: Antigravity lists only what its runtime reports;
+/// Mistral Vibe too once its runtime has reported (an organization or
+/// `enable_auto_approve = false` withholds auto-approve), all three before.
 pub fn picker_permission_modes(provider: Provider, catalog: Option<&ModelCatalog>) -> Vec<PermissionOption> {
     let rows = permission_modes(provider);
+    if provider == Provider::Mistral {
+        let Some(reported) = catalog.and_then(|c| c.permission_modes.as_ref()).and_then(|m| m.get("mistral")) else { return rows };
+        return rows.into_iter().filter(|r| reported.contains(&r.mode)).collect();
+    }
     if provider != Provider::Antigravity {
         return rows;
     }
@@ -246,6 +261,7 @@ pub fn native_preset(provider: Provider) -> Option<&'static Preset> {
         Provider::Antigravity => "amber",
         Provider::Grok => "graphite",
         Provider::Meta => "blue",
+        Provider::Mistral => "mistral",
         Provider::Demo => "sage",
         Provider::Opencode | Provider::Unknown => return None,
     };
@@ -356,6 +372,33 @@ mod tests {
         assert!(native_preset(Provider::Opencode).is_none());
         let s = ModelSelection { provider: Provider::Opencode, provider_instance_id: None, model: "opencode/big-pickle".into(), effort: String::new(), fast: false };
         assert_eq!(trigger_hue(&s, None), None);
+        assert_eq!(trigger_hue(&s, Some("aqua")), Some(Hue::of(preset("aqua").unwrap())));
+    }
+
+    #[test]
+    fn mistral_is_named_permitted_and_coloured_as_the_contracts_say() {
+        assert_eq!((provider_id(Provider::Mistral), provider_label(Provider::Mistral)), ("mistral", "Mistral"));
+        assert_eq!(instance_id(Provider::Mistral, None), "mistral:default");
+        // contracts `permissionModes("mistral")`: Vibe's ask, accept-edits, auto-approve; no «auto».
+        let modes = permission_modes(Provider::Mistral);
+        assert_eq!(modes.iter().map(|o| o.mode).collect::<Vec<_>>(), [PermissionMode::Ask, PermissionMode::AcceptEdits, PermissionMode::FullAccess]);
+        let contracts = include_str!("../../../../packages/contracts/src/permissions.ts");
+        let block = contracts.split("provider === \"mistral\"").nth(1).and_then(|b| b.split("if (provider").next()).expect("the contracts list Mistral's modes");
+        for o in &modes {
+            assert!(block.contains(&format!("label: \"{}\"", o.label)), "{:?}'s label differs from permissions.ts", o.mode);
+            assert!(block.contains(&format!("description: \"{}\"", o.description)), "{:?}'s description differs from permissions.ts", o.mode);
+        }
+        assert!(permissioned(Provider::Mistral, None));
+        assert_eq!(picker_permission_modes(Provider::Mistral, None), modes, "all three before the runtime reports");
+        // An organization or `enable_auto_approve = false` withholds auto-approve: the runtime's report narrows them.
+        let catalog: ModelCatalog = serde_json::from_value(serde_json::json!({ "models": [], "permissionModes": { "mistral": ["ask", "acceptEdits"] } })).unwrap();
+        assert_eq!(picker_permission_modes(Provider::Mistral, Some(&catalog)).iter().map(|o| o.mode).collect::<Vec<_>>(), [PermissionMode::Ask, PermissionMode::AcceptEdits]);
+        // Its own orange where nobody chose a colour (providers.ts `NATIVE_PRESETS`), no longer Coral.
+        assert_eq!(native_preset(Provider::Mistral).map(|p| p.id), Some("mistral"));
+        let s = ModelSelection { provider: Provider::Mistral, provider_instance_id: None, model: "mistral-5-0-nano".into(), effort: "low".into(), fast: false };
+        assert_eq!(trigger_hue(&s, None), Some(Hue::of(preset("mistral").unwrap())));
+        assert_eq!((preset("mistral").unwrap().mark, preset("mistral").unwrap().light_mark), ("#ff8205", "#c94f00"));
+        // A colour chosen for the account still wins.
         assert_eq!(trigger_hue(&s, Some("aqua")), Some(Hue::of(preset("aqua").unwrap())));
     }
 }

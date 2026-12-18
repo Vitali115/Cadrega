@@ -9,6 +9,7 @@ import { join, resolve } from "node:path";
 import { forkMeta } from "./meta-fork";
 import { forkGrok } from "./grok-fork";
 import { forkOpencode } from "./opencode-fork";
+import { forkMistral } from "./mistral-fork";
 import { JsonRpcProcess } from "./json-rpc";
 import { claudeEnvironment, type ClaudeLaunch } from "./claude-instance";
 /**
@@ -62,6 +63,7 @@ export async function forkNative(
   if (seed.provider === "meta") return forkMeta(seed, cwd);
   if (seed.provider === "grok") return forkGrok(seed, cwd);
   if (seed.provider === "opencode") return forkOpencode(seed, cwd);
+  if (seed.provider === "mistral") return forkMistral(seed, cwd);
   if (seed.provider === "demo") return crypto.randomUUID();
   if (seed.provider === "claude") {
     const { forkSession, getSessionMessages } = await claudeSdk();

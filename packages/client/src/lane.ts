@@ -33,17 +33,30 @@ export class LaneWindow {
   private buffer: ItemEvent[] = [];
   private bufferBytes = 0;
   private generation = 0;
+  /** The read whose page the lane shows; a page of an older read never replaces it. */
+  private merged = 0;
+  /** Reads of the latest page still on their way: the lane loads until the last one is back. */
+  private reading = 0;
+  /** Reads started before the lane was let go: what they bring is no one's. */
+  private disposed = 0;
+  private failure: string | null = null;
   private paging = false;
   constructor(
     private request: <T>(command: Command) => Promise<T>,
     readonly conversationId: string,
     readonly scope: string,
   ) {}
+  /**
+   * Reads the latest page. Reads may overlap (a lane read again while its first read is on its
+   * way): the events that come meanwhile wait for the last of them, never dropped by a later one,
+   * and are applied over the newest page that came (their seq says what it already holds). A page
+   * of an older read is taken only while no newer one has come, so a newer read that fails leaves
+   * what an older one brought, never an empty lane.
+   */
   async open() {
     const generation = ++this.generation;
+    this.reading++;
     this.loading = true;
-    this.buffer = [];
-    this.bufferBytes = 0;
     this.followTail = true;
     this.live.set(true);
     try {
@@ -54,13 +67,17 @@ export class LaneWindow {
         limit: TIMELINE_PAGE,
         wholeRuns: true,
       });
-      if (generation !== this.generation) return;
+      if (generation <= this.disposed || generation <= this.merged) return;
+      this.merged = generation;
       this.mergePage(page, "latest");
+      if (generation === this.generation) this.failure = null;
     } catch (error) {
-      if (generation === this.generation) this.error.set(String(error));
+      if (generation > this.disposed && generation === this.generation) this.failure = String(error);
     } finally {
-      if (generation === this.generation) {
+      if (generation > this.disposed && !--this.reading) {
         this.loading = false;
+        // What the newest read said: its failure, unless a page as new as it came.
+        this.error.set(this.merged < this.generation ? this.failure : null);
         const buffered = this.buffer;
         this.buffer = [];
         this.bufferBytes = 0;
@@ -154,7 +171,12 @@ export class LaneWindow {
         this.bufferBytes += JSON.stringify(e).length;
         this.buffer.push(e);
       }
-      if (this.bufferBytes > 2_000_000) void this.open();
+      // Too much held back: a new page covers it all.
+      if (this.bufferBytes > 2_000_000) {
+        this.buffer = [];
+        this.bufferBytes = 0;
+        void this.open();
+      }
       return;
     }
     const changed = new Map<string, Item>();
@@ -201,7 +223,10 @@ export class LaneWindow {
     if (layoutChanged) this.layout.set(this.layout.get() + 1);
   }
   dispose() {
-    ++this.generation;
+    this.disposed = ++this.generation;
+    this.reading = 0;
+    this.loading = false;
+    this.bufferBytes = 0;
     this.items.clear();
     this.ids.set([]);
     this.buffer = [];

@@ -1,6 +1,6 @@
 //! The agents' marks (AgentAvatar.tsx): a Claude subagent is one of Claude Code's pixel
-//! creatures, an OpenCode one one of the monolith's two-tone creatures, any other agent a shape
-//! of the generic family, chosen and coloured from the execution's id so an agent keeps its mark.
+//! creatures, an OpenCode one one of the monolith's two-tone creatures, a Mistral one one of
+//! Mistral's pixel cats (four pixels wider: `width`), any other agent a shape of the generic family, chosen and coloured from the execution's id so an agent keeps its mark.
 //! Written as the component writes its SVG, and drawn by resvg (paint.rs) in their colours; while
 //! an agent works its creature steps (two frames of 400 ms) and its shape's centre breathes (1.6 s).
 
@@ -66,6 +66,66 @@ const OPENCODE_LIGHT: [&str; 12] = ["#211E1E", "#38434E", "#6B5E52", "#1D1F25", 
 /// The recessed block's opacity over the frame's colour, as in OpenCode's mark.
 const OPENCODE_INNER: &str = "0.38";
 
+/// Mistral's cats (AgentAvatar.tsx `MISTRAL_CATS`, checked against it below): Mistral's own
+/// sitting and chilling pixel cats on a grid of 16 × 12, two units a pixel, as tall as Claude's
+/// creatures and four cells wider. `#` the coat, `.` a hole (the eyes and the nose show the ground),
+/// `1` to `5` the collar in Mistral's five stripes, `b` its bell (gold, bronze on a golden coat:
+/// `mistral_bell`); every cat keeps its ears,
+/// collar and bell in both frames, the second swishing a tail, stepping, twitching an ear or blinking.
+const MISTRAL_CATS: [Creature; 12] = [
+    // Seduto, Mistral's own sitting cat: its tall tail flicks its tip out
+    Creature { rows: ["....#...#.......", "....##.##.......", "....#####.......", "....#.#.#.......", "...###.###......", "....12345.......", "....##b###....#.", "....######....#.", "....#######...#.", "...########..#..", "...########..#..", ".############..."], step: &[(6, "....##b###.....#"), (7, "....######.....#")] },
+    // Pigro, Mistral's own chilling cat on a ledge, a paw hanging: its tail swings from a curl to a hook
+    Creature { rows: ["................", "................", "..#...#.........", "..##.##.###.....", "..##########....", "..#.#.#######...", ".###.########...", "##12345######...", "....b.#.....#...", "......#..#..#...", "......#...##....", "................"], step: &[(9, "......#.....#..."), (10, "......#......###")] },
+    // Passeggio, walking with its tail up in a hook: its feet go from together to a stride
+    Creature { rows: ["................", ".#...#..........", ".##.##.......#..", ".#####.......#..", ".#.#.#........#.", "###.###.......#.", ".12345#######.#.", "..#b##########..", "...###########..", "...#.#.....#.#..", "...#.#.....#.#..", "................"], step: &[(10, "..#...#...#...#.")] },
+    // Agguato, crouched to pounce, its head under its shoulders: the hips wiggle, the tail flicks up
+    Creature { rows: ["................", "................", "................", "................", "................", ".#...#..........", ".##.##.####.....", ".#####.#######..", ".#.#.#########..", "###.##########..", ".12345#########.", "...b..##...##..#"], step: &[(6, ".##.##.###...##."), (7, ".#####.#######.#"), (11, "...b..##...##...")] },
+    // Stiracchio, the play bow, chest down and rump up: the tail sways
+    Creature { rows: ["................", "...............#", "..............#.", "..............#.", "...........####.", ".#...#...######.", ".##.##..######..", ".#####.######...", ".#.#.#######....", "###.#####..#.#..", ".12345#....#.#..", "###b###....#.#.."], step: &[(1, "..............#."), (2, ".............#.."), (3, ".............#..")] },
+    // Gomitolo, curled up asleep, its eyes shut: an ear twitches and one eye peeks
+    Creature { rows: ["................", "................", "................", "................", "..#...#.........", "..##.##.#####...", "..#####.######..", "..############..", ".###.##########.", "..12345########.", ".#.b############", ".##############."], step: &[(4, "..#....#........"), (7, "..#.###########.")] },
+    // Toeletta, sitting to wash: the paw rises from its chest to its face
+    Creature { rows: ["....#...#.......", "....##.##.......", "....#####.......", "....#.#.#.......", "...###.###......", "..#.12345.......", "..###b####......", "....######......", "....#######.....", "...########.....", "...########...#.", ".#############.."], step: &[(3, "..#.#.#.#......."), (4, "..#.##.###......")] },
+    // Curioso, sitting up with its paws at its chest, its tail a question mark: an ear twitches
+    Creature { rows: ["....#...#.......", "....##.##.......", "....#####.......", "....#.#.#.......", "...###.###......", "....12345.......", "...#.#b#.#......", "....#####.......", "....#####...##..", "....#####..#..#.", "....#####..#....", "...###.#####...."], step: &[(0, "....#....#......")] },
+    // Balzo, in mid-leap with its forepaws ahead: the hind legs kick
+    Creature { rows: ["........#...#...", "........##.##...", "........#####...", "........#.#.#...", ".......###.###..", "....#####12345..", "...#########b##.", "..##########..##", ".##...####......", "##.....##.......", "#...............", "................"], step: &[(9, "##......##......"), (10, "#........#......")] },
+    // Saluto, standing to greet, its tail straight up: the tail's hook flicks
+    Creature { rows: ["...........##...", "............#...", "............#...", ".#...#......#...", ".##.##......#...", ".#####......#...", ".#.#.#......#...", "###.###.....#...", ".12345#######...", "..#b#########...", "...#.#....#.#...", "...#.#....#.#..."], step: &[(0, "..........##...."), (1, "...........#....")] },
+    // Sguardo, walking off to the right with a look back: the tail lifts, the feet stride
+    Creature { rows: ["................", "..........#...#.", "..........##.##.", "..........#####.", "..........#.#.#.", ".........###.###", "...#######12345.", "..##########b##.", ".############...", "#..#.#....#.#...", "#..#.#....#.#...", ".#.............."], step: &[(7, "#.##########b##."), (8, "#############..."), (9, "...#.#....#.#..."), (10, "..#...#..#...#.."), (11, "................")] },
+    // Pagnotta, the loaf, its paws tucked: a slow blink, the tail's tip curls
+    Creature { rows: ["................", "................", "................", "...#...#........", "...##.##........", "...#####........", "...#.#.#####....", "..###.#######...", "...12345#####...", "..##b#########..", "..############.#", "...##########.#."], step: &[(6, "...#########...."), (10, "..##############"), (11, "...##########...")] },
+];
+/// Mistral's five stripes, yellow to red: the collar's `1` to `5` (`MISTRAL_STRIPES`).
+const MISTRAL_STRIPES: [&str; 5] = ["#FFD800", "#FFAF00", "#FF8205", "#FA500F", "#E10500"];
+/// The collar's bell, the gold of the official cats (`MISTRAL_BELL`).
+const MISTRAL_BELL: &str = "#FFC800";
+/// The bell on a coat of gold itself, Mistral's yellow and amber cats or a golden shade: bronze
+/// (`MISTRAL_BELL_DEEP`).
+const MISTRAL_BELL_DEEP: &str = "#A86E00";
+/// How far apart (tint.rs `apart`, OKLab) a coat must look from the gold for the bell to keep it
+/// (`MISTRAL_BELL_APART`).
+const MISTRAL_BELL_APART: f64 = 0.1;
+/// The bell a coat wears (`mistralBell`): gold wherever gold shows on it, bronze on a golden coat.
+fn mistral_bell(coat: &str) -> &'static str {
+    if super::tint::apart(coat, MISTRAL_BELL) < MISTRAL_BELL_APART { MISTRAL_BELL_DEEP } else { MISTRAL_BELL }
+}
+/// A cat's coat, one a theme, index for index (`MISTRAL_DARK`, `MISTRAL_LIGHT`). Mistral's own
+/// first: the official white cat on the dark page and black cat on the light one, the other
+/// official cat as it reads there (charcoal, silver), its five stripes as coats (yellow, amber,
+/// orange, vermilion, red); then rose, lavender, sky, teal and mint round the colour wheel. Each
+/// 3:1 on its page (no light filter), no two of a theme alike.
+const MISTRAL_DARK: [&str; 12] = ["#F5F4EF", "#666676", "#FFD800", "#FFAF00", "#FF8205", "#FA500F", "#E5243B", "#FF85B5", "#C29BFF", "#5BB8FF", "#3FCFD0", "#56D88F"];
+const MISTRAL_LIGHT: [&str; 12] = ["#151524", "#80808E", "#9A8600", "#C46A00", "#A34400", "#D63A0E", "#A8102E", "#C2386E", "#7A55D8", "#1F6FC2", "#08808F", "#2A8A3E"];
+
+/// A mark's width for its height (`mistralCatWidth`): a Mistral cat is sixteen pixels to twelve,
+/// `ceil(size × 4/3)`; every other mark is square.
+pub fn width(provider: &str, size: f32) -> f32 {
+    if provider == "mistral" { (size * 4. / 3.).ceil() } else { size }
+}
+
 struct Shape {
     body: &'static str,
     dot: Option<(f32, f32)>,
@@ -118,7 +178,8 @@ fn pixels(rows: &[&str]) -> String {
     pixels_of(rows, b'#')
 }
 
-/// The runs of one character (`#` the frame, `=` OpenCode's recessed block) as one path.
+/// The runs of one character (`#` the frame, `=` OpenCode's recessed block, a Mistral cat's
+/// collar stripe or bell) as one path.
 fn pixels_of(rows: &[&str], ink: u8) -> String {
     let mut d = String::new();
     for (y, row) in rows.iter().enumerate() {
@@ -146,6 +207,28 @@ pub fn svg(id: &str, provider: &str, size: f32, live: bool, t: f64, light: bool,
     let h = hash(id);
     let index = ((h / 12) % 12) as usize;
     let shade = tones.map(|t| t.shade(index, light));
+    if provider == "mistral" {
+        let c = &MISTRAL_CATS[(h % 12) as usize];
+        // Its coat for the theme, or its account's shade on the coat alone: the collar is
+        // Mistral's whatever the coat, the bell its gold, bronze on a golden coat.
+        let coat = shade.map_or(if light { MISTRAL_LIGHT[index] } else { MISTRAL_DARK[index] }, |s| s.fill.as_str());
+        // Two frames, 400 ms each, while it works.
+        let step = live && (t % 800.) >= 400.;
+        let rows: Vec<&str> = (0..12).map(|y| if step { c.step.iter().find(|s| s.0 == y).map_or(c.rows[y], |s| s.1) } else { c.rows[y] }).collect();
+        let mut paths = format!(r#"<path fill="{coat}" d="{}"/>"#, pixels_of(&rows, b'#'));
+        for (i, stripe) in MISTRAL_STRIPES.iter().enumerate() {
+            let d = pixels_of(&rows, b'1' + i as u8);
+            if !d.is_empty() {
+                paths.push_str(&format!(r#"<path fill="{stripe}" d="{d}"/>"#));
+            }
+        }
+        paths.push_str(&format!(r#"<path fill="{}" d="{}"/>"#, mistral_bell(coat), pixels_of(&rows, b'b')));
+        return format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{size}" viewBox="0 0 32 24"{crisp}>{paths}</svg>"#,
+            w = width(provider, size),
+            crisp = if size % 6. == 0. { r#" shape-rendering="crispEdges""# } else { "" },
+        );
+    }
     if provider == "opencode" {
         let c = &OPENCODE_CREATURES[(h % 12) as usize];
         // Its graphite for the theme, or its account's shade; the block the same colour, recessed.
@@ -438,5 +521,242 @@ mod tests {
         assert!((block.alpha() as i32 - 97).abs() <= 1, "the block at .38: {}", block.alpha());
         assert!([(block.red(), 0xA9), (block.green(), 0x9C), (block.blue(), 0x90)].iter().all(|(c, w)| (*c as i32 - *w).abs() <= 1), "the block in the frame's colour");
         assert_eq!(hole.alpha(), 0);
+    }
+
+    // ── Mistral Vibe ─────────────────────────────────────────────────────────────────────────
+
+    /// The web build's component, the cats' one source (`MISTRAL_CATS`, `MISTRAL_DARK`, …).
+    const WEB: &str = include_str!("../../../../renderer/src/AgentAvatar.tsx");
+
+    /// The text between each pair of double quotes.
+    fn quoted(s: &str) -> Vec<String> {
+        s.split('"').skip(1).step_by(2).map(str::to_string).collect()
+    }
+
+    /// The list `export const <name>` holds, up to its closing `]` (`];` or `] as const;`).
+    fn web_const(name: &str) -> &'static str {
+        let from = WEB.find(&format!("export const {name} = [")).unwrap_or_else(|| panic!("AgentAvatar.tsx exports {name}"));
+        let rest = &WEB[from..];
+        &rest[..rest.find(']').expect("a closed list")]
+    }
+
+    /// `MISTRAL_CATS` as AgentAvatar.tsx writes it: each cat's rows, and its step's rows by index.
+    fn web_cats() -> Vec<(Vec<String>, Vec<(usize, String)>)> {
+        let block = WEB.find("export const MISTRAL_CATS").map(|i| &WEB[i..]).expect("AgentAvatar.tsx exports MISTRAL_CATS");
+        let block = &block[..block.find("export const MISTRAL_STRIPES").expect("the stripes follow the cats")];
+        block
+            .split("rows: [")
+            .skip(1)
+            .map(|cat| {
+                let (rows, rest) = cat.split_once(']').unwrap();
+                let step = rest.split_once("step: {").unwrap().1.split_once('}').unwrap().0;
+                let steps = step
+                    .split(',')
+                    .filter_map(|entry| entry.split_once(':'))
+                    .map(|(y, row)| (y.trim().parse::<usize>().unwrap(), quoted(row).remove(0)))
+                    .collect();
+                (quoted(rows), steps)
+            })
+            .collect()
+    }
+
+    fn frame_of(c: &super::Creature, step: bool) -> Vec<&'static str> {
+        (0..12).map(|y| if step { c.step.iter().find(|s| s.0 == y).map_or(c.rows[y], |s| s.1) } else { c.rows[y] }).collect()
+    }
+
+    /// `(fill, d)` of each path of a mark, in order.
+    fn paths(svg: &str) -> Vec<(String, String)> {
+        svg.split("<path fill=\"").skip(1).map(|p| {
+            let (fill, rest) = p.split_once('"').unwrap();
+            let d = rest.split_once("d=\"").unwrap().1.split_once('"').unwrap().0;
+            (fill.to_string(), d.to_string())
+        }).collect()
+    }
+
+    /// An id whose hash picks this cat and this coat.
+    fn id_for(cat: u32, coat: u32) -> String {
+        (0..100_000).map(|i| format!("mistral-agent-{i}")).find(|id| super::hash(id) % 12 == cat && (super::hash(id) / 12) % 12 == coat).unwrap()
+    }
+
+    #[test]
+    fn mistral_s_cats_and_coats_are_the_web_build_s_to_the_byte() {
+        let web = web_cats();
+        assert_eq!(web.len(), 12);
+        for (i, (c, (rows, steps))) in super::MISTRAL_CATS.iter().zip(&web).enumerate() {
+            assert_eq!(c.rows.to_vec(), *rows, "cat {i}'s rows");
+            let ours: Vec<(usize, String)> = c.step.iter().map(|(y, r)| (*y, r.to_string())).collect();
+            assert_eq!(ours, *steps, "cat {i}'s step");
+        }
+        assert_eq!(quoted(web_const("MISTRAL_DARK")), super::MISTRAL_DARK);
+        assert_eq!(quoted(web_const("MISTRAL_LIGHT")), super::MISTRAL_LIGHT);
+        assert_eq!(quoted(web_const("MISTRAL_STRIPES")), super::MISTRAL_STRIPES);
+        assert!(WEB.contains(&format!("export const MISTRAL_BELL = \"{}\";", super::MISTRAL_BELL)));
+        assert!(WEB.contains(&format!("export const MISTRAL_BELL_DEEP = \"{}\";", super::MISTRAL_BELL_DEEP)));
+        assert!(WEB.contains(&format!("export const MISTRAL_BELL_APART = {};", super::MISTRAL_BELL_APART)));
+        assert!(WEB.contains("export const mistralBell = (coat: string) => (apart(coat, MISTRAL_BELL) < MISTRAL_BELL_APART ? MISTRAL_BELL_DEEP : MISTRAL_BELL);"));
+        assert!(WEB.contains("export const mistralCatWidth = (size: number) => Math.ceil((size * 4) / 3);"));
+    }
+
+    #[test]
+    fn mistral_s_coats_are_its_own_colours_first_each_readable_and_apart() {
+        use super::super::tint::{apart, contrast};
+        // Mistral's own first: the official pair, the other official cat as it reads on the page
+        // (charcoal by night, silver by day), then its stripes as coats, yellow to red.
+        assert_eq!((super::MISTRAL_DARK[0], super::MISTRAL_LIGHT[0]), ("#F5F4EF", "#151524"));
+        assert_eq!((super::MISTRAL_DARK[1], super::MISTRAL_LIGHT[1]), ("#666676", "#80808E"));
+        assert_eq!(super::MISTRAL_DARK[2..6], super::MISTRAL_STRIPES[..4]);
+        assert_eq!(super::MISTRAL_DARK[6], "#E5243B");
+        for (palette, pages) in [(super::MISTRAL_DARK, &["#050505", "#0d0d0d", "#141414"][..]), (super::MISTRAL_LIGHT, &["#ffffff", "#f5f5f5"][..])] {
+            for (i, coat) in palette.iter().enumerate() {
+                for page in pages {
+                    assert!(contrast(coat, page) >= 3., "{coat} on {page}: {}", contrast(coat, page));
+                }
+                for other in &palette[i + 1..] {
+                    assert!(apart(coat, other) >= 0.08, "{coat} and {other} look alike");
+                }
+                // Four of the collar's five stripes stand out on it, the fifth at most continuing the coat.
+                assert!(super::MISTRAL_STRIPES.iter().filter(|s| apart(coat, s) >= 0.08).count() >= 4, "{coat}'s collar");
+                // Its bell too: gold, or bronze where gold would not show.
+                assert!(apart(coat, super::mistral_bell(coat)) >= super::MISTRAL_BELL_APART, "{coat}'s bell");
+            }
+        }
+        // Bronze only on the golden coats: Mistral's yellow and amber cats by night.
+        let deep: Vec<&str> = super::MISTRAL_DARK.iter().chain(&super::MISTRAL_LIGHT).copied().filter(|c| super::mistral_bell(c) == super::MISTRAL_BELL_DEEP).collect();
+        assert_eq!(deep, ["#FFD800", "#FFAF00"]);
+        // On any coat a bell comes out apart from it: bronze is far from every golden one.
+        assert!(apart(super::MISTRAL_BELL_DEEP, super::MISTRAL_BELL) >= 2. * super::MISTRAL_BELL_APART);
+    }
+
+    #[test]
+    fn mistral_s_cats_are_twelve_with_ears_collar_and_bell_in_both_frames() {
+        let distinct: std::collections::BTreeSet<String> = super::MISTRAL_CATS.iter().map(|c| c.rows.join("/")).collect();
+        assert_eq!(distinct.len(), 12);
+        for (i, c) in super::MISTRAL_CATS.iter().enumerate() {
+            for step in [false, true] {
+                let rows = frame_of(c, step);
+                for row in &rows {
+                    assert!(row.len() == 16 && row.bytes().all(|b| b".#12345b".contains(&b)), "cat {i}: {row}");
+                }
+                assert_eq!(rows.iter().filter(|r| r.contains("12345")).count(), 1, "cat {i}'s collar");
+                assert_eq!(rows.concat().matches('b').count(), 1, "cat {i}'s bell");
+            }
+            assert!(!c.step.is_empty() && c.step.iter().all(|(y, row)| c.rows[*y] != *row), "cat {i} moves");
+        }
+    }
+
+    #[test]
+    fn a_mistral_sub_agent_is_one_of_its_cats_four_pixels_wider() {
+        for size in [15f32, 16., 18., 19.] {
+            let w = (size * 4. / 3.).ceil();
+            assert_eq!(super::width("mistral", size), w);
+            assert!(super::svg("agent-1", "mistral", size, false, 0., false, None).starts_with(&format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{size}" viewBox="0 0 32 24""#)));
+            // As tall as Claude's and OpenCode's creatures, which stay square.
+            for other in ["claude", "opencode", "codex"] {
+                assert_eq!(super::width(other, size), size);
+            }
+        }
+        assert_eq!(super::width("mistral", 18.), 24.);
+        // Whole pixels where a pixel lands on whole device pixels, as Claude's.
+        assert!(super::svg("agent-1", "mistral", 18., false, 0., false, None).contains(r#"shape-rendering="crispEdges""#));
+        assert!(!super::svg("agent-1", "mistral", 16., false, 0., false, None).contains("shape-rendering"));
+        // Never Claude's creature, OpenCode's monolith or a shape.
+        for i in 0..40 {
+            let id = format!("agent-{i}");
+            let ours = super::svg(&id, "mistral", 18., false, 0., false, None);
+            for other in ["claude", "opencode", "codex", "grok"] {
+                assert_ne!(ours, super::svg(&id, other, 18., false, 0., false, None));
+            }
+            assert!(!ours.contains("linearGradient") && !ours.contains("fill-opacity"));
+        }
+    }
+
+    #[test]
+    fn a_mistral_cat_draws_its_coat_its_five_stripes_and_its_bell_in_that_order() {
+        for cat in 0..12u32 {
+            let c = &super::MISTRAL_CATS[cat as usize];
+            for coat in [0u32, 2, 3, 7] {
+                let id = id_for(cat, coat);
+                for (light, palette) in [(false, super::MISTRAL_DARK), (true, super::MISTRAL_LIGHT)] {
+                    for (live, t, step) in [(false, 0., false), (true, 0., false), (true, 400., true), (true, 799., true), (true, 800., false)] {
+                        let rows = frame_of(c, step);
+                        let mut want = vec![(palette[coat as usize].to_string(), super::pixels_of(&rows, b'#'))];
+                        want.extend(super::MISTRAL_STRIPES.iter().enumerate().map(|(i, s)| (s.to_string(), super::pixels_of(&rows, b'1' + i as u8))));
+                        // Gold, but bronze on the yellow and amber coats by night.
+                        let bell = if !light && (coat == 2 || coat == 3) { super::MISTRAL_BELL_DEEP } else { super::MISTRAL_BELL };
+                        assert_eq!(super::mistral_bell(palette[coat as usize]), bell);
+                        want.push((bell.to_string(), super::pixels_of(&rows, b'b')));
+                        assert_eq!(paths(&super::svg(&id, "mistral", 18., live, t, light, None)), want, "cat {cat}, coat {coat}, light {light}, t {t}");
+                    }
+                }
+            }
+        }
+        // Mistral's own sitting cat first, as its art draws it.
+        assert_eq!(super::MISTRAL_CATS[0].rows[..7], ["....#...#.......", "....##.##.......", "....#####.......", "....#.#.#.......", "...###.###......", "....12345.......", "....##b###....#."]);
+        assert_eq!((super::MISTRAL_DARK[0], super::MISTRAL_LIGHT[0]), ("#F5F4EF", "#151524"));
+    }
+
+    #[test]
+    fn a_tinted_mistral_cat_changes_its_coat_alone() {
+        for p in &PRESETS {
+            let tones = Tones::new(p.mark, p.light_mark);
+            for light in [false, true] {
+                for live in [false, true] {
+                    let id = id_for(0, 5);
+                    let plain = paths(&super::svg(&id, "mistral", 18., live, 400., light, None));
+                    let tinted = paths(&super::svg(&id, "mistral", 18., live, 400., light, Some(&tones)));
+                    let shade = &tones.shade(5, light).fill;
+                    assert_eq!(tinted[0].0, *shade, "{}", p.id);
+                    assert_eq!(tinted[0].1, plain[0].1);
+                    assert_eq!(tinted[1..6], plain[1..6], "the collar stays Mistral's");
+                    // The bell where it was, gold, or bronze on a golden shade.
+                    assert_eq!(tinted[6], (super::mistral_bell(shade).to_string(), plain[6].1.clone()), "{}", p.id);
+                }
+            }
+        }
+        // A golden shade does deepen it: Amber's and Mistral's own by night, some of their twelve.
+        for id in ["amber", "mistral"] {
+            let p = PRESETS.iter().find(|p| p.id == id).unwrap();
+            let tones = Tones::new(p.mark, p.light_mark);
+            assert!((0..12).any(|i| super::mistral_bell(&tones.shade(i, false).fill) == super::MISTRAL_BELL_DEEP), "{id}");
+            assert!((0..12).all(|i| super::mistral_bell(&tones.shade(i, true).fill) == super::MISTRAL_BELL), "{id}, by day");
+        }
+    }
+
+    #[test]
+    fn resvg_draws_a_mistral_cat_at_its_proportions_with_its_collar_and_bell() {
+        // As paint.rs rasterizes it: at the slot's height and the cat's own width (`mark_rect`).
+        let slot = crate::timeline::layout::Rect { x: 10., y: 0., w: 18., h: 18. };
+        let r = crate::timeline::worklog::paint::mark_rect(slot, "mistral");
+        assert_eq!((r.x, r.w, r.h), (7., 24., 18.), "centred on its square slot");
+        assert_eq!(crate::timeline::worklog::paint::mark_rect(slot, "claude"), slot);
+        // Cat 0 (Seduto) in its first coat at 32 × 24, a unit a device pixel, two a cat pixel.
+        let id = id_for(0, 0);
+        let svg = super::svg(&id, "mistral", 24., false, 0., false, None);
+        let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).unwrap();
+        assert_eq!((tree.size().width(), tree.size().height()), (32., 24.));
+        let mut pixmap = resvg::tiny_skia::Pixmap::new(32, 24).unwrap();
+        resvg::render(&tree, resvg::tiny_skia::Transform::identity(), &mut pixmap.as_mut());
+        let at = |x: u32, y: u32| {
+            let p = pixmap.pixel(x * 2 + 1, y * 2 + 1).unwrap().demultiply();
+            (p.red(), p.green(), p.blue(), p.alpha())
+        };
+        // Row 4 `...###.###......`: coat, its nose a hole; row 5 `....12345.......`; row 6 its bell at x 6.
+        assert_eq!(at(3, 4), (0xF5, 0xF4, 0xEF, 255), "the white coat");
+        assert_eq!(at(6, 4).3, 0, "the nose shows the ground");
+        assert_eq!([at(4, 5), at(5, 5), at(6, 5), at(7, 5), at(8, 5)], [(0xFF, 0xD8, 0x00, 255), (0xFF, 0xAF, 0x00, 255), (0xFF, 0x82, 0x05, 255), (0xFA, 0x50, 0x0F, 255), (0xE1, 0x05, 0x00, 255)]);
+        assert_eq!(at(6, 6), (0xFF, 0xC8, 0x00, 255), "the gold bell");
+        assert_eq!(at(14, 6), (0xF5, 0xF4, 0xEF, 255), "the tail, past the square's twelve columns");
+        // The same cat in Mistral's yellow: its collar's yellow end continues the coat, its bell bronze.
+        let svg = super::svg(&id_for(0, 2), "mistral", 24., false, 0., false, None);
+        let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).unwrap();
+        let mut pixmap = resvg::tiny_skia::Pixmap::new(32, 24).unwrap();
+        resvg::render(&tree, resvg::tiny_skia::Transform::identity(), &mut pixmap.as_mut());
+        let at = |x: u32, y: u32| {
+            let p = pixmap.pixel(x * 2 + 1, y * 2 + 1).unwrap().demultiply();
+            (p.red(), p.green(), p.blue(), p.alpha())
+        };
+        assert_eq!(at(3, 4), (0xFF, 0xD8, 0x00, 255), "the yellow coat");
+        assert_eq!(at(6, 6), (0xA8, 0x6E, 0x00, 255), "the bronze bell");
+        assert_eq!([at(5, 5), at(6, 5), at(7, 5), at(8, 5)], [(0xFF, 0xAF, 0x00, 255), (0xFF, 0x82, 0x05, 255), (0xFA, 0x50, 0x0F, 255), (0xE1, 0x05, 0x00, 255)]);
     }
 }

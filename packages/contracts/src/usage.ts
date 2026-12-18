@@ -6,13 +6,14 @@ import { providerInstanceSchema } from "./accounts";
  * (percentages, resets) and the tokens its own transcripts record. Read per
  * instance, so two Codex accounts are two rows. See docs/usage.md.
  */
-export type UsageProvider = "codex" | "claude" | "grok";
+export type UsageProvider = "codex" | "claude" | "grok" | "mistral";
 export type UsageWindowKind = "session" | "weekly" | "monthly" | "other";
 
-/** One rolling allowance: Codex's five hours or week, Claude's, Grok's credits. */
+/** One rolling allowance: Codex's five hours or week, Claude's, Grok's credits, Mistral Vibe's plan. */
 export interface UsageWindow {
   /** Stable per provider, so a live update lands on the row a read drew:
    * primary/secondary (Codex), five_hour/seven_day (Claude), credits (Grok),
+   * budget (Mistral Vibe's `_account/read` budget: usagePercentage, resetAt),
    * model:<name> for a weekly window that counts one model only. */
   id: string;
   kind: UsageWindowKind;
@@ -124,6 +125,7 @@ export type UsageEnvironment =
   | "grok-cli"
   | "antigravity"
   | "opencode"
+  | "vibe-cli"
   | "other";
 export type UsageResolution = "hour" | "day" | "week" | "month";
 export type UsageGroupBy = "chat" | "project" | "account" | "model" | "bot" | "environment";
@@ -222,7 +224,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const usageFilterSchema = z
   .object({
     environment: z
-      .enum(["cadrega", "codex-app", "codex-cli", "codex-ide", "codex-exec", "claude-cli", "claude-desktop", "claude-ide", "claude-sdk", "grok-cli", "antigravity", "opencode", "other"])
+      .enum(["cadrega", "codex-app", "codex-cli", "codex-ide", "codex-exec", "claude-cli", "claude-desktop", "claude-ide", "claude-sdk", "grok-cli", "antigravity", "opencode", "vibe-cli", "other"])
       .optional(),
     series: z.string().min(1).max(120).optional(),
     model: z.string().min(1).max(200).optional(),

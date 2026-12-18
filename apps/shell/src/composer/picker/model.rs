@@ -226,17 +226,17 @@ pub struct ModelPickerState {
     pub variants: Vec<(usize, String)>,
 }
 
-pub const ADAPTERS: [Provider; 7] = [Provider::Claude, Provider::Codex, Provider::Grok, Provider::Meta, Provider::Antigravity, Provider::Opencode, Provider::Demo];
+pub const ADAPTERS: [Provider; 8] = [Provider::Claude, Provider::Codex, Provider::Grok, Provider::Meta, Provider::Antigravity, Provider::Opencode, Provider::Mistral, Provider::Demo];
 
 /// models.ts `catalogModelKey`: rows of the same base label are one row.
 fn model_key(m: &ModelDescriptor) -> String {
-    if matches!(m.provider, Provider::Antigravity | Provider::Opencode) { m.model.clone() } else { closed_label(m) }
+    if matches!(m.provider, Provider::Antigravity | Provider::Opencode | Provider::Mistral) { m.model.clone() } else { closed_label(m) }
 }
 
 /// models.ts `catalogModelLabel`: the label without its level and its context.
 fn base_label(m: &ModelDescriptor) -> String {
     let mut label = m.label.trim_end().to_string();
-    if matches!(m.provider, Provider::Antigravity | Provider::Opencode) {
+    if matches!(m.provider, Provider::Antigravity | Provider::Opencode | Provider::Mistral) {
         return label;
     }
     if let Some(at) = level_suffix(&label) {
@@ -263,7 +263,7 @@ fn same_instance(a: &ModelDescriptor, b: &ModelDescriptor) -> bool {
 /// ModelPicker.tsx `siblings`: the models one label offers at three levels (`… (low)`,
 /// `… (medium)`, `… (high)`), low to high; the slider's levels pick among them.
 pub fn siblings(models: &[ModelDescriptor], m: &ModelDescriptor) -> Vec<usize> {
-    if matches!(m.provider, Provider::Antigravity | Provider::Opencode) || level_suffix(&m.label).is_none() {
+    if matches!(m.provider, Provider::Antigravity | Provider::Opencode | Provider::Mistral) || level_suffix(&m.label).is_none() {
         return Vec::new();
     }
     let base = base_label(m);
@@ -275,7 +275,7 @@ pub fn siblings(models: &[ModelDescriptor], m: &ModelDescriptor) -> Vec<usize> {
 /// ModelPicker.tsx `contexts`: the models one label offers with another context window
 /// (`… with 1M context`), Standard first; none when there is only one.
 pub fn contexts(models: &[ModelDescriptor], m: &ModelDescriptor) -> Vec<usize> {
-    if matches!(m.provider, Provider::Antigravity | Provider::Opencode) {
+    if matches!(m.provider, Provider::Antigravity | Provider::Opencode | Provider::Mistral) {
         return Vec::new();
     }
     let base = base_label(m);
@@ -314,7 +314,7 @@ fn adapter_label(p: Provider) -> &'static str {
 pub fn levels_for(m: Option<&ModelDescriptor>) -> Vec<String> {
     let Some(m) = m else { return Vec::new() };
     let mut l: Vec<String> = if m.efforts.is_empty() { vec!["auto".into()] } else { m.efforts.clone() };
-    if !matches!(m.provider, Provider::Antigravity | Provider::Opencode) && !l.iter().any(|e| e == "max") {
+    if !matches!(m.provider, Provider::Antigravity | Provider::Opencode | Provider::Mistral) && !l.iter().any(|e| e == "max") {
         l.push("max".into());
     }
     if m.provider == Provider::Codex && !l.iter().any(|e| e == "ultra") {

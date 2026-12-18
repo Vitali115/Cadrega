@@ -17,6 +17,8 @@ pub enum Provider {
     Meta,
     Antigravity,
     Opencode,
+    /// Mistral Vibe (`vibe-acp`), contracts' "mistral".
+    Mistral,
     Demo,
     #[serde(other)]
     Unknown,
@@ -1432,6 +1434,13 @@ mod tests {
         assert_eq!(serde_json::from_value::<Provider>(json!("opencode")).unwrap(), Provider::Opencode);
         assert_eq!(serde_json::to_value(Provider::Opencode).unwrap(), json!("opencode"));
         assert_eq!(serde_json::from_value::<Provider>(json!("tomorrow")).unwrap(), Provider::Unknown);
+    }
+
+    #[test]
+    fn mistral_is_a_provider_of_its_own_and_vibe_is_no_provider() {
+        assert_eq!(serde_json::from_value::<Provider>(json!("mistral")).unwrap(), Provider::Mistral);
+        assert_eq!(serde_json::to_value(Provider::Mistral).unwrap(), json!("mistral"));
+        assert_eq!(serde_json::from_value::<Provider>(json!("vibe")).unwrap(), Provider::Unknown);
     }
 
     #[test]

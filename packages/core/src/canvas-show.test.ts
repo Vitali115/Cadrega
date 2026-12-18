@@ -311,6 +311,28 @@ it("recalls a visual by the call that asked for it, however the provider wraps i
   expect(show.recall("{not json")).toBeUndefined();
 });
 
+it("recalls a visual shown through the gate (cadrega_tools · call) by the arguments the gate sent", () => {
+  const show = new CanvasShow(new CanvasStore(join(tmpdir(), "unused")), undefined, () => "");
+  const ref = { kind: "widget" as const, sha256: "d".repeat(64), width: 760, posters: {} };
+  const args = { title: "Chart", sourcePath: "/tmp/chart.html" };
+  // The canvas server remembers the arguments it was called with: the gate's, read out of JSON text if sent so.
+  show.remember(JSON.parse(JSON.stringify(args)), ref);
+  const gate = { server: "cadrega_canvas", tool: "show_widget", arguments: args };
+  expect(show.recall(JSON.stringify(gate))).toEqual(ref);
+  expect(show.recall(JSON.stringify({ ...gate, arguments: JSON.stringify(args) }))).toEqual(ref);
+  // agy's own record of the gate's call, and of a direct one (PascalCase and camelCase); Grok's use_tool of the gate.
+  expect(show.recall(JSON.stringify({ Arguments: { ...gate, arguments: JSON.stringify(args) }, ServerName: "cadrega_tools", ToolName: "call" }))).toEqual(ref);
+  expect(show.recall(JSON.stringify({ arguments: { ...gate, arguments: JSON.stringify(args) }, serverName: "cadrega_tools", toolName: "call" }))).toEqual(ref);
+  expect(show.recall(JSON.stringify({ Arguments: args, ServerName: "cadrega_canvas", ToolName: "show_widget" }))).toEqual(ref);
+  expect(show.recall(JSON.stringify({ arguments: JSON.stringify(args), serverName: "cadrega_canvas", toolName: "show_widget" }))).toEqual(ref);
+  expect(show.recall(JSON.stringify({ variant: "UseTool", tool_name: "cadrega_tools__call", tool_input: gate }))).toEqual(ref);
+  // The same arguments given to another tool through the gate or Grok's use_tool are no page's.
+  expect(show.recall(JSON.stringify({ ...gate, tool: "canvas_board_put" }))).toBeUndefined();
+  expect(show.recall(JSON.stringify({ ...gate, server: "wallet_vercel" }))).toBeUndefined();
+  expect(show.recall(JSON.stringify({ Arguments: gate, ServerName: "cadrega_tools", ToolName: "schema" }))).toBeUndefined();
+  expect(show.recall(JSON.stringify({ variant: "UseTool", tool_name: "cadrega_canvas__canvas_board_put", tool_input: args }))).toBeUndefined();
+});
+
 it("serves every page in the person's theme, and stills it on their surface", async () => {
   const { root, store, show, jobs } = await setup(200);
   const run = (input: unknown) =>

@@ -20,6 +20,7 @@ Variables that Cadrega sets for its own child processes (access tokens for its M
 | `CADREGA_ACCOUNTS_DIR` | Homes of the Codex accounts Cadrega manages | `~/.cadrega/codex-accounts/<hash of the data dir>` |
 | `CADREGA_CLAUDE_ACCOUNTS_DIR` | Homes of the Claude Code accounts Cadrega manages | `~/.cadrega/claude-accounts/<hash of the data dir>` |
 | `CADREGA_ANTIGRAVITY_DIR` | Antigravity runtime and account profiles | `~/.cadrega/antigravity/<hash of the data dir>` |
+| `CADREGA_MISTRAL_DIR` | Cadrega's own Mistral Vibe folder: the sessions its `vibe-acp` processes share (`logs/session`) and Vibe's plugin data. The person's `~/.vibe` (or `VIBE_HOME`) is read and never written (see [Mistral Vibe](providers/mistral.md)) | `~/.cadrega/mistral` |
 | `CADREGA_BOTS_DIR` | Bot workspaces | `~/Library/Application Support/Cadrega 3/bots` on macOS, `~/.cadrega3/bots` elsewhere (the packaged app uses `bots` inside its data directory) |
 | `CADREGA_CHATS_DIR` | Folders of chats that have no project (one folder per day, one per chat) | `~/Documents/Cadrega 3` (the packaged app uses its own folder under `~/Documents`) |
 | `CADREGA_DOWNLOADS_DIR` | Where the built-in browser saves downloads | the system Downloads folder |
@@ -85,6 +86,7 @@ Each variable replaces the command Cadrega would otherwise find on the `PATH` (o
 | `CADREGA_META_BINARY` | Meta Code CLI | `muse` |
 | `CADREGA_ANTIGRAVITY_BINARY` | Antigravity CLI (`agy`, started as `agy acp`) | the CLI installed under `CADREGA_ANTIGRAVITY_DIR` |
 | `CADREGA_OPENCODE_BINARY` | OpenCode CLI (started as `opencode serve`); when set, only this absolute path is tried | `opencode` on the `PATH`, then the official installer's `~/.opencode/bin/opencode` |
+| `CADREGA_MISTRAL_BINARY` | Mistral Vibe's ACP runtime (`vibe-acp`); when set, only this command is tried, and one that cannot run is an error | the command chosen in Settings, then `~/.local/bin/vibe-acp` (Mistral's installer), `/opt/homebrew/bin`, `/usr/local/bin`, then the `PATH` |
 | `CADREGA_GH_BINARY` | GitHub CLI for pull request lookups | `gh` |
 | `CADREGA_HISTORY_BIN` | The `cadrega-history` command the Core names to agents (see [history](runtime/history.md#the-command)) | `dist/bin/cadrega-history`, then `target/release/cadrega-history`, then the Node script `dist/core/history.mjs` |
 

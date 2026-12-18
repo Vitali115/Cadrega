@@ -1738,6 +1738,8 @@ fn provider_trail(provider: &str, tint: Option<Hsla>) -> [Hsla; 4] {
         "antigravity" => [0x3389fc, 0x27bb86, 0xf8ca45, 0xff6260],
         "grok" => [0x696f78, 0x8c929b, 0xa8aeb9, 0xdae0e6],
         "meta" => [0x175cd3, 0x2281ed, 0x49acff, 0x8ed8ff],
+        // The stripes of Mistral's mark, bottom to top.
+        "mistral" => [0xe10500, 0xfa500f, 0xff8205, 0xffaf00],
         _ => [0x727378, 0x94949b, 0xaeaeb7, 0xdad9de],
     };
     colors.map(|hex| gpui::rgb(hex).into())

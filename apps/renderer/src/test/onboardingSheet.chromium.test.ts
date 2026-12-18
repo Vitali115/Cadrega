@@ -379,13 +379,13 @@ describe.skipIf(!headless.binary)("the welcome and the CLIs in Chromium", () => 
     ]);
     expect(await run(`all("[data-wel-provider] .provider-relief").map((i) => [i.dataset.relief, i.getBoundingClientRect().width, i.naturalWidth])`)).toEqual([["codex", 32, 512], ["claude", 32, 512], ["antigravity", 32, 512]]);
     expect(await run(`[!!$('[data-wel-provider="codex"] .wel-ok'), getComputedStyle($('[data-wel-provider="codex"]')).borderTopColor !== getComputedStyle($('[data-wel-provider="claude"]')).borderTopColor]`)).toEqual([true, true]);
-    // The others one row away, their three badges on the row that opens them.
-    expect(await run(`[$('[data-wel-act="others"]').getAttribute("aria-expanded"), all(".wel-marks .provider-relief").map((i) => [i.dataset.relief, i.getBoundingClientRect().width])]`)).toEqual(["false", [["opencode", 19], ["grok", 19], ["meta", 19]]]);
+    // The others one row away, their four badges on the row that opens them.
+    expect(await run(`[$('[data-wel-act="others"]').getAttribute("aria-expanded"), all(".wel-marks .provider-relief").map((i) => [i.dataset.relief, i.getBoundingClientRect().width])]`)).toEqual(["false", [["opencode", 19], ["mistral", 19], ["grok", 19], ["meta", 19]]]);
     expect(await run(`[words('[data-wel-act="next"]'), $('[data-wel-act="back"]').getAttribute("aria-label"), $(".wel-panel").scrollHeight <= $(".wel-panel").clientHeight]`)).toEqual(["Continua con Codex", "Indietro", true]);
     await shot("providers");
     await click('[data-wel-act="others"]');
-    expect((await picks()).slice(3).map(([id, state, , , sub, action]) => [id, state, sub, action])).toEqual([["opencode", "auth", "Terminale · CLI installata", "Configura"], ["grok", "auth", "xAI · CLI installata", "Configura"], ["meta", "auth", "Meta · CLI installata", "Configura"]]);
-    // Six rows and the fold's own: still nothing to scroll.
+    expect((await picks()).slice(3).map(([id, state, , , sub, action]) => [id, state, sub, action])).toEqual([["opencode", "auth", "Terminale · CLI installata", "Configura"], ["mistral", "missing", "Mistral AI", "Configura"], ["grok", "auth", "xAI · CLI installata", "Configura"], ["meta", "auth", "Meta · CLI installata", "Configura"]]);
+    // Seven rows and the fold's own: still nothing to scroll.
     expect(await run('[$(".wel-panel").scrollHeight <= $(".wel-panel").clientHeight, all(".wel-marks .provider-relief").length]')).toEqual([true, 0]);
     await shot("providers-others");
     await click('[data-wel-act="others"]');
@@ -587,7 +587,7 @@ describe.skipIf(!headless.binary)("the welcome and the CLIs in Chromium", () => 
     expect(await words('[data-wel-act="next"]')).toBe("Continua con Claude");
   }, 60_000);
 
-  it("shows the six real providers in the demo, with nothing drawn or counted for the demo itself, and connects the others by their own commands", async () => {
+  it("shows the seven real providers in the demo, with nothing drawn or counted for the demo itself, and connects the others by their own commands", async () => {
     await open("sheet", "demo", { manual: true });
     // Codex's command is there; the demo's models make nobody ready.
     expect((await readout())[0]).toEqual(["cli", "Codex CLI", "Installata · accesso necessario", "ok"]);
@@ -599,6 +599,7 @@ describe.skipIf(!headless.binary)("the welcome and the CLIs in Chromium", () => 
       ["claude", "auth", "false", "Anthropic · Integrato in Cadrega", "Accedi"],
       ["antigravity", "missing", "false", "Google", "Installa"],
       ["opencode", "auth", "false", "Terminale · CLI installata", "Configura"],
+      ["mistral", "missing", "false", "Mistral AI", "Configura"],
       ["grok", "missing", "false", "xAI", "Installa"],
       ["meta", "missing", "false", "Meta", "Configura"],
     ]);
@@ -624,6 +625,13 @@ describe.skipIf(!headless.binary)("the welcome and the CLIs in Chromium", () => 
     await click("[data-wel-connect] [data-cli-copy]");
     await expect.poll(() => run("window.copied")).toBe("curl -fsSL https://meta.ai/muse/install.sh | bash");
     await shot("connect-muse");
+    // Mistral Vibe, not on this computer and with no command of the core's: Mistral's own installer, to copy.
+    await click('[data-wel-act="list"]');
+    await click('[data-wel-provider="mistral"]');
+    expect(await run('[words("#wel-title"), words(".wel-deck"), words(\'[data-wel-act="recheck"]\')]')).toEqual(["Collega Mistral Vibe", "Installa la CLI di Mistral Vibe dal Terminale. Cadrega la riconosce quando torni qui.", "Rileva la CLI"]);
+    await click("[data-wel-connect] [data-cli-copy]");
+    await expect.poll(() => run("window.copied")).toBe("curl -LsSf https://mistral.ai/vibe/install.sh | bash");
+    await shot("connect-mistral");
   }, 45_000);
 
   it("writes down the voice it shows where the one saved cannot work, and says what is missing where nobody can", async () => {
@@ -682,7 +690,7 @@ describe.skipIf(!headless.binary)("the welcome and the CLIs in Chromium", () => 
     await shot("narrow");
     await click('[data-wel-act="choose"]');
     await click('[data-wel-act="others"]');
-    expect(await run('[all("[data-wel-provider]").length, all("[data-wel-provider]").every((r) => r.scrollWidth <= r.clientWidth + 1 && r.getBoundingClientRect().right <= $(".wel-panel").getBoundingClientRect().right), document.documentElement.scrollWidth <= innerWidth]')).toEqual([6, true, true]);
+    expect(await run('[all("[data-wel-provider]").length, all("[data-wel-provider]").every((r) => r.scrollWidth <= r.clientWidth + 1 && r.getBoundingClientRect().right <= $(".wel-panel").getBoundingClientRect().right), document.documentElement.scrollWidth <= innerWidth]')).toEqual([7, true, true]);
     await shot("narrow-providers");
     await click('[data-wel-step="1"]');
 

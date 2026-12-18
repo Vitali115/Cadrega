@@ -58,7 +58,9 @@ export async function smokeBrowserProviders(
       provider: "codex",
       cwd,
     });
-    const providers = process.env.CADREGA_BROWSER_PROVIDER === "meta" ? ["meta"] as const : process.env.CADREGA_BROWSER_PROVIDER === "grok" ? ["grok"] as const : ["codex", "claude", "grok"] as const;
+    // One provider alone on request (CADREGA_BROWSER_PROVIDER=meta, grok or mistral), else the three.
+    const only = process.env.CADREGA_BROWSER_PROVIDER;
+    const providers = only === "meta" ? ["meta"] as const : only === "grok" ? ["grok"] as const : only === "mistral" ? ["mistral"] as const : ["codex", "claude", "grok"] as const;
     for (const [index, provider] of providers.entries()) {
       await rpc({
         method: "conversation.configure",

@@ -10,11 +10,14 @@ import {
   CopyCommand,
   LineError,
   LoginCode,
+  MISTRAL_SETUP,
   PLAN_NAMES,
   SIGN_IN,
   attemptOf,
   cliCommand,
   deviceName,
+  installCommandOf,
+  loginCommandOf,
   phaseLabel,
   providerName,
   rowState,
@@ -33,8 +36,8 @@ import {
 type Pid = VersionedProvider;
 /** The three Cadrega signs in with the person's own account, in the order the welcome shows them. */
 export const MAIN: readonly Pid[] = ["codex", "claude", "antigravity"];
-/** The ones that sign in from their own command. */
-export const OTHERS: readonly Pid[] = ["opencode", "grok", "meta"];
+/** The ones that sign in from their own command (Mistral Vibe's: `vibe-acp --setup`, an account or an API key). */
+export const OTHERS: readonly Pid[] = ["opencode", "mistral", "grok", "meta"];
 export const ORDER: readonly Pid[] = [...MAIN, ...OTHERS];
 
 /** Whose account a provider signs in with, as its row says it under its name. */
@@ -50,6 +53,8 @@ export function vendorName(provider: Pid, t: typeof translate = translate) {
       return "xAI";
     case "meta":
       return "Meta";
+    case "mistral":
+      return "Mistral AI";
     default:
       return t("settings.welcome.vendor.terminal");
   }
@@ -290,8 +295,11 @@ export function ProviderConnect({ client, provider, v, catalog, onBack }: { clie
             ? t("settings.welcome.detail.access.todo")
             : t("settings.welcome.detail.access.afterInstall");
 
-  // By hand: the command that installs it, or the one that signs it in, to copy into the Terminal.
-  const byHand = !has ? (v?.canInstall ? null : (v?.installCommand ?? null)) : !canSign ? (v?.loginCommand ?? null) : null;
+  // By hand: the command that installs it, or the one that signs it in, to copy into the Terminal
+  // (Mistral Vibe's own installer and `vibe-acp --setup` where the core names none).
+  const byHand = !has ? (v?.canInstall ? null : (installCommandOf(provider, v) ?? null)) : !canSign ? (loginCommandOf(provider, v) ?? null) : null;
+  // Mistral Vibe signs in with an account or an API key: the key's way is said beside its command.
+  const keyWay = provider === "mistral" && has && !ready && !working;
 
   let primary: ReactNode;
   const pearl = "wel-button is-pearl";
@@ -425,6 +433,11 @@ export function ProviderConnect({ client, provider, v, catalog, onBack }: { clie
               <span>{t(has ? "settings.welcome.detail.terminal.signIn" : "settings.welcome.detail.terminal.install")}</span>
               <CommandPill command={byHand} />
             </div>
+          )}
+          {!keyOpen && keyWay && (
+            <p className="wel-under wel-note" data-wel-key-way={MISTRAL_SETUP.apiKey}>
+              {t("settings.providers.others.mistralKey")}
+            </p>
           )}
           {error && !working && (
             <div className="wel-under">

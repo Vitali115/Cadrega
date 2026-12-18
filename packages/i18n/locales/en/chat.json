@@ -175,6 +175,7 @@
   "activity.usageMenu.limitsPerAccount": "Limits per account",
   "activity.usageMenu.measure": "Measure",
   "activity.usageMenu.minAgo": "{minutes} min ago",
+  "activity.usageMenu.monthlyBudget": "Monthly budget",
   "activity.usageMenu.narrow": "Narrow",
   "activity.usageMenu.no5HourLimit": "no 5-hour limit",
   "activity.usageMenu.notRead": "Not read",

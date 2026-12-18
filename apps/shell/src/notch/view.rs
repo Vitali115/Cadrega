@@ -122,6 +122,7 @@ pub fn sender_glyph(sender: &Sender) -> &'static str {
             "meta" | "muse" => "inline/notch/meta",
             // Its two tones survive the mask: GPUI keeps each pixel's alpha, so the block draws at .38.
             "opencode" => "inline/notch/opencode",
+            "mistral" | "vibe" => "inline/notch/mistral",
             // A provider with no logo here speaks as Cadrega.
             _ => "inline/notch/cadrega",
         },

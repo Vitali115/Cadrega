@@ -3324,6 +3324,14 @@ body.synara-light .wel-art img:not(.provider-relief) {
   flex: 0 1 auto;
   max-width: 250px;
 }
+/* Another way in, under the command: Mistral Vibe's API key. */
+.wel-note {
+  margin-bottom: 0;
+  color: var(--st-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
 .wel-key {
   display: flex;
   align-items: center;

@@ -6,6 +6,12 @@ import type {
   ModelDescriptor,
 } from "@cadrega/contracts";
 import {
+  NATIVE_PRESETS,
+  OWN_AGENT_PALETTE,
+  PRESETS,
+  adapterLabel,
+  agentPreset,
+  cardPreset,
   freeCodexName,
   freeClaudeName,
   freePreset,
@@ -13,8 +19,10 @@ import {
   providerPlan,
   tintStyle,
   presetById,
+  swatchOf,
   type ProviderPrefs,
 } from "./providers";
+import { PAGE, contrast } from "./agentShades";
 
 const model = (
   provider: ModelDescriptor["provider"],
@@ -260,6 +268,77 @@ describe("OpenCode", () => {
   it("stays listed with its error when its CLI does not answer", () => {
     const entry = providerEntries(catalog({ errors: { opencode: "opencode non trovato" } }), none).find((e) => e.id === "opencode:default")!;
     expect(entry).toMatchObject({ ready: false, name: "OpenCode", error: "opencode non trovato" });
+  });
+});
+
+describe("Mistral Vibe", () => {
+  const mistral = (extra: Partial<ModelCatalog> = {}) =>
+    catalog({
+      models: [...catalog().models, model("opencode", "opencode/big-pickle"), model("mistral", "devstral-2"), model("mistral", "mistral-medium-3.5")],
+      ...extra,
+    });
+  it("is one provider, vibe-acp's, listed after OpenCode and before the diagnostic stream", () => {
+    const entries = providerEntries(mistral(), none);
+    expect(entries.map((e) => e.id)).toEqual(["claude:default", "codex:default", "codex:a", "codex:b", "grok:default", "meta:default", "opencode:default", "mistral:default", "demo:default"]);
+    expect(entries.find((e) => e.id === "mistral:default")).toMatchObject({ provider: "mistral", name: "Mistral Vibe", ready: true });
+    expect(adapterLabel("mistral")).toBe("Mistral Vibe");
+  });
+  it("wears its own Mistral colour until the person chooses one, and its cats keep their own palette", () => {
+    const entry = providerEntries(mistral(), none).find((e) => e.id === "mistral:default")!;
+    expect(NATIVE_PRESETS.mistral).toBe("mistral");
+    expect(entry.preset).toBeUndefined();
+    expect(cardPreset(entry)?.id).toBe("mistral");
+    // Its sub-agents are Mistral's pixel cats in their own coats: no dye of one colour with the switch on.
+    expect(OWN_AGENT_PALETTE.has("mistral")).toBe(true);
+    expect(agentPreset(entry)).toBeUndefined();
+  });
+  it("has a colour of its own in Settings: its logo's orange, and its stripes for the swatch's flame", () => {
+    const own = presetById("mistral")!;
+    expect(own).toEqual({
+      id: "mistral",
+      name: "Mistral",
+      mark: "#ff8205",
+      accent: "#ffb84d",
+      spark: "#ffe27a",
+      scene: ["#e10500", "#fa500f", "#ff8205", "#ffd800"],
+      light: { mark: "#c94f00", accent: "#b54700", spark: "#e06b00" },
+    });
+    // Its swatch runs from the logo's vermilion through its orange to its yellow.
+    expect(swatchOf(own)).toBe("linear-gradient(135deg,#fa500f 0%,#ff8205 62%,#ffd800 100%)");
+    // Its mark, accent and spark read on their pages as every preset's do.
+    for (const c of [own.mark, own.accent, own.spark]) expect(contrast(c, PAGE.dark), c).toBeGreaterThanOrEqual(3);
+    for (const c of [own.light.mark, own.light.accent, own.light.spark]) expect(contrast(c, PAGE.light), c).toBeGreaterThanOrEqual(3);
+    // Among the swatches between Amber and Terracotta, the warm ones, eleven in all.
+    expect(PRESETS.map((p) => p.id)).toEqual(["violet", "blue", "aqua", "green", "sage", "amber", "mistral", "terracotta", "coral", "pink", "graphite"]);
+  });
+  it("never gives Mistral's colour to another account by itself", () => {
+    // Codex accounts take the free colours in the same order as before, past the ten: never Mistral's.
+    const many = catalog({
+      models: Array.from({ length: 12 }, (_, i) => model("codex", "gpt-5", `codex:n${i}`, `Codex ${i + 2}`)),
+    });
+    const colours = providerEntries(many, none).filter((e) => e.provider === "codex").map((e) => e.preset?.id);
+    expect(colours).toHaveLength(15);
+    expect(colours).not.toContain("mistral");
+    expect(colours.slice(0, 10)).toEqual(["violet", "aqua", "pink", "green", "amber", "coral", "blue", "sage", "terracotta", "graphite"]);
+    expect(freePreset(providerEntries(many, none))).toBe("violet");
+  });
+  it("keeps a colour the person chose, for its card and its cats, and moves no other account's", () => {
+    const entries = providerEntries(mistral(), { ...none, colors: { "mistral:default": "aqua" } });
+    const entry = entries.find((e) => e.id === "mistral:default")!;
+    expect(entry.preset?.id).toBe("aqua");
+    expect(agentPreset(entry)?.id).toBe("aqua");
+    expect(entries.find((e) => e.id === "codex:a")?.preset?.id).toBe("aqua");
+  });
+  it("stays listed with its error when vibe-acp does not answer", () => {
+    const entry = providerEntries(catalog({ errors: { mistral: "vibe-acp non trovato" } }), none).find((e) => e.id === "mistral:default")!;
+    expect(entry).toMatchObject({ ready: false, name: "Mistral Vibe", error: "vibe-acp non trovato" });
+  });
+  it("reads its plan from its usage, an API key as a key's account", () => {
+    const entry = providerEntries(mistral(), none).find((e) => e.id === "mistral:default")!;
+    expect(providerPlan(entry, "Pro")).toBe("Pro");
+    expect(providerPlan(entry, "api_key")).toBe("API key");
+    expect(providerPlan(entry, "API key")).toBe("API key");
+    expect(providerPlan(entry)).toBe("");
   });
 });
 

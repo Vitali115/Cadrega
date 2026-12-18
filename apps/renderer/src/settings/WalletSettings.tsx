@@ -333,7 +333,7 @@ export function ByHand({ client, onAdded, onError }: { client: Client; onAdded: 
   );
 }
 
-const PROVIDER_LABELS: Record<string, string> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode" };
+const PROVIDER_LABELS: Record<string, string> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode", mistral: "Mistral Vibe" };
 
 export function CardSheet({ client, connection, roots, onClose, onRemoved }: { client: Client; connection: WalletConnection; roots: string[]; onClose: () => void; onRemoved: (unconfirmed: boolean) => void }) {
   const t = useT();

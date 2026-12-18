@@ -8,6 +8,8 @@ import type {
 } from "@cadrega/contracts";
 export const effortLabel = (value: string) =>
   ({
+    // Mistral Vibe's thinking switched off (its `thinking` levels: off, low, medium, high, max).
+    off: "Off",
     none: "Off",
     minimal: "Light",
     low: "Light",
@@ -21,6 +23,7 @@ export const effortLabel = (value: string) =>
   })[value] ?? value;
 export const thinkingLabel = (value: string) =>
   ({
+    off: "Spento",
     none: "Immediato",
     minimal: "Immediato",
     low: "Immediato",
@@ -31,26 +34,44 @@ export const thinkingLabel = (value: string) =>
     ultra: "Ultra",
     persistent: "Persistente",
   })[value] ?? (value || "Automatico");
+/** Mistral Vibe's thinking levels, lightest first: the order its stops take whatever order they come in. */
+export const MISTRAL_EFFORTS = ["off", "low", "medium", "high", "max"] as const;
+const mistralRank = (level: string) => {
+  const at = (MISTRAL_EFFORTS as readonly string[]).indexOf(level);
+  return at < 0 ? MISTRAL_EFFORTS.length : at;
+};
+/** Mistral Vibe's levels in their order, off to max; one it does not know yet goes last. */
+export const mistralEffortOrder = (levels: readonly string[]) => [...levels].sort((a, b) => mistralRank(a) - mistralRank(b));
 /**
- * Antigravity's config and OpenCode's variants are authoritative; additional visual levels
- * would imply unsupported choices.
+ * Antigravity's config, OpenCode's variants and Mistral Vibe's thinking levels are authoritative;
+ * additional visual levels would imply unsupported choices. Vibe's are put in their order, off to max.
  */
 export function pickerEffortLevels(model: ModelDescriptor, reported = model.efforts) {
   const levels = [...reported];
   if (!levels.length) levels.push("auto");
+  if (model.provider === "mistral") return mistralEffortOrder(levels);
   if (model.provider === "antigravity" || model.provider === "opencode") return levels;
   if (!levels.includes("max")) levels.push("max");
   if (model.provider === "codex" && !levels.includes("ultra")) levels.push("ultra");
   return levels;
 }
+/**
+ * The modes the picker offers: Antigravity only those its runtime advertised; Mistral Vibe its
+ * three (ask, accept-edits, auto-approve), less any its runtime withholds (an organization's
+ * policy, or `enable_auto_approve = false` takes auto-approve away) once it said which it has.
+ */
 export function pickerPermissionModes(provider: Provider, catalog: ModelCatalog) {
   const rows = permissionModes(provider);
+  if (provider === "mistral") {
+    const reported = catalog.permissionModes?.mistral;
+    return reported?.length ? rows.filter((row) => reported.includes(row.id)) : rows;
+  }
   if (provider !== "antigravity") return rows;
   const reported = catalog.permissionModes?.antigravity ?? [];
   return rows.filter((row) => reported.includes(row.id));
 }
 export const catalogModelLabel = (model: ModelDescriptor) =>
-  model.provider === "antigravity"
+  model.provider === "antigravity" || model.provider === "mistral"
     ? model.label
     : model.provider === "opencode"
       ? opencodeModelLabel(model.model, model.label)
@@ -59,11 +80,12 @@ export const catalogModelLabel = (model: ModelDescriptor) =>
           .replace(/\s*(?:with\s+\S+\s+context|\(\S+\s+context\))$/i, "")
           .trim();
 /**
- * Native IDs stay distinct even when Antigravity uses the same display name, or OpenCode
- * reaches one model through two providers (`anthropic/…` and `openrouter/…`).
+ * Native IDs stay distinct even when Antigravity uses the same display name, OpenCode
+ * reaches one model through two providers (`anthropic/…` and `openrouter/…`), or Mistral Vibe
+ * names two of its configured models alike (its aliases are the ids it switches to).
  */
 export const catalogModelKey = (model: ModelDescriptor) =>
-  model.provider === "antigravity" || model.provider === "opencode" ? model.model : catalogModelLabel(model);
+  model.provider === "antigravity" || model.provider === "opencode" || model.provider === "mistral" ? model.model : catalogModelLabel(model);
 
 /** OpenCode names a model `provider/model`: the provider it reaches it through, «opencode» for its own Zen ones. */
 export const opencodeProvider = (model: string) => (model.includes("/") ? model.slice(0, model.indexOf("/")) : "");
@@ -243,7 +265,7 @@ export class ModelStore {
       if (JSON.stringify(catalog) !== JSON.stringify(this.catalog.get())) this.catalog.set(catalog);
       if (!this.loaded && saved) this.loadout.set(saved);
       else if (!this.loaded) {
-        const defaults = ["codex", "claude", "grok", "meta", "antigravity", "opencode", "demo"].flatMap((provider) => {
+        const defaults = ["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "demo"].flatMap((provider) => {
           // The provider's own account first; without it (a Gemini first account removed), its first account that has one.
           const m =
             catalog.models.find(

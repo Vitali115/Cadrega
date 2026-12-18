@@ -10,11 +10,15 @@
    Its block is the same colour at .38 (ModelPicker.tsx), so it reads recessed in either theme
    (frame 14:1 on the picker, block 3.2:1 on it and 4.5:1 on the frame; light: 14:1, 2.3:1, 6.2:1). */
 :where(.model-picker,.orchestra-mark) .provider-mark.opencode { color:#f1ecec }
+/* Mistral's pixel «M» in its own orange, its preset's mark, as the native shell draws it (marks.rs); where providers
+   are chosen it wears its five stripes instead (ModelPicker.tsx `PROVIDER_BRAND_PATHS`). */
+:where(.model-picker,.orchestra-mark) .provider-mark.mistral { color:#ff8205 }
 /* A started chat's mark keeps its provider's colour in the light theme too: it names the provider. */
 body.synara-light :where(.orchestra-mark) .provider-mark:not(.claude,.codex,.meta) { color:#696969 }
 body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.grok { color:#0a0a0a }
 body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.demo { color:#414947 }
 body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.opencode { color:#211e1e }
+body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.mistral { color:#c94f00 }
 .provider-mark.is-tinted.is-tinted { color:var(--tint-mark) }
 body.synara-light .provider-mark.is-tinted.is-tinted { color:var(--tint-mark-light) }
 

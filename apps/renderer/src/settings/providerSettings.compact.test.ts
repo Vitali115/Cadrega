@@ -104,7 +104,7 @@ describe("which accounts are cards, and which providers wait under «Altri provi
     expect(listed.map((e) => e.id)).toEqual(["claude:default", "claude:key", "claude:2", "codex:default", "demo:default"]);
     // Gemini's first account was never connected: its provider is said once, below, with Grok, Muse and OpenCode.
     expect(notAnAccount(entries.find((e) => e.id === "antigravity:default")!)).toBe(true);
-    expect(unconfigured).toEqual(["antigravity", "opencode", "grok", "meta"]);
+    expect(unconfigured).toEqual(["antigravity", "opencode", "mistral", "grok", "meta"]);
   });
   it("hides a dead default of a provider that has another working account, and keeps one turned off", () => {
     const catalog = { models: [model("codex", "GPT-6", { providerInstanceId: "codex:2", accountName: "Codex 2" })], accounts: [account("codex:default", "Codex", { managed: false, state: "unavailable" }), account("codex:2", "Codex 2"), account("claude:default", "Claude", { managed: false, enabled: false, state: "disabled" })], errors: {} } as ModelCatalog;
@@ -219,7 +219,7 @@ describe("Settings › Provider e modelli: the head, the accounts as cards, the 
   it("keeps the providers nobody connected under «Altri provider», each with the one thing to do", () => {
     const group = others(html);
     expect(group).toContain("<h2>Altri provider</h2>");
-    expect([...group.matchAll(/data-cli-row="([a-z]+)"/g)].map((m) => m[1])).toEqual(["antigravity", "opencode", "grok", "meta"]);
+    expect([...group.matchAll(/data-cli-row="([a-z]+)"/g)].map((m) => m[1])).toEqual(["antigravity", "opencode", "mistral", "grok", "meta"]);
     const line = (id: string) => prow(group, id);
     // Gemini's command is there: only its sign-in is missing, one press away.
     expect(line("antigravity")).toContain('data-state="auth"');
@@ -237,6 +237,10 @@ describe("Settings › Provider e modelli: the head, the accounts as cards, the 
     expect(text(line("meta"))).toContain("Muse Installazione dal Terminale Configura");
     expect(line("meta")).toContain('data-cli-copy="curl -fsSL https://meta.ai/muse/install.sh | bash"');
     expect(line("meta")).not.toContain('data-cli-act="install"');
+    // Mistral Vibe, its command nowhere and the core naming none: Mistral's own installer, to copy.
+    expect(text(line("mistral"))).toContain("Mistral Vibe Installazione dal Terminale Configura");
+    expect(line("mistral")).toContain('data-cli-copy="curl -LsSf https://mistral.ai/vibe/install.sh | bash"');
+    expect(line("mistral")).toMatch(/<img class="provider-relief" data-relief="mistral" src="[^"]*mistral[^"]*\.png" width="31" height="31"/);
     // Small raised buttons only: nothing here is the page's main action.
     expect(group).not.toContain("is-primary");
     // Never the old names.
@@ -256,7 +260,7 @@ describe("Settings › Provider e modelli: the head, the accounts as cards, the 
     expect(none).not.toContain("data-card=");
     expect(none).toContain("<h2>Nessun account collegato</h2>");
     expect(none).toMatch(/<section class="pvx-vacant" data-setting="providers">/);
-    expect([...others(none).matchAll(/data-cli-row="([a-z]+)"/g)].map((m) => m[1])).toEqual(["claude", "codex", "antigravity", "opencode", "grok", "meta"]);
+    expect([...others(none).matchAll(/data-cli-row="([a-z]+)"/g)].map((m) => m[1])).toEqual(["claude", "codex", "antigravity", "opencode", "mistral", "grok", "meta"]);
     // Claude's other way in is beside its button.
     expect(prow(others(none), "claude")).toMatch(/class="cli-link" data-cli-act="key"[^>]*>Usa una API key</);
     // No shortcut and nothing to choose one from: the head says what was found on the computer.
@@ -293,7 +297,8 @@ describe("an account's own view", () => {
     expect(text(codex)).toContain("Mostra nel selettore dei modelli Disponibile nel composer.");
     expect(text(codex)).toContain("Posizione nel selettore 4 di 5");
     expect(text(codex)).toContain("Colore dell’account Violet");
-    expect(codex.match(/role="radio" class="pvx-swatch"/g)).toHaveLength(10);
+    // The ten colours and Mistral Vibe's own, eleven swatches.
+    expect(codex.match(/role="radio" class="pvx-swatch"/g)).toHaveLength(11);
     expect(codex).toMatch(/role="radio" class="pvx-swatch" aria-checked="true" aria-label="Violet, originale di Codex"/);
     expect(text(codex)).toContain("Subagenti nel colore dell’account Vale per tutti gli account.");
     // At its foot its provider's command, a step from Versioni.

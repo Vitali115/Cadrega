@@ -34,10 +34,12 @@ function catalog() {
     grok(): Promise<ModelDescriptor[]>;
     meta(): Promise<ModelDescriptor[]>;
     opencode(): Promise<ModelDescriptor[]>;
+    mistral(): Promise<ModelDescriptor[]>;
   };
   const grok = vi.spyOn(probes, "grok").mockResolvedValue([]);
   vi.spyOn(probes, "meta").mockResolvedValue([]);
   vi.spyOn(probes, "opencode").mockResolvedValue([]);
+  vi.spyOn(probes, "mistral").mockResolvedValue([]);
   return { value, env, grok };
 }
 it("discovers Antigravity models and permissions from its isolated runtime and refreshes both together", async () => {
@@ -97,10 +99,11 @@ it("probes each enabled Gemini account with its own profile and tags the others'
     const env = { CADREGA_ANTIGRAVITY_HOME: "/tmp/isolated-test-profile" };
     const accounts = { list: async () => [] };
     const value = new Catalog("/tmp", false, accounts as unknown as CodexAccounts, accounts as unknown as ClaudeAccounts, env, registry);
-    const probes = value as unknown as { grok(): Promise<ModelDescriptor[]>; meta(): Promise<ModelDescriptor[]>; opencode(): Promise<ModelDescriptor[]> };
+    const probes = value as unknown as { grok(): Promise<ModelDescriptor[]>; meta(): Promise<ModelDescriptor[]>; opencode(): Promise<ModelDescriptor[]>; mistral(): Promise<ModelDescriptor[]> };
     vi.spyOn(probes, "grok").mockResolvedValue([]);
     vi.spyOn(probes, "meta").mockResolvedValue([]);
     vi.spyOn(probes, "opencode").mockResolvedValue([]);
+    vi.spyOn(probes, "mistral").mockResolvedValue([]);
     native.probe.mockImplementation(async () => ({ models: [model], permissionModes: [] }));
     // Gemini's part may come after the others' (it never holds them): read once it has.
     const settled = async () => {
@@ -153,10 +156,11 @@ it("answers with the other providers' models without waiting for Gemini, then ta
     await registry.list(false, false); // the start: checked in the background
     const accounts = { list: async () => [] };
     const value = new Catalog("/tmp", false, accounts as unknown as CodexAccounts, accounts as unknown as ClaudeAccounts, {}, registry);
-    const probes = value as unknown as { grok(): Promise<ModelDescriptor[]>; meta(): Promise<ModelDescriptor[]>; opencode(): Promise<ModelDescriptor[]> };
+    const probes = value as unknown as { grok(): Promise<ModelDescriptor[]>; meta(): Promise<ModelDescriptor[]>; opencode(): Promise<ModelDescriptor[]>; mistral(): Promise<ModelDescriptor[]> };
     vi.spyOn(probes, "grok").mockResolvedValue([{ ...model, provider: "grok", model: "grok-fast" }]);
     vi.spyOn(probes, "meta").mockResolvedValue([]);
     vi.spyOn(probes, "opencode").mockResolvedValue([]);
+    vi.spyOn(probes, "mistral").mockResolvedValue([]);
     native.probe.mockImplementation(async () => { launches++; return answer; });
     let late = 0;
     value.onLate = () => late++;

@@ -268,7 +268,32 @@ export const antigravity: Adapter = async (c) => {
         return;
       }
       // A tool reached through cadrega_tools is asked for by its own name and input.
-      const through = antigravityGateCall(p.toolCall?.name, p.toolCall?.rawInput);
+      // Never unwrap an unnamed record for a non-MCP tool kind (execute/edit/delete/...) or command input.
+      const toolKind = p.toolCall?.kind;
+      const parsedRaw =
+        typeof p.toolCall?.rawInput === "string"
+          ? (() => {
+              try {
+                return JSON.parse(p.toolCall.rawInput);
+              } catch {
+                return undefined;
+              }
+            })()
+          : p.toolCall?.rawInput;
+      const rawInput =
+        parsedRaw && typeof parsedRaw === "object" && !Array.isArray(parsedRaw)
+          ? (parsedRaw as Record<string, unknown>)
+          : undefined;
+      const hasCommand =
+        typeof rawInput?.CommandLine === "string" ||
+        typeof rawInput?.command_line === "string" ||
+        typeof rawInput?.commandLine === "string" ||
+        typeof rawInput?.command === "string";
+      const through =
+        typeof p.toolCall?.name === "string" ||
+        ((!toolKind || toolKind === "other") && !hasCommand)
+          ? antigravityGateCall(p.toolCall?.name, p.toolCall?.rawInput)
+          : undefined;
       const answer = await c.approve(
         {
           title: through

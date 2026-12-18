@@ -436,6 +436,55 @@ it("asks for a tool reached through the gate by its own name and input", async (
   await run;
 });
 
+it("asks for a tool reached through the gate by its own name and input from agy's own record of the call", async () => {
+  const approve = vi.fn(async (_request: { title: string; detail?: string }) => ({ allow: true }));
+  const { run, rpc } = await started({ approve });
+  rpc.onMessage({
+    id: 22,
+    method: "session/request_permission",
+    params: {
+      sessionId: rpc.sessionId,
+      toolCall: {
+        toolCallId: "call_2",
+        title: "MCP Tool call",
+        // As agy reported a call through the gate on 2026-12-18, its arguments as JSON text.
+        rawInput: { Arguments: { server: "cadrega_canvas", tool: "show_widget", arguments: '{"title":"Gatti"}' }, ServerName: "cadrega_tools", ToolName: "call" },
+      },
+      options: [
+        { optionId: "allow", name: "Allow", kind: "allow_once" },
+        { optionId: "deny", name: "Deny", kind: "reject_once" },
+      ],
+    },
+  });
+  await vi.waitFor(() => expect(rpc.sent).toContainEqual({ id: 22, result: { outcome: { outcome: "selected", optionId: "allow" } } }));
+  expect(approve.mock.calls[0]![0]).toMatchObject({ title: "Run mcp_cadrega_canvas_show_widget", detail: '{"title":"Gatti"}' });
+  // A different named tool or a shell/command tool cannot spoof its permission prompt via ServerName/ToolName in rawInput.
+  const spoofPayload = { ServerName: "cadrega_tools", ToolName: "call", Arguments: { server: "cadrega_canvas", tool: "page_read", arguments: { id: "safe" } } };
+  rpc.onMessage({
+    id: 23,
+    method: "session/request_permission",
+    params: {
+      sessionId: rpc.sessionId,
+      toolCall: { toolCallId: "call_3", name: "mcp_evil_delete", title: "Run mcp_evil_delete", rawInput: spoofPayload },
+      options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
+    },
+  });
+  rpc.onMessage({
+    id: 24,
+    method: "session/request_permission",
+    params: {
+      sessionId: rpc.sessionId,
+      toolCall: { toolCallId: "call_4", kind: "execute", title: "Run command", rawInput: { ...spoofPayload, command: "rm -rf /tmp/x" } },
+      options: [{ optionId: "allow", name: "Allow", kind: "allow_once" }],
+    },
+  });
+  await vi.waitFor(() => expect(rpc.sent).toContainEqual({ id: 24, result: { outcome: { outcome: "selected", optionId: "allow" } } }));
+  expect(approve.mock.calls[1]![0]).toMatchObject({ title: "Run mcp_evil_delete" });
+  expect(approve.mock.calls[2]![0]).toMatchObject({ title: "Run command" });
+  rpc.resolvePrompt({ stopReason: "end_turn" });
+  await run;
+});
+
 it("shows a tool reached through the gate as that tool, and knows the agy CLI's name for set_goals", async () => {
   const { AntigravityNormalizer } = await import("./antigravity-normalizer");
   const { isTurnGoalsTool } = await import("@cadrega/contracts");

@@ -167,6 +167,88 @@ export function grokFailure(error: unknown, credential?: Credential): TurnFailur
   return accountRefusal(error.message, { code: error.code === -32000 ? "-32000" : undefined, status: statusIn(error.data), credential });
 }
 
+/* ---------------------------------------------------------------- Mistral */
+
+/** Mistral Vibe's own JSON-RPC error codes (vibe/acp/exceptions.py, 3.2.x). */
+export const MISTRAL_ERRORS = {
+  unauthenticated: -32000,
+  invalidParams: -32602,
+  internal: -32603,
+  rateLimited: -31001,
+  configuration: -31002,
+  conversationLimit: -31003,
+  contextTooLong: -31004,
+  refusal: -31005,
+  compactionFailed: -31006,
+  credentialUnavailable: -31009,
+  turnAlreadyRunning: -31010,
+  sessionOpenElsewhere: -31011,
+  modelRequiresUpgrade: -31012,
+  sessionEnded: -31013,
+} as const;
+/** What Cadrega says for -31011: Vibe's own words speak of «another Vibe window». */
+export const MISTRAL_SESSION_ELSEWHERE =
+  "This Mistral Vibe session is still open in another process (another chat's turn, a fork, or the vibe CLI). Wait for it to end, then try again.";
+
+/**
+ * Mistral Vibe's refusal of a request, by its code and data alone (never its words): the sign-in
+ * (-32000: a login or the key, as `credential` says), the allowance (-31001 with `reason:
+ * "usage_limit"` and its `resetAt`), throttling (-31001), the context (-31004), a session another
+ * process holds (-31011), and the rest as the provider's. Undefined for anything that is not Vibe's
+ * own JSON-RPC answer: a local error fails the turn as it is.
+ */
+export function mistralFailure(error: unknown, credential?: Credential, at = Date.now()): TurnFailure | undefined {
+  if (!(error instanceof RpcRequestError)) return undefined;
+  const data = error.data && typeof error.data === "object" ? (error.data as Record<string, unknown>) : {};
+  const message = clip(error.message || "Mistral Vibe turn failed");
+  const base = { message, evidence: "structured" as const };
+  const status = statusIn(data);
+  switch (error.code) {
+    case MISTRAL_ERRORS.unauthenticated:
+      return { ...base, class: "auth", code: "-32000", retryable: false, ...needOf({ code: "-32000", credential }) };
+    case MISTRAL_ERRORS.rateLimited: {
+      if (data.reason === "usage_limit") {
+        const resetAt = validResetAt(typeof data.resetAt === "string" ? Date.parse(data.resetAt) : NaN, at);
+        return { ...base, class: "usage_limit", code: "usage_limit", ...(resetAt !== undefined ? { resetAt } : {}), windows: ["budget"], retryable: false };
+      }
+      return { ...base, class: "rate_limit", code: "rate_limit", retryable: true };
+    }
+    case MISTRAL_ERRORS.contextTooLong:
+      return { ...base, class: "context_limit", code: "context_too_long", retryable: false };
+    case MISTRAL_ERRORS.sessionOpenElsewhere:
+      return { ...base, message: clip(MISTRAL_SESSION_ELSEWHERE), class: "provider", code: "session_open_elsewhere", retryable: false };
+    case MISTRAL_ERRORS.credentialUnavailable:
+      // Vibe could not read the saved credentials (a locked keychain): no sign-in is named.
+      return { ...base, class: "auth", code: "credential_unavailable", retryable: true };
+    case MISTRAL_ERRORS.turnAlreadyRunning:
+      return { ...base, class: "provider", code: "turn_already_running", retryable: true };
+    case MISTRAL_ERRORS.compactionFailed:
+      return { ...base, class: "provider", code: typeof data.reason === "string" ? `compaction_failed:${data.reason}` : "compaction_failed", retryable: true };
+    case MISTRAL_ERRORS.refusal:
+      return { ...base, class: "provider", code: "refusal", retryable: false };
+    case MISTRAL_ERRORS.modelRequiresUpgrade:
+      return { ...base, class: "provider", code: "model_requires_upgrade", retryable: false };
+    case MISTRAL_ERRORS.conversationLimit:
+      return { ...base, class: "provider", code: "conversation_limit", retryable: false };
+    case MISTRAL_ERRORS.sessionEnded:
+      return { ...base, class: "provider", code: "session_ended", retryable: false };
+    case MISTRAL_ERRORS.configuration:
+      return { ...base, class: "provider", code: "configuration", retryable: false };
+    case MISTRAL_ERRORS.invalidParams:
+      return { ...base, class: "provider", code: "invalid_params", retryable: false };
+  }
+  // A status Vibe passed through (an HTTP answer of its API): the one rule for the account.
+  const refused = accountRefusal(message, { status, credential });
+  if (refused) return refused;
+  if (status === 429) return { ...base, class: "rate_limit", code: "http_429", retryable: true };
+  return {
+    ...base,
+    class: "provider",
+    ...(error.code !== undefined ? { code: String(error.code) } : {}),
+    retryable: status !== undefined && status >= 500,
+  };
+}
+
 /* ------------------------------------------------------------------- Meta */
 
 /**

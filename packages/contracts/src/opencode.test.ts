@@ -9,7 +9,7 @@ import { isVisualTool } from "./visual";
 import type { Activity } from "./index";
 
 it("adds opencode as a provider without changing the others", () => {
-  expect(providerSchema.options).toEqual(["codex", "claude", "grok", "meta", "antigravity", "opencode", "demo"]);
+  expect(providerSchema.options).toEqual(["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "demo"]);
   expect(selectionSchema.parse({ provider: "opencode" })).toMatchObject({ provider: "opencode", model: "", effort: "" });
   expect(BOT_PROVIDERS).toContain("opencode");
   expect(APP_PROVIDERS).toContain("opencode");

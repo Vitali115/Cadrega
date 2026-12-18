@@ -56,7 +56,9 @@ fn normal_full_at_120_hz_never_kicks_the_composer_or_the_summary_backwards() {
                     near(chat.x + chat.w, right);
                     near(r.sidebar.x + r.sidebar.w, x);
                     let card = poses::summary_place(Pose::NormalFull, chat, r.workspace, None, f.height);
-                    near(card.x, right - SUMMARY_INSET - poses::SUMMARY_W);
+                    near(card.x + card.w, right - SUMMARY_INSET);
+                    // One width throughout: the chrome only moves it, never resizes its window.
+                    near(card.w, poses::SUMMARY_W);
                     for (n, summary) in [false, true].into_iter().enumerate() {
                         let at = center(f, summary);
                         let a = center(from, summary);

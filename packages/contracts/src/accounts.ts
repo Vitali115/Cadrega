@@ -9,7 +9,7 @@ export const providerInstanceSchema = z
   .min(1)
   .max(100)
   .regex(/^[a-z]+:[a-zA-Z0-9_-]+$/);
-export const providerSchema = z.enum(["codex", "claude", "grok", "meta", "antigravity", "opencode", "demo"]);
+export const providerSchema = z.enum(["codex", "claude", "grok", "meta", "antigravity", "opencode", "mistral", "demo"]);
 export const selectionSchema = z.object({
   provider: providerSchema,
   providerInstanceId: providerInstanceSchema.optional(),

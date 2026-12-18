@@ -303,15 +303,20 @@ export function isVisualTool(activity: Activity | undefined) {
   const tool = activity.tool ?? "";
   return (
     // mcp__cadrega_canvas__show_widget (Claude), show_widget of server
-    // cadrega_canvas (Codex), cadrega_canvas_show_widget (Antigravity, OpenCode).
+    // cadrega_canvas (Codex), cadrega_canvas_show_widget (Antigravity, OpenCode),
+    // mcp_cadrega_canvas.show_widget (Mistral Vibe).
     /(^|__|\.|^cadrega_canvas_)(canvas_show|show_widget)$/.test(tool) &&
     `${activity.server ?? ""} ${tool}`.includes("cadrega_canvas")
   );
 }
 
-/** A tool of a Connect Wallet server (`wallet_<slug>`): its result may carry the reference of a page. */
+/** A tool of a Connect Wallet server (`wallet_<slug>`, Mistral Vibe's `mcp_wallet_<slug>.<tool>` too): its result may carry the reference of a page. */
 export function isWalletTool(activity: Activity | undefined) {
-  return activity?.kind === "mcp" && `${activity.server ?? ""} ${activity.tool ?? ""}`.includes("wallet_");
+  if (activity?.kind !== "mcp") return false;
+  const server = activity.server ?? "";
+  if (server) return server.startsWith("wallet_");
+  const tool = activity.tool ?? "";
+  return /(^|__|\.|^mcp_)wallet_[a-z0-9_-]+/.test(tool);
 }
 
 /** A tool of an installed or agent-built App MCP server (`app_<slug>`). */
@@ -320,13 +325,437 @@ export function isAppTool(activity: Activity | undefined) {
   const server = activity.server ?? "";
   if (server) return server.startsWith("app_");
   const tool = activity.tool ?? "";
-  return /(^|__)app_[a-z0-9_]+__/.test(tool) || /^app_[a-z0-9]+_/.test(tool);
+  // mcp__app_<slug>__<tool> (Claude), app_<slug>_<tool> (Antigravity, OpenCode),
+  // mcp_app_<slug>.<tool> (Mistral Vibe).
+  return /(^|__)app_[a-z0-9_]+__/.test(tool) || /^app_[a-z0-9]+_/.test(tool) || /^mcp_app_[a-z0-9_]+\./.test(tool);
 }
 
 /** A tool of either a Connect Wallet server or an App MCP server: its result may carry an app page reference. */
 export function isAppOrWalletTool(activity: Activity | undefined) {
   return isWalletTool(activity) || isAppTool(activity);
 }
+
+/**
+ * The gate to the MCP servers a provider is not given directly
+ * (packages/providers/src/antigravity-mcp-gate.ts): one more server, whose
+ * `list`, `schema` and `call` reach them with the same access. A call through
+ * it is the call it makes: in the timeline, in an approval, and for the page it
+ * shows (show_widget, canvas_show, the page of an app's or a Wallet's tool).
+ */
+export const TOOLS_GATE = "cadrega_tools";
+/**
+ * The gate's `call` however a provider names the tool: mcp__cadrega_tools__call
+ * (Claude), mcp_cadrega_tools_call (the agy CLI), cadrega_tools_call (OpenCode),
+ * cadrega_tools__call (Grok), mcp_cadrega_tools.call.
+ */
+const GATE_CALL = /^(?:mcp(?:__|_|\.))?cadrega_tools(?:__|_|\.)call$/;
+/** A server's or a tool's name as MCP writes them. */
+const MCP_NAME = /^[A-Za-z0-9_.-]{1,160}$/;
+
+/**
+ * A call of the gate's `call`, however a provider names it: tool `call` of
+ * server cadrega_tools (Codex, agy's own record of an MCP call) or one of the
+ * names above. Never a tool of another server, nor the gate's `list` or `schema`.
+ */
+export function isToolsGateCall(activity: Activity | undefined) {
+  if (activity?.kind !== "mcp" && activity?.kind !== "tool") return false;
+  const server = activity.server ?? "",
+    tool = activity.tool ?? "";
+  if (server && server !== TOOLS_GATE) return false;
+  return (server === TOOLS_GATE && tool === "call") || GATE_CALL.test(tool);
+}
+
+/** The call a call through the gate makes. */
+export interface ToolsGateCall {
+  server: string;
+  tool: string;
+  /** The tool's input: an object, read out of its JSON text when a model sent it so; otherwise as given. */
+  arguments?: unknown;
+}
+
+/**
+ * The call the input of the gate's `call` makes, as a provider recorded it, as
+ * a value or as its JSON text: `{server, tool, arguments}` (the arguments an
+ * object or its JSON text: a model may send them so), inside agy's own record
+ * of an MCP call (`{ServerName: "cadrega_tools", ToolName: "call", Arguments}`)
+ * or Grok's use_tool of the gate's call (`tool_input`). Only names MCP writes,
+ * and never the gate itself; anything else is no call.
+ */
+export function toolsGateCall(input: unknown): ToolsGateCall | undefined {
+  let value = given(input);
+  for (let depth = 0; depth < 2; depth++) {
+    const v = plain(value);
+    if (!v) return undefined;
+    const server = own(v, "server"),
+      tool = own(v, "tool");
+    if (typeof server === "string" || typeof tool === "string") {
+      if (
+        typeof server !== "string" ||
+        typeof tool !== "string" ||
+        server === TOOLS_GATE ||
+        !MCP_NAME.test(server) ||
+        !MCP_NAME.test(tool)
+      )
+        return undefined;
+      const rawArgs = own(v, "arguments");
+      const args =
+        typeof rawArgs === "string"
+          ? (plain(json(rawArgs)) ?? rawArgs)
+          : rawArgs;
+      return { server, tool, ...(args !== undefined ? { arguments: args } : {}) };
+    }
+    if (depth > 0) return undefined;
+    // agy's own record of an MCP call: it names the gate's call itself (PascalCase or camelCase).
+    const record = mcpRecord(v);
+    if (record) {
+      if (record.server !== TOOLS_GATE || record.tool !== "call") return undefined;
+      value = given(record.arguments);
+      continue;
+    }
+    // Grok's use_tool of the gate's call.
+    const toolName = own(v, "tool_name");
+    if (typeof toolName === "string" && GATE_CALL.test(toolName)) {
+      value = given(own(v, "tool_input"));
+      continue;
+    }
+    return undefined;
+  }
+  return undefined;
+}
+
+/** show_widget or canvas_show of cadrega_canvas, by their own names. */
+export function isVisualCall(server: unknown, tool: unknown) {
+  return (
+    server === "cadrega_canvas" &&
+    (tool === "show_widget" || tool === "canvas_show")
+  );
+}
+
+/**
+ * A call through the gate's activity, read as the call it makes; undefined for
+ * a page by any other name than show_widget or canvas_show of cadrega_canvas
+ * (a model writes the call: `x__show_widget` of it shows nothing).
+ */
+export function toolsGateActivity(
+  activity: Activity | undefined,
+  call: { server: string; tool: string },
+): Activity | undefined {
+  const read: Activity = {
+    ...activity,
+    kind: "mcp",
+    server: call.server.slice(0, 160),
+    tool: call.tool.slice(0, 160),
+  };
+  return isVisualTool(read) && !isVisualCall(call.server, call.tool)
+    ? undefined
+    : read;
+}
+
+/**
+ * The arguments a show_widget or canvas_show call was given, from its input as
+ * a provider recorded it (canvas-show.ts `recall`): the arguments themselves,
+ * or wrapped: in "arguments" (Antigravity's registry runtime), "tool_input"
+ * (Grok's use_tool), "Arguments" (agy's own record of an MCP call), or a call
+ * through the gate (`toolsGateCall`) that runs show_widget or canvas_show of
+ * cadrega_canvas, its arguments perhaps JSON text. A call through the gate of
+ * any other tool gives none.
+ */
+const VISUAL_TOOL_NAME =
+  /^(?:mcp(?:__|_|\.))?cadrega_canvas(?:__|_|\.)(?:show_widget|canvas_show)$/;
+
+export function visualCallArguments(
+  input: string,
+): Record<string, unknown> | undefined {
+  const v = plain(json(input));
+  if (!v) return undefined;
+  const record = mcpRecord(v);
+  if (record)
+    return isVisualCall(record.server, record.tool)
+      ? plain(given(record.arguments))
+      : gatedVisual(v);
+  const toolName = own(v, "tool_name");
+  if (typeof toolName === "string") {
+    if (GATE_CALL.test(toolName)) return gatedVisual(v);
+    return VISUAL_TOOL_NAME.test(toolName)
+      ? plain(given(own(v, "tool_input")))
+      : undefined;
+  }
+  if (
+    typeof own(v, "server") === "string" ||
+    typeof own(v, "tool") === "string"
+  )
+    return gatedVisual(v);
+  if (has(v, "arguments") || has(v, "tool_input"))
+    return plain(given(has(v, "arguments") ? v.arguments : v.tool_input));
+  return v;
+}
+function gatedVisual(input: unknown) {
+  const call = toolsGateCall(input);
+  return call && isVisualCall(call.server, call.tool)
+    ? plain(call.arguments)
+    : undefined;
+}
+
+/**
+ * The input of the gate's `call` as it is written, given whole each time: the
+ * call it makes once the strings of its "server" and "tool" are whole at its
+ * top level, and the text of its arguments so far, which only grows: the
+ * object as written, or a string's content decoded (a model may send the
+ * arguments as JSON text). The core draws a page from that text while the
+ * agent writes it (packages/core/src/widget-stream.ts). Each character is read
+ * once; a text that does not extend the last one is read again from its start.
+ * A record around the call (agy's, Grok's) is read once it is whole.
+ */
+export class ToolsGateInput {
+  private text = "";
+  private at = 0;
+  private state: "open" | "key" | "colon" | "value" | "nested" | "next" | "end" | "invalid" = "open";
+  private depth = 0;
+  private quoted = false;
+  private escaped = false;
+  /** Where the top-level string being read starts. */
+  private token = 0;
+  private key = "";
+  private server?: string;
+  private tool?: string;
+  /** The top-level "arguments": where its value starts, where it ends (-1 while open), and whether it is a string. */
+  private args?: { start: number; end: number; string: boolean };
+  /** A string's content decoded so far, and where its decoding stopped. */
+  private decoded = { at: 0, text: "" };
+  /** The call of a record read whole; null when it makes none. */
+  private whole?: { call: ToolsGateCall; arguments?: string } | null;
+
+  read(text: string): { server?: string; tool?: string; arguments?: string } {
+    const known = this.text.length,
+      from = Math.max(0, known - 32),
+      head = Math.min(32, known);
+    if (
+      text.length < known ||
+      text.slice(0, head) !== this.text.slice(0, head) ||
+      text.slice(from, known) !== this.text.slice(from)
+    )
+      this.restart();
+    this.text = text;
+    this.scan();
+    if (this.server !== undefined && this.tool !== undefined) {
+      if (
+        this.server === TOOLS_GATE ||
+        !MCP_NAME.test(this.server) ||
+        !MCP_NAME.test(this.tool)
+      )
+        return {};
+      const args = this.argumentsText();
+      return {
+        server: this.server,
+        tool: this.tool,
+        ...(args !== undefined ? { arguments: args } : {}),
+      };
+    }
+    if (this.state !== "end") return {};
+    if (this.whole === undefined) {
+      const call = toolsGateCall(text);
+      this.whole = call
+        ? {
+            call,
+            ...(call.arguments === undefined
+              ? {}
+              : {
+                  arguments:
+                    typeof call.arguments === "string"
+                      ? call.arguments
+                      : JSON.stringify(call.arguments),
+                }),
+          }
+        : null;
+    }
+    if (!this.whole) return {};
+    return {
+      server: this.whole.call.server,
+      tool: this.whole.call.tool,
+      ...(this.whole.arguments !== undefined
+        ? { arguments: this.whole.arguments }
+        : {}),
+    };
+  }
+  private restart() {
+    this.at = 0;
+    this.state = "open";
+    this.depth = 0;
+    this.quoted = this.escaped = false;
+    this.token = 0;
+    this.key = "";
+    this.server = this.tool = this.args = this.whole = undefined;
+    this.decoded = { at: 0, text: "" };
+  }
+  private scan() {
+    const t = this.text;
+    for (; this.at < t.length; this.at++) {
+      if (this.state === "end" || this.state === "invalid") return;
+      const c = t.charCodeAt(this.at);
+      if (this.quoted) {
+        if (this.escaped) this.escaped = false;
+        else if (c === 0x5c) this.escaped = true;
+        else if (c === 0x22) {
+          this.quoted = false;
+          if (this.depth === 0) this.closed();
+        }
+        continue;
+      }
+      if (c === 0x20 || c === 0x0a || c === 0x0d || c === 0x09) continue;
+      switch (this.state) {
+        case "open":
+          this.state = c === 0x7b ? "key" : "invalid";
+          break;
+        case "key":
+          if (c === 0x22) {
+            this.quoted = true;
+            this.token = this.at;
+          } else this.state = c === 0x7d ? "end" : "invalid";
+          break;
+        case "colon":
+          this.state = c === 0x3a ? "value" : "invalid";
+          break;
+        case "value":
+          if (this.key === "server" && c !== 0x22) this.server = undefined;
+          if (this.key === "tool" && c !== 0x22) this.tool = undefined;
+          if (this.key === "arguments")
+            this.args =
+              c === 0x7b || c === 0x22
+                ? { start: this.at, end: -1, string: c === 0x22 }
+                : undefined;
+          if (c === 0x22) {
+            this.quoted = true;
+            this.token = this.at;
+          } else if (c === 0x7b || c === 0x5b) {
+            this.depth = 1;
+            this.state = "nested";
+          }
+          // A number, true, false or null: its characters until "," or "}".
+          else this.state = "next";
+          break;
+        case "nested":
+          if (c === 0x22) this.quoted = true;
+          else if (c === 0x7b || c === 0x5b) this.depth++;
+          else if ((c === 0x7d || c === 0x5d) && --this.depth === 0) {
+            if (this.key === "arguments" && this.args) this.args.end = this.at + 1;
+            this.state = "next";
+          }
+          break;
+        case "next":
+          if (c === 0x2c) this.state = "key";
+          else if (c === 0x7d) this.state = "end";
+          break;
+      }
+    }
+  }
+  /** A top-level string ended: a key, or a member's value. */
+  private closed() {
+    if (this.state === "key") {
+      this.key = this.string(this.token, this.at + 1) ?? "";
+      this.state = "colon";
+    } else if (this.state === "value") {
+      if (this.key === "server") this.server = this.string(this.token, this.at + 1);
+      else if (this.key === "tool") this.tool = this.string(this.token, this.at + 1);
+      else if (this.key === "arguments" && this.args) this.args.end = this.at + 1;
+      this.state = "next";
+    }
+  }
+  private string(from: number, to: number) {
+    if (to - from > 512) return undefined;
+    const value = json(this.text.slice(from, to));
+    return typeof value === "string" ? value : undefined;
+  }
+  private argumentsText() {
+    const a = this.args;
+    if (!a) return undefined;
+    if (!a.string)
+      return this.text.slice(a.start, a.end < 0 ? this.text.length : a.end);
+    if (this.decoded.at <= a.start) this.decoded = { at: a.start + 1, text: "" };
+    const more = unescapeJson(
+      this.text,
+      this.decoded.at,
+      a.end < 0 ? this.text.length : a.end - 1,
+    );
+    this.decoded.at = more.at;
+    this.decoded.text += more.text;
+    return this.decoded.text;
+  }
+}
+const ESCAPED: Record<string, string> = {
+  '"': '"',
+  "\\": "\\",
+  "/": "/",
+  b: "\b",
+  f: "\f",
+  n: "\n",
+  r: "\r",
+  t: "\t",
+};
+/** A JSON string's content from `from` to `to`, decoded as far as its escapes are whole. */
+function unescapeJson(text: string, from: number, to: number) {
+  let out = "",
+    at = from;
+  while (at < to) {
+    const slash = text.indexOf("\\", at);
+    if (slash < 0 || slash >= to) {
+      out += text.slice(at, to);
+      at = to;
+      break;
+    }
+    out += text.slice(at, slash);
+    at = slash;
+    if (at + 1 >= to) break;
+    const escape = text[at + 1]!;
+    if (escape === "u") {
+      if (at + 6 > to) break;
+      const hex = text.slice(at + 2, at + 6);
+      if (/^[0-9a-fA-F]{4}$/.test(hex))
+        out += String.fromCharCode(Number.parseInt(hex, 16));
+      at += 6;
+    } else {
+      out += ESCAPED[escape] ?? escape;
+      at += 2;
+    }
+  }
+  return { at, text: out };
+}
+const has = (v: Record<string, unknown>, key: string) =>
+  Object.prototype.hasOwnProperty.call(v, key);
+const own = (v: Record<string, unknown>, key: string) =>
+  has(v, key) ? v[key] : undefined;
+/** agy's own record of an MCP call (`{ServerName, ToolName, Arguments}` or lowercase camelCase). */
+function mcpRecord(v: Record<string, unknown>) {
+  if (
+    !has(v, "ServerName") &&
+    !has(v, "ToolName") &&
+    !has(v, "serverName") &&
+    !has(v, "toolName")
+  )
+    return undefined;
+  return {
+    server: has(v, "ServerName") ? v.ServerName : v.serverName,
+    tool: has(v, "ToolName") ? v.ToolName : v.toolName,
+    arguments: has(v, "Arguments") ? v.Arguments : own(v, "arguments"),
+  };
+}
+const plain = (value: unknown): Record<string, unknown> | undefined => {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return undefined;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null
+    ? (value as Record<string, unknown>)
+    : undefined;
+};
+function json(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+/** A value, or the JSON text of one. */
+const given = (value: unknown) =>
+  typeof value === "string" ? json(value) : value;
 
 /** A reference as canvas_show returned it, checked field by field. */
 export function visualRef(value: unknown): VisualRef | undefined {

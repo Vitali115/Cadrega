@@ -12,8 +12,10 @@ import {
  * An account's colour: its mark, the picker's accent (the effort's word, Speed,
  * the sparks) and the four colours of the effort bar's scene. Violet is Codex's own,
  * as the picker drew it before; Blue, Sage, Terracotta and Graphite are the colours
- * of Muse Code, Diagnostic, Claude and Grok. The light values deepen the accents,
- * as the picker's light theme does.
+ * of Muse Code, Diagnostic, Claude and Grok. Mistral is Mistral Vibe's: the orange
+ * stripe of its logo for the mark, its amber and yellow for the accent and the spark,
+ * and its stripes, red to yellow, for the scene, so its swatch is the logo's flame.
+ * The light values deepen the accents, as the picker's light theme does.
  */
 export interface ProviderPreset {
   id: string;
@@ -31,6 +33,7 @@ export const PRESETS: ProviderPreset[] = [
   { id: "green", name: "Green", mark: "#5cc38d", accent: "#98d6b2", spark: "#daf6e6", scene: ["#2c6348", "#4b996f", "#96d4b0", "#3f8371"], light: { mark: "#268250", accent: "#237a4b", spark: "#35a068" } },
   { id: "sage", name: "Sage", mark: "#b6bebc", accent: "#b9cdbf", spark: "#def5e5", scene: ["#546260", "#879c93", "#b2c7b9", "#727e80"], light: { mark: "#414947", accent: "#5d8369", spark: "#77b188" } },
   { id: "amber", name: "Amber", mark: "#e2a543", accent: "#eec47f", spark: "#fff0d0", scene: ["#76572a", "#ba8a40", "#ebc17e", "#a3763d"], light: { mark: "#a26a12", accent: "#94600f", spark: "#c7861f" } },
+  { id: "mistral", name: "Mistral", mark: "#ff8205", accent: "#ffb84d", spark: "#ffe27a", scene: ["#e10500", "#fa500f", "#ff8205", "#ffd800"], light: { mark: "#c94f00", accent: "#b54700", spark: "#e06b00" } },
   { id: "terracotta", name: "Terracotta", mark: "#c6785c", accent: "#dda48a", spark: "#ffe0b4", scene: ["#79504a", "#c48061", "#e7b78c", "#a96c54"], light: { mark: "#b0603f", accent: "#ae5a32", spark: "#da7a4e" } },
   { id: "coral", name: "Coral", mark: "#ef7262", accent: "#f3a59b", spark: "#ffe2dd", scene: ["#793b35", "#c25f55", "#eea097", "#a64d49"], light: { mark: "#c4452f", accent: "#b23a2c", spark: "#d9564a" } },
   { id: "pink", name: "Pink", mark: "#e67daa", accent: "#efadcb", spark: "#ffe2ef", scene: ["#763f5a", "#bc668f", "#eaa6c6", "#9f567c"], light: { mark: "#bb4079", accent: "#a8336a", spark: "#cf4f8b" } },
@@ -58,7 +61,8 @@ export const presetById = (id: string | undefined) =>
  * The colour a provider wears where the person chose none and cannot choose one
  * (Grok, Meta, the diagnostic stream): the presets that were made from their marks.
  * OpenCode's card and picker wear Graphite, its monochrome mark's, until the person
- * chooses it a colour.
+ * chooses it a colour; Mistral Vibe's wear Mistral, its logo's orange and flame (the
+ * colour the native shell draws its «M» in too), until then.
  */
 export const NATIVE_PRESETS: Record<string, string> = {
   codex: CODEX_PRESET,
@@ -67,6 +71,7 @@ export const NATIVE_PRESETS: Record<string, string> = {
   grok: "graphite",
   meta: "blue",
   opencode: "graphite",
+  mistral: "mistral",
   demo: "sage",
 };
 /** An account's colour as its card and its sub-agents show it: its own, or its provider's. */
@@ -74,12 +79,13 @@ export const cardPreset = (entry: { provider: string; preset?: ProviderPreset })
   entry.preset ?? presetById(NATIVE_PRESETS[entry.provider]);
 /**
  * Providers whose sub-agents have a palette of their own (OpenCode's twelve graphite
- * shades, AgentAvatar.tsx): with the switch on they take shades of a colour the person
- * chose for the account, never of the provider's own preset, which would flatten them
- * into greys (Graphite's mark is #f5f5f5). The native shell's port (tint.rs) leaves
- * them out of `native_preset` for the same reason.
+ * shades, Mistral Vibe's pixel cats in their coats, AgentAvatar.tsx): with the switch on
+ * they take shades of a colour the person chose for the account, never of the provider's
+ * own preset, which would flatten them into greys (Graphite's mark is #f5f5f5) or dye
+ * every cat one orange, its black, white and yellow cats gone. The native shell's port
+ * (tint.rs `OWN_AGENT_PALETTE`) leaves them out of `native_preset` for the same reason.
  */
-export const OWN_AGENT_PALETTE: ReadonlySet<string> = new Set(["opencode"]);
+export const OWN_AGENT_PALETTE: ReadonlySet<string> = new Set(["opencode", "mistral"]);
 /** The colour an account's sub-agents take with the switch on: none keeps their own. */
 export const agentPreset = (entry: { provider: string; preset?: ProviderPreset }) =>
   OWN_AGENT_PALETTE.has(entry.provider) ? entry.preset : cardPreset(entry);
@@ -140,7 +146,7 @@ export function tintStyle(p: ProviderPreset | undefined): CSSProperties {
 
 export type Adapter = ModelSelection["provider"];
 export type ProviderPrefs = Appearance["providers"];
-const ADAPTERS: Adapter[] = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "demo"];
+const ADAPTERS: Adapter[] = ["claude", "codex", "grok", "meta", "antigravity", "opencode", "mistral", "demo"];
 const LABELS: Record<string, string> = {
   claude: "Claude",
   codex: "Codex",
@@ -148,6 +154,7 @@ const LABELS: Record<string, string> = {
   meta: "Muse Code",
   antigravity: "Antigravity",
   opencode: "OpenCode",
+  mistral: "Mistral Vibe",
   demo: "Diagnostic",
 };
 export const adapterLabel = (provider: string) => LABELS[provider] ?? provider;
@@ -171,15 +178,22 @@ export interface ProviderEntry {
   error?: string;
 }
 
-/** The account's plan comes from its sign-in; usage is a fallback for older catalogs. */
+/** An API key, however a sign-in or a usage report words it: «apiKey», «api_key», «API key». */
+const API_KEY = /^api[\s_-]?key$/i;
+/**
+ * The account's plan comes from its sign-in; usage is a fallback for older catalogs, and the only
+ * source for a provider with no account of Cadrega's own (Mistral Vibe's «Pro», read from its
+ * `_account/read`). A key reported as the plan reads as a key's account does.
+ */
 export function providerPlan(entry: ProviderEntry, fallback?: string) {
   const account = entry.account;
   if (
     (account?.provider === "claude" && account.kind === "apiKey") ||
-    /^api[_-]?key$/i.test(account?.authType ?? "")
+    API_KEY.test(account?.authType ?? "")
   ) return "API key";
   if (account && account.state !== "connected") return "";
-  return planLabel(account?.plan?.trim() || fallback);
+  const plan = account?.plan?.trim() || fallback?.trim();
+  return plan && API_KEY.test(plan) ? "API key" : planLabel(plan);
 }
 
 /**
@@ -262,8 +276,9 @@ export function providerEntries(
     // Adding a provider must not reassign the colours of existing accounts.
     if (e.provider === "antigravity")
       e.preset = presetById(prefs.colors[e.id]) ?? presetById(ANTIGRAVITY_PRESET);
-    // OpenCode's colour only once the person chose one: until then its own graphite.
-    if (e.provider === "opencode") e.preset = presetById(prefs.colors[e.id]);
+    // OpenCode's and Mistral Vibe's colour only once the person chose one: until then
+    // OpenCode's own graphite, Mistral's own orange (NATIVE_PRESETS), and their sub-agents' own palettes.
+    if (e.provider === "opencode" || e.provider === "mistral") e.preset = presetById(prefs.colors[e.id]);
     e.hidden = prefs.hidden.includes(e.id);
     e.disabled = e.account?.enabled === false;
     e.error =

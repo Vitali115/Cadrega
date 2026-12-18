@@ -71,7 +71,7 @@ const Glyph = ({ id }: { id: NotificationCategory }) => (
 );
 
 /** A provider by the name the person reads over its accounts' windows. */
-const PROVIDER_NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", grok: "Grok", antigravity: "Antigravity", meta: "Muse", opencode: "OpenCode" };
+const PROVIDER_NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", grok: "Grok", antigravity: "Antigravity", meta: "Muse", opencode: "OpenCode", mistral: "Mistral Vibe" };
 /** «6 s», «9,6 s». */
 const seconds = (ms: number) => t("settings.notifications.seconds", { value: formatNumber(Math.round(ms / 100) / 10) });
 /** A sentence of the catalog with its `**…**` parts in bold. */

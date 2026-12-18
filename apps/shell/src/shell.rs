@@ -4844,7 +4844,9 @@ impl Render for Shell {
                 this.composer_outside_press(x,y,window,cx);
                 // A press in the window: Escape is no longer the Riepilogo's card's.
                 this.panel.summary.disengage();
-                let on_switch = this.sidebar.placed.borrow().get("tools-env").is_some_and(|b| b.contains(&e.position));
+                // Its switch is the strip's, or the chat header's where a narrow column floats it:
+                // that press toggles it (closes it), it must not close it first to reopen it.
+                let on_switch = ["tools-env", "hd-activity"].iter().any(|id| this.sidebar.placed.borrow().get(*id).is_some_and(|b| b.contains(&e.position)));
                 if this.panel.summary.transient() && !this.panel.summary.contains(x, y) && !on_switch {
                     this.close_summary(cx);
                 }

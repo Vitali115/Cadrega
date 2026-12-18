@@ -6,7 +6,7 @@ import { Group } from "./controls";
 import { useWhileVisible } from "./useWhileVisible";
 import { count, size } from "./historyTree";
 
-const PROVIDERS: Record<string, string> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode" };
+const PROVIDERS: Record<string, string> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode", mistral: "Mistral Vibe" };
 const engineName = (id: string | null | undefined) => (id ? (semanticEngine(id)?.name.split(",")[0] ?? id) : t("settings.history.activity.off"));
 type Filter = "all" | "search" | "index" | "problem";
 const isProblem = (event: HistoryLogEvent) => event.type === "process" || event.type === "refused" || (event.type === "search" && (!!event.fellBack || !event.hits)) || (event.type === "download" && !!event.error);

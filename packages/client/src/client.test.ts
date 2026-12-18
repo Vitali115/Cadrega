@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { Client } from "./index";
+import { Client, LaneWindow } from "./index";
 import type { Bootstrap, Command, Item, Push, Transport, Turn } from "@cadrega/contracts";
 function setup() {
   let listener: (p: Push) => void = () => {};
@@ -816,6 +816,99 @@ it("routes a lane's events to its own window, opens lanes through the live conne
   expect(client.lanes.size).toBe(0);
 });
 
+it("reads its open lanes again when the same chat is selected again after missing their events (a parked tab shown again, a reset)", async () => {
+  let listener: (p: Push) => void = () => {};
+  const commands: Array<Record<string, any>> = [];
+  const watched: string[] = [];
+  // What the core holds of each lane: the parked tab hears none of it come.
+  const held: Record<string, Item[]> = { A: [], B: [] };
+  const child = (i: number, scope: string, runId = "r"): Item => ({
+    ...item(i),
+    runId,
+    agent: { id: scope, activationId: scope },
+    order: i,
+    seq: i,
+    length: 0,
+  });
+  const client = new Client(
+    {
+      clientId: "conn-park",
+      watch: async (id: string) => void watched.push(id),
+      request: async <T>(command: Record<string, any>) => {
+        commands.push(command);
+        if (command.method === "timeline.page") {
+          if (command.scope === "root") return { items: [], before: null } as T;
+          const all = held[command.scope] ?? [];
+          if (command.before != null) {
+            const older = all.filter((i) => i.order < command.before);
+            return { items: older, before: null } as T;
+          }
+          const last = all.at(-1);
+          const tail = last ? all.filter((i) => i.runId === last.runId) : [];
+          return { items: tail, before: tail.length < all.length ? tail[0]!.order : null } as T;
+        }
+        if (command.method === "executions.list") return [] as T;
+        if (command.method === "bootstrap")
+          return { conversations: [], queue: [], outbox: [] } as unknown as T;
+        return {} as T;
+      },
+      subscribe: (l) => {
+        listener = l;
+        return () => {};
+      },
+    } as Transport,
+    () => {},
+  );
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  await client.select("c");
+  // Lane A opened while its agent had done nothing yet: read, and empty.
+  const lane = client.lane("A");
+  // Lane B read away from its tail: the reader paged back into an older run.
+  held.B = [child(10, "B", "r1"), child(20, "B", "r2")];
+  const paged = client.lane("B");
+  paged.window = 1;
+  await tick();
+  await tick();
+  expect([lane.read.get(), lane.ids.get()]).toEqual([true, []]);
+  expect(paged.ids.get()).toEqual(["20"]);
+  await paged.older();
+  expect([paged.ids.get(), paged.live.get()]).toEqual([["10"], false]);
+
+  // Parked: the tab follows no chat, and the agent's whole next activation passes unheard.
+  await client.transport.watch!("");
+  held.A = [child(30, "A"), child(31, "A"), child(32, "A")];
+  held.B = [...held.B, child(40, "B", "r3")];
+  expect(lane.ids.get()).toEqual([]);
+
+  // Shown again: the same chat selected again.
+  const before = commands.length;
+  await client.select("c");
+  await tick();
+  const after = commands.slice(before);
+  expect(watched.at(-1)).toBe("c");
+  const told = after.findIndex((c) => c.method === "events.scopes");
+  expect(after[told]).toEqual({ method: "events.scopes", clientId: "conn-park", conversationId: "c", scopes: ["A", "B"] });
+  // The lane at its tail is read again, after the core knows it again; the paged one stays put.
+  const reread = after.findIndex((c) => c.method === "timeline.page" && c.scope === "A");
+  expect(reread).toBeGreaterThan(told);
+  expect(after.some((c) => c.method === "timeline.page" && c.scope === "B")).toBe(false);
+  expect(lane.ids.get()).toEqual(["30", "31", "32"]);
+  expect(lane.read.get()).toBe(true);
+  expect([paged.ids.get(), paged.live.get()]).toEqual([["10"], false]);
+  // Still the same windows: the views holding them see the records.
+  expect(client.lanes.get("A")).toBe(lane);
+
+  // A connection made again (reset → bootstrap → select): the lane reads what it missed too.
+  held.A = [...held.A, child(33, "A")];
+  const beforeReset = commands.length;
+  listener({ type: "reset" });
+  for (let i = 0; i < 6; i++) await tick();
+  const afterReset = commands.slice(beforeReset);
+  expect(afterReset.some((c) => c.method === "events.scopes")).toBe(true);
+  expect(afterReset.filter((c) => c.method === "timeline.page").map((c) => c.scope)).toEqual(["root", "A"]);
+  expect(lane.ids.get()).toEqual(["30", "31", "32", "33"]);
+});
+
 it("sends folder leases in order, collapsed to what the views want", async () => {
   const sent: string[] = [];
   let release!: () => void;
@@ -1317,4 +1410,251 @@ it("holds the outcome of the latest page it read, moved by no event, until a new
   // A page with no marker (a core before wire 4): none.
   await client.select("old");
   expect(client.drawnOutcome.get()).toBeNull();
+});
+
+/* ---- Lanes read again, told to the core, and their summaries: Astra's review of 4d11cb1d7. */
+
+const deferred = <T = unknown>() => {
+  let resolve!: (value: T) => void, reject!: (error: unknown) => void;
+  const promise = new Promise<T>((a, b) => ((resolve = a), (reject = b)));
+  return { promise, resolve, reject };
+};
+const flush = async (n = 4) => {
+  for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0));
+};
+const laneItem = (i: number, scope: string, runId = "r"): Item => ({
+  ...item(i),
+  runId,
+  agent: { id: scope, activationId: scope },
+  order: i,
+  seq: i,
+  length: 0,
+});
+
+it("keeps a lane its reader scrolled up in, with the older records paged in, when the chat is selected again (whole window)", async () => {
+  const commands: Array<Record<string, any>> = [];
+  // 101 records: the latest page holds the last run (100 records), the one before it is older.
+  const held: Item[] = [laneItem(1, "B", "r1"), ...Array.from({ length: 100 }, (_, i) => laneItem(i + 2, "B", "r2"))];
+  const client = new Client(
+    {
+      clientId: "conn-scroll",
+      watch: async () => {},
+      request: async <T>(command: Record<string, any>) => {
+        commands.push(command);
+        if (command.method === "timeline.page") {
+          if (command.scope === "root") return { items: [], before: null } as T;
+          const scoped = command.scope === "B" ? held : [laneItem(500, "A")];
+          if (command.before != null) return { items: scoped.filter((i) => i.order < command.before), before: null } as T;
+          const tail = scoped.filter((i) => i.runId === scoped.at(-1)!.runId);
+          return { items: tail, before: tail.length < scoped.length ? tail[0]!.order : null } as T;
+        }
+        if (command.method === "executions.list") return [] as T;
+        return {} as T;
+      },
+      subscribe: () => () => {},
+    } as Transport,
+    () => {},
+  );
+  await client.select("c");
+  const reader = client.lane("B");
+  const tail = client.lane("A");
+  await flush();
+  expect(reader.ids.get()).toHaveLength(100);
+  await reader.older();
+  // Still within its window: live, all 101 records, and the reader above the tail.
+  expect([reader.ids.get().length, reader.live.get(), reader.window]).toEqual([101, true, 6000]);
+  reader.followTail = false;
+  const before = commands.length;
+  await client.select("c");
+  await flush();
+  const pages = commands.slice(before).filter((c) => c.method === "timeline.page" && c.scope !== "root");
+  // The lane at the tail is read again; the one read above it keeps its records and its place.
+  expect(pages.map((c) => c.scope)).toEqual(["A"]);
+  expect([reader.ids.get().length, reader.followTail]).toEqual([101, false]);
+  expect(tail.ids.get()).toEqual(["500"]);
+});
+
+it("tells the core again a lane opened while followLanes waited for its connection, and reads it again", async () => {
+  const commands: Array<Record<string, any>> = [];
+  const connection = deferred<void>();
+  let connected = false;
+  let held: Item[] = [];
+  const client = new Client(
+    {
+      clientId: "conn-follow",
+      watch: async (id: string) => {
+        if (id) await connection.promise;
+        connected = !!id;
+      },
+      request: async <T>(command: Record<string, any>) => {
+        commands.push(command);
+        // The core knows no connection of this page for the chat until it is made.
+        if (command.method === "events.scopes") return { subscribed: connected } as T;
+        if (command.method === "timeline.page") return { items: held, before: null } as T;
+        if (command.method === "executions.list") return [] as T;
+        return {} as T;
+      },
+      subscribe: () => () => {},
+    } as Transport,
+    () => {},
+  );
+  const following = client.followLanes("child");
+  await flush();
+  const lane = client.lane("A");
+  await flush();
+  // Told before the connection existed, and read empty.
+  expect(commands.filter((c) => c.method === "events.scopes")).toHaveLength(1);
+  expect([lane.read.get(), lane.ids.get()]).toEqual([true, []]);
+  held = [laneItem(7, "A")];
+  connection.resolve();
+  await following;
+  await flush();
+  const told = commands.filter((c) => c.method === "events.scopes");
+  expect(told).toHaveLength(2);
+  expect(told[1]).toEqual({ method: "events.scopes", clientId: "conn-follow", conversationId: "child", scopes: ["A"] });
+  expect(commands.filter((c) => c.method === "timeline.page" && c.scope === "A")).toHaveLength(2);
+  expect(lane.ids.get()).toEqual(["7"]);
+});
+
+it("tells the core its lanes one request at a time, so an older set never lands after a newer one, and tells it again after a failure", async () => {
+  const sent: Array<{ scopes: string[]; answer: ReturnType<typeof deferred> }> = [];
+  // The core replaces a connection's whole set with each request, as it gets it.
+  let core: string[] = [];
+  const client = new Client(
+    {
+      clientId: "conn-scopes",
+      watch: async () => {},
+      request: async <T>(command: Record<string, any>) => {
+        if (command.method === "events.scopes") {
+          const answer = deferred();
+          sent.push({ scopes: command.scopes, answer });
+          return (await answer.promise) as T;
+        }
+        if (command.method === "timeline.page") return { items: [], before: null } as T;
+        if (command.method === "executions.list") return [] as T;
+        return {} as T;
+      },
+      subscribe: () => () => {},
+    } as Transport,
+    () => {},
+  );
+  await client.select("c");
+  client.lane("A");
+  await flush();
+  client.lane("B");
+  await flush();
+  // One on its way: the second set waits for it.
+  expect(sent.map((s) => s.scopes)).toEqual([["A"]]);
+  // However late the first arrives, the newer set follows it.
+  core = sent[0]!.scopes;
+  sent[0]!.answer.resolve({ subscribed: true });
+  await flush();
+  expect(sent.map((s) => s.scopes)).toEqual([["A"], ["A", "B"]]);
+  core = sent[1]!.scopes;
+  sent[1]!.answer.resolve({ subscribed: true });
+  await flush();
+  expect(core).toEqual(["A", "B"]);
+  expect(sent).toHaveLength(2);
+  // A failure is said, and not taken as told: the next change sends the whole set again.
+  client.lane("C");
+  await flush();
+  sent[2]!.answer.reject(new Error("core away"));
+  await flush();
+  expect(client.error.get()).toContain("core away");
+  client.closeLane("B");
+  await flush();
+  expect(sent.map((s) => s.scopes).at(-1)).toEqual(["A", "C"]);
+  sent.at(-1)!.answer.resolve({ subscribed: true });
+  await flush();
+});
+
+it("keeps what came while overlapping reads of a lane were on their way, and what an older read brought when the newer fails", async () => {
+  const context = { turnId: "t", runId: "r", scope: "A" };
+  const start = (i: number) => ({ type: "item.start" as const, item: laneItem(i, "A"), seq: i, context });
+  // The newer read fails after the older one came: what the older brought, then what came meanwhile.
+  {
+    const reads: Array<ReturnType<typeof deferred>> = [];
+    const lane = new LaneWindow(<T>() => {
+      const read = deferred<T>();
+      reads.push(read as ReturnType<typeof deferred>);
+      return read.promise;
+    }, "c", "A");
+    const first = lane.open();
+    lane.apply([start(10)]);
+    const second = lane.latest();
+    lane.apply([start(11)]);
+    expect(lane.ids.get()).toEqual([]);
+    reads[0]!.resolve({ items: [laneItem(5, "A")], before: null });
+    await flush(1);
+    // Still loading: what came waits for the last read.
+    expect(lane.read.get()).toBe(false);
+    reads[1]!.reject(new Error("gone for a moment"));
+    await Promise.all([first, second]);
+    expect(lane.ids.get()).toEqual(["5", "10", "11"]);
+    expect(lane.read.get()).toBe(true);
+    expect(lane.error.get()).toBe("Error: gone for a moment");
+  }
+  // The newer read comes first: the older one's page never replaces it, and nothing is shown twice.
+  {
+    const reads: Array<ReturnType<typeof deferred>> = [];
+    const lane = new LaneWindow(<T>() => {
+      const read = deferred<T>();
+      reads.push(read as ReturnType<typeof deferred>);
+      return read.promise;
+    }, "c", "A");
+    const first = lane.open();
+    lane.apply([start(10)]);
+    const second = lane.latest();
+    lane.apply([start(11)]);
+    reads[1]!.resolve({ items: [laneItem(5, "A"), laneItem(10, "A")], before: null });
+    await flush(1);
+    reads[0]!.resolve({ items: [laneItem(5, "A")], before: null });
+    await Promise.all([first, second]);
+    expect(lane.ids.get()).toEqual(["5", "10", "11"]);
+    expect([lane.read.get(), lane.error.get()]).toEqual([true, null]);
+  }
+});
+
+it("keeps summaries pushed while the list was being read: an older list never turns «completed» back to «running»", async () => {
+  let listener: (p: Push) => void = () => {};
+  const list = deferred<unknown>();
+  const client = new Client(
+    {
+      watch: async () => {},
+      request: async <T>(command: Record<string, any>) => {
+        if (command.method === "executions.list") return (await list.promise) as T;
+        if (command.method === "timeline.page") return { items: [], before: null } as T;
+        return {} as T;
+      },
+      subscribe: (l) => {
+        listener = l;
+        return () => {};
+      },
+    } as Transport,
+    () => {},
+  );
+  const summary = (status: "running" | "completed") => ({
+    id: "A",
+    conversationId: "c",
+    runId: "r",
+    kind: "agent" as const,
+    name: "Agent",
+    parentId: null,
+    status,
+    startSeq: 1,
+    endSeq: status === "completed" ? 9 : null,
+    lastSeq: 9,
+    startedAt: null,
+    endedAt: null,
+    activations: [],
+    items: 1,
+    tools: 0,
+    pending: 0,
+  });
+  await client.select("c");
+  listener({ type: "executions", conversationId: "c", executions: [summary("completed")] });
+  list.resolve([summary("running")]);
+  await flush();
+  expect(client.executions.get().map((e) => e.status)).toEqual(["completed"]);
+  expect(client.executionsListed.get()).toBe("c");
 });

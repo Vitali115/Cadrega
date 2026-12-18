@@ -151,7 +151,7 @@ it('Add account and the providers nobody set up (Gemini, an unavailable one) are
  // with no account (what the setup card and the unavailable cards were) are rows of «Altri provider».
  const inGrid=all(grid(tree));expect(inGrid.filter(n=>n.props?.['data-card']!==undefined)).toHaveLength(2);
  expect(inGrid.some(n=>n.type?.name==='ProviderSetupRow'||n.props?.['data-setting']==='add-account'||n.props?.['data-add'])).toBe(false);
- const lines=all(tree).filter(n=>n.type?.name==='ProviderSetupRow');expect(lines.map(n=>n.props.provider)).toEqual(['antigravity','opencode','grok','meta']);
+ const lines=all(tree).filter(n=>n.type?.name==='ProviderSetupRow');expect(lines.map(n=>n.props.provider)).toEqual(['antigravity','opencode','mistral','grok','meta']);
  expect(all(tree).filter(n=>n.props?.['data-setting']==='add-account')).toHaveLength(1);
  const before=structuredClone(h.appearance.state.get());grid(tree).props.ref.current={querySelectorAll:()=>[0,1].map(i=>({getBoundingClientRect:()=>({left:110*i,top:0,width:100,height:60})}))};cards(tree)[0].props.onPointerDown({button:0,pointerId:1,clientX:50,clientY:30,currentTarget:{setPointerCapture:()=>{}}});tree=render(client);cards(tree)[0].props.onPointerMove({clientX:160,clientY:30});tree=render(client);expect(grid(tree).props.className).toBe('pvx-grid is-dragging');cards(tree)[0].props.onPointerCancel();tree=render(client);expect(grid(tree).props.className).toBe('pvx-grid');expect(rows(tree).every(r=>r.props.style.transform===undefined)).toBe(true);expect(h.appearance.state.get()).toEqual(before);
 });

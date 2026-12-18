@@ -59,8 +59,10 @@
     opacity: 0.55;
   }
 }
-/* Claude's light pastels need more ink on a light ground. OpenCode's creatures are always
-   `.is-tinted` (their own graphite or their account's shades, one a theme): never filtered. */
+/* Claude's light pastels need more ink on a light ground. OpenCode's creatures and Mistral's cats
+   are always `.is-tinted` (their own graphite or coats, or their account's shades, one a theme):
+   never filtered. A cat is four pixels wider than it is tall (AgentAvatar.tsx `mistralCatWidth`):
+   its box, still or working, is its own width, so nothing here sets a square. */
 body.synara-light .agent-mark.is-pixel {
   filter: saturate(1.15) brightness(0.86);
 }
@@ -127,18 +129,21 @@ body.synara-light .agent-mark.is-pixel {
 }
 /* In the account's colour (Settings › Providers › Sub-agents): the mark carries a
    shade for each theme, and the theme picks it. The shades already keep 3:1 on
-   the light page, so Claude's light filter stays off them. */
+   the light page, so Claude's light filter stays off them. A Mistral cat's bell
+   follows its coat (AgentAvatar.tsx `mistralBell`): gold, bronze on a golden coat. */
 .agent-mark.is-tinted {
   --agent-fill: var(--agent-fill-dark);
   --agent-from: var(--agent-from-dark);
   --agent-to: var(--agent-to-dark);
   --agent-ink: var(--agent-ink-dark);
+  --agent-bell: var(--agent-bell-dark);
 }
 body.synara-light .agent-mark.is-tinted {
   --agent-fill: var(--agent-fill-light);
   --agent-from: var(--agent-from-light);
   --agent-to: var(--agent-to-light);
   --agent-ink: var(--agent-ink-light);
+  --agent-bell: var(--agent-bell-light);
 }
 /* A shape's centre: dark where its shade is too light for white (agentShades.ts `DOT`). */
 .agent-mark.is-shape.is-live.is-tinted .agent-dot {

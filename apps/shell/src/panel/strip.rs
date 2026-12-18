@@ -1340,9 +1340,11 @@ impl Shell {
         // 4 in from the tabs, then the hairline with 4 either side.
         let mut out = vec![controls_rule(theme)];
         for c in end {
+            // Where the card floats (a narrow full view of the chat) the pin is its switch.
+            let c = &self.summary_control(front, c.clone());
             let ax = target.map(|t| t.control_id(c.id));
             let (size, on) = match c.act {
-                Act::Summary => (15., if c.change == Change::PinSummary { self.activity_open(front) } else { self.panel.summary.transient() }),
+                Act::Summary => (15., if c.change == Change::PinSummary { self.summary_switch_on(front) } else { self.panel.summary.transient() }),
                 Act::View => (22., false),
                 _ => (20., !panel.full),
             };

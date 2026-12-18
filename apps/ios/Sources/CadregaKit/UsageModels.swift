@@ -804,6 +804,8 @@ public enum UsagePalette {
         "meta": (0x459CFF, 0x1F6FE0), "antigravity": (0xE2A543, 0xA26A12),
         // OpenCode's monolith: its frame by night and by day (T3 Code's two-tone mark).
         "opencode": (0xF1ECEC, 0x211E1E),
+        // Mistral's own orange (`PRESETS` mistral: mark, light mark).
+        "mistral": (0xFF8205, 0xC94F00),
     ]
     static let grey: (UInt32, UInt32) = (0x8A8A8A, 0x707070)
 

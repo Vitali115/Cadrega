@@ -41,6 +41,7 @@ export const PROVIDER_LABELS = {
   meta: "Muse Code",
   antigravity: "Antigravity",
   opencode: "OpenCode",
+  mistral: "Mistral Vibe",
   get demo() { return t("sidebar.sidebarView.diagnosticStream"); },
 };
 export type SidebarStatus = "attention" | "running" | "done" | "inactive";

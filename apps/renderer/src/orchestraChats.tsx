@@ -56,7 +56,7 @@ export function useRoleOrModel(client: Client, chat: ChatPresence | undefined) {
 }
 
 /** The providers whose mark the pages draw (ModelPicker's own). */
-const MARKED = new Set(["claude", "codex", "grok", "meta", "antigravity", "opencode", "cursor", "demo"]);
+const MARKED = new Set(["claude", "codex", "grok", "meta", "antigravity", "opencode", "mistral", "cursor", "demo"]);
 
 /**
  * The provider's own mark, in an avatar's place and size. A provider missing or unknown is

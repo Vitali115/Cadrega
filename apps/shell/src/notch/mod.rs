@@ -233,6 +233,30 @@ pub fn valid_shape(shape: Option<[f32; 4]>) -> Option<[f32; 4]> {
     shape.filter(|[x, y, w, h]| [*x, *y, *w, *h].iter().all(|v| v.is_finite()) && *w > 0. && *h > 0.)
 }
 
+/// Keep the entire expanded notice clear of the main chat's summary, whichever
+/// child window opened first. Leave the usual centre alone when it already fits.
+/// Under the card only while its tallest notice still fits above the column's bottom: a tall
+/// floating card (a narrow column, a tab at full view) reaches the window's bottom margin, and a
+/// notice under it would be out of the window. Then it goes beside the card while a notice's card
+/// fits there, and otherwise stays at the column's top, over the card, never off screen.
+fn clear_summary(column: crate::motion::Rect, card: crate::motion::Rect) -> crate::motion::Rect {
+    use crate::poses::SUMMARY_GAP;
+    let beside = card.x - column.x - SUMMARY_GAP;
+    let y = card.y + card.h + SUMMARY_GAP;
+    let under = column.y + column.h - y;
+    if beside >= (column.w + W) / 2. {
+        column
+    } else if beside >= crate::layout::CHAT_MIN {
+        crate::motion::Rect { w: beside, ..column }
+    } else if under >= DROP + H {
+        crate::motion::Rect { y, h: under, ..column }
+    } else if beside >= view::CARD_LEAST + 2. * view::MARGIN {
+        crate::motion::Rect { w: beside, ..column }
+    } else {
+        column
+    }
+}
+
 /// NotificationAnchor: the current layout owns the horizontal center and the reserved top.
 fn anchor(width: f32, column: Option<crate::motion::Rect>) -> ((f32, f32), f32) {
     let (left, span, top) = column.map_or((0., width, TOP), |r| (r.x, r.w, r.y.max(TOP)));
@@ -451,7 +475,9 @@ impl Shell {
             .or_else(|| self.notch.columns.iter().find(|(front, _)| self.keyboard_follow.composer.as_ref() == Some(&crate::composer::host::target(front))))
             .or_else(|| self.notch.columns.first());
         self.notch.active_column = active.map(|(front, _)| front.clone());
-        let column = active.map(|(front, rect)| if front == &self.current { *rect } else {
+        let column = active.map(|(front, rect)| if front == &self.current {
+            self.panel.summary.shown_rect().map_or(*rect, |card| clear_summary(*rect, card))
+        } else {
             crate::motion::Rect { y: rect.y + front.here_chat().map_or(0., |id| self.side_header_height(id)), ..*rect }
         });
         let (at, page) = anchor(self.frame.width, column);

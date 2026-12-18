@@ -139,9 +139,10 @@ const JOB_RUNNERS: Readonly<Record<string, { runs: true } | { runs: false; why: 
   grok: { runs: true },
   meta: { runs: true },
   opencode: { runs: true },
+  mistral: { runs: true },
   demo: { runs: true },
 };
-const LABELS: Readonly<Record<string, string>> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode", demo: "il provider diagnostico" };
+const LABELS: Readonly<Record<string, string>> = { claude: "Claude", codex: "Codex", grok: "Grok", meta: "Meta", antigravity: "Antigravity", opencode: "OpenCode", mistral: "Mistral Vibe", demo: "il provider diagnostico" };
 export const providerLabel = (provider: string) => (Object.hasOwn(LABELS, provider) ? LABELS[provider]! : shapeForeign(provider, 40));
 /** Whether `provider` runs a job here, and why not (one place: `JOB_RUNNERS`). */
 export function jobRunner(provider: string): { runs: true } | { runs: false; why: string } {

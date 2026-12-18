@@ -273,7 +273,7 @@ impl Shell {
         for c in &end {
             at += GAP;
             let (size, on) = match c.act {
-                Act::Summary => (15., if c.change == Change::PinSummary { self.activity_open(front) } else { self.panel.summary.transient() }),
+                Act::Summary => (15., if c.change == Change::PinSummary { self.summary_switch_on(front) } else { self.panel.summary.transient() }),
                 Act::View => (22., false),
                 _ => (20., !panel.full),
             };
@@ -1009,8 +1009,66 @@ mod tests {
     }
 
     #[test]
+    fn a_narrow_chat_picture_carries_no_tucked_card_and_a_wide_one_carries_it_beside_the_rows() {
+        with(riepilogo(), |s, _, cx| {
+            s.frame.sidebar = 320.;
+            s.panel_width = Some(378.);
+            for width in [469., 733., 740., 741., 951.] {
+                s.frame.width = s.frame.sidebar + width + crate::layout::DIVIDER + 378.;
+                s.summary_reconcile(cx);
+                let (_, _, home) = s.pano_home(&s.current);
+                assert_eq!(home.w, width);
+                let (reader, _) = s.pano_timeline_size(&s.current);
+                for progress in [0., 0.5, 1.] {
+                    let grid = test_windows(s, progress);
+                    let chat = grid.iter().find(|t| t.id == CHAT_TAB).unwrap();
+                    let tile = s.summary_tile(&s.current, &grid);
+                    if width < 741. {
+                        // Tucked at home: none over the narrow chat's rows, which keep the column.
+                        assert!(tile.is_none(), "{width}: no pinned card on a narrow chat");
+                        assert_eq!(reader, width);
+                        continue;
+                    }
+                    let tile = tile.expect("pinned beside the rows");
+                    let card = tile.rect(1900.);
+                    let inset = crate::poses::SUMMARY_INSET * tile.scale;
+                    assert!((chat.rect.x + chat.rect.w - inset - card.x - card.w).abs() < 0.01);
+                    assert!((card.w - crate::poses::SUMMARY_W * tile.scale).abs() < 0.01);
+                    assert!(card.x >= chat.rect.x + (reader + 10.) * tile.scale - 0.01, "{width}: beside the rows, never over them");
+                }
+            }
+            // The switch's card, opened over a narrow chat, rides in its picture at its one width.
+            s.frame.width = s.frame.sidebar + 620. + crate::layout::DIVIDER + 378.;
+            s.summary_reconcile(cx);
+            s.press_summary(cx);
+            let grid = test_windows(s, 1.);
+            assert!(s.summary_tile(&s.current, &grid).is_some_and(|t| (t.rect(1.).w - crate::poses::SUMMARY_W * t.scale).abs() < 0.01));
+        });
+    }
+
+    #[test]
+    fn the_full_chat_picture_does_not_lose_a_point_at_the_summary_breakpoint() {
+        let mut layout = full_chat();
+        layout["activity"] = json!(true);
+        with(layout, |s, _, cx| {
+            s.frame.sidebar = 320.;
+            s.frame.width = s.frame.sidebar + 741.;
+            s.summary_reconcile(cx);
+            let (reader, _) = s.pano_timeline_size(&s.current);
+            assert_eq!(reader, 360., "the chat still fits beside its summary");
+            for progress in [0., 0.5, 1.] {
+                let grid = test_windows(s, progress);
+                let chat = grid.iter().find(|t| t.id == CHAT_TAB).unwrap();
+                let tile = s.summary_tile(&s.current, &grid).unwrap();
+                assert!((tile.x - chat.rect.x - (reader + 10.) * tile.scale).abs() < 0.01);
+            }
+        });
+    }
+
+    #[test]
     fn the_riepilogo_rides_in_the_chat_and_comes_back_without_a_new_opening() {
         with(riepilogo(), |s, window, cx| {
+            s.frame.width = 1800.;
             s.summary_reconcile(cx);
             let opened = s.panel.summary.opened();
             assert!(s.panel.summary.target().is_some());
@@ -1035,6 +1093,7 @@ mod tests {
     #[test]
     fn only_the_pinned_chat_carries_a_summary_in_a_grid_crossing() {
         with(riepilogo(), |s, _, cx| {
+            s.frame.width = 1800.;
             let a = s.current.clone();
             let b = Front::here("b").unwrap();
             s.workspace_receive(doc2(riepilogo(), solo()), 2, None);

@@ -3,7 +3,7 @@ import { semanticEngine } from "@cadrega/contracts";
 import { formatNumber, t } from "../i18n";
 
 /** A colour of the map: what produced a box, or who, or which part of the disk. CSS has the hues. */
-export type MapTint = "tools" | "subagents" | "dialogue" | "thinking" | "other" | "claude" | "codex" | "grok" | "meta" | "antigravity" | "opencode" | "journal" | "records" | "parts" | "words" | "meaning";
+export type MapTint = "tools" | "subagents" | "dialogue" | "thinking" | "other" | "claude" | "codex" | "grok" | "meta" | "antigravity" | "opencode" | "mistral" | "journal" | "records" | "parts" | "words" | "meaning";
 export interface MapNode {
   name: string;
   /** A chat's title need not be unique. */
@@ -42,7 +42,7 @@ export const localSize = (bytes: number) =>
 /** A chat's project has this many squares before the rest count as one. */
 const MAX_CHATS = 56;
 const TOP_TINTS: Record<string, MapTint> = { Tools: "tools", Subagents: "subagents", Dialogue: "dialogue", Thinking: "thinking" };
-const PROVIDER_TINTS: Record<string, MapTint> = { claude: "claude", codex: "codex", grok: "grok", meta: "meta", antigravity: "antigravity", opencode: "opencode" };
+const PROVIDER_TINTS: Record<string, MapTint> = { claude: "claude", codex: "codex", grok: "grok", meta: "meta", antigravity: "antigravity", opencode: "opencode", mistral: "mistral" };
 
 const byValue = (a: MapNode, b: MapNode) => Number(!!a.last) - Number(!!b.last) || b.value - a.value;
 /** What the core names in English, as the map says it: keys resolved when drawn, never at load. */

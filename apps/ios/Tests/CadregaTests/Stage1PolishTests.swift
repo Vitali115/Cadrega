@@ -22,8 +22,8 @@ struct ProviderPresetTests {
             ProviderAccount(provider: .claude, id: "claude:work", name: "Lavoro"),
         ])
 
-    @Test func thePresetsAreTheDesktopsTen() {
-        #expect(ProviderPreset.all.map(\.id) == ["violet", "blue", "aqua", "green", "sage", "amber", "terracotta", "coral", "pink", "graphite"])
+    @Test func thePresetsAreTheDesktopsEleven() {
+        #expect(ProviderPreset.all.map(\.id) == ["violet", "blue", "aqua", "green", "sage", "amber", "mistral", "terracotta", "coral", "pink", "graphite"])
         let violet = ProviderPreset.byID("violet")!
         #expect(violet.mark == 0x838AFF && violet.accent == 0xBCA7F0 && violet.spark == 0xEEDCFF)
         #expect(violet.scene == [0x514A92, 0x8274CF, 0xB493E0, 0x6474BF])
@@ -37,6 +37,24 @@ struct ProviderPresetTests {
         #expect(ProviderPreset.native(for: .meta).id == "blue")
         #expect(ProviderPreset.native(for: .demo).id == "sage")
         #expect(ProviderPreset.byID("nope") == nil && ProviderPreset.byID(nil) == nil)
+        // Mistral Vibe's own colour: its logo's orange, its stripes red to yellow for the scene.
+        #expect(ProviderPreset.native(for: .mistral).id == "mistral")
+        let mistral = ProviderPreset.byID("mistral")!
+        #expect(mistral.name == "Mistral" && mistral.mark == 0xFF8205 && mistral.accent == 0xFFB84D && mistral.spark == 0xFFE27A)
+        #expect(mistral.scene == [0xE10500, 0xFA500F, 0xFF8205, 0xFFD800])
+        #expect(mistral.light == .init(mark: 0xC94F00, accent: 0xB54700, spark: 0xE06B00))
+        // New accounts never take it by themselves.
+        #expect(!ProviderPreset.auto.contains("mistral") && ProviderPreset.auto.count == 10)
+    }
+
+    @Test func aMistralAccountWearsItsOwnColourUntilOneIsChosen() {
+        let catalog = ModelCatalog(models: [ModelDescriptor(provider: .mistral, model: "devstral-2", label: "Devstral 2", isDefault: true)])
+        let plain = ProviderEntry.entries(catalog: catalog, prefs: ProviderPrefs()).first { $0.id == "mistral:default" }!
+        #expect(plain.preset == nil && plain.cardPreset.id == "mistral")
+        let chosen = ProviderEntry.entries(catalog: catalog, prefs: ProviderPrefs(colors: ["mistral:default": "aqua"])).first { $0.id == "mistral:default" }!
+        #expect(chosen.preset?.id == "aqua" && chosen.cardPreset.id == "aqua")
+        #expect(UsagePalette.style("mistral:default", entries: [plain]).dark == 0xFF8205)
+        #expect(UsagePalette.style("mistral:default", entries: []).light == 0xC94F00)
     }
 
     @Test func eachAccountWearsItsSavedColourOrTheNextFreeOne() {

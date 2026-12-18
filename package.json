@@ -1,6 +1,6 @@
 {
   "name": "cadrega-3",
-  "version": "3.5.3",
+  "version": "3.5.4",
   "private": true,
   "license": "Apache-2.0",
   "repository": {
@@ -41,6 +41,7 @@
     "smoke:accounts": "node scripts/smoke-codex-accounts.mjs",
     "smoke:meta": "node scripts/smoke-meta-native.mjs",
     "smoke:grok": "node scripts/smoke-grok-native.mjs",
+    "smoke:mistral": "node scripts/smoke-mistral-protocol.mjs",
     "smoke:antigravity": "node scripts/smoke-antigravity.mjs",
     "smoke:native": "node scripts/smoke-native.mjs",
     "smoke:terminal": "node scripts/smoke-terminal.mjs",

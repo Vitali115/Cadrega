@@ -128,6 +128,7 @@ pub fn provider_id(provider: Provider) -> &'static str {
         Provider::Meta => "meta",
         Provider::Antigravity => "antigravity",
         Provider::Opencode => "opencode",
+        Provider::Mistral => "mistral",
         Provider::Demo => "demo",
         Provider::Unknown => "unknown",
     }

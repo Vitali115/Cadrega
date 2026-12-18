@@ -35,6 +35,8 @@ public struct ProviderPreset: Hashable, Sendable, Identifiable {
         .init("green", "Green", mark: 0x5CC38D, accent: 0x98D6B2, spark: 0xDAF6E6, scene: [0x2C6348, 0x4B996F, 0x96D4B0, 0x3F8371], light: (0x268250, 0x237A4B, 0x35A068)),
         .init("sage", "Sage", mark: 0xB6BEBC, accent: 0xB9CDBF, spark: 0xDEF5E5, scene: [0x546260, 0x879C93, 0xB2C7B9, 0x727E80], light: (0x414947, 0x5D8369, 0x77B188)),
         .init("amber", "Amber", mark: 0xE2A543, accent: 0xEEC47F, spark: 0xFFF0D0, scene: [0x76572A, 0xBA8A40, 0xEBC17E, 0xA3763D], light: (0xA26A12, 0x94600F, 0xC7861F)),
+        // Mistral Vibe's own: its logo's orange, amber and yellow, its stripes red to yellow for the scene.
+        .init("mistral", "Mistral", mark: 0xFF8205, accent: 0xFFB84D, spark: 0xFFE27A, scene: [0xE10500, 0xFA500F, 0xFF8205, 0xFFD800], light: (0xC94F00, 0xB54700, 0xE06B00)),
         .init("terracotta", "Terracotta", mark: 0xC6785C, accent: 0xDDA48A, spark: 0xFFE0B4, scene: [0x79504A, 0xC48061, 0xE7B78C, 0xA96C54], light: (0xB0603F, 0xAE5A32, 0xDA7A4E)),
         .init("coral", "Coral", mark: 0xEF7262, accent: 0xF3A59B, spark: 0xFFE2DD, scene: [0x793B35, 0xC25F55, 0xEEA097, 0xA64D49], light: (0xC4452F, 0xB23A2C, 0xD9564A)),
         .init("pink", "Pink", mark: 0xE67DAA, accent: 0xEFADCB, spark: 0xFFE2EF, scene: [0x763F5A, 0xBC668F, 0xEAA6C6, 0x9F567C], light: (0xBB4079, 0xA8336A, 0xCF4F8B)),
@@ -53,10 +55,11 @@ public struct ProviderPreset: Hashable, Sendable, Identifiable {
     /// The order new accounts take the free colours in.
     public static let auto = ["violet", "aqua", "pink", "green", "amber", "coral", "blue", "sage", "terracotta", "graphite"]
     /// The colour a provider wears where the person chose none and cannot choose one. OpenCode's
-    /// mark is monochrome by brand: Graphite, the text's ink, as Grok's.
+    /// mark is monochrome by brand: Graphite, the text's ink, as Grok's; Mistral Vibe wears its own,
+    /// Mistral, its logo's orange.
     public static let native: [String: String] = [
         "codex": codexID, "claude": claudeID, "antigravity": antigravityID,
-        "grok": "graphite", "meta": "blue", "opencode": "graphite", "demo": "sage",
+        "grok": "graphite", "meta": "blue", "opencode": "graphite", "mistral": "mistral", "demo": "sage",
     ]
 
     /// A provider's own colour (`NATIVE_PRESETS`); an unknown one wears Sage.
@@ -118,10 +121,10 @@ public struct ProviderEntry: Identifiable, Hashable, Sendable {
     /// Every provider instance in the person's order, coloured as the desktop colours them
     /// (providers.ts `providerEntries`): the saved order first; an instance it does not know yet
     /// after the last one of its kind; Codex and Claude accounts in their saved colour or the next
-    /// free one; Antigravity in its saved colour or Amber; OpenCode in its saved colour, else none
-    /// (its card then wears its provider's Graphite).
+    /// free one; Antigravity in its saved colour or Amber; OpenCode and Mistral Vibe in their saved
+    /// colour, else none (their card then wears their provider's own, Graphite or Mistral).
     public static func entries(catalog: ModelCatalog, prefs: ProviderPrefs) -> [ProviderEntry] {
-        let adapters: [ProviderID] = [.claude, .codex, .grok, .meta, .antigravity, .opencode, .demo]
+        let adapters: [ProviderID] = [.claude, .codex, .grok, .meta, .antigravity, .opencode, .mistral, .demo]
         var found: [ProviderEntry] = []
         func add(_ id: String, _ provider: ProviderID, _ name: String) -> Int {
             if let at = found.firstIndex(where: { $0.id == id }) { return at }
@@ -170,7 +173,7 @@ public struct ProviderEntry: Identifiable, Hashable, Sendable {
             if ordered[i].provider == .antigravity {
                 ordered[i].preset = ProviderPreset.byID(prefs.colors[id]) ?? ProviderPreset.byID(ProviderPreset.antigravityID)
             }
-            if ordered[i].provider == .opencode {
+            if ordered[i].provider == .opencode || ordered[i].provider == .mistral {
                 ordered[i].preset = ProviderPreset.byID(prefs.colors[id])
             }
             ordered[i].hidden = prefs.hidden.contains(id)

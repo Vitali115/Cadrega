@@ -7,6 +7,8 @@ export interface PermissionPreferences {
   meta?: "ask" | "fullAccess";
   antigravity?: Exclude<PermissionMode, "auto">;
   opencode?: Exclude<PermissionMode, "auto">;
+  /** Vibe's ask, accept-edits and auto-approve; its rollout-gated smart-approve is not offered. */
+  mistral?: Exclude<PermissionMode, "auto">;
   demo?: "ask";
 }
 export interface PermissionOption {
@@ -46,6 +48,16 @@ export function permissionModes(
       { id: "ask", label: "Manuale", description: "Le richieste di permesso di OpenCode arrivano in questa chat" },
       { id: "acceptEdits", label: "Accetta modifiche", description: "Accetta le modifiche ai file; chiedi per comandi e altri strumenti" },
       { id: "fullAccess", label: "Accesso completo", description: "Accetta gli strumenti senza richieste di approvazione; le domande richiedono sempre una risposta" },
+    ];
+  // Mistral Vibe's approval policies, as `session/set_mode` takes them: ask,
+  // accept-edits, auto-approve (MISTRAL_VIBE_MODES). An organization or
+  // `enable_auto_approve = false` can withhold auto-approve: the catalog's
+  // `permissionModes` says what the runtime advertised.
+  if (provider === "mistral")
+    return [
+      { id: "ask", label: "Manuale", description: "Le richieste di permesso di Mistral Vibe arrivano in questa chat" },
+      { id: "acceptEdits", label: "Accetta modifiche", description: "Accetta le modifiche ai file; chiedi per comandi e altri strumenti" },
+      { id: "fullAccess", label: "Accesso completo", description: "Approva tutti gli strumenti senza richieste; le domande richiedono sempre una risposta" },
     ];
   if (provider === "meta")
     return [
@@ -102,9 +114,19 @@ export function assertPermissionMode(
   if (!permissionModes(provider).some((option) => option.id === mode))
     throw new Error(`Unsupported permission mode for ${provider}: ${mode}`);
 }
+/** The ACP mode id Mistral Vibe takes for each Cadrega mode it offers. */
+export const MISTRAL_VIBE_MODES = {
+  ask: "ask",
+  acceptEdits: "accept-edits",
+  fullAccess: "auto-approve",
+} as const satisfies Record<NonNullable<PermissionPreferences["mistral"]>, string>;
+/** A Vibe mode id as Cadrega's mode, or undefined for one Cadrega does not offer (smart-approve). */
+export function mistralPermissionMode(vibeMode: string): NonNullable<PermissionPreferences["mistral"]> | undefined {
+  return (Object.keys(MISTRAL_VIBE_MODES) as Array<keyof typeof MISTRAL_VIBE_MODES>).find((mode) => MISTRAL_VIBE_MODES[mode] === vibeMode);
+}
 export function permissionModeFor(
   preferences: PermissionPreferences | undefined,
-  provider: "codex" | "claude" | "grok" | "meta" | "antigravity" | "opencode" | "demo",
+  provider: keyof PermissionPreferences,
 ): PermissionMode {
   const mode = preferences?.[provider] ?? "ask";
   assertPermissionMode(provider, mode);

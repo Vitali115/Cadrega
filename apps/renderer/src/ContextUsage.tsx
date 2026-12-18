@@ -47,7 +47,7 @@ export function ContextUsage({
         ? "Codex"
         : display.provider === "claude"
           ? "Claude"
-          : display.provider === "grok" ? "Grok" : display.provider === "meta" ? "Muse Code" : display.provider === "antigravity" ? "Antigravity" : display.provider === "opencode" ? "OpenCode" : "Demo",
+          : display.provider === "grok" ? "Grok" : display.provider === "meta" ? "Muse Code" : display.provider === "antigravity" ? "Antigravity" : display.provider === "opencode" ? "OpenCode" : display.provider === "mistral" ? "Mistral Vibe" : "Demo",
     source =
       display.reason === "compacted"
         ? t("activity.contextUsage.contextCompactedWaitingForANewReport")

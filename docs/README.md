@@ -32,6 +32,7 @@ These pages describe the implementation of Cadrega 3.5: how it is built, how its
 - [Meta Code](providers/meta.md)
 - [Antigravity](providers/antigravity.md)
 - [OpenCode](providers/opencode.md)
+- [Mistral Vibe](providers/mistral.md)
 - [Provider limits and failed turns](providers/limits.md)
 - [Usage: limits and tokens per account](providers/usage.md)
 

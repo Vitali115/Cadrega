@@ -84,7 +84,7 @@ CADREGA_NATIVE_SMOKE=1 pnpm smoke:grok
 CADREGA_NATIVE_SMOKE=1 pnpm smoke:meta
 ```
 
-Environment variables used below are described in [configuration](configuration.md). Account routing has `pnpm smoke:accounts` (simulated Codex protocol) and `CADREGA_NATIVE_ACCOUNT_SMOKE=1 pnpm smoke:accounts-native` (two connected ChatGPT accounts). Browser checks can opt into provider runs through `CADREGA_BROWSER_PROVIDER`; consult [Grok](providers/grok.md) and [Meta Code](providers/meta.md). Canvas's multi-provider suites are in `scripts/canvas-live.mjs`; they use native accounts when explicitly enabled.
+Environment variables used below are described in [configuration](configuration.md). Account routing has `pnpm smoke:accounts` (simulated Codex protocol) and `CADREGA_NATIVE_ACCOUNT_SMOKE=1 pnpm smoke:accounts-native` (two connected ChatGPT accounts). Browser checks can opt into provider runs through `CADREGA_BROWSER_PROVIDER`; consult [Grok](providers/grok.md), [Meta Code](providers/meta.md) and [Mistral Vibe](providers/mistral.md) (`CADREGA_NATIVE_SMOKE=1 pnpm smoke:mistral` runs eight live probes of the adapter, the catalog and the fork). Canvas's multi-provider suites are in `scripts/canvas-live.mjs`; they use native accounts when explicitly enabled.
 
 ## Product limits
 

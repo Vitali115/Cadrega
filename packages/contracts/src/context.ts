@@ -23,6 +23,7 @@ export const contextObservationSchema = z
       "meta-context-usage",
       "antigravity-context-usage",
       "opencode-context-usage",
+      "mistral-context-usage",
       "compaction",
     ]),
     measuredAt: z.number().int().nonnegative(),

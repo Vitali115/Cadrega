@@ -8,7 +8,8 @@ import { ownStartedChats, useForkChats, type ForkChats } from "./forkChats";
 
 /**
  * Antigravity transfers a closed Cadrega history; other providers use their confirmed native cursor
- * (OpenCode's is the message it confirmed, `opencode-message`, where its session forks).
+ * (OpenCode's is the message it confirmed, `opencode-message`, where its session forks; Mistral
+ * Vibe's the turn's last assistant message, `mistral-assistant`, whose turn `session/fork` keeps).
  */
 export const forkable = (turn: Pick<Turn, "status" | "selection" | "endSeq" | "checkpoint">) =>
   turn.status !== "running" && (turn.selection.provider === "antigravity" ? !!turn.endSeq : !!turn.checkpoint);

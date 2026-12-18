@@ -35,10 +35,12 @@ async function setup(name: string) {
   signedIn(registry, DEFAULT_ANTIGRAVITY_ACCOUNT);
   const none = { list: async () => [] };
   const catalog = new Catalog("/tmp", false, none as never, none as never, {}, registry);
-  const probes = catalog as unknown as { grok(): Promise<ModelDescriptor[]>; meta(): Promise<ModelDescriptor[]>; opencode(): Promise<ModelDescriptor[]> };
+  const probes = catalog as unknown as { grok(): Promise<ModelDescriptor[]>; meta(): Promise<ModelDescriptor[]>; opencode(): Promise<ModelDescriptor[]>; mistral(): Promise<ModelDescriptor[]> };
   vi.spyOn(probes, "grok").mockResolvedValue([model({ provider: "grok", model: "grok-fast" })]);
   vi.spyOn(probes, "meta").mockResolvedValue([]);
   vi.spyOn(probes, "opencode").mockResolvedValue([]);
+  // Mistral Vibe answers at once too: never the real vibe-acp, and no late part of its own.
+  vi.spyOn(probes, "mistral").mockResolvedValue([]);
   let late = 0;
   catalog.onLate = () => late++;
   return { registry, catalog, late: () => late };

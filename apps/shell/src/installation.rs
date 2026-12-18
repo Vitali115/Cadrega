@@ -184,6 +184,9 @@ pub const REPOSITORY_ONLY: &[&str] = &[
     "CADREGA_GH_BINARY",
     "CADREGA_ANTIGRAVITY_BINARY",
     "CADREGA_OPENCODE_BINARY",
+    // Mistral Vibe's `vibe-acp`, and whatever else its adapter reads under its prefix.
+    "CADREGA_MISTRAL_BINARY",
+    "CADREGA_MISTRAL_",
     "CADREGA_HISTORY_BIN",
     "CADREGA_ANTIGRAVITY_",
     "CADREGA_ANTIGRAVITY_AUTH_METHOD",
@@ -734,6 +737,7 @@ pub mod collaudo {
         ".codex",
         ".grok",
         ".gemini",
+        ".vibe",
     ];
     pub const PERSON_APP: &str = "/Applications/Cadrega 3.app";
 

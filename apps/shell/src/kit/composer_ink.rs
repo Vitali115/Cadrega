@@ -162,6 +162,9 @@ pub fn picker_accent(provider: &str, light: bool) -> Hsla {
         // OpenCode's mark is monochrome like Grok's: the same neutral accent.
         ("grok" | "opencode", false) => "#d5d4df",
         ("grok" | "opencode", true) => "#625f81",
+        // Mistral's own orange (providers.ts `PRESETS` mistral: mark, light mark).
+        ("mistral", false) => "#ff8205",
+        ("mistral", true) => "#c94f00",
         ("antigravity", false) => "#adbadf",
         ("antigravity", true) => "#3f59a2",
         ("demo", false) => "#b9cdbf",

@@ -14,6 +14,8 @@ export function providerHomes(dataDir: string, env: NodeJS.ProcessEnv = process.
     codex: of("CADREGA_ACCOUNTS_DIR", "codex-accounts"),
     claude: of("CADREGA_CLAUDE_ACCOUNTS_DIR", "claude-accounts"),
     antigravity: of("CADREGA_ANTIGRAVITY_DIR", "antigravity"),
+    // Mistral Vibe's sessions, shared by every Cadrega on this account (mistral-protocol.ts `mistralDir`).
+    mistral: resolve(env.CADREGA_MISTRAL_DIR?.trim() || join(home, ".cadrega", "mistral")),
   };
 }
 
@@ -24,5 +26,5 @@ export function providerHomes(dataDir: string, env: NodeJS.ProcessEnv = process.
  */
 export function destinationReserved(dataDir: string, env: NodeJS.ProcessEnv = process.env, home = homedir()): ReservedFolder[] {
   const homes = providerHomes(dataDir, env, home);
-  return [{ path: dataDir }, { path: join(dataDir, "connect") }, { path: homes.codex }, { path: homes.claude }, { path: homes.antigravity }];
+  return [{ path: dataDir }, { path: join(dataDir, "connect") }, { path: homes.codex }, { path: homes.claude }, { path: homes.antigravity }, { path: homes.mistral }];
 }

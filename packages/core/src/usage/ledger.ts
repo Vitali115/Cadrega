@@ -53,9 +53,11 @@ import {
  * The harnesses the ledger reads: the line transcripts, and Antigravity's
  * databases. "demo" is the diagnostic provider's, written as Grok writes its
  * own (`<dir>/<cwd>/<session>/updates.jsonl`), so the smokes and the pictures
- * show what chats used without a model (docs/orchestra.md).
+ * show what chats used without a model (docs/orchestra.md). Mistral Vibe is named so that its
+ * sources and sessions pass through, but nothing of it is read: Vibe writes no record per
+ * response, only a running total per session (`logs/session/unified/<id>/meta.json`).
  */
-export type LedgerProvider = TranscriptProvider | "antigravity" | "demo";
+export type LedgerProvider = TranscriptProvider | "antigravity" | "mistral" | "demo";
 export interface Source {
   instanceId: string;
   provider: UsageProvider | "antigravity" | "demo";
@@ -159,13 +161,15 @@ interface Listed {
   cwd?: string;
 }
 const accepted = (provider: LedgerProvider, name: string) =>
-  provider === "grok" || provider === "demo"
-    ? name === "updates.jsonl"
-    : provider === "codex"
-      ? name.endsWith(".jsonl") || name.endsWith(".jsonl.zst")
-      : provider === "antigravity"
-        ? name.endsWith(".db")
-        : name.endsWith(".jsonl");
+  provider === "mistral"
+    ? false
+    : provider === "grok" || provider === "demo"
+      ? name === "updates.jsonl"
+      : provider === "codex"
+        ? name.endsWith(".jsonl") || name.endsWith(".jsonl.zst")
+        : provider === "antigravity"
+          ? name.endsWith(".db")
+          : name.endsWith(".jsonl");
 
 /** Size and mtime of one transcript, including SQLite's `-wal` where Antigravity writes first. */
 async function statTranscript(provider: LedgerProvider, path: string) {

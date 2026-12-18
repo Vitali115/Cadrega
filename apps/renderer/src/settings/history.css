@@ -12,6 +12,7 @@
   --hs-meta: #5b9cff;
   --hs-antigravity: #6fb7c9;
   --hs-opencode: #b5aeae;
+  --hs-mistral: #ff8205;
   --hs-journal: #df736b;
   --hs-records: #5f8fe8;
   --hs-parts: #a98bf0;
@@ -30,6 +31,7 @@
 .hs-page [data-tint="meta"] { --hs-tint: var(--hs-meta); }
 .hs-page [data-tint="antigravity"] { --hs-tint: var(--hs-antigravity); }
 .hs-page [data-tint="opencode"] { --hs-tint: var(--hs-opencode); }
+.hs-page [data-tint="mistral"] { --hs-tint: var(--hs-mistral); }
 .hs-page [data-tint="journal"] { --hs-tint: var(--hs-journal); }
 .hs-page [data-tint="records"] { --hs-tint: var(--hs-records); }
 .hs-page [data-tint="parts"] { --hs-tint: var(--hs-parts); }
@@ -46,6 +48,7 @@ body.synara-light .hs-page {
   --hs-codex: #8a68df;
   --hs-grok: #7f8892;
   --hs-antigravity: #3f97ad;
+  --hs-mistral: #c94f00;
   --hs-journal: #cf5047;
   --hs-records: #3f72d6;
   --hs-parts: #8a68df;

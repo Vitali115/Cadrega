@@ -9,6 +9,7 @@ import {
   CODEX_PRESET,
   CLAUDE_PRESET,
   ANTIGRAVITY_PRESET,
+  NATIVE_PRESETS,
   OWN_AGENT_PALETTE,
   PRESETS,
   cardPreset,
@@ -62,16 +63,26 @@ type AccountDraft = {
   apiKey: string;
 };
 const originalPreset = (entry: ProviderEntry) =>
-  entry.provider === "antigravity" ? ANTIGRAVITY_PRESET : entry.provider === "claude" ? CLAUDE_PRESET : entry.provider === "opencode" ? "graphite" : CODEX_PRESET;
+  entry.provider === "antigravity"
+    ? ANTIGRAVITY_PRESET
+    : entry.provider === "claude"
+      ? CLAUDE_PRESET
+      : entry.provider === "opencode" || entry.provider === "mistral"
+        ? NATIVE_PRESETS[entry.provider]!
+        : CODEX_PRESET;
 const isApiKey = (account: ProviderAccount | undefined) => account?.provider === "claude" && account.kind === "apiKey";
+/** Mistral Vibe signed in with an API key (its `vibe-acp --setup`, or MISTRAL_API_KEY), not a Mistral plan. */
+const mistralKey = (entry: ProviderEntry, usagePlan?: string) => entry.provider === "mistral" && providerPlan(entry, usagePlan) === "API key";
 
 /**
  * How an account signs in and where its credentials are kept, for the «Accesso» line of its own
  * view: «CLI del Mac», «Account · Portachiavi», «Account Google», «Chiave API di Anthropic».
  */
-function identityOf(entry: ProviderEntry, attempt: LoginAttempt | undefined) {
+function identityOf(entry: ProviderEntry, attempt: LoginAttempt | undefined, usagePlan?: string) {
   const a = entry.account;
   if (attempt?.status === "pending") return attempt.requiresCode ? t("settings.providers.meta.loginPendingCode") : t("settings.providers.meta.loginPending");
+  // Mistral Vibe has no account of Cadrega's: its usage says whether it runs on a key.
+  if (mistralKey(entry, usagePlan)) return t("settings.providers.identity.mistralApiKey");
   if (!a) return entry.provider === "demo" ? t("settings.providers.meta.demo") : t("settings.setup.tag.macCli", { device: deviceName(t) });
   if (isApiKey(a)) return t("settings.providers.identity.apiKey");
   if (!a.managed) return t("settings.setup.tag.macCli", { device: deviceName(t) });
@@ -91,6 +102,7 @@ function captionOf(entry: ProviderEntry, usagePlan?: string) {
     plan = providerPlan(entry, usagePlan);
   // A key's account is told by its key, whatever it is called.
   if (isApiKey(a)) return t("settings.providers.caption.apiKey");
+  if (mistralKey(entry, usagePlan)) return t("settings.providers.caption.mistralApiKey");
   const sub = plan && plan !== "API key" ? `${family} ${plan}` : (a?.email ?? ((SIGN_IN as readonly string[]).includes(entry.provider) ? family : t("settings.setup.tag.macCli", { device: deviceName(t) })));
   return entryName(entry) === label || sub === label ? sub : `${label} · ${sub}`;
 }
@@ -168,6 +180,7 @@ function limitLabel(label: string) {
   if (hours) return tPlural("settings.providers.limit.window.hours", Number(hours[1]));
   if (label === "Session") return t("settings.providers.limit.window.session");
   if (label === "Month") return t("settings.providers.limit.window.month");
+  if (label === "Budget") return t("settings.providers.limit.window.budget");
   if (label === "Credits") return t("settings.providers.limit.window.credits");
   return label;
 }
@@ -319,7 +332,7 @@ export function ProviderSettings({ client, initialAccount, onChoose }: { client:
   // rest, so every account's colour is written down together.
   const colours = () => Object.fromEntries(entries.flatMap((e) => (e.preset ? [[e.id, e.preset.id]] : []))) as Record<string, string>;
   const setColor = (id: string, preset: string) => saveProviderPrefs(client, { colors: { ...colours(), [id]: preset } });
-  /** Back to the provider's own colour, none written down: OpenCode's graphite, its sub-agents' own palette. */
+  /** Back to the provider's own colour, none written down: OpenCode's graphite, Mistral's orange, their sub-agents' own palette. */
   const clearColor = (id: string) => saveProviderPrefs(client, { colors: Object.fromEntries(Object.entries(colours()).filter(([account]) => account !== id)) });
   const toggleHidden = (id: string) =>
     saveProviderPrefs(client, {
@@ -588,7 +601,7 @@ export function ProviderSettings({ client, initialAccount, onChoose }: { client:
       lower = (
         <div className="pvx-problem is-plain" data-row-act="limits" onClick={() => openAccount(id)}>
           <span className="pvx-copy">
-            <b>{entry.provider === "demo" ? s.word : identityOf(entry, undefined)}</b>
+            <b>{entry.provider === "demo" ? s.word : identityOf(entry, undefined, usagePlan(id))}</b>
             {entry.provider !== "demo" && <small>{t("settings.providers.usage.unavailable")}</small>}
           </span>
           <Icon name="right" />
@@ -812,7 +825,7 @@ export function ProviderSettings({ client, initialAccount, onChoose }: { client:
           index={listed.indexOf(current)}
           count={listed.length}
           caption={captionOf(current, usagePlan(current.id))}
-          identity={identityOf(current, attemptOfCurrent)}
+          identity={identityOf(current, attemptOfCurrent, usagePlan(current.id))}
           limits={limitsOf(current.id)}
           now={now}
           models={catalog.models.filter((m) => instanceId(m) === current.id).length}
@@ -986,7 +999,7 @@ function Details(props: {
   const [editing, setEditing] = useState(props.renaming && managed);
   const [nameTyped, setNameTyped] = useState<string | null>(null);
   useHolding({ kind: "name", typed: nameTyped, saved: entry.name });
-  // OpenCode's colour is chosen here too, its own Graphite until then.
+  // OpenCode's and Mistral Vibe's colour is chosen here too: their own Graphite and Mistral until then.
   const ownPalette = OWN_AGENT_PALETTE.has(entry.provider);
   const chosen = entry.preset ?? (ownPalette ? own : undefined);
   const needsSignIn = managed && !!a && a.enabled && !isApiKey(a) && (a.state !== "connected" || props.need === "signin" || props.need === "key");
@@ -1108,6 +1121,7 @@ function Details(props: {
           </div>
         )}
         {entry.provider === "opencode" && entry.ready && setting(t("settings.providers.detail.models"), tPlural("settings.providers.detail.opencodeModels", props.models), null)}
+        {entry.provider === "mistral" && entry.ready && setting(t("settings.providers.detail.models"), tPlural("settings.providers.detail.mistralModels", props.models), null)}
         {setting(
           t("settings.providers.detail.showInPicker"),
           entry.hidden ? t("settings.providers.detail.pickerOff") : t("settings.providers.detail.pickerOn"),
@@ -1132,7 +1146,11 @@ function Details(props: {
         {chosen
           ? setting(
               t("settings.providers.detail.colorTitle"),
-              ownPalette && !entry.preset ? t("settings.providers.color.ownPalette", { color: chosen.name, provider: label }) : chosen.name,
+              ownPalette && !entry.preset
+                ? entry.provider === "mistral"
+                  ? t("settings.providers.color.ownCoats", { color: chosen.name, provider: label })
+                  : t("settings.providers.color.ownPalette", { color: chosen.name, provider: label })
+                : chosen.name,
               <Swatches label={t("settings.providers.color.of", { name })} value={chosen.id} original={own?.id} provider={label} onChange={props.onColor} />,
               { id: "color" },
             )

@@ -27,7 +27,7 @@ const METHODS = ["append", "list", "inventoryPage", "conversation", "page", "ses
 const FIVE = ["Read the code", "Find the cause", "Fix it", "Run the tests", "Update the docs"].map((content, i) => ({ content, status: i === 0 ? "in_progress" : "pending" }));
 
 type Apps = { on: Set<string> };
-async function core(adapters: Partial<Record<"claude" | "codex" | "grok" | "demo", Adapter>>, apps?: Apps) {
+async function core(adapters: Partial<Record<"claude" | "codex" | "grok" | "mistral" | "demo", Adapter>>, apps?: Apps) {
   const db = new Database(":memory:");
   const storage = Object.fromEntries(METHODS.map((m) => [m, async (...a: unknown[]) => (db[m] as (...x: unknown[]) => unknown).apply(db, a)])) as AsyncPersistence;
   const turnMcp = await serveTurnMcp();
@@ -41,7 +41,7 @@ async function core(adapters: Partial<Record<"claude" | "codex" | "grok" | "demo
     await turnMcp.close();
     db.close();
   });
-  const chat = async (provider: "claude" | "codex" | "grok" | "demo") => (await engine.request({ method: "conversation.create", cwd: root, provider })) as Conversation;
+  const chat = async (provider: "claude" | "codex" | "grok" | "mistral" | "demo") => (await engine.request({ method: "conversation.create", cwd: root, provider })) as Conversation;
   const run = async (c: Conversation, text = "work") => {
     await engine.request({ method: "run.start", conversationId: c.id, text });
     await vi.waitFor(() => expect(engine.runs.get(c.id)).toBeTruthy());
@@ -347,6 +347,7 @@ it("offers goals across providers and update_plan only to Claude, preserving nat
   const { chat, run, finish, engine, journal } = await core({
     claude: (ctx) => inspect("claude", ctx),
     grok: (ctx) => inspect("grok", ctx),
+    mistral: (ctx) => inspect("mistral", ctx),
     codex: async (ctx) => {
       await inspect("codex", ctx);
       // Codex's native plan, as codex-normalizer.ts projects turn/plan/updated.
@@ -355,7 +356,7 @@ it("offers goals across providers and update_plan only to Claude, preserving nat
       emit.snapshot("plan", { id: "plan", kind: "plan", format: "json" }, native);
     },
   });
-  for (const provider of ["claude", "grok", "codex"] as const) {
+  for (const provider of ["claude", "grok", "mistral", "codex"] as const) {
     const c = await chat(provider);
     await run(c);
     await finish(c);
@@ -372,7 +373,8 @@ it("offers goals across providers and update_plan only to Claude, preserving nat
   expect(seen.claude!.instruction).toContain("mcp__cadrega_turn__update_plan");
   expect(offered.claude).toEqual(["ask_async", "set_goals", "update_plan"]);
   expect(seen.claude!.instruction).toContain("mcp__cadrega_turn__set_goals");
-  for (const provider of ["grok", "codex"]) {
+  // Mistral Vibe asks through Cadrega's ask_async beside its own question tool, and has no update_plan.
+  for (const provider of ["grok", "mistral", "codex"]) {
     expect(offered[provider]).toEqual(provider === "codex" ? ["set_goals"] : ["ask_async", "set_goals"]);
     expect(seen[provider]!.instruction).toContain("set_goals");
     expect(seen[provider]!.instruction).not.toContain("Turn plan:");

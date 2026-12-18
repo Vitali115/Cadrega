@@ -1287,7 +1287,7 @@ impl Shell {
             if p.card {
                 self.floating.foot.insert(format!("chat:{}", front.text()), height);
             }
-            let reserve = if p.card || p.floating { 0. } else { self.summary_top(&front, column.w, column.h - height) };
+            let reserve = if p.card || p.floating { Default::default() } else { self.summary_space(&front, column.w, column.h - height) };
             let area = &mut self.column.areas[index];
             area.timeline.h = (column.h - height).max(0.) * p.scale;
             area.home_timeline.h = (area.home_column.h - height).max(0.);

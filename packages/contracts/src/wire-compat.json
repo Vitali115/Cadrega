@@ -425,6 +425,26 @@
     {
       "fingerprint": "a0356322b69788e2e28f0a48457916f3",
       "reason": "Union of the two already wire-4-compatible additive changes above (9b18b77b local CLI/onboarding/antigravity.completeLogin fields and 6268821e optional deferredQuestions/asyncQuestions/media.src and question.reply)."
+    },
+    {
+      "fingerprint": "77c97b2b454737013e8d6435e297ba4a",
+      "reason": "Mistral Vibe as provider \"mistral\" (18 Dec): additive values only (provider, bot and app provider enums, the optional permission preference mistral, context method mistral-context-usage, checkpoint kind mistral-assistant, usage provider mistral and environment vibe-cli, mistral in the versioned and binary providers of provider.cli.update and provider.cli.binary.set, both local only), pure helpers MISTRAL_VIBE_MODES and mistralPermissionMode, and recognition of Vibe's mcp_<server>.<tool> names for set_goals, ask_async and App tools; an older Computer refuses a selection naming mistral at its door as an unknown provider, an older window reads a mistral chat's provider as unknown (the native shell's serde(other)), and nothing either side already sends changes."
+    },
+    {
+      "fingerprint": "7d48f3777e9e11c0c4c6ea5d15fc8016",
+      "reason": "visual.ts gains pure helpers that read a call through the tools gate (cadrega_tools · call) as the call it makes (isToolsGateCall, toolsGateCall, toolsGateActivity, isVisualCall, visualCallArguments, ToolsGateInput); no shape changes: such an item's activity now names the inner server and tool, as a declared call's does, and an older window reads it as before."
+    },
+    {
+      "fingerprint": "ea7101c3a39e5e87985e213d128da224",
+      "reason": "visual.ts hardens the pure tools-gate helpers (camelCase serverName/toolName/arguments, stringified direct arguments, own-property/plain-object checks, single-wrapper depth limit, ToolsGateInput primitive-argument/duplicate-key/hex guards, and isWalletTool server-prefix check); no wire shape changes."
+    },
+    {
+      "fingerprint": "3254b42564c55412e06c71eca1787471",
+      "reason": "Union of the two already wire-4-compatible additive changes above (77c97b2b Mistral Vibe provider \"mistral\" and 7d48f377 + ea7101c3 hardened tools-gate visual helpers)."
+    },
+    {
+      "fingerprint": "5bc943e3ba81c7363529854aba81d79a",
+      "reason": "Client lane refresh & scope serialization (4d11cb1d + aedd7a00) joined with 3254b425: local Client bookkeeping only (rereadLanes, serialized events.scopes, executionsPushSerial); every command, payload and response shape on wire 4 is unchanged."
     }
   ]
 }

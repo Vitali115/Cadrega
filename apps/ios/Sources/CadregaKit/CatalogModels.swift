@@ -195,6 +195,13 @@ public struct PermissionModeOption: Hashable, Sendable, Identifiable {
                 .init(id: "acceptEdits", label: "Accetta modifiche", description: "Accetta le modifiche ai file; chiedi per comandi e altri strumenti"),
                 .init(id: "fullAccess", label: "Accesso completo", description: "Accetta gli strumenti senza richieste di approvazione; le domande richiedono sempre una risposta"),
             ]
+        case .mistral:
+            // Mistral Vibe's approval policies (ask, accept-edits, auto-approve); never smart-approve.
+            return [
+                .init(id: "ask", label: "Manuale", description: "Le richieste di permesso di Mistral Vibe arrivano in questa chat"),
+                .init(id: "acceptEdits", label: "Accetta modifiche", description: "Accetta le modifiche ai file; chiedi per comandi e altri strumenti"),
+                .init(id: "fullAccess", label: "Accesso completo", description: "Approva tutti gli strumenti senza richieste; le domande richiedono sempre una risposta"),
+            ]
         case .meta:
             return [
                 .init(id: "ask", label: "Permessi nativi", description: "Sandbox e approvazioni gestiti da Meta Code; le richieste arrivano in questa chat"),

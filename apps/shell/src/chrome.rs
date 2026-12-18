@@ -366,7 +366,7 @@ impl Shell {
             }
             "view-menu" => self.open_view_menu(window, cx),
             // The strip's summary switch, with a tab other than the chat in front (panel/activity.rs).
-            "activity" => self.toggle_summary(cx),
+            "activity" => self.press_summary(cx),
             // The first Bot's "⋯" in the sidebar.
             "bot-menu" => {
                 let Some(model) = self.model.as_ref() else { return };

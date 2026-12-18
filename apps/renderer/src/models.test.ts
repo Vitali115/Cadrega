@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Cell, type Client } from "@cadrega/client";
 import type { Command, Loadout, ModelCatalog, Turn } from "@cadrega/contracts";
 import { forkable } from "./ForkTurnAction";
-import { MODELS_RETRY_MS, ModelStore, catalogModelKey, catalogModelLabel, opencodeModelLabel, opencodeProvider, pickerEffortLevels, pickerPermissionModes, selectionFor, thinkingLabel } from "./models";
+import { MISTRAL_EFFORTS, MODELS_RETRY_MS, ModelStore, catalogModelKey, catalogModelLabel, effortLabel, mistralEffortOrder, opencodeModelLabel, opencodeProvider, pickerEffortLevels, pickerPermissionModes, selectionFor, thinkingLabel } from "./models";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -57,6 +57,37 @@ it("forks an OpenCode turn at the message its provider confirmed", () => {
   expect(forkable(turn)).toBe(true);
   expect(forkable({ ...turn, checkpoint: null })).toBe(false);
   expect(forkable({ ...turn, status: "running" })).toBe(false);
+});
+describe("Mistral Vibe", () => {
+  const model = { provider: "mistral" as const, model: "devstral-2", label: "Devstral 2", description: "", efforts: ["high", "off", "max", "low", "medium"], effort: "medium", fast: false, isDefault: true };
+  it("takes Vibe's thinking levels as its stops, off to max, and adds none of the picker's own", () => {
+    expect(MISTRAL_EFFORTS).toEqual(["off", "low", "medium", "high", "max"]);
+    expect(pickerEffortLevels(model)).toEqual(["off", "low", "medium", "high", "max"]);
+    expect(pickerEffortLevels({ ...model, efforts: ["low", "high"] })).toEqual(["low", "high"]);
+    expect(pickerEffortLevels({ ...model, efforts: [], effort: "" })).toEqual(["auto"]);
+    // A level it does not know yet goes last, in the order it came.
+    expect(mistralEffortOrder(["turbo", "max", "off", "extra"])).toEqual(["off", "max", "turbo", "extra"]);
+    expect(thinkingLabel("off")).toBe("Spento");
+    expect(effortLabel("off")).toBe("Off");
+    expect(selectionFor(model, { provider: "mistral", model: "other", effort: "ultra", fast: true })).toEqual({ provider: "mistral", providerInstanceId: undefined, model: "devstral-2", effort: "medium", fast: false });
+  });
+  it("keeps each model by its id and its own name", () => {
+    expect(catalogModelLabel({ ...model, label: "Devstral 2 (high)" })).toBe("Devstral 2 (high)");
+    expect(catalogModelKey(model)).toBe("devstral-2");
+    expect(catalogModelKey({ ...model, model: "devstral-2-local" })).not.toBe(catalogModelKey(model));
+  });
+  it("offers Vibe's three modes, less any its runtime withholds", () => {
+    expect(pickerPermissionModes("mistral", empty()).map((row) => row.id)).toEqual(["ask", "acceptEdits", "fullAccess"]);
+    // `enable_auto_approve = false`, or an organization's policy: auto-approve is not offered.
+    expect(pickerPermissionModes("mistral", { ...empty(), permissionModes: { mistral: ["ask", "acceptEdits"] } }).map((row) => row.id)).toEqual(["ask", "acceptEdits"]);
+    expect(pickerPermissionModes("mistral", { ...empty(), permissionModes: { mistral: [] } }).map((row) => row.id)).toEqual(["ask", "acceptEdits", "fullAccess"]);
+  });
+  it("forks a turn at its last assistant message, once Vibe confirmed it", () => {
+    const turn: Pick<Turn, "status" | "selection" | "endSeq" | "checkpoint"> = { status: "completed", selection: { provider: "mistral", model: "devstral-2", effort: "", fast: false }, endSeq: 9, checkpoint: { kind: "mistral-assistant", id: "assistant-6f1c" } };
+    expect(forkable(turn)).toBe(true);
+    expect(forkable({ ...turn, checkpoint: null })).toBe(false);
+    expect(forkable({ ...turn, status: "running" })).toBe(false);
+  });
 });
 it("exposes only the permission modes advertised by the Antigravity runtime", () => {
   expect(pickerPermissionModes("antigravity", empty())).toEqual([]);

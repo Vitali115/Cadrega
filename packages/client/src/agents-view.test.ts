@@ -6,8 +6,10 @@ import type {
   ExecutionSummary,
   Item,
   Page,
+  Transport,
 } from "@cadrega/contracts";
 import { Cell, Client, LaneWindow } from "./index";
+import { laneBlocks } from "./work-log";
 import { AgentsView, ComputerAgentsView } from "../../../apps/renderer/src/AgentsView";
 import { surfaceContext } from "../../../apps/renderer/src/surfaces/context";
 import type { WorkspaceTab } from "../../../apps/renderer/src/workspaceState";
@@ -371,4 +373,127 @@ it("the Subagenti page of another Computer draws a lane of a chat its mother sta
   expect(boxes(early)).toEqual([["list", "kept"], ["child@e9", "shown"]]);
   expect(early).toContain("data-lane-wait");
   expect(early).not.toContain("Leggo la sua attività");
+});
+
+it("a Mistral lane already open and parked while its agent ran again shows the whole transcript once its tab is back, never «none» (Ciao Brother, ciao-3)", async () => {
+  const id = "467cca4c-bc30-4063-ab51-a65e711818fb",
+    first = "spawn-ciao-3",
+    second = "21c25e01-cb56-4ccf-8f86-1a87d8307824",
+    file = "/Users/designev/Desktop/demo-subagent/pagina.html";
+  const ciao3 = (status: ExecutionSummary["status"], activations: ExecutionSummary["activations"]): ExecutionSummary =>
+    execution(id, { name: "ciao-3", provider: "mistral", status, resolution: "provider", activations, items: 8, tools: 3, tokens: 90_000 });
+  // Its first activation: Vibe's run of it was never read (no item of it).
+  const spawned = { id: first, runId: "r", status: "unobserved" as const, startSeq: 1, endSeq: 2, startedAt, endedAt, prompt: "Saluta" };
+  const sent = {
+    id: second,
+    runId: "r",
+    status: "completed" as const,
+    startSeq: 10,
+    endSeq: 30,
+    startedAt,
+    endedAt,
+    prompt: "Crea pagina.html sul Desktop in demo-subagent",
+  };
+  let order = 10;
+  const child = (kind: Item["kind"], title: string, text: string, detail: Partial<Item> = {}): Item => ({
+    id: `item-${order}`,
+    conversationId: "c",
+    runId: "r",
+    turnId: "t6",
+    provider: "mistral",
+    kind,
+    title,
+    text,
+    length: text.length,
+    order: ++order,
+    seq: order,
+    status: "completed",
+    agent: { id, activationId: second, name: "ciao-3", nativeThreadId: "child-0032d3115f8ec709c654bb8b" },
+    parentItemId: second,
+    ...detail,
+  });
+  const transcript: Item[] = [
+    child("reasoning", "Reasoning", "I need perform file system task. Should create dir if not exists."),
+    child("tool", "file_system.bash", '{ "command": "mkdir -p /Users/designev/Desktop/demo-subagent" }', {
+      activity: { kind: "command", tool: "bash", command: "mkdir -p /Users/designev/Desktop/demo-subagent", nativeType: "tool", exitCode: 0 },
+    }),
+    child("reasoning", "Reasoning", "Now write file."),
+    child("tool", "file_system.write_file", `{ "path": "${file}" }`, {
+      activity: { kind: "file.change", tool: "write_file", files: [{ path: file, operation: "write_file" }], nativeType: "tool" },
+      parts: [
+        {
+          id: "diff",
+          kind: "diff",
+          format: "diff",
+          text: `--- ${file}\n+++ ${file}\n+<h1>Ciao dal subagent ciao-3</h1>\n`,
+          length: 60,
+          revision: 1,
+          order: 1,
+          seq: 1,
+        },
+      ],
+    }),
+    child("reasoning", "Reasoning", "Verify read_file."),
+    child("tool", "file_system.read_file", `{ "path": "${file}" }`, {
+      activity: { kind: "file.read", tool: "read_file", files: [{ path: file, operation: "read" }], nativeType: "tool" },
+    }),
+    child("reasoning", "Reasoning", "Respond brief path and confirmation. Italian."),
+    child("assistant", "Mistral Vibe", `\`${file}\` — file HTML creato con il saluto di ciao-3.`, { responsePhase: "final" } as Partial<Item>),
+  ];
+  // What the core holds of the lane, and of the chat's agents, as each moment reads them.
+  let held: Item[] = [];
+  let listed = [ciao3("running", [spawned])];
+  const commands: Array<Record<string, any>> = [];
+  const client = new Client(
+    {
+      clientId: "tab-agents",
+      watch: async () => {},
+      request: async <T>(command: Record<string, any>) => {
+        commands.push(command);
+        if (command.method === "timeline.page")
+          return { items: command.scope === id ? held : [], before: null } as T;
+        if (command.method === "executions.list") return listed as T;
+        return { parts: [] } as T;
+      },
+      subscribe: () => () => {},
+    } as Transport,
+    () => {},
+  );
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const draw = () => renderToStaticMarkup(createElement(AgentsView, { client, tab: agentsTab(id) }));
+  await client.select("c");
+  // The tab on ciao-3 from an earlier turn: its lane open, read, and with nothing yet.
+  const lane = client.lane(id);
+  await tick();
+  await tick();
+  expect([lane.read.get(), lane.ids.get()]).toEqual([true, []]);
+  // Parked while Turn 6 runs: its stream follows no chat, ciao-3 runs its second activation unheard.
+  held = transcript;
+  listed = [ciao3("completed", [{ ...spawned }, sent])];
+  // Back on screen: the same chat selected again (useFollowedChat).
+  await client.select("c");
+  await tick();
+  await tick();
+  expect(client.executions.get()[0]?.status).toBe("completed");
+  expect(commands.filter((c) => c.method === "timeline.page" && c.scope === id)).toHaveLength(2);
+  expect(lane.ids.get()).toEqual(transcript.map((i) => i.id));
+  const html = draw();
+  expect(html).not.toContain("Nessuna attività registrata");
+  expect(html).toContain(`data-lane="${id}"`);
+  // Its prompt, its work (the command, the file written and read) and its final answer.
+  expect(html).toContain("Crea pagina.html sul Desktop in demo-subagent");
+  expect(html).toContain("Ha lavorato per");
+  expect(html).toContain("file HTML creato con il saluto di ciao-3");
+  expect(html).toContain("Copia risposta");
+  // One block, the second activation's (the first has no record and draws nothing): its work
+  // (thoughts, the command, the file written with its diff, the file read) folded above the answer.
+  const blocks = laneBlocks(lane.ids.get().map((i) => lane.items.get(i)!.get()));
+  expect(blocks.map((b) => b.activationId)).toEqual([second]);
+  const ids = (rows: (typeof blocks)[number]["rows"]) => rows.flatMap((r) => (r.type === "entry" ? r.entry.ids : []));
+  expect(ids(blocks[0]!.rows)).toEqual(transcript.slice(0, -1).map((i) => i.id));
+  expect(ids(blocks[0]!.tail)).toEqual([transcript.at(-1)!.id]);
+  const shown = blocks[0]!.rows.flatMap((r) => (r.type === "entry" ? r.entry.ids : [])).map((i) => lane.items.get(i)!.get());
+  expect(shown.filter((i) => i.kind === "tool").map((i) => i.title)).toEqual(["file_system.bash", "file_system.write_file", "file_system.read_file"]);
+  expect(shown.find((i) => i.title === "file_system.write_file")!.parts?.[0]?.text).toContain("+<h1>Ciao dal subagent ciao-3</h1>");
+  client.closeLane(id);
 });

@@ -14,6 +14,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   meta: "Meta",
   antigravity: "Antigravity",
   opencode: "OpenCode",
+  mistral: "Mistral Vibe",
   demo: "Demo",
 };
 

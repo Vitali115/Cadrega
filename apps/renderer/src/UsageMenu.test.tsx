@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { UsageAccount, UsageLimits, UsageWindow } from "@cadrega/contracts";
-import { LIMIT_WORDS_IT, LimitsCard } from "./UsageMenu";
+import { LIMIT_WORDS, LIMIT_WORDS_IT, LimitsCard } from "./UsageMenu";
 import type { ProviderEntry } from "./providers";
 
 // They touch the page on import, and none decides what the table says.
@@ -172,5 +172,37 @@ describe("LimitsCard on a page", () => {
     expect(html).toContain('data-tip="out: Non connesso · held: Da collegare · key: A consumo · opencode:default: A consumo · meta:default: Non dichiarati · never: Non letti"');
     // Its own name for the block, when the page has one.
     expect(renderToStaticMarkup(<LimitsCard {...props(list, { title: "Quanto resta" })} />)).toContain("<span>Quanto resta</span>");
+  });
+});
+
+// Mistral Vibe's one window: its plan's budget for the month, read from its `_account/read`.
+describe("LimitsCard with Mistral Vibe", () => {
+  const budget: UsageWindow = { id: "budget", kind: "monthly", usedPercent: 37, windowMinutes: 30 * 24 * 60 };
+  const mistral = (plan: string | undefined, windows: UsageWindow[]): UsageAccount => ({
+    instanceId: "mistral:default",
+    provider: "mistral",
+    limits: { checkedAt: 1, source: "probe", windows, ...(plan ? { plan } : {}) },
+    tokens: null,
+  });
+  const draw = (a: UsageAccount, words = LIMIT_WORDS) =>
+    renderToStaticMarkup(
+      <LimitsCard rows={[{ id: a.instanceId, provider: "mistral", name: "Mistral Vibe", hidden: false, disabled: false, ready: true }]} accounts={new Map([[a.instanceId, a]])} now={2} words={words} />,
+    );
+  it("names it its monthly budget, in each language", () => {
+    expect(LIMIT_WORDS.window(budget)).toBe("Monthly budget");
+    expect(LIMIT_WORDS_IT.window(budget)).toBe("Budget mensile");
+    // A month of another provider is still a month.
+    expect(LIMIT_WORDS.window({ ...budget, id: "monthly" })).toBe("Monthly");
+  });
+  it("gives the budget the whole circle, with the plan beside the account's name", () => {
+    const html = draw(mistral("Pro", [budget]));
+    expect(html).not.toContain("is-none");
+    expect(html).toContain(">63%<");
+    expect(html).toContain("Mistral Vibe · Pro");
+    expect(html).toContain("Monthly budget 63% left");
+  });
+  it("bills an API key by use, and says so", () => {
+    const html = draw(mistral("api_key", []), LIMIT_WORDS_IT);
+    expect(html).toContain("A consumo");
   });
 });

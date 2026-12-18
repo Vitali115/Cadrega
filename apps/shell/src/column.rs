@@ -30,6 +30,7 @@
 //! it), the composition under way finished first (`tell_composer`).
 use crate::front::{ChatKey, Computer, Front, Pin};
 use crate::motion::Rect;
+use crate::panel::activity::SummarySpace;
 use crate::protocol::{Band, SurfaceQuery};
 use crate::shell::Shell;
 use crate::surfaces::Place;
@@ -244,16 +245,13 @@ pub struct Area {
 }
 
 impl Area {
-    /// Reserve above the scroll viewport itself, including its unscaled picture.
-    /// No painted underlap through the card, even when the list is scrolled.
-    pub(crate) fn reserve_summary(&mut self, top: f32) {
-        if top <= 0. { return; }
-        self.timeline.y += top * self.scale;
-        self.timeline.h = (self.timeline.h - top * self.scale).max(0.);
-        self.home_timeline.y += top;
-        self.home_timeline.h = (self.home_timeline.h - top).max(0.);
+    /// Keep the viewport, pointer clip and unscaled picture in the same space. The card only
+    /// stands beside the reader: its height, its top and its fade under the header stay.
+    pub(crate) fn reserve_summary(&mut self, SummarySpace { right }: SummarySpace) {
+        if right == 0. { return; }
+        self.timeline.w -= right * self.scale;
+        self.home_timeline.w -= right;
         self.clip = intersect(self.clip, self.timeline);
-        self.underlap = 0.;
     }
 }
 
@@ -808,7 +806,7 @@ impl Shell {
         let mut area = Area { picture_only, conversation: conversation.clone(), column, timeline, clip, opacity: p.opacity * p.fade, radius: p.radius, ground: p.ground, under: p.under, shift: shift * s, narrow: narrow * s, scale: s, home_column, home_timeline, underlap: if at_home { p.underlap } else { 0. }, footer_under };
         // A native footer will do this with this frame's measurement in host.rs.
         if !measure_footer && !picture_only && !p.card && !p.floating {
-            area.reserve_summary(self.summary_top(conversation, p.size.0, home_timeline.h));
+            area.reserve_summary(self.summary_space(conversation, p.size.0, home_timeline.h));
         }
         self.column.areas.push(area);
         let bot_page = self.paired_bot_transcript(conversation);
@@ -1527,7 +1525,8 @@ impl Shell {
     pub(crate) fn column_timeline_size(&self, conversation: &Front, size: (f32, f32)) -> (f32, f32) {
         let (footer, top) = self.column_bands(conversation, size.0, size.1);
         let room = (size.1 - top - footer).max(0.);
-        (size.0, room - self.summary_top(conversation, size.0, room))
+        let space = self.summary_space(conversation, size.0, room);
+        (size.0 - space.right, room)
     }
 
     /// A chat's column at home as its timeline has it: the width, how much narrower its rows
@@ -1535,7 +1534,8 @@ impl Shell {
     pub(crate) fn column_home(&self, conversation: &Front) -> (f32, f32, f32) {
         let (w, h) = self.column_size(conversation);
         let narrow = self.band_of(conversation).map_or(0., |(_, b)| b.narrow);
-        (w, narrow, self.column_timeline_size(conversation, (w, h)).1)
+        let (width, height) = self.column_timeline_size(conversation, (w, h));
+        (width, narrow, height)
     }
 
     /// A chat's column as laid out at home: beside the panel, or the whole workspace when it is

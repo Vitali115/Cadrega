@@ -21,6 +21,7 @@ import {
   VISUAL_MAX_WIDTH,
   VISUAL_MIN_WIDTH,
   VISUAL_WIDTH,
+  visualCallArguments,
   visualPalettes,
   visualStyleSheet,
   visualThemeKey,
@@ -613,20 +614,15 @@ export class CanvasShow {
   /**
    * The visual shown for a call, from its input as the provider recorded it:
    * for a provider that does not hand the tool's result back (Antigravity's
-   * ACP reports only a title, its input wraps the arguments in "arguments";
-   * Grok's use_tool wraps them in "tool_input").
+   * ACP reports only a title, its input wraps the arguments in "arguments", or
+   * in "Arguments" of agy's own record; Grok's use_tool wraps them in
+   * "tool_input"). A call through the gate (cadrega_tools) wraps them in its
+   * own "arguments", perhaps as JSON text: the arguments the gate sent the
+   * canvas server, which `remember` was given (visual.ts `visualCallArguments`).
    */
   recall(input: string): VisualRef | undefined {
-    let args: unknown;
-    try {
-      args = JSON.parse(input);
-    } catch {
-      return undefined;
-    }
-    const outer = args as { arguments?: unknown; tool_input?: unknown } | null;
-    const wrapped = outer?.arguments ?? outer?.tool_input;
-    if (wrapped && typeof wrapped === "object") args = wrapped;
-    return this.recent.get(callKey(args));
+    const args = visualCallArguments(input);
+    return args ? this.recent.get(callKey(args)) : undefined;
   }
 
   async widget(

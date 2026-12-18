@@ -1,11 +1,11 @@
 import { personEnvironment } from "../../shared/src/person-environment";
-import { open, mkdir } from "node:fs/promises";
+import { open, mkdir, readdir } from "node:fs/promises";
 import { constants } from "node:fs";
 import { CLAUDE_SDK_PACKAGE, detectBundledClaudeSdk, detectUserClaudeSdk, getClaudeSdkInstallDir, resetClaudeSdkLoader, claudeSdkAvailable } from "../../providers/src/claude-sdk";
-import { pathFolders } from "../../providers/src/program-path";
+import { homeOf, pathFolders } from "../../providers/src/program-path";
 import { homedir } from "node:os";
 import { stripVTControlCharacters } from "node:util";
-import { basename, delimiter, dirname, join } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { compareVersions, type AntigravityStatus, type BinaryProvider, type ProviderVersion, type ProviderVersions, type ProviderVersionsPush, type VersionedProvider } from "@cadrega/contracts";
 import { jsonFile } from "./json-file";
@@ -66,8 +66,8 @@ interface Source {
   provider: VersionedProvider;
   label: string;
   via: ProviderVersion["via"];
-  /** The channel: a URL and how to read the version from its answer. */
-  latest: { url: string; read: (body: string) => string | undefined };
+  /** The channel: a URL, how to read the version from its answer, and the most of it read (`MAX_ANSWER_BYTES`). */
+  latest: { url: string; read: (body: string) => string | undefined; max?: number };
   binary?: BinaryProvider;
   installed: (env: NodeJS.ProcessEnv, bin?: Binary | null) => Promise<string | null>;
 }
@@ -77,6 +77,20 @@ const json = (field: string) => (body: string) => {
   return typeof value === "string" ? value : undefined;
 };
 const text = (body: string) => body.trim().split(/\s/)[0] || undefined;
+/** PyPI's JSON API (`/pypi/<project>/json`): `info.version`, the project's latest release. */
+export const pypiVersion = (body: string) => {
+  const info = (JSON.parse(body) as { info?: { version?: unknown } } | null)?.info;
+  return typeof info?.version === "string" ? info.version : undefined;
+};
+/**
+ * The most of PyPI's answer for Mistral Vibe read: it lists every release's files (254 KB for 108
+ * releases on 18 Dec 2026), its `info` first. Bounded all the same.
+ */
+export const PYPI_MAX_BYTES = 2 * 1024 * 1024;
+/** Mistral's own installer (a uv tool install of `mistral-vibe`), run by the person in a terminal. */
+export const MISTRAL_INSTALL_COMMAND = "curl -LsSf https://mistral.ai/vibe/install.sh | bash";
+/** Signs Vibe in (a Mistral account, or an API key it keeps), in a terminal. */
+export const MISTRAL_LOGIN_COMMAND = "vibe-acp --setup";
 
 /** A small metadata file, or the end of a Bun executable. Never follow metadata
  * symlinks or read unbounded files, pipes or devices while inspecting the PATH. */
@@ -97,6 +111,70 @@ async function metadata(path: string, tail = false) {
   } finally {
     await file.close();
   }
+}
+
+/** The first `bytes` of a small regular file (never a link, pipe or device): a package's headers. */
+async function head(path: string, bytes = 16 * 1024) {
+  const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW).catch(() => null);
+  if (!file) return "";
+  try {
+    if (!(await file.stat()).isFile()) return "";
+    const data = Buffer.alloc(bytes);
+    const { bytesRead } = await file.read(data, 0, bytes, 0);
+    return data.toString("utf8", 0, bytesRead);
+  } catch {
+    return "";
+  } finally {
+    await file.close();
+  }
+}
+
+/** A wheel's metadata folder for Mistral Vibe: `mistral_vibe-<version>.dist-info`. */
+const MISTRAL_DIST = /^mistral_vibe-([^-]+)\.dist-info$/i;
+/** The site-packages folders of a Python prefix: a venv's `lib/python3.x`, Windows' `Lib`, macOS' user `lib/python`. */
+async function sitePackages(prefix: string) {
+  const lib = join(prefix, "lib");
+  const versions = (await readdir(lib).catch(() => [] as string[])).filter((name) => /^python\d+(\.\d+)?t?$/.test(name)).sort().reverse();
+  return [...versions.map((name) => join(lib, name, "site-packages")), join(lib, "python", "site-packages"), join(prefix, "Lib", "site-packages")];
+}
+/** The version a site-packages holds of Mistral Vibe: its METADATA's `Version:` header, else its folder's name. */
+async function distVersion(site: string) {
+  let best: string | null = null;
+  for (const name of await readdir(site).catch(() => [] as string[])) {
+    const folder = MISTRAL_DIST.exec(name);
+    if (!folder) continue;
+    const text = await head(join(site, name, "METADATA"));
+    // The headers end at the first empty line; the long description follows it.
+    const headers = text.split(/\r?\n\r?\n/, 1)[0] ?? "";
+    const named = /^Name:[ \t]*(\S+)[ \t]*$/im.exec(headers)?.[1];
+    if (named && named.toLowerCase().replace(/[-_.]+/g, "-") !== "mistral-vibe") continue;
+    const version = validVersion(/^Version:[ \t]*(\S+)[ \t]*$/im.exec(headers)?.[1]) ?? validVersion(folder[1]);
+    if (version && (!best || compareVersions(version, best) > 0)) best = version;
+  }
+  return best;
+}
+/**
+ * Mistral Vibe's installed version, read from its Python package's metadata on disk, never by
+ * running Python: `vibe-acp` is a script in a Python environment's `bin` (uv's tool install, which
+ * Mistral's installer makes, pipx, Homebrew's libexec, a venv), whose prefix and the prefix of the
+ * interpreter its `#!` line names hold `site-packages/mistral_vibe-<version>.dist-info`. A Windows
+ * launcher (uv's `.exe`) names no interpreter: uv's tool folder is read then. Homebrew's Cellar
+ * folder says it last.
+ */
+export async function mistralVersion(bin: Binary, env: NodeJS.ProcessEnv): Promise<string | null> {
+  const prefixes = [dirname(dirname(bin.real))];
+  const interpreter = /^#![ \t]*(\S+)/.exec(await head(bin.real, 512))?.[1];
+  // `#!/usr/bin/env python3` names no environment of its own.
+  if (interpreter && isAbsolute(interpreter) && basename(interpreter) !== "env") prefixes.push(dirname(dirname(interpreter)));
+  const home = homeOf(env);
+  const uvTools = env.UV_TOOL_DIR?.trim() || (process.platform === "win32" ? env.APPDATA && join(env.APPDATA, "uv", "tools") : join(env.XDG_DATA_HOME?.trim() || (home ? join(home, ".local", "share") : ""), "uv", "tools"));
+  if (uvTools && isAbsolute(uvTools) && /\.exe$/i.test(bin.real)) prefixes.push(join(uvTools, "mistral-vibe"));
+  for (const prefix of new Set(prefixes))
+    for (const site of await sitePackages(prefix)) {
+      const version = await distVersion(site);
+      if (version) return version;
+    }
+  return versionInPath(bin.real.replaceAll("\\", "/"), "mistral-vibe/");
 }
 
 /** The nearest package.json-like file up from a folder whose `version` names it (`name` matching). */
@@ -125,7 +203,7 @@ export function versionInPath(path: string, prefix: string) {
   return match ? match[1]!.replace(/-(aarch64|x86_64|arm64)[\w-]*$/, "") : null;
 }
 
-async function diskVersion(provider: BinaryProvider, bin: Binary) {
+async function diskVersion(provider: BinaryProvider, bin: Binary, env: NodeJS.ProcessEnv) {
   const dir = dirname(bin.real);
   const real = bin.real.replaceAll("\\", "/");
   switch (provider) {
@@ -149,6 +227,8 @@ async function diskVersion(provider: BinaryProvider, bin: Binary) {
       const trailer = await metadata(bin.real, true);
       return validVersion(/--user-agent=opencode\/([^\s\0]+)/.exec(trailer)?.[1]);
     }
+    case "mistral":
+      return mistralVersion(bin, env);
   }
 }
 
@@ -157,7 +237,7 @@ function diskSource(binary: BinaryProvider) {
     binary,
     async installed(env: NodeJS.ProcessEnv, bin?: Binary | null) {
       const active = bin === undefined ? (await discover(binary, env)).binary : bin;
-      return active ? validVersion(await diskVersion(binary, active)) : null;
+      return active ? validVersion(await diskVersion(binary, active, env)) : null;
     },
   };
 }
@@ -212,6 +292,14 @@ export const SOURCES: Source[] = [
     latest: { url: "https://registry.npmjs.org/opencode-ai/latest", read: json("version") },
     ...diskSource("opencode"),
   },
+  {
+    provider: "mistral",
+    label: "Mistral Vibe",
+    // Updated by the tool that installed it (uv, pipx, Homebrew): `cliPlan`.
+    via: "cli",
+    latest: { url: "https://pypi.org/pypi/mistral-vibe/json", read: pypiVersion, max: PYPI_MAX_BYTES },
+    ...diskSource("mistral"),
+  },
 ];
 
 const savedSchema = z.object({
@@ -249,7 +337,31 @@ function updateFailure(error: unknown) {
   return code ? "CLI update failed (" + code.toUpperCase() + ")" : "CLI update failed";
 }
 
+/**
+ * Mistral Vibe updates with the tool that installed it, found by where its environment is: uv's
+ * tool folder (Mistral's installer uses uv), pipx's venvs, Homebrew. Its install is Mistral's
+ * installer, which the person runs (`MISTRAL_INSTALL_COMMAND`): nothing here pipes a download
+ * into a shell. A private Collaudo home has no plan.
+ */
+async function mistralPlan(bin: Binary | null, env: NodeJS.ProcessEnv, isolated: boolean): Promise<Plan | undefined> {
+  if (!bin || isolated) return;
+  const real = bin.real.replaceAll("\\", "/");
+  const plan = (name: string, args: string[], executable: Binary | null): Plan => ({
+    action: "update", command: [name, ...args].join(" "),
+    ...(executable ? { invocation: { file: executable.path, args } } : {}),
+  });
+  const home = homeOf(env);
+  if (/\/uv\/tools\/mistral-vibe\//i.test(real)) {
+    // uv's own installer puts it in ~/.local/bin, older ones in ~/.cargo/bin: maybe not on PATH.
+    const extra = home ? [join(home, ".local", "bin"), join(home, ".cargo", "bin")] : [];
+    return plan("uv", ["tool", "upgrade", "mistral-vibe"], await pathCommand("uv", { ...env, PATH: [...pathFolders(env), ...extra].join(delimiter) }));
+  }
+  if (/\/pipx\/venvs\/mistral-vibe\//i.test(real)) return plan("pipx", ["upgrade", "mistral-vibe"], await pathCommand("pipx", env));
+  if (installMethod(bin) === "brew") return plan("brew", ["upgrade", "mistral-vibe"], await pathCommand("brew", env));
+}
+
 async function cliPlan(provider: BinaryProvider, bin: Binary | null, env: NodeJS.ProcessEnv, isolated: boolean): Promise<Plan | undefined> {
+  if (provider === "mistral") return mistralPlan(bin, env, isolated);
   if (provider !== "codex" && provider !== "opencode") return;
   const pkg = provider === "codex" ? "@openai/codex@latest" : "opencode-ai@latest";
   const action = bin ? "update" : "install";
@@ -411,7 +523,7 @@ export class ProviderVersionService {
           // Read with a bound; a version only as a whole short version string, else unknown.
           let read: string | undefined;
           try {
-            read = s.latest.read(await readBounded(response));
+            read = s.latest.read(await readBounded(response, s.latest.max));
           } catch (error) {
             if (error instanceof Error && error.message === "answer too large") throw error;
             read = undefined;
@@ -499,8 +611,9 @@ export class ProviderVersionService {
     const custom = this.binaries.configured(s.binary);
     const { binary, alternatives, override } = await discover(s.binary, env, custom);
     details.runtimeAvailable = !!binary;
-    details.loginCommand = { codex: null, opencode: "opencode auth login", grok: "grok login", meta: "muse login" }[s.binary];
+    details.loginCommand = { codex: null, opencode: "opencode auth login", grok: "grok login", meta: "muse login", mistral: MISTRAL_LOGIN_COMMAND }[s.binary];
     if (!binary && s.binary === "grok") details.installCommand = "curl -fsSL https://x.ai/cli/install.sh | bash";
+    if (!binary && s.binary === "mistral") details.installCommand = MISTRAL_INSTALL_COMMAND;
     details.customBinaryPath = custom ?? null;
     details.binaryPath = binary?.path ?? null;
     const installed = await s.installed(env, binary);

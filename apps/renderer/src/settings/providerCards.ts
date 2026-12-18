@@ -82,20 +82,23 @@ export function limitLines(limits: UsageLimits | null | undefined): LimitLine[] 
   if (!limits || limits.unavailable) return [];
   return limits.windows.map((w) => {
     const hours = w.windowMinutes ? Math.round(w.windowMinutes / 60) : 0;
+    // Mistral Vibe's one window, its plan's budget for the month (`budget`): named as such, whatever its kind.
     const label =
-      w.kind === "session"
-        ? hours
-          ? `${hours} hours`
-          : "Session"
-        : w.kind === "weekly"
-          ? w.model
-            ? `Week · ${w.model}`
-            : "Week"
-          : w.kind === "monthly"
-            ? "Month"
-            : w.id === "credits"
-              ? "Credits"
-              : w.id;
+      w.id === "budget"
+        ? "Budget"
+        : w.kind === "session"
+          ? hours
+            ? `${hours} hours`
+            : "Session"
+          : w.kind === "weekly"
+            ? w.model
+              ? `Week · ${w.model}`
+              : "Week"
+            : w.kind === "monthly"
+              ? "Month"
+              : w.id === "credits"
+                ? "Credits"
+                : w.id;
     return { label, used: Math.max(0, Math.min(100, Math.round(w.usedPercent))), resetsAt: w.resetsAt };
   });
 }

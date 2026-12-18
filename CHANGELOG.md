@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.4] - 2026-12-18
+
+Native **Mistral Vibe (`vibe-acp`)** provider across core, renderer, native macOS shell, and iOS — complete with official 5-stripe branding, 12 iconic animated pixel cats, real subagent transcripts from Vibe's session store, bidirectional Orchestra, and native fork — plus a redesigned zero-lag narrow-column **Riepilogo / Ambiente**, reliable parked subagent transcript refresh, and visual card rendering through the `cadrega_tools` gate.
+
+### Added
+
+- **Mistral Vibe provider (`"mistral"`, `packages/providers`, `packages/core`, `apps/renderer`, `apps/shell`, `apps/ios`)**: first-class ACP v1 provider (`vibe-acp`) with isolated per-process `0700` `VIBE_HOME` overlays, `MISTRAL_API_KEY` redaction, interactive API-key login and CLI install/update with offline metadata version detection, usage budget & pricing tracking, bidirectional Orchestra, and native `_meta.messageId` fork (`docs/providers/mistral.md`).
+- **Mistral brand identity & 12 pixel cats (`apps/renderer`, `apps/shell`, `apps/ios`)**: official 5-stripe brand logo and monochrome mark, satin 3D provider relief (`mistral.png`), dedicated **Mistral** flame default color preset (`#ff8205` / `#c94f00`) across Settings, native shell, and iOS, and 12 animated pixel cats (`MistralCatCreature`) with Mistral's iconic coat palette byte-identical between Web and Rust.
+- **Mistral subagent transcripts & real completion status (`packages/providers/src/mistral-subagents.ts`)**: reads Vibe's on-disk unified session store read-only while child sessions run to stream reasoning, tool calls, diffs, outputs, token totals, and real `completed`/`failed`/`stopped` outcomes for both `agents.spawn` and follow-up `agents.send_message` turns.
+
+### Fixed
+
+- **Riepilogo / Ambiente in narrow columns & drag/swipe performance (`apps/shell`)**: keeps the pinned `361 pt` card docked beside messages at `>= 741 pt` (leaving messages readable and the composer full width in splits and medium columns, and reserving reader space for paired chats in wide `Normal-Full`). Below `741 pt`, the pinned card now auto-tucks cleanly just like `FullTab` — preserving the user's pin, giving messages the full column with their normal top fade, eliminating per-pixel `NSWindow` resize lag during divider drags, and opening a fixed `361 pt` transient popover on demand via the header or strip toggle (dismissed reliably by `Esc` even when the composer or timeline has focus, by clicking outside, or by toggling, while keeping notifications inside window bounds).
+- **Parked subagent tabs showing «Nessuna attività registrata.» (`packages/client`)**: `Client.select()` and `Client.followLanes()` now serialize `events.scopes` updates, re-register open lanes after reconnecting or returning from parked tabs, and reload tail-following or empty lanes without disturbing readers scrolled back into older history or losing buffered events during overlapping reads; live `executions` pushes also no longer get overwritten by stale `executions.list` responses.
+- **Widgets, boards and app pages shown through the `cadrega_tools` gate (`packages/contracts/src/visual.ts`, `packages/providers`, `packages/core/src/canvas-show.ts`)**: a `show_widget`, `canvas_show`, or Wallet/app tool called through the gate's `call` proxy now renders its card in the chat for every provider (with camelCase/JSON-string argument unwrapping, approvals, streaming, and >16 KB DB read-back).
+- **Subagent account-tint fidelity (`apps/shell/src/timeline/worklog/tint.rs`, `apps/ios`)**: fixed `native_preset()` and `account_presets()` so Mistral's default palette and user-selected account colors are respected consistently across macOS and iOS.
+
 ## [3.5.3] - 2026-12-17
 
 New 4-step **Welcome 3.5** onboarding with interactive WebGL 2 planet, redesigned **Settings › Providers & Models**, cleaner zero-provider empty state across native macOS and React, rich assistant reply rendering, faster new tabs, freer floating chat placement, and provider auth/CLI reliability fixes.

@@ -16,10 +16,16 @@ pub const PATHS: &[(&str, &str)] = &[
     // creatures' inner tone (w9-opencode-creatures §6). Two paths: one with `evenodd` would fill
     // the block solid and lose the second tone.
     ("opencode", OPENCODE),
+    // Mistral's pixel «M» on the 24 grid: the official mark's five stripes (7 × 5 cells of 3
+    // units, centred), monochrome like the others; the orange of its own preset colours it.
+    ("mistral", MISTRAL),
 ];
 
 /// OpenCode's two-tone mark, as ModelPicker.tsx's `PROVIDER_PATHS.opencode` writes it.
 pub const OPENCODE: &str = r##"<path fill="currentColor" fill-opacity=".38" d="M8 10h8v8H8Z"/><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20 22H4V2h16v20ZM16 6H8v12h8V6Z"/>"##;
+
+/// Mistral's mark, as ModelPicker.tsx's `PROVIDER_PATHS.mistral` writes it.
+pub const MISTRAL: &str = r##"<path fill="currentColor" d="M4.5 4.5h3v3h-3Zm12 0h3v3h-3ZM4.5 7.5h6v3h-6Zm9 0h6v3h-6ZM4.5 10.5h15v3h-15ZM4.5 13.5h3v3h-3Zm6 0h3v3h-3Zm6 0h3v3h-3ZM1.5 16.5h9v3h-9Zm12 0h9v3h-9Z"/>"##;
 
 /// The Orchestra mark at rest (orchestra_mark.rs's squircle, stroked as it is at 16 points),
 /// still: what a started chat shows where its provider's mark would be when its provider is
@@ -59,6 +65,9 @@ pub fn tint(provider: &str, ink: Hsla, light: bool) -> Hsla {
         "claude" => rgb(0xc6785c).into(),
         "codex" => rgb(0x838aff).into(),
         "meta" => rgb(0x459cff).into(),
+        // Mistral's own orange (providers.ts `PRESETS` mistral: mark, light mark).
+        "mistral" if light => rgb(0xc94f00).into(),
+        "mistral" => rgb(0xff8205).into(),
         "grok" | "orchestra" | "opencode" => ink,
         "demo" if light => rgb(0x414947).into(),
         "demo" => rgb(0xb6bebc).into(),
@@ -84,6 +93,7 @@ pub fn account_preset(provider: &str, instance: Option<&str>, colors: &std::coll
             "antigravity" => "amber",
             "grok" => "graphite",
             "meta" => "blue",
+            "mistral" => "mistral",
             "demo" => "sage",
             // "opencode" and the providers this build does not know.
             _ => return None,
@@ -211,6 +221,32 @@ mod tests {
     }
 
     #[test]
+    fn mistral_draws_its_pixel_m_in_its_own_orange() {
+        let image = super::pixels(&super::svg("mistral", 0xff8205 << 8 | 0xff), 72).unwrap();
+        let frame = image.as_bytes(0).unwrap();
+        // 72 px for 24 units: three pixels a unit; (x, y) in units. BGRA.
+        let alpha = |x: f32, y: f32| frame[(((y * 3.) as usize) * 72 + (x * 3.) as usize) * 4 + 3];
+        assert_eq!((alpha(6., 6.), alpha(18., 6.)), (255, 255), "the two top cells");
+        assert_eq!(alpha(12., 6.), 0, "nothing between them");
+        assert_eq!(alpha(12., 12.), 255, "the full middle stripe");
+        assert_eq!((alpha(9., 15.), alpha(12., 15.), alpha(15., 15.)), (0, 255, 0), "the fourth row's three cells");
+        assert_eq!((alpha(2., 18.), alpha(22., 18.), alpha(12., 18.)), (255, 255, 0), "the feet, wider, apart");
+        assert_eq!(super::of_started(Some("mistral")), "mistral");
+        let ink = gpui::hsla(0., 0., 0.95, 1.);
+        // Its preset's mark in each theme (providers.ts `PRESETS` mistral), as model-picker.css draws it.
+        assert_eq!(super::tint("mistral", ink, false), gpui::rgb(0xff8205).into());
+        assert_eq!(super::tint("mistral", ink, true), gpui::rgb(0xc94f00).into());
+        assert_eq!((super::preset_tint("mistral", false), super::preset_tint("mistral", true)), (Some(gpui::rgb(0xff8205).into()), Some(gpui::rgb(0xc94f00).into())));
+        let css = include_str!("../../../renderer/src/model-picker.css");
+        assert!(css.contains(":where(.model-picker,.orchestra-mark) .provider-mark.mistral { color:#ff8205 }"));
+        assert!(css.contains("body.synara-light :where(.model-picker,.orchestra-mark) .provider-mark.mistral { color:#c94f00 }"));
+        let mut colors = std::collections::BTreeMap::new();
+        assert_eq!(super::account_preset("mistral", None, &colors), Some("mistral"));
+        colors.insert("mistral:work".to_string(), "aqua".to_string());
+        assert_eq!(super::account_preset("mistral", Some("mistral:work"), &colors), Some("aqua"));
+    }
+
+    #[test]
     fn opencode_draws_its_frame_whole_its_window_empty_and_its_block_at_the_inner_tone() {
         // Through resvg, as the sidebar, the picker and the work log draw it: #336699 at full
         // alpha on the frame, the same colour at .38 on the block, nothing in the window's top.
@@ -322,7 +358,7 @@ mod tests {
             [c.r, c.g, c.b].map(|v| (v * 255.).round() as u8)
         };
         // providers.ts: dark and light marks.
-        let table = [("terracotta", [0xc6, 0x78, 0x5c], [0xb0, 0x60, 0x3f]), ("coral", [0xef, 0x72, 0x62], [0xc4, 0x45, 0x2f]), ("blue", [0x45, 0x9c, 0xff], [0x1f, 0x6f, 0xe0]), ("violet", [0x83, 0x8a, 0xff], [0x5d, 0x56, 0xd8]), ("aqua", [0x3f, 0xbf, 0xce], [0x13, 0x80, 0x8f]), ("pink", [0xe6, 0x7d, 0xaa], [0xbb, 0x40, 0x79]), ("green", [0x5c, 0xc3, 0x8d], [0x26, 0x82, 0x50]), ("graphite", [0xf5, 0xf5, 0xf5], [0x0a, 0x0a, 0x0a])];
+        let table = [("terracotta", [0xc6, 0x78, 0x5c], [0xb0, 0x60, 0x3f]), ("coral", [0xef, 0x72, 0x62], [0xc4, 0x45, 0x2f]), ("blue", [0x45, 0x9c, 0xff], [0x1f, 0x6f, 0xe0]), ("violet", [0x83, 0x8a, 0xff], [0x5d, 0x56, 0xd8]), ("aqua", [0x3f, 0xbf, 0xce], [0x13, 0x80, 0x8f]), ("pink", [0xe6, 0x7d, 0xaa], [0xbb, 0x40, 0x79]), ("green", [0x5c, 0xc3, 0x8d], [0x26, 0x82, 0x50]), ("graphite", [0xf5, 0xf5, 0xf5], [0x0a, 0x0a, 0x0a]), ("mistral", [0xff, 0x82, 0x05], [0xc9, 0x4f, 0x00])];
         for (preset, dark, light) in table {
             assert_eq!((hex(super::preset_tint(preset, false).unwrap()), hex(super::preset_tint(preset, true).unwrap())), (dark, light), "{preset}");
         }
