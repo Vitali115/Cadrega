@@ -202,7 +202,7 @@ export class ClaudeSession implements SessionRuntime {
     const permission = claudePermissionConfig(options.permissionMode, options.plan);
     this.owner = typeof options.env.CADREGA_PROCESS_OWNER === "string" ? options.env.CADREGA_PROCESS_OWNER : undefined;
     const sdkOptions: Options = {
-      // Read by the SDK's own spawn (0.3.321 `Kk`: `onProcessSpawned: e?.onProcessSpawned`), not in
+      // Read by the SDK's own spawn (verified in 0.3.354: `onProcessSpawned: m?.onProcessSpawned`), not in
       // its types: the CLI's pid, so that what it still holds at the close does not outlive it.
       ...({ onProcessSpawned: (pid: number) => void ((this.cliPid = pid), (this.cliSpawnedAt = Date.now())) } as Partial<Options>),
       cwd: options.cwd,

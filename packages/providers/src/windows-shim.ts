@@ -179,6 +179,8 @@ export function parseCmdShim(text: string, file = "shim"): CmdShim {
     throw new WindowsShimError("unrecognized-shim", file, `is not an npm or pnpm shim Cadrega can read (${detail}).`);
   };
   const lines = text.replace(/^﻿/, "").split(/\r?\n/).map((line) => line.trim().replace(/^@/, "").trim()).filter(Boolean);
+  const officialNpm = parseNodeNpmShim(lines);
+  if (officialNpm) return officialNpm;
   let dp0Set = false;
   let localNodeCheck = -1;
   const progValues = new Set<string>();
@@ -238,6 +240,55 @@ export function parseCmdShim(text: string, file = "shim"): CmdShim {
     target: first!.line.target,
     progArgs: first!.line.progArgs,
     ...(nodePaths.size ? { nodePath: { folders: [...nodePaths][0]!, theirs: [...theirs][0] ?? "after" } } : {}),
+  };
+}
+
+/**
+ * Node.js's own `npm.cmd` and `npx.cmd` wrappers (from `npm/cli` `bin/npm.cmd`, `bin/npx.cmd`,
+ * Node 18–24 / npm 6–11): unlike `cmd-shim` package bins, they define `NODE_EXE` and
+ * `NPM_CLI_JS` / `NPX_CLI_JS`, optionally check the global prefix via `FOR /F`, and run
+ * `"%NODE_EXE%" "%NPM_CLI_JS%" %*`. Every non-empty line must belong to this exact template;
+ * any extra command or altered path returns `undefined` so `parseCmdShim` refuses it.
+ */
+function parseNodeNpmShim(lines: readonly string[]): CmdShim | undefined {
+  let tool: "npm" | "npx" | undefined;
+  let hasLocalNode = false;
+  let hasNodeCheck = false;
+  let hasPathNode = false;
+  let hasPrefixJs = false;
+  let starts = 0;
+  for (const raw of lines) {
+    const line = raw.toLowerCase().replace(/\s+/g, " ");
+    if (line === ":: created by npm, please don't edit manually.") continue;
+    if (line === "echo off" || line === "setlocal" || line === "endlocal" || line === ")") continue;
+    if (line === 'set "node_exe=%~dp0\\node.exe"') { hasLocalNode = true; continue; }
+    if (line === 'if not exist "%node_exe%" (') { hasNodeCheck = true; continue; }
+    if (line === 'set "node_exe=node"') { hasPathNode = true; continue; }
+    if (line === 'set "npm_prefix_js=%~dp0\\node_modules\\npm\\bin\\npm-prefix.js"') { hasPrefixJs = true; continue; }
+    const cliSet = /^set "(np[mx])_cli_js=%~dp0\\node_modules\\npm\\bin\\(np[mx])-cli\.js"$/.exec(line);
+    if (cliSet && cliSet[1] === cliSet[2]) {
+      if (tool && tool !== cliSet[1]) return undefined;
+      tool = cliSet[1] as "npm" | "npx";
+      continue;
+    }
+    if (!tool) return undefined;
+    const varName = `${tool}_cli_js`;
+    const prefVar = `npm_prefix_${varName}`;
+    const cliFile = `${tool}-cli.js`;
+    if (hasPrefixJs && line === 'for /f "delims=" %%f in (\'call "%node_exe%" "%npm_prefix_js%"\') do (') continue;
+    if (line === `for /f "delims=" %%f in ('call "%node_exe%" "%${varName}%" prefix -g') do (`) continue;
+    if (line === `set "${prefVar}=%%f\\node_modules\\npm\\bin\\${cliFile}"`) continue;
+    if (line === `if exist "%${prefVar}%" (`) continue;
+    if (line === `set "${varName}=%${prefVar}%"`) continue;
+    if (line === `"%node_exe%" "%${varName}%" %*`) { starts++; continue; }
+    return undefined;
+  }
+  if (!tool || !hasLocalNode || !hasNodeCheck || !hasPathNode || starts !== 1) return undefined;
+  return {
+    runner: { kind: "node", node: "local-or-path" },
+    nodeArgs: [],
+    target: `%~dp0\\node_modules\\npm\\bin\\${tool}-cli.js`,
+    progArgs: [],
   };
 }
 

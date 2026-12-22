@@ -257,6 +257,64 @@ describe("Windows: an npm shim started by node.exe, without cmd", () => {
     const files = disk({ [`${NPM}\\codex.cmd`]: "\uFEFF" + NPM_CODEX.replaceAll("\r\n", "\n"), [CODEX_JS]: "", [NODE]: "MZ" });
     expect(launch("codex", files).argsPrefix).toEqual([CODEX_JS]);
   });
+
+  it("starts Node.js's official npm.cmd and npx.cmd wrappers without a shell", () => {
+    const NODE_DIR = r`C:\Program Files\nodejs`;
+    const NPM_CLI = `${NODE_DIR}\\node_modules\\npm\\bin\\npm-cli.js`;
+    const NPX_CLI = `${NODE_DIR}\\node_modules\\npm\\bin\\npx-cli.js`;
+    const OFFICIAL_NPM = lines(
+      ":: Created by npm, please don't edit manually.",
+      "@ECHO OFF",
+      "SETLOCAL",
+      r`SET "NODE_EXE=%~dp0\node.exe"`,
+      'IF NOT EXIST "%NODE_EXE%" (',
+      '  SET "NODE_EXE=node"',
+      ")",
+      r`SET "NPM_PREFIX_JS=%~dp0\node_modules\npm\bin\npm-prefix.js"`,
+      r`SET "NPM_CLI_JS=%~dp0\node_modules\npm\bin\npm-cli.js"`,
+      `FOR /F "delims=" %%F IN ('CALL "%NODE_EXE%" "%NPM_PREFIX_JS%"') DO (`,
+      r`  SET "NPM_PREFIX_NPM_CLI_JS=%%F\node_modules\npm\bin\npm-cli.js"`,
+      ")",
+      'IF EXIST "%NPM_PREFIX_NPM_CLI_JS%" (',
+      '  SET "NPM_CLI_JS=%NPM_PREFIX_NPM_CLI_JS%"',
+      ")",
+      '"%NODE_EXE%" "%NPM_CLI_JS%" %*',
+    );
+    const OFFICIAL_NPX = OFFICIAL_NPM.replaceAll("NPM_CLI_JS", "NPX_CLI_JS").replaceAll("npm-cli.js", "npx-cli.js");
+    const OLDER_NPM = lines(
+      "@ECHO OFF",
+      "SETLOCAL",
+      r`SET "NODE_EXE=%~dp0\node.exe"`,
+      'IF NOT EXIST "%NODE_EXE%" (',
+      '  SET "NODE_EXE=node"',
+      ")",
+      r`SET "NPM_CLI_JS=%~dp0\node_modules\npm\bin\npm-cli.js"`,
+      `FOR /F "delims=" %%F IN ('CALL "%NODE_EXE%" "%NPM_CLI_JS%" prefix -g') DO (`,
+      r`  SET "NPM_PREFIX_NPM_CLI_JS=%%F\node_modules\npm\bin\npm-cli.js"`,
+      ")",
+      'IF EXIST "%NPM_PREFIX_NPM_CLI_JS%" (',
+      '  SET "NPM_CLI_JS=%NPM_PREFIX_NPM_CLI_JS%"',
+      ")",
+      '"%NODE_EXE%" "%NPM_CLI_JS%" %*',
+    );
+    const files = disk({
+      [`${NODE_DIR}\\npm.cmd`]: OFFICIAL_NPM,
+      [`${NODE_DIR}\\npx.cmd`]: OFFICIAL_NPX,
+      [NPM_CLI]: "",
+      [NPX_CLI]: "",
+      [NODE]: "MZ",
+    });
+    expect(launch("npm", files)).toEqual({ command: NODE, argsPrefix: [NPM_CLI], via: "npm-shim", file: `${NODE_DIR}\\npm.cmd` });
+    expect(launch("npx", files)).toEqual({ command: NODE, argsPrefix: [NPX_CLI], via: "npm-shim", file: `${NODE_DIR}\\npx.cmd` });
+    // Older npm 6-7 template (`prefix -g`) and npm.cmd in %APPDATA%\npm (no sibling node.exe, falls back to PATH).
+    const globalNpm = `${NPM}\\node_modules\\npm\\bin\\npm-cli.js`;
+    const olderFiles = disk({ [`${NPM}\\npm.cmd`]: OLDER_NPM, [globalNpm]: "", [NODE]: "MZ" });
+    expect(launch("npm", olderFiles, { Path: `${NPM};${NODE_DIR}` })).toEqual({ command: NODE, argsPrefix: [globalNpm], via: "npm-shim", file: `${NPM}\\npm.cmd` });
+    // Any tampering (extra command, altered script path, arbitrary FOR /F) is still refused.
+    expect(refusal(() => launch("npm", disk({ [`${NODE_DIR}\\npm.cmd`]: OFFICIAL_NPM.replace("SETLOCAL\r\n", "SETLOCAL\r\ncalc.exe\r\n"), [NPM_CLI]: "", [NODE]: "MZ" }))).reason).toBe("unrecognized-shim");
+    expect(refusal(() => launch("npm", disk({ [`${NODE_DIR}\\npm.cmd`]: OFFICIAL_NPM.replace("npm-cli.js", "evil.js"), [`${NODE_DIR}\\node_modules\\npm\\bin\\evil.js`]: "", [NODE]: "MZ" }))).reason).toBe("unrecognized-shim");
+    expect(refusal(() => launch("npm", disk({ [`${NODE_DIR}\\npm.cmd`]: OFFICIAL_NPM.replace("npm-prefix.js", "evil.js"), [NPM_CLI]: "", [NODE]: "MZ" }))).reason).toBe("unrecognized-shim");
+  });
 });
 
 describe("Windows: a pnpm shim", () => {

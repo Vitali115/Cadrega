@@ -323,4 +323,43 @@ describe("the versions' store", () => {
     await expect(store.setBinary("codex", "/tmp/x")).rejects.toThrow("Non è un eseguibile");
     expect(store.versions.get()).toBe(OUTDATED);
   });
+
+  it("retryInstall rechecks first and skips updateCli when the CLI was already installed from Terminal", async () => {
+    const installedClaude = versions([
+      version("claude", "Claude Code", { via: "cli", runtimeAvailable: true, installed: "0.3.354", latest: "0.3.354", binaryPath: "/npm/claude-agent-sdk" }),
+    ]);
+    const calls: Record<string, unknown>[] = [];
+    const client = new Client({
+      request: async (command: Record<string, unknown>) => {
+        calls.push(command);
+        if (command.method === "provider.versions") return installedClaude;
+        if (command.method === "models.list") return { models: [], errors: {} };
+        if (command.method === "accounts.list") return [];
+        return null;
+      },
+      subscribe: () => () => {},
+    } as never);
+    const setup = providerSetup(client);
+    await setup.retryInstall("claude", "claude", false);
+    expect(calls.some((c) => c.method === "provider.versions" && c.force === true)).toBe(true);
+    expect(calls.some((c) => c.method === "provider.cli.update")).toBe(false);
+
+    // When still missing after recheck, retryInstall proceeds with provider.cli.update install.
+    const missingClaude = versions([
+      version("claude", "Claude Code", { via: "cli", runtimeAvailable: false, canInstall: true, updatePhase: "error", updateError: "CLI update failed" }),
+    ]);
+    const retryCalls: Record<string, unknown>[] = [];
+    const retryClient = new Client({
+      request: async (command: Record<string, unknown>) => {
+        retryCalls.push(command);
+        if (command.method === "provider.versions") return missingClaude;
+        if (command.method === "provider.cli.update") return installedClaude;
+        if (command.method === "models.list") return { models: [], errors: {} };
+        return null;
+      },
+      subscribe: () => () => {},
+    } as never);
+    await providerSetup(retryClient).retryInstall("claude", "claude", false);
+    expect(retryCalls).toContainEqual({ method: "provider.cli.update", provider: "claude", action: "install" });
+  });
 });

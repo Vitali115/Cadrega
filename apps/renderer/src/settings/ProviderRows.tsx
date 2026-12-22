@@ -119,7 +119,7 @@ export function ProviderSetupRow({ client, provider, v, catalog }: { client: Cli
       {t("settings.onboarding.key.use")}
     </button>
   );
-  const retry = mine?.status === "failed" ? () => void setup.signIn(provider) : failed || errors[provider] ? () => void (usable ? setup.recheck(provider) : v?.canInstall ? setup.install(provider) : setup.recheck(provider)) : undefined;
+  const retry = mine?.status === "failed" ? () => void setup.signIn(provider) : failed || errors[provider] ? () => void (usable ? setup.recheck(provider) : v?.canInstall ? setup.retryInstall(provider) : setup.recheck(provider)) : undefined;
   return (
     <div className="pvx-prow" data-cli-row={provider} data-state={working ? "updating" : signing ? "signing" : state}>
       <div className="pvx-prow-main">
@@ -243,7 +243,7 @@ export function ProviderVersionRow({ client, v, checking = false }: { client: Cl
     );
   else if (!v.newer && v.latest && !v.error) action = <Icon name="check" className="pvx-ok" />;
 
-  const retry = failed || errors[provider] ? () => void (usable ? (v.newer && v.canUpdate ? setup.update(provider) : setup.recheck(provider)) : v.canInstall ? setup.install(provider, provider, false) : setup.recheck(provider)) : undefined;
+  const retry = failed || errors[provider] ? () => void (usable ? (v.newer && v.canUpdate ? setup.update(provider) : setup.recheck(provider)) : v.canInstall ? setup.retryInstall(provider, provider, false) : setup.recheck(provider)) : undefined;
   return (
     <div className="pvx-vrow" data-cli-row={provider} data-state={working ? "updating" : state}>
       <div className="pvx-vrow-main">

@@ -28,12 +28,13 @@ export interface RateTable {
 export const LITELLM_URL = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
 
 /** The model families Cadrega's harnesses run. */
-const FAMILY = /^(claude-|gpt-|o[1-9]|codex-|grok-|gemini-|meta\/muse-)/;
+const FAMILY = /^(claude-|gpt-|o[1-9]|codex-|grok-|gemini-|muse-)/;
 const num = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null);
 
 /** The trimmed table from LiteLLM's document: one entry per bare model name. */
 export function ratesFromLiteLLM(doc: Record<string, unknown>, fetchedAt: number): RateTable {
   const models: Record<string, ModelRates> = {};
+  const bareKeys = new Set<string>();
   const read = (entry: Record<string, unknown>, suffix: string, base?: Rate): Rate | null => {
     const input = num(entry[`input_cost_per_token${suffix}`]);
     const output = num(entry[`output_cost_per_token${suffix}`]);
@@ -49,9 +50,14 @@ export function ratesFromLiteLLM(doc: Record<string, unknown>, fetchedAt: number
     if (!value || typeof value !== "object") continue;
     const entry = value as Record<string, unknown>;
     const key = name.toLowerCase();
-    // Bare names, and Meta's own (which LiteLLM lists only under meta/).
-    if (key.includes("/") && !key.startsWith("meta/")) continue;
-    if (!FAMILY.test(key)) continue;
+    // Bare names, plus Meta's (`meta/muse-*`) and Google's newer Gemini 4 (`gemini/gemini-*`)
+    // entries that LiteLLM publishes only under their provider prefix. Bare entries win on ties.
+    const isMeta = key.startsWith("meta/muse-");
+    const isGemini = key.startsWith("gemini/gemini-");
+    if (key.includes("/") && !isMeta && !isGemini) continue;
+    const bare = isMeta ? key.slice(5) : isGemini ? key.slice(7) : key;
+    if (bare.includes("/") || !FAMILY.test(bare)) continue;
+    if ((isMeta || isGemini) && bareKeys.has(bare)) continue;
     const s = read(entry, "");
     if (!s || (s[0] === 0 && s[1] === 0)) continue;
     const rates: ModelRates = { s };
@@ -60,7 +66,8 @@ export function ratesFromLiteLLM(doc: Record<string, unknown>, fetchedAt: number
     const f = read(entry, "_flex", s);
     if (p) rates.p = p;
     if (f) rates.f = f;
-    models[key.startsWith("meta/") ? key.slice(5) : key] = rates;
+    models[bare] = rates;
+    if (!isMeta && !isGemini) bareKeys.add(bare);
   }
   return { fetchedAt, source: "litellm", models };
 }

@@ -38,6 +38,31 @@ it("puts a new generation the runtime reports first and its predecessor under ot
   for (const model of ["fable", "claude-fable-5-2"])
     expect(modelMatches(models.find(m => m.label === "Fable 5.2")!, { provider: "claude", model })).toBe(true);
 });
+it("handles Claude SDK 0.3.354 Opus 5.6 and Sonnet 5.6 cleanly on both subscription and API-key descriptions", () => {
+  // Subscription catalog from CLI 2.1.354: Opus 5.6 and Sonnet 5.6 lead, 5.5 predecessors move to secondary.
+  const sub = mergeClaudeModels([
+    { value: "default", resolvedModel: "claude-opus-5-6", displayName: "Default (recommended)", description: "Opus 5.6 · For complex work and everyday tasks", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "opus", resolvedModel: "claude-opus-5-6", displayName: "Opus 5.6", description: "For complex work and everyday tasks", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "claude-opus-5-5", resolvedModel: "claude-opus-5-5", displayName: "Opus 5.5", description: "For complex work and everyday tasks", supportsEffort: true, supportedEffortLevels: FULL, supportsFastMode: true },
+    { value: "fable", resolvedModel: "claude-fable-5-2", displayName: "Fable 5.2", description: "For your toughest challenges", supportsEffort: true, supportedEffortLevels: FULL, supportsFastMode: true },
+    { value: "sonnet", resolvedModel: "claude-sonnet-5-6", displayName: "Sonnet 5.6", description: "Most efficient for simpler tasks", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "claude-sonnet-5-5", resolvedModel: "claude-sonnet-5-5", displayName: "Sonnet 5.5", description: "Most efficient for simpler tasks", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "haiku", resolvedModel: "claude-haiku-5-5", displayName: "Haiku 5.5", description: "Fastest for quick answers", supportsEffort: true, supportedEffortLevels: FULL },
+  ]);
+  expect(sub.filter(m => !m.secondary).map(m => m.label)).toEqual(["Opus 5.6", "Fable 5.2", "Sonnet 5.6", "Haiku 5.5"]);
+  expect(sub.filter(m => m.secondary).map(m => m.label)).toEqual(["Opus 5.5", "Sonnet 5.5"]);
+  expect(sub.find(m => m.label === "Opus 5.6")).toMatchObject({ model: "default", resolvedModel: "claude-opus-5-6", isDefault: true, efforts: FULL, effort: "high" });
+  expect(sub.find(m => m.label === "Sonnet 5.6")).toMatchObject({ model: "sonnet", resolvedModel: "claude-sonnet-5-6", efforts: FULL, effort: "high" });
+  // API-key / default profile description in 0.3.354: "Use the default model (currently Opus 5.6) · $4/$20 per Mtok".
+  const api = mergeClaudeModels([
+    { value: "default", resolvedModel: "claude-opus-5-6", displayName: "Default (recommended)", description: "Use the default model (currently Opus 5.6) · $4/$20 per Mtok", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "opus", resolvedModel: "claude-opus-5-6", displayName: "Opus", description: "Opus 5.6 · For complex work and everyday tasks · $4/$20 per Mtok", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "sonnet", resolvedModel: "claude-sonnet-5-6", displayName: "Sonnet", description: "Sonnet 5.6 · Most efficient for simpler tasks · $2/$10 per Mtok", supportsEffort: true, supportedEffortLevels: FULL },
+    { value: "haiku", resolvedModel: "claude-haiku-5-5", displayName: "Haiku", description: "Haiku 5.5 · Fastest for quick answers · $0.10/$0.50 per Mtok", supportsEffort: true, supportedEffortLevels: FULL },
+  ]);
+  expect(api.map(m => m.label)).toEqual(["Opus 5.6", "Sonnet 5.6", "Haiku 5.5"]);
+  expect(api[0]).toMatchObject({ model: "default", resolvedModel: "claude-opus-5-6", isDefault: true });
+});
 it("does not fill missing families or upgrade an account's older models from a static manifest", () => {
   const models = mergeClaudeModels([
     { value: "default", displayName: "Default (recommended)", description: "Opus 4.8 with 1M context · Most capable" },

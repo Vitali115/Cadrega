@@ -79,7 +79,7 @@ runtime dependencies.
 
 ### Optional proprietary dependency: Claude Agent SDK
 
-`@anthropic-ai/claude-agent-sdk` 0.3.321 (and its platform package
+`@anthropic-ai/claude-agent-sdk` 0.3.354 (and its platform package
 `@anthropic-ai/claude-agent-sdk-darwin-arm64`) is an **optional dependency under a proprietary
 license**: its `package.json` declares `SEE LICENSE IN README.md`, and its `LICENSE.md` reads
 "© Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements outlined here:

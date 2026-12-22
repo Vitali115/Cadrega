@@ -188,6 +188,17 @@ describe("Antigravity spent", () => {
             output: 4_000,
           }),
         );
+        insert.run(
+          3,
+          genMetadataBlob({
+            key: "gen-4",
+            atMs: t3 + 1_000,
+            modelName: "Gemini 99 Unpriced",
+            input: 7_000,
+            cached: 0,
+            output: 3_000,
+          }),
+        );
 
         const mainAfter = await stat(dbPath);
         const walAfter = await stat(`${dbPath}-wal`);
@@ -202,15 +213,22 @@ describe("Antigravity spent", () => {
           output: 5_000,
           reasoning: 0,
         })!.cost;
-        expect(second["chat-ag"]!.tokens).toBe(310_000 + 55_000 + 34_000);
-        expect(second["chat-ag"]!.cost).toBeCloseTo(flashCost1 + proCost2, 12);
-        expect(second["chat-ag"]!.unpriced).toBe(34_000);
+        const neonCost3 = price(lookup(RATES, "gemini-4-neon"), "", {
+          input: 20_000,
+          cachedInput: 10_000,
+          cacheWrite: 0,
+          output: 4_000,
+          reasoning: 0,
+        })!.cost;
+        expect(second["chat-ag"]!.tokens).toBe(310_000 + 55_000 + 34_000 + 10_000);
+        expect(second["chat-ag"]!.cost).toBeCloseTo(flashCost1 + proCost2 + neonCost3, 12);
+        expect(second["chat-ag"]!.unpriced).toBe(10_000);
 
         // `since` excludes turns before a fork's creation.
         const forked = await usage.spent([{ ...query, id: "chat-fork", since: t2 }]);
-        expect(forked["chat-fork"]!.tokens).toBe(55_000 + 34_000);
-        expect(forked["chat-fork"]!.cost).toBeCloseTo(proCost2, 12);
-        expect(forked["chat-fork"]!.unpriced).toBe(34_000);
+        expect(forked["chat-fork"]!.tokens).toBe(55_000 + 34_000 + 10_000);
+        expect(forked["chat-fork"]!.cost).toBeCloseTo(proCost2 + neonCost3, 12);
+        expect(forked["chat-fork"]!.unpriced).toBe(10_000);
 
         // Updating via spent() preserves cwd discovered by scan().
         expect(ledger.files().find((f) => f.session === sessionId)?.cwd).toBe("/work/project");
@@ -269,6 +287,27 @@ describe("Antigravity spent", () => {
       }
     } finally {
       agDb.close();
+    }
+  });
+
+  it("normalizes and prices Claude 5.6 and Gemini 4 model names in Antigravity transcripts", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "cadrega-ag-models-"));
+    dirs.push(dir);
+    const dbPath = join(dir, "session.db");
+    const db = new DatabaseSync(dbPath);
+    try {
+      db.exec("CREATE TABLE gen_metadata(idx INTEGER PRIMARY KEY, data BLOB NOT NULL);");
+      const ins = db.prepare("INSERT INTO gen_metadata(idx, data) VALUES(?, ?)");
+      const at = Date.parse("2026-12-22T00:00:00Z");
+      ins.run(0, genMetadataBlob({ key: "k1", atMs: at, modelName: "Claude Opus 5.6 (Thinking)", input: 1000, output: 500 }));
+      ins.run(1, genMetadataBlob({ key: "k2", atMs: at + 1000, modelName: "Claude 5.6 Sonnet (Thinking)", input: 1000, output: 500 }));
+      ins.run(2, genMetadataBlob({ key: "k3", atMs: at + 2000, modelName: "Gemini Neon", input: 1000, output: 500 }));
+      const { readAntigravity } = await import("./antigravity");
+      const { records } = readAntigravity(dbPath);
+      expect(records.map((r) => r.model)).toEqual(["claude-opus-5-6", "claude-sonnet-5-6", "gemini-4-neon"]);
+      for (const rec of records) expect(lookup(RATES, rec.model), rec.model).not.toBeNull();
+    } finally {
+      db.close();
     }
   });
 });

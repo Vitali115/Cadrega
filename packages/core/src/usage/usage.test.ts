@@ -138,6 +138,26 @@ describe("prices", () => {
     // A model the table does not know has no price, never a guessed one.
     expect(price(lookup(bundled, "gpt-7-nova"), "", { input: 1, cachedInput: 0, cacheWrite: 0, output: 1, reasoning: 0 })).toBeNull();
   });
+  it("ships prices for Claude 5.6 (Opus/Sonnet) and Gemini 4 models published under gemini/ in LiteLLM", () => {
+    const bundled = bundledRates as unknown as RateTable;
+    expect(lookup(bundled, "claude-opus-5-6")!.s).toEqual([4e-6, 2e-5, 2e-7, 5e-6, 8e-6]);
+    expect(lookup(bundled, "claude-sonnet-5-6")!.s).toEqual([2e-6, 1e-5, 1e-7, 2.5e-6, 4e-6]);
+    for (const id of ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-helium"])
+      expect(lookup(bundled, id), id).not.toBeNull();
+    // Bare LiteLLM entries win over `gemini/` prefixed duplicates when both exist.
+    const mixed = ratesFromLiteLLM(
+      {
+        "gemini-3.8-flash": { input_cost_per_token: 7.5e-7, output_cost_per_token: 3.75e-6 },
+        "gemini/gemini-3.8-flash": { input_cost_per_token: 9, output_cost_per_token: 9 },
+        "gemini/gemini-4-neon": { input_cost_per_token: 3e-6, output_cost_per_token: 1.5e-5, cache_read_input_token_cost: 1.5e-7 },
+        "gemini/other-vendor": { input_cost_per_token: 1, output_cost_per_token: 1 },
+      },
+      1,
+    );
+    expect(mixed.models["gemini-3.8-flash"]!.s[0]).toBe(7.5e-7);
+    expect(mixed.models["gemini-4-neon"]!.s.slice(0, 3)).toEqual([3e-6, 1.5e-5, 1.5e-7]);
+    expect(mixed.models["other-vendor"]).toBeUndefined();
+  });
 });
 
 describe("ledger", () => {

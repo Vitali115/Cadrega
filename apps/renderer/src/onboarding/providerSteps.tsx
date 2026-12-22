@@ -252,9 +252,10 @@ export function ProviderConnect({ client, provider, v, catalog, onBack }: { clie
   const error =
     errors[provider] ?? mine?.notice ?? (mine?.status === "failed" ? mine.error || t("settings.welcome.error.signIn") : undefined) ?? (refused ? t("settings.welcome.error.install", { error: refused }) : undefined);
   const install = () => void setup.install(provider);
+  const retryInstall = () => void setup.retryInstall(provider);
   const signIn = () => void setup.signIn(provider);
   const recheck = () => void setup.recheck(provider);
-  const retry = mine?.status === "failed" ? signIn : has ? (canSign ? signIn : recheck) : v?.canInstall ? install : recheck;
+  const retry = mine?.status === "failed" ? signIn : has ? (canSign ? signIn : recheck) : v?.canInstall ? retryInstall : recheck;
 
   const say = keyOpen
     ? t("settings.welcome.detail.say.key")

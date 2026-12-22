@@ -256,8 +256,8 @@ export const SOURCES: Source[] = [
     label: "Claude Code",
     via: "cli",
     latest: { url: "https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk/latest", read: json("version") },
-    async installed() {
-      return (detectBundledClaudeSdk() ?? detectUserClaudeSdk())?.version ?? null;
+    async installed(env) {
+      return (detectBundledClaudeSdk() ?? detectUserClaudeSdk(env))?.version ?? null;
     },
   },
   {
@@ -330,8 +330,12 @@ const runCli: Runner = (file, args, env, signal) => new Promise((resolve, reject
 
 /** Never forward a command line, terminal escape, home path, registry URL or credential. */
 function updateFailure(error: unknown) {
-  const e = error as { stderr?: unknown; code?: unknown; killed?: boolean } | null;
+  const e = error as { stderr?: unknown; code?: unknown; reason?: unknown; killed?: boolean } | null;
   if (e?.killed) return "CLI update timed out";
+  if (e?.code === "CADREGA_WINDOWS_SHIM") {
+    const reason = typeof e.reason === "string" && /^[a-z-]+$/.test(e.reason) ? `: ${e.reason}` : "";
+    return `CLI update failed (CADREGA_WINDOWS_SHIM${reason})`;
+  }
   const code = /\b(EACCES|EPERM|ENOSPC|ENOENT|EEXIST|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EINTEGRITY|E401|E403|E404|E429)\b/i
     .exec(String(e?.code) + " " + stripVTControlCharacters(String(e?.stderr).slice(0, 4096)))?.[1];
   return code ? "CLI update failed (" + code.toUpperCase() + ")" : "CLI update failed";
@@ -569,7 +573,7 @@ export class ProviderVersionService {
     };
     if (s.provider === "claude") {
       const bundled = detectBundledClaudeSdk();
-      const sdk = bundled ?? detectUserClaudeSdk();
+      const sdk = bundled ?? detectUserClaudeSdk(env);
       details.installed = validVersion(sdk?.version);
       details.runtimeAvailable = !!sdk;
       details.installMethod = bundled ? "cadrega" : sdk ? "npm" : null;
@@ -643,7 +647,13 @@ export class ProviderVersionService {
       const env = this.environment();
       await Promise.all(this.sources.map(async s => {
         try {
-          this.installed.set(s.provider, (await this.inspect(s, env)).details);
+          const prev = this.installed.get(s.provider);
+          const next = (await this.inspect(s, env)).details;
+          this.installed.set(s.provider, next);
+          if (!this.busy.has(s.provider) && prev && !prev.runtimeAvailable && next.runtimeAvailable) {
+            if (s.provider === "claude") resetClaudeSdkLoader();
+            if (this.progress.get(s.provider)?.updatePhase === "error") this.progress.delete(s.provider);
+          }
         } catch {
           this.installed.set(s.provider, { installed: null, runtimeAvailable: false, loginCommand: null, canInstall: false, canUpdate: false });
         }
@@ -730,7 +740,7 @@ export class ProviderVersionService {
         const current = this.installed.get(provider);
         if (!current?.runtimeAvailable) {
           phase("error", "CLI executable not found after setup");
-        } else if (provider === "claude" && !await claudeSdkAvailable()) {
+        } else if (provider === "claude" && !await claudeSdkAvailable(env)) {
           phase("error", "Claude SDK could not be loaded after setup");
         } else if (latest && details.installed && details.installed === current.installed && compareVersions(latest, details.installed) > 0) {
           phase("error", "Active CLI version did not change");

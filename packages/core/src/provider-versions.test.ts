@@ -408,3 +408,40 @@ it("keeps a packaged Claude SDK under the data directory and immediately refresh
     sdk.setClaudeSdkInstallDir(null);
   }
 });
+
+it("surfaces CADREGA_WINDOWS_SHIM reason without leaking paths and recovers when Claude SDK is installed globally in Terminal", async () => {
+  const sdk = await import("../../providers/src/claude-sdk");
+  const { WindowsShimError } = await import("../../providers/src/windows-shim");
+  const dataDir = await temp();
+  const prefix = join(dataDir, "runtime", "claude-sdk");
+  const globalPrefix = join(dataDir, "npm-global");
+  const globalDir = join(globalPrefix, process.platform === "win32" ? "node_modules" : "lib/node_modules", sdk.CLAUDE_SDK_PACKAGE);
+  await program(join(dataDir, "npm"));
+  const bundled = vi.spyOn(sdk, "detectBundledClaudeSdk").mockReturnValue(null);
+  sdk.setClaudeSdkInstallDir(prefix);
+  try {
+    const runner = vi.fn().mockRejectedValueOnce(
+      new WindowsShimError("unrecognized-shim", "C:\\Users\\secret\\npm.cmd", "is not a shim"),
+    );
+    const env = { PATH: dataDir, HOME: dataDir, NPM_CONFIG_PREFIX: globalPrefix };
+    const service = new ProviderVersionService({
+      dataDir, env, runner, sources: sourcesFor("claude"),
+      fetch: async () => new Response('{"version":"0.3.354"}'),
+    });
+    await service.check();
+    const failed = (await service.update("claude", "install")).versions[0]!;
+    expect(failed.updatePhase).toBe("error");
+    expect(failed.updateError).toBe("CLI update failed (CADREGA_WINDOWS_SHIM: unrecognized-shim)");
+    expect(failed.updateError).not.toContain("secret");
+    // Now the user runs `npm install -g @anthropic-ai/claude-agent-sdk` in Terminal and rechecks.
+    await mkdir(globalDir, { recursive: true });
+    await writeFile(join(globalDir, "package.json"), JSON.stringify({ name: sdk.CLAUDE_SDK_PACKAGE, version: "0.3.354", main: "sdk.mjs" }));
+    await writeFile(join(globalDir, "sdk.mjs"), "export const query = () => {};");
+    const recovered = (await service.read()).versions[0]!;
+    expect(recovered).toMatchObject({ runtimeAvailable: true, installed: "0.3.354", binaryPath: globalDir, updatePhase: "idle" });
+    expect(recovered.updateError).toBeUndefined();
+  } finally {
+    bundled.mockRestore();
+    sdk.setClaudeSdkInstallDir(null);
+  }
+});

@@ -99,11 +99,12 @@ const MODEL_IDS: Record<number, string> = {
   1084: "gemini-3-flash-preview",
   1047: "gemini-3-flash-preview",
 };
-/** "Claude 4.5 Sonnet (Thinking)" → claude-sonnet-4-5. */
+/** "Claude 4.5 Sonnet (Thinking)" → claude-sonnet-4-5; "Claude Opus 5.6 (Thinking)" → claude-opus-5-6; "Gemini Neon" → gemini-4-neon. */
 function modelName(name: string, id: number) {
   if (name) {
     const n = name.toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").replaceAll(" ", "-");
-    return n.startsWith("claude-") ? n.replace(/^claude-(4(?:\.\d+)?)-(sonnet|opus|haiku)/, "claude-$2-$1").replaceAll(".", "-") : n;
+    if (n.startsWith("claude-")) return n.replace(/^claude-(\d+(?:\.\d+)?)-(sonnet|opus|haiku|fable)/, "claude-$2-$1").replaceAll(".", "-");
+    return n.replace(/^gemini-(carbon|neon|hydrogen|argon)$/, "gemini-4-$1");
   }
   return MODEL_IDS[id] ?? (id > 0 ? `antigravity-model-${id}` : "");
 }

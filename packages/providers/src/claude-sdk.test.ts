@@ -142,3 +142,62 @@ it("recovers from a missing SDK in the same process via the private npm prefix",
     await rm(prefix, { recursive: true, force: true });
   }
 });
+
+it("detects global npm Claude SDK installs across platforms and prefers the newer version", async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  vi.resetModules();
+  vi.doMock("@anthropic-ai/claude-agent-sdk", () => { throw missing(); });
+  const sdk = await import("./claude-sdk");
+  expect(
+    sdk.globalNpmNodeModules(
+      { APPDATA: "C:\\Users\\Ada\\AppData\\Roaming", Path: "C:\\Program Files\\nodejs;C:\\Users\\Ada\\AppData\\Roaming\\npm" },
+      "win32",
+    ),
+  ).toEqual([
+    "C:\\Users\\Ada\\AppData\\Roaming\\npm\\node_modules",
+    "C:\\Program Files\\nodejs\\node_modules",
+  ]);
+  expect(
+    sdk.globalNpmNodeModules(
+      { NPM_CONFIG_PREFIX: "/custom/npm", HOME: "/Users/ada", PATH: "/opt/homebrew/bin:/usr/bin" },
+      "darwin",
+    ),
+  ).toEqual([
+    "/custom/npm/lib/node_modules",
+    "/Users/ada/.npm-global/lib/node_modules",
+    "/opt/homebrew/lib/node_modules",
+    "/usr/lib/node_modules",
+  ]);
+
+  const root = await mkdtemp(join(tmpdir(), "claude-global-"));
+  const managedPrefix = join(root, "managed");
+  const globalPrefix = join(root, "global");
+  const writePkg = async (base: string, version: string, tag: string) => {
+    const dir = join(base, sdk.CLAUDE_SDK_PACKAGE);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "package.json"), JSON.stringify({
+      name: sdk.CLAUDE_SDK_PACKAGE, version, exports: { ".": { import: "./sdk.mjs" } },
+    }));
+    await writeFile(join(dir, "sdk.mjs"), `export const source = ${JSON.stringify(tag)};`);
+  };
+  try {
+    const env = { NPM_CONFIG_PREFIX: globalPrefix, PATH: "", HOME: root };
+    sdk.setClaudeSdkInstallDir(managedPrefix);
+    expect(sdk.detectUserClaudeSdk(env)).toBeNull();
+    // Global npm install alone is detected and loadable.
+    await writePkg(join(globalPrefix, process.platform === "win32" ? "node_modules" : "lib/node_modules"), "0.3.353", "global-353");
+    expect(sdk.detectUserClaudeSdk(env)?.version).toBe("0.3.353");
+    expect(await sdk.claudeSdkAvailable(env)).toBe(true);
+    // Cadrega's managed prefix wins once it holds a newer (or equal) version.
+    await writePkg(join(managedPrefix, "node_modules"), "0.3.354", "managed-354");
+    expect(sdk.detectUserClaudeSdk(env)?.version).toBe("0.3.354");
+    // A newer manual global upgrade also takes effect.
+    await writePkg(join(globalPrefix, process.platform === "win32" ? "node_modules" : "lib/node_modules"), "0.3.355", "global-355");
+    expect(sdk.detectUserClaudeSdk(env)?.version).toBe("0.3.355");
+  } finally {
+    sdk.setClaudeSdkInstallDir(null);
+    await rm(root, { recursive: true, force: true });
+  }
+});

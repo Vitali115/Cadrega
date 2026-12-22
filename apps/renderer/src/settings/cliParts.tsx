@@ -559,6 +559,27 @@ export class ProviderSetupStore {
       await this.begin(provider);
     });
   }
+  /** Retry after a failed install: check disk first in case the person installed it from the Terminal. */
+  retryInstall(provider: Pid, row: string = provider, thenSignIn = SIGN_IN.includes(provider)) {
+    return this.run(row, "check", async () => {
+      await this.versions.check(true).catch(() => {});
+      const current = this.versions.versions.get()?.versions.find((v) => v.provider === provider);
+      if (current && cliUsable(current)) {
+        this.mark("doing", row, "refresh");
+        await this.reread();
+        if (!thenSignIn || this.names(provider).size) return;
+        this.mark("doing", row, "signin");
+        await this.begin(provider);
+        return;
+      }
+      if (!current?.canInstall) return;
+      this.mark("doing", row, "install");
+      if (!(await this.change(row, provider, () => this.versions.updateCli(provider, "install")))) return;
+      if (!thenSignIn || this.names(provider).size) return;
+      this.mark("doing", row, "signin");
+      await this.begin(provider);
+    });
+  }
   switchCopy(provider: Pid, path: string, row: string = provider) {
     return this.run(row, "copy", async () => {
       if (isBinaryProvider(provider)) await this.change(row, provider, () => this.versions.setBinary(provider, path));

@@ -384,14 +384,21 @@ function claudeGeneration(value: string) {
   const match = value.match(/(?:claude-)?(opus|fable|sonnet|haiku)[ -](\d+)(?:[.-](\d{1,2})(?!\d))?/i);
   return match ? { family: match[1]!.toLowerCase(), version: [Number(match[2]), Number(match[3] ?? 0)] } : undefined;
 }
+function formatClaudeGeneration(gen: { family: string; version: number[] }) {
+  return `${gen.family[0]!.toUpperCase()}${gen.family.slice(1)} ${gen.version[0]}${gen.version[1] ? `.${gen.version[1]}` : ""}`;
+}
+const CLAUDE_MODEL_NAME = /^(?:claude[- ])?(opus|fable|sonnet|haiku)[ -]\d+(?:[.-]\d{1,2})?$/i;
 function claudeLabel(row: ReportedModel) {
   const descriptionName = row.description.split(" · ")[0]!;
-  const label = claudeGeneration(descriptionName) ? descriptionName : row.displayName;
-  const clean = label.replace(CONTEXT, "").replace(/\s*\(recommended\)$/i, "").trim();
-  if (claudeGeneration(clean)) return clean;
-  const resolved = row.resolvedModel && claudeGeneration(row.resolvedModel);
-  if (resolved) return `${resolved.family[0]!.toUpperCase()}${resolved.family.slice(1)} ${resolved.version[0]}${resolved.version[1] ? `.${resolved.version[1]}` : ""}`;
-  return clean;
+  const cleanDescription = descriptionName.replace(CONTEXT, "").replace(/\s*\(recommended\)$/i, "").trim();
+  // Use the description prefix directly only when it is itself a model name (e.g. "Opus 4.8 with 1M context"),
+  // never a sentence like SDK 0.3.354's "Use the default model (currently Opus 5.6)".
+  if (CLAUDE_MODEL_NAME.test(cleanDescription)) return cleanDescription;
+  const cleanDisplay = row.displayName.replace(CONTEXT, "").replace(/\s*\(recommended\)$/i, "").trim();
+  if (claudeGeneration(cleanDisplay)) return cleanDisplay;
+  const resolved = (row.resolvedModel && claudeGeneration(row.resolvedModel)) || claudeGeneration(cleanDescription);
+  if (resolved) return formatClaudeGeneration(resolved);
+  return cleanDisplay;
 }
 function claudeModelKey(row: ReportedModel) {
   const id = row.resolvedModel ?? row.value;

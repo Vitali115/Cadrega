@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.5] - 2026-12-22
+
+Updated **Claude Agent SDK to `0.3.354`** (CLI `2.1.354`) with native **Claude Opus 5.6** and **Claude Sonnet 5.6** support, refreshed bundled usage pricing for Claude 5.6 and Gemini 4, and fixed Windows one-click Claude SDK / npm CLI installation and global npm fallback detection.
+
+### Added
+
+- **Claude Agent SDK `0.3.354` & Claude 5.6 models (`package.json`, `packages/providers/src/catalog.ts`)**: updated the optional `@anthropic-ai/claude-agent-sdk` dependency from `0.3.321` to `0.3.354` (CLI `2.1.354`), surfacing **Opus 5.6** (`claude-opus-5-6`) and **Sonnet 5.6** (`claude-sonnet-5-6`) natively while moving Opus 5.5 and Sonnet 5.5 to secondary models, and fixed `claudeLabel()` so SDK `0.3.354`'s API-key default description (`"Use the default model (currently Opus 5.6)"`) renders cleanly as **Opus 5.6**.
+- **Claude 5.6 & Gemini 4 usage pricing (`packages/core/src/usage/pricing.ts`, `antigravity.ts`, `rates.json`)**: refreshed bundled LiteLLM list prices to include `claude-opus-5-6` and `claude-sonnet-5-6`, enabled `gemini/gemini-*` prefixed LiteLLM fallback entries (while keeping bare keys authoritative) so **Gemini 4** (`gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-helium`, `gemini-4-argon`, `gemini-4-live`) are priced out of the box, and generalized Antigravity transcript model-name normalization for Claude 5.x and Gemini 4.
+
+### Fixed
+
+- **Windows official `npm.cmd` / `npx.cmd` shim parsing (`packages/providers/src/windows-shim.ts`)**: strictly recognizes Node.js's official `npm.cmd` and `npx.cmd` wrappers (`NODE_EXE`, `NPM_CLI_JS`/`NPX_CLI_JS`, `NPM_PREFIX_JS`) and launches `node.exe` directly with `shell: false`, unblocking one-click npm installs and updates on Windows for Claude SDK, Codex, and OpenCode without weakening arbitrary-shim rejection.
+- **Windows shim diagnostics (`packages/core/src/provider-versions.ts`)**: surfaces `CADREGA_WINDOWS_SHIM` with its safe enum reason (never paths or credentials) instead of collapsing it into a generic `"CLI update failed"`.
+- **Global npm Claude SDK detection (`packages/providers/src/claude-sdk.ts`, `packages/core/src/provider-versions.ts`)**: `detectUserClaudeSdk()` now also checks global npm `node_modules` roots derived from the environment (`NPM_CONFIG_PREFIX`, `%APPDATA%\npm`, `PATH` siblings) alongside Cadrega's managed prefix, selecting whichever copy is newer so running `npm install -g @anthropic-ai/claude-agent-sdk` from the Terminal works as advertised.
+- **Retry after manual Terminal install (`apps/renderer/src/settings/cliParts.tsx`, `onboarding/providerSteps.tsx`, `ProviderRows.tsx`, `packages/core/src/provider-versions.ts`)**: clicking **Retry** after a failed install now rechecks disk first, clears the stale install error, resets the Claude SDK loader, and advances directly to sign-in when the CLI is already installed instead of blindly re-running `install()` or requiring an app restart.
+
 ## [3.5.4] - 2026-12-18
 
 Native **Mistral Vibe (`vibe-acp`)** provider across core, renderer, native macOS shell, and iOS — complete with official 5-stripe branding, 12 iconic animated pixel cats, real subagent transcripts from Vibe's session store, bidirectional Orchestra, and native fork — plus a redesigned zero-lag narrow-column **Riepilogo / Ambiente**, reliable parked subagent transcript refresh, and visual card rendering through the `cadrega_tools` gate.
